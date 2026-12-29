@@ -1,0 +1,1143 @@
+pla-machinegun:
+	Inherits: e2
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-machinegun.shp
+		Offset: 0, -17, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 56
+		Length: 6
+		Facings: 8
+		Tick: 80
+	prone-stand:
+		Start: 104
+		Length: 1
+		Facings: 8
+		Tick: 100
+		-Frames:
+	prone-run:
+		Start: 112
+		Length: 6
+		Facings: 8
+		Tick: 100
+	prone-shoot:
+		Start: 160
+		Length: 6
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 208
+		Length: 2
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 224
+		Length: 2
+		Facings: 8
+		Tick: 100
+	idle1:
+		Start: 240
+		Length: 6
+		Facings: 8
+		Tick: 100
+	idle2:
+		Start: 288
+		Length: 6
+		Facings: 8
+		Tick: 100
+	cheer:
+		Start: 336
+		Length: 6
+		Facings: 8
+		Tick: 100
+	die1:
+		Start: 384
+		Length: 8
+		Facings: 8
+		Tick: 100
+	die2:
+		Start: 448
+		Length: 8
+		Facings: 8
+		Tick: 100
+	paradrop:
+		Start: 512
+		Length: 1
+		Facings: 8
+		Tick: 100
+	muzzle:
+		Filename: gunfire.shp
+		Length: *
+		Offset: 0, 0
+		Tick: 30
+	eas-pla-machinegun-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-machinegun-icon.png
+
+pla-antitank:
+	Inherits: e2
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-antitank-missile.shp
+		Offset: 0, -17, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 4
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 40
+		Length: 4
+		Facings: 8
+		Tick: 80
+	prone-stand:
+		-Frames:
+		Start: 72
+		Length: 1
+		Facings: 8
+		Tick: 100
+	prone-run:
+		Start: 80
+		Length: 2
+		Facings: 8
+		Tick: 120
+	prone-shoot:
+		Start: 96
+		Length: 4
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 128
+		Length: 2
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 144
+		Length: 2
+		Facings: 8
+		Tick: 100
+	idle1:
+		Start: 160
+		Length: 4
+		Facings: 8
+		Tick: 160
+	idle2:
+		Start: 192
+		Length: 3
+		Facings: 8
+		Tick: 200
+	cheer:
+		Start: 216
+		Length: 4
+		Facings: 8
+		Tick: 160
+	die1:
+		Start: 248
+		Length: 4
+		Facings: 1
+		Tick: 120
+	die2:
+		Start: 252
+		Length: 4
+		Facings: 1
+		Tick: 120
+	paradrop:
+		Start: 256
+		Length: 1
+		Facings: 8
+		Tick: 100
+	eas-pla-antitank-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-antitank-icon.png
+
+pla-airdefense:
+	Inherits: e2
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-airdefense-missile.shp
+		Offset: 0, -17, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 4
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 40
+		Length: 4
+		Facings: 8
+		Tick: 80
+	prone-stand:
+		-Frames:
+		Start: 72
+		Length: 1
+		Facings: 8
+		Tick: 100
+	prone-run:
+		Start: 80
+		Length: 2
+		Facings: 8
+		Tick: 120
+	prone-shoot:
+		Start: 96
+		Length: 4
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 128
+		Length: 2
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 144
+		Length: 2
+		Facings: 8
+		Tick: 100
+	idle1:
+		Start: 160
+		Length: 4
+		Facings: 8
+		Tick: 160
+	idle2:
+		Start: 192
+		Length: 3
+		Facings: 8
+		Tick: 200
+	cheer:
+		Start: 216
+		Length: 4
+		Facings: 8
+		Tick: 160
+	die1:
+		Start: 248
+		Length: 4
+		Facings: 1
+		Tick: 120
+	die2:
+		Start: 252
+		Length: 4
+		Facings: 1
+		Tick: 120
+	paradrop:
+		Start: 256
+		Length: 1
+		Facings: 8
+		Tick: 100
+	eas-pla-airdefense-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-airdefense-icon.png
+
+pla-engineer:
+	Inherits: e2
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-engineer.shp
+		Offset: 0, -17, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 56
+		Length: 6
+		Facings: 8
+		Tick: 80
+	prone-stand:
+		Start: 104
+		Length: 1
+		Facings: 8
+		Tick: 100
+		-Frames:
+	prone-run:
+		Start: 112
+		Length: 6
+		Facings: 8
+		Tick: 100
+	prone-shoot:
+		Start: 160
+		Length: 6
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 208
+		Length: 2
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 224
+		Length: 2
+		Facings: 8
+		Tick: 100
+	idle1:
+		Start: 240
+		Length: 6
+		Facings: 8
+		Tick: 100
+	idle2:
+		Start: 288
+		Length: 6
+		Facings: 8
+		Tick: 100
+	cheer:
+		Start: 336
+		Length: 6
+		Facings: 8
+		Tick: 100
+	die1:
+		Start: 384
+		Length: 8
+		Facings: 8
+		Tick: 100
+	die2:
+		Start: 448
+		Length: 8
+		Facings: 8
+		Tick: 100
+	paradrop:
+		Start: 512
+		Length: 1
+		Facings: 8
+		Tick: 100
+	muzzle:
+		Filename: gunfire.shp
+		Length: *
+		Offset: 0, 0
+		Tick: 30
+	eas-pla-engineer-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-engineer-icon.png
+
+pla-medic:
+	Inherits: e2
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-medic.shp
+		Offset: 0, -17, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 56
+		Length: 6
+		Facings: 8
+		Tick: 80
+	prone-stand:
+		Start: 104
+		Length: 1
+		Facings: 8
+		Tick: 100
+		-Frames:
+	prone-run:
+		Start: 112
+		Length: 6
+		Facings: 8
+		Tick: 100
+	prone-shoot:
+		Start: 160
+		Length: 6
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 208
+		Length: 2
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 224
+		Length: 2
+		Facings: 8
+		Tick: 100
+	idle1:
+		Start: 240
+		Length: 6
+		Facings: 8
+		Tick: 100
+	idle2:
+		Start: 288
+		Length: 6
+		Facings: 8
+		Tick: 100
+	cheer:
+		Start: 336
+		Length: 6
+		Facings: 8
+		Tick: 100
+	die1:
+		Start: 384
+		Length: 8
+		Facings: 8
+		Tick: 100
+	die2:
+		Start: 448
+		Length: 8
+		Facings: 8
+		Tick: 100
+	paradrop:
+		Start: 512
+		Length: 1
+		Facings: 8
+		Tick: 100
+	muzzle:
+		Filename: gunfire.shp
+		Length: *
+		Offset: 0, 0
+		Tick: 30
+	eas-pla-medic-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-medic-icon.png
+
+pla-sniper:
+	Inherits: e2
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-sniper.shp
+		Offset: 0, -17, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 56
+		Length: 6
+		Facings: 8
+		Tick: 80
+	prone-stand:
+		Start: 104
+		Length: 1
+		Facings: 8
+		Tick: 100
+		-Frames:
+	prone-run:
+		Start: 112
+		Length: 6
+		Facings: 8
+		Tick: 100
+	prone-shoot:
+		Start: 160
+		Length: 6
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 208
+		Length: 2
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 224
+		Length: 2
+		Facings: 8
+		Tick: 100
+	idle1:
+		Start: 240
+		Length: 6
+		Facings: 8
+		Tick: 100
+	idle2:
+		Start: 288
+		Length: 6
+		Facings: 8
+		Tick: 100
+	cheer:
+		Start: 336
+		Length: 6
+		Facings: 8
+		Tick: 100
+	die1:
+		Start: 384
+		Length: 8
+		Facings: 8
+		Tick: 100
+	die2:
+		Start: 448
+		Length: 8
+		Facings: 8
+		Tick: 100
+	paradrop:
+		Start: 512
+		Length: 1
+		Facings: 8
+		Tick: 100
+	muzzle:
+		Filename: gunfire.shp
+		Length: *
+		Offset: 0, 0
+		Tick: 30
+	eas-pla-sniper-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-sniper-icon.png
+
+pla-specialforces:
+	Inherits: e2
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-specialforces.shp
+		Offset: 0, -17, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 56
+		Length: 6
+		Facings: 8
+		Tick: 80
+	prone-stand:
+		Start: 104
+		Length: 1
+		Facings: 8
+		Tick: 100
+		-Frames:
+	prone-run:
+		Start: 112
+		Length: 6
+		Facings: 8
+		Tick: 100
+	prone-shoot:
+		Start: 160
+		Length: 6
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 208
+		Length: 2
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 224
+		Length: 2
+		Facings: 8
+		Tick: 100
+	idle1:
+		Start: 240
+		Length: 6
+		Facings: 8
+		Tick: 100
+	idle2:
+		Start: 288
+		Length: 6
+		Facings: 8
+		Tick: 100
+	cheer:
+		Start: 336
+		Length: 6
+		Facings: 8
+		Tick: 100
+	die1:
+		Start: 384
+		Length: 8
+		Facings: 8
+		Tick: 100
+	die2:
+		Start: 448
+		Length: 8
+		Facings: 8
+		Tick: 100
+	paradrop:
+		Start: 512
+		Length: 1
+		Facings: 8
+		Tick: 100
+	muzzle:
+		Filename: gunfire.shp
+		Length: *
+		Offset: 0, 0
+		Tick: 30
+	eas-pla-specialforces-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-specialforces-icon.png
+
+pla-robot-dog:
+	muzzle:
+		Filename: vtmuzzle.shp
+		Length: *
+		Tick: 45
+		ZOffset: 1024
+	eas-pla-robot-dog-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-robot-dog-cameo.png
+pla-recon-drone:
+	Inherits: shad
+	eas-pla-recon-drone-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-recon-drone-cameo.png
+
+pla-arc:
+	Inherits: e2
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-arc.shp
+		Offset: 0, -17, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 4
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 40
+		Length: 3
+		Facings: 8
+		Tick: 80
+	prone-stand:
+		Start: 64
+		Length: 1
+		Facings: 8
+		Tick: 100
+		-Frames:
+	prone-run:
+		Start: 72
+		Length: 2
+		Facings: 8
+		Tick: 120
+	prone-shoot:
+		Start: 88
+		Length: 3
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 112
+		Length: 2
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 128
+		Length: 2
+		Facings: 8
+		Tick: 100
+	idle1:
+		Start: 144
+		Length: 3
+		Facings: 8
+		Tick: 180
+	idle2:
+		Start: 168
+		Length: 3
+		Facings: 8
+		Tick: 180
+	cheer:
+		Start: 192
+		Length: 3
+		Facings: 8
+		Tick: 160
+	die1:
+		Start: 216
+		Length: 3
+		Facings: 1
+		Tick: 120
+	die2:
+		Start: 219
+		Length: 3
+		Facings: 1
+		Tick: 120
+	paradrop:
+		Start: 222
+		Length: 1
+		Facings: 8
+		Tick: 100
+	eas-pla-arc-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-arc-icon.png
+
+pla-zone:
+	Inherits: deso
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-zone.shp
+		Offset: 0, -17, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 4
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 40
+		Length: 3
+		Facings: 8
+		Tick: 80
+	prone-stand:
+		Start: 64
+		Length: 1
+		Facings: 8
+		Tick: 100
+		-Frames:
+	prone-run:
+		Start: 72
+		Length: 2
+		Facings: 8
+		Tick: 120
+	prone-shoot:
+		Start: 88
+		Length: 3
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 112
+		Length: 2
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 128
+		Length: 2
+		Facings: 8
+		Tick: 100
+	idle1:
+		Start: 144
+		Length: 3
+		Facings: 8
+		Tick: 180
+	idle2:
+		Start: 168
+		Length: 3
+		Facings: 8
+		Tick: 180
+	cheer:
+		Start: 192
+		Length: 3
+		Facings: 8
+		Tick: 160
+	die1:
+		Start: 216
+		Length: 3
+		Facings: 1
+		Tick: 120
+	die2:
+		Start: 219
+		Length: 3
+		Facings: 1
+		Tick: 120
+	paradrop:
+		Start: 222
+		Length: 1
+		Facings: 8
+		Tick: 100
+	deploy:
+		Start: 230
+		Length: 4
+		Facings: 1
+		Tick: 100
+	deployed:
+		Start: 234
+		Length: 1
+		Facings: 1
+		Tick: 100
+	deployed-shoot:
+		Start: 235
+		Length: 4
+		Facings: 1
+		Tick: 100
+	undeploy:
+		Start: 239
+		Length: 4
+		Facings: 1
+		Tick: 100
+	eas-pla-zone-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-zone-icon.png
+
+pla-sapper:
+	Inherits: ivan
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-sapper.shp
+		Offset: 0, -17, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 4
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 40
+		Length: 4
+		Facings: 8
+		Tick: 80
+	prone-stand:
+		Start: 72
+		Length: 1
+		Facings: 8
+		Tick: 100
+		-Frames:
+	prone-run:
+		Start: 80
+		Length: 2
+		Facings: 8
+		Tick: 120
+	prone-shoot:
+		Start: 96
+		Length: 3
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 120
+		Length: 2
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 136
+		Length: 2
+		Facings: 8
+		Tick: 100
+	idle1:
+		Start: 152
+		Length: 3
+		Facings: 8
+		Tick: 180
+	idle2:
+		Start: 176
+		Length: 3
+		Facings: 8
+		Tick: 180
+	cheer:
+		Start: 200
+		Length: 3
+		Facings: 8
+		Tick: 160
+	paradrop:
+		Start: 224
+		Length: 1
+		Facings: 8
+		Tick: 100
+	die1:
+		Start: 232
+		Length: 3
+		Facings: 1
+		Tick: 140
+	die2:
+		Start: 235
+		Length: 3
+		Facings: 1
+		Tick: 140
+	deploy:
+		Start: 238
+		Length: 6
+		Facings: 1
+		Tick: 120
+	eas-pla-sapper-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-sapper-icon.png
+
+pla-controller:
+	Inherits: yuri
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-controller.shp
+		Offset: 0, -17, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 4
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 40
+		Length: 4
+		Facings: 8
+		Tick: 80
+	prone-stand:
+		Start: 72
+		Length: 1
+		Facings: 8
+		Tick: 100
+		-Frames:
+	prone-run:
+		Start: 80
+		Length: 2
+		Facings: 8
+		Tick: 120
+	prone-shoot:
+		Start: 96
+		Length: 3
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 120
+		Length: 2
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 136
+		Length: 2
+		Facings: 8
+		Tick: 100
+	idle1:
+		Start: 152
+		Length: 3
+		Facings: 8
+		Tick: 180
+	idle2:
+		Start: 176
+		Length: 3
+		Facings: 8
+		Tick: 180
+	cheer:
+		Start: 200
+		Length: 3
+		Facings: 8
+		Tick: 160
+	paradrop:
+		Start: 224
+		Length: 1
+		Facings: 8
+		Tick: 100
+	die1:
+		Start: 232
+		Length: 3
+		Facings: 1
+		Tick: 140
+	die2:
+		Start: 235
+		Length: 3
+		Facings: 1
+		Tick: 140
+	deploy:
+		Start: 238
+		Length: 4
+		Facings: 1
+		Tick: 130
+	deployed:
+		Start: 242
+		Length: 3
+		Facings: 1
+		Tick: 160
+	undeploy:
+		Start: 245
+		Length: 4
+		Facings: 1
+		Tick: 130
+	muzzle:
+		Filename: yuricntl.shp
+		Length: *
+		Offset: 0, 0
+	eas-pla-controller-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-controller-icon.png
+
+pla-breacher:
+	Inherits: terror
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-breacher.shp
+		Offset: 0, -17, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 4
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 40
+		Length: 3
+		Facings: 8
+		Tick: 80
+	idle1:
+		Start: 64
+		Length: 2
+		Facings: 8
+		Tick: 180
+	idle2:
+		Start: 80
+		Length: 2
+		Facings: 8
+		Tick: 180
+	cheer:
+		Start: 96
+		Length: 3
+		Facings: 8
+		Tick: 160
+	paradrop:
+		Start: 120
+		Length: 1
+		Facings: 8
+		Tick: 100
+	deploy:
+		Start: 128
+		Length: 3
+		Facings: 8
+		Tick: 80
+	die1:
+		Start: 152
+		Length: 7
+		Facings: 1
+		Tick: 120
+	die2:
+		Start: 159
+		Length: 7
+		Facings: 1
+		Tick: 120
+	eas-pla-breacher-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-breacher-icon.png
+
+pla-pathfinder:
+	Inherits: boris
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-pathfinder.shp
+		Offset: 0, -17, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 4
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 40
+		Length: 3
+		Facings: 8
+		Tick: 80
+	idle1:
+		Start: 64
+		Length: 2
+		Facings: 8
+		Tick: 180
+	idle2:
+		Start: 80
+		Length: 2
+		Facings: 8
+		Tick: 180
+	cheer:
+		Start: 96
+		Length: 3
+		Facings: 8
+		Tick: 160
+	paradrop:
+		Start: 120
+		Length: 1
+		Facings: 8
+		Tick: 100
+	prone-stand:
+		Start: 128
+		Length: 1
+		Facings: 8
+		Tick: 100
+		-Frames:
+	prone-run:
+		Start: 136
+		Length: 2
+		Facings: 8
+		Tick: 120
+	prone-shoot:
+		Start: 152
+		Length: 3
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 176
+		Length: 2
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 192
+		Length: 2
+		Facings: 8
+		Tick: 100
+	shoot-flare:
+		Start: 208
+		Length: 1
+		Facings: 8
+		Tick: 80
+	prone-shoot-flare:
+		Start: 216
+		Length: 1
+		Facings: 8
+		Tick: 80
+	die1:
+		Start: 224
+		Length: 6
+		Facings: 1
+		Tick: 120
+	die2:
+		Start: 230
+		Length: 6
+		Facings: 1
+		Tick: 120
+	eas-pla-pathfinder-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-pathfinder-icon.png
+
+pla-cavalry:
+	stand:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-cavalry-2d.shp
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+		Offset: 0, -25, 21
+	run:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-cavalry-2d.shp
+		Start: 8
+		Length: 4
+		Facings: 8
+		Tick: 100
+		Offset: 0, -25, 21
+	slash:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-cavalry-2d.shp
+		Start: 40
+		Length: 4
+		Facings: 8
+		Tick: 100
+		Offset: 0, -25, 21
+	throw:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-cavalry-2d.shp
+		Start: 72
+		Length: 4
+		Facings: 8
+		Tick: 100
+		Offset: 0, -25, 21
+	charge:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-cavalry-2d.shp
+		Start: 8
+		Length: 4
+		Facings: 8
+		Tick: 70
+		Offset: 0, -25, 21
+	eas-pla-cavalry-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-cavalry-icon.png
+	fall:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-cavalry-death.shp
+		Start: 0
+		Length: 4
+		Facings: 8
+		Tick: 120
+		Offset: 0, -25, 21

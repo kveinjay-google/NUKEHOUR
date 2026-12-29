@@ -57,7 +57,17 @@ namespace OpenRA.Mods.Common.Activities
 
 				// We can't possibly turn this fast
 				var desiredFacing = aircraft.Facing + new WAngle(256);
-				Fly.FlyTick(self, aircraft, desiredFacing, aircraft.Info.CruiseAltitude, move, idleTurn);
+				Fly.FlyTick(self, aircraft, desiredFacing, aircraft.CruiseAltitude, move, idleTurn);
+			}
+
+			// Hovering dynamic-altitude actors settle through the active flight activity,
+			// rather than a trait writing a competing position during the same tick.
+			if (!isIdleTurner && aircraft.HasDynamicCruiseAltitude && aircraft.Info.CanHover
+				&& !aircraft.IsTraitDisabled && !aircraft.IsTraitPaused)
+			{
+				var altitude = self.World.Map.DistanceAboveTerrain(aircraft.CenterPosition);
+				if (altitude.Length >= aircraft.Info.MinAirborneAltitude && altitude != aircraft.CruiseAltitude)
+					Fly.VerticalTakeOffOrLandTick(self, aircraft, aircraft.Facing, aircraft.CruiseAltitude);
 			}
 
 			return false;

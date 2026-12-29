@@ -22,6 +22,20 @@ tug:
 	WithVoxelBody:
 	-Voiced:
 	HitShape:
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 cruise:
 	Inherits: ^Ship
@@ -45,6 +59,20 @@ cruise:
 	WithVoxelBody:
 	-Voiced:
 	HitShape:
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 cdest:
 	Inherits: dest

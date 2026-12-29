@@ -66,16 +66,29 @@ namespace OpenRA.Mods.Common.Warheads
 				HitShape closestActiveShape = null;
 				var closestDistance = int.MaxValue;
 
-				// PERF: Avoid using TraitsImplementing<HitShape> that needs to find the actor in the trait dictionary.
-				foreach (var targetPos in victim.EnabledTargetablePositions)
+				// The sole source, when present, is fixed at initialization or restore.
+				// Check its enabled state for each impact, including nested damage.
+				if (victim.TryGetSingleTargetableSource(out var single))
 				{
-					if (targetPos is HitShape h)
+					if (single is not HitShape shape)
+						continue;
+
+					closestDistance = shape.DistanceFromEdge(victim, pos).Length;
+					if (closestDistance < int.MaxValue)
+						closestActiveShape = shape;
+				}
+				else
+				{
+					foreach (var targetPos in victim.EnabledTargetablePositions)
 					{
-						var distance = h.DistanceFromEdge(victim, pos).Length;
-						if (distance < closestDistance)
+						if (targetPos is HitShape h)
 						{
-							closestDistance = distance;
-							closestActiveShape = h;
+							var distance = h.DistanceFromEdge(victim, pos).Length;
+							if (distance < closestDistance)
+							{
+								closestDistance = distance;
+								closestActiveShape = h;
+							}
 						}
 					}
 				}
@@ -102,7 +115,10 @@ namespace OpenRA.Mods.Common.Warheads
 				if (falloffDistance > effectiveRange[^1].Length)
 					continue;
 
-				var localModifiers = args.DamageModifiers.Append(GetDamageFalloff(falloffDistance));
+				var modifiers = args.DamageModifiers;
+				var falloff = GetDamageFalloff(falloffDistance);
+				if (modifiers == null)
+					throw new System.ArgumentNullException("source");
 				var impactOrientation = args.ImpactOrientation;
 
 				// If a warhead lands outside the victim's HitShape, we need to calculate the vertical and horizontal impact angles
@@ -114,9 +130,14 @@ namespace OpenRA.Mods.Common.Warheads
 					impactOrientation = new WRot(WAngle.Zero, impactAngle, towardsTargetYaw);
 				}
 
+				// Copy after resolving orientation, just as the deferred Append did.
+				// Each victim retains its own modifiers, in the original order.
+				var localModifiers = new int[modifiers.Length + 1];
+				modifiers.CopyTo(localModifiers, 0);
+				localModifiers[^1] = falloff;
 				var updatedWarheadArgs = new WarheadArgs(args)
 				{
-					DamageModifiers = localModifiers.ToArray(),
+					DamageModifiers = localModifiers,
 					ImpactOrientation = impactOrientation,
 				};
 

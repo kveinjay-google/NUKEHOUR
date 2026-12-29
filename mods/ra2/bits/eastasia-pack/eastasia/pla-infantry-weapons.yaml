@@ -1,0 +1,35 @@
+PLAHeavyMG:
+	Inherits: para
+	ReloadDelay: 12
+PLAHeavyMGE:
+	Inherits: paraE
+	ReloadDelay: 10
+PLAHandGrenade:
+	ReloadDelay: 175
+	Range: 4c0
+	MinRange: 1c0
+	ValidTargets: Ground, Water
+	Projectile: Bullet
+		Speed: 100
+		LaunchAngle: 128
+		Image: pla-grenade
+		Shadow: true
+	Warhead@1Dam: SpreadDamage
+		Spread: 256
+		Damage: 35
+		ValidTargets: Ground, Water
+		Versus:
+			None: 100
+			Flak: 80
+			Plate: 65
+			Light: 30
+			Medium: 15
+			Heavy: 10
+			Wood: 30
+			Steel: 10
+			Concrete: 10
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: small_barrel_explosion
+		ImpactSounds: gexp14a.wav
+		ValidTargets: Ground, Water

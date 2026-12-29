@@ -49,7 +49,7 @@ namespace OpenRA.Mods.Cnc.Traits
 		public override object Create(ActorInitializer init) { return new WithResourceAnimation(init.Self, this); }
 	}
 
-	public class WithResourceAnimation : IWorldLoaded, ITick
+	public class WithResourceAnimation : IWorldLoaded, ITick, IGameSaveSnapshotPresentation
 	{
 		readonly WithResourceAnimationInfo info;
 		readonly World world;
@@ -68,6 +68,17 @@ namespace OpenRA.Mods.Cnc.Traits
 		}
 
 		void IWorldLoaded.WorldLoaded(World w, WorldRenderer wr)
+		{
+			BindRenderer(w, wr);
+		}
+
+		GameSaveSnapshotPresentationStage IGameSaveSnapshotPresentation.SnapshotPresentationStage => GameSaveSnapshotPresentationStage.RendererBindings;
+		void IGameSaveSnapshotPresentation.RestoreSnapshotPresentation(World world, WorldRenderer renderer)
+		{
+			BindRenderer(world, renderer);
+		}
+
+		void BindRenderer(World w, WorldRenderer wr)
 		{
 			worldRenderer = wr;
 

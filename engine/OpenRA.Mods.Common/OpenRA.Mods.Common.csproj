@@ -17,5 +17,11 @@
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
       <_Parameter1>OpenRA.iOS</_Parameter1>
     </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>OpenRA.Test</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Saves/snapshot-schema-v1.json" LogicalName="OpenRA.Mods.Common.Saves.snapshot-schema-v1.json" />
   </ItemGroup>
 </Project>

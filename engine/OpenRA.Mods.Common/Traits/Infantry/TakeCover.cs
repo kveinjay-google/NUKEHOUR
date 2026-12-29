@@ -10,7 +10,6 @@
 #endregion
 
 using System.Collections.Generic;
-using System.Linq;
 using OpenRA.Primitives;
 using OpenRA.Traits;
 
@@ -55,7 +54,7 @@ namespace OpenRA.Mods.Common.Traits
 	{
 		readonly TakeCoverInfo info;
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashRemainingDuration))]
 		int remainingDuration = 0;
 
 		bool isProne = false;
@@ -124,8 +123,13 @@ namespace OpenRA.Mods.Common.Traits
 			if (damage == null || damage.DamageTypes.IsEmpty)
 				return 100;
 
-			var modifierPercentages = info.DamageModifiers.Where(x => damage.DamageTypes.Contains(x.Key)).Select(x => x.Value);
-			return Util.ApplyPercentageModifiers(100, modifierPercentages);
+			// Match ApplyPercentageModifiers, including its single final truncation.
+			var percentage = 100m;
+			foreach (var modifier in info.DamageModifiers)
+				if (damage.DamageTypes.Contains(modifier.Key))
+					percentage *= modifier.Value / 100m;
+
+			return (int)percentage;
 		}
 
 		int ISpeedModifier.GetSpeedModifier()
@@ -147,5 +151,7 @@ namespace OpenRA.Mods.Common.Traits
 				SetProneState(true);
 			}
 		}
+
+		static int HashRemainingDuration(object trait) => ((TakeCover)trait).remainingDuration;
 	}
 }

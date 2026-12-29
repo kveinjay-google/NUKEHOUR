@@ -1,0 +1,213 @@
+# Appearance follows the original producer, including after capture.
+# All production, docking coordinates and prerequisites stay on the existing actors.
+^BaseWorld:
+	PaletteFromFile@vn-barracks:
+		Name: vn-barracks-metal
+		Filename: uibits/frontiers/buildings/vn-barracks.pal
+		ShadowIndex: 1
+	PlayerColorPalette@vn-barracks:
+		BasePalette: vn-barracks-metal
+		BaseName: vn-barracks-team
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@vn-power:
+		Name: vn-power-metal
+		Filename: uibits/frontiers/buildings/vn-power.pal
+		ShadowIndex: 1
+	PlayerColorPalette@vn-power:
+		BasePalette: vn-power-metal
+		BaseName: vn-power-team
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@vn-yard:
+		Name: vn-yard-metal
+		Filename: uibits/frontiers/buildings/vn-yard.pal
+		ShadowIndex: 1
+	PlayerColorPalette@vn-yard:
+		BasePalette: vn-yard-metal
+		BaseName: vn-yard-team
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@vn-refinery:
+		Name: vn-refinery-metal
+		Filename: uibits/frontiers/buildings/vn-refinery.pal
+		ShadowIndex: 1
+	PlayerColorPalette@vn-refinery:
+		BasePalette: vn-refinery-metal
+		BaseName: vn-refinery-team
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+nahand:
+	RenderSprites:
+		FactionImages:
+			vietnam: vn-barracks
+	GrantConditionOnFaction@DELTA:
+		Factions: vietnam
+		Condition: vn-delta
+	WithSpriteBody:
+		RequiresCondition: !vn-delta
+	WithSpriteBody@DELTA:
+		Name: delta
+		RequiresCondition: vn-delta
+		Palette: vn-barracks-team
+		IsPlayerPalette: true
+		PauseOnCondition: script-power-off
+	WithSynchronizedSpriteBody@VN-SHADOW:
+		Name: vn-shadow
+		SourceBody: delta
+		RequiresCondition: vn-delta
+		Sequence: idle
+		SequenceMap:
+			idle: ground-shadow
+			make: make-shadow
+		ForceToGround: true
+		Palette: vn-barracks-metal
+	WithMakeAnimation:
+		BodyNames: body, delta
+
+napowr:
+	RenderSprites:
+		FactionImages:
+			vietnam: vn-power
+	GrantConditionOnFaction@DELTA:
+		Factions: vietnam
+		Condition: vn-delta
+	WithSpriteBody:
+		RequiresCondition: !vn-delta
+	WithSpriteBody@DELTA:
+		Name: delta
+		RequiresCondition: vn-delta
+		Palette: vn-power-team
+		IsPlayerPalette: true
+		PauseOnCondition: script-power-off || power-outage || diskdrain
+	WithSynchronizedSpriteBody@VN-SHADOW:
+		Name: vn-shadow
+		SourceBody: delta
+		RequiresCondition: vn-delta
+		Sequence: idle
+		SequenceMap:
+			idle: ground-shadow
+			make: make-shadow
+		ForceToGround: true
+		Palette: vn-power-metal
+	WithMakeAnimation:
+		BodyNames: body, delta
+	WithIdleOverlay@lights:
+		RequiresCondition: !build-incomplete && !vn-delta
+
+nacnst:
+	RenderSprites:
+		FactionImages:
+			vietnam: vn-yard
+	GrantConditionOnFaction@DELTA:
+		Factions: vietnam
+		Condition: vn-delta
+	WithSpriteBody:
+		RequiresCondition: !vn-delta
+	WithSpriteBody@DELTA:
+		Name: delta
+		RequiresCondition: vn-delta
+		Palette: vn-yard-team
+		IsPlayerPalette: true
+		PauseOnCondition: script-power-off
+	WithSynchronizedSpriteBody@VN-SHADOW:
+		Name: vn-shadow
+		SourceBody: delta
+		RequiresCondition: vn-delta
+		Sequence: idle
+		SequenceMap:
+			idle: ground-shadow
+			make: make-shadow
+			build: build-shadow
+		ForceToGround: true
+		Palette: vn-yard-metal
+	WithMakeAnimation:
+		BodyNames: body, delta
+	WithIdleOverlay@top:
+		RequiresCondition: !build-incomplete && !vn-delta
+	WithIdleOverlay@normal:
+		RequiresCondition: !build-incomplete && !vn-delta
+	WithBuildingPlacedAnimation:
+		RequiresCondition: !vn-delta
+	WithBuildingPlacedAnimation@DELTA:
+		Body: delta
+		RequiresCondition: vn-delta
+
+narefn:
+	RenderSprites:
+		FactionImages:
+			vietnam: vn-refinery
+	GrantConditionOnFaction@DELTA:
+		Factions: vietnam
+		Condition: vn-delta
+	WithSpriteBody:
+		RequiresCondition: !vn-delta
+	WithSpriteBody@DELTA:
+		Name: delta
+		RequiresCondition: vn-delta
+		Palette: vn-refinery-team
+		IsPlayerPalette: true
+		PauseOnCondition: script-power-off
+	WithSynchronizedSpriteBody@VN-SHADOW:
+		Name: vn-shadow
+		SourceBody: delta
+		RequiresCondition: vn-delta
+		Sequence: idle
+		SequenceMap:
+			idle: ground-shadow
+			make: make-shadow
+		ForceToGround: true
+		Palette: vn-refinery-metal
+	WithMakeAnimation:
+		BodyNames: body, delta
+	WithIdleOverlay@bib:
+		RequiresCondition: !build-incomplete && !vn-delta
+	WithIdleOverlay@drill:
+		RequiresCondition: !build-incomplete && !vn-delta
+	WithDockedOverlay:
+		RequiresCondition: !vn-delta
+
+# The Chinese derivatives have their own scan/return and shadow bodies.
+# Remove only the inherited Vietnam entry, keeping their other faction art.
+
+cn-nacnst:
+	RenderSprites:
+		FactionImages:
+			-vietnam:
+	-GrantConditionOnFaction@DELTA:
+	-WithSpriteBody@DELTA:
+	-WithSynchronizedSpriteBody@VN-SHADOW:
+	WithMakeAnimation:
+		BodyNames: body
+	-WithBuildingPlacedAnimation@DELTA:
+	WithBuildingPlacedAnimation:
+		-RequiresCondition:
+
+cn-napowr:
+	RenderSprites:
+		FactionImages:
+			-vietnam:
+	-GrantConditionOnFaction@DELTA:
+	-WithSpriteBody@DELTA:
+	-WithSynchronizedSpriteBody@VN-SHADOW:
+	WithMakeAnimation:
+		BodyNames: body
+
+cn-nahand:
+	RenderSprites:
+		FactionImages:
+			-vietnam:
+	-GrantConditionOnFaction@DELTA:
+	-WithSpriteBody@DELTA:
+	-WithSynchronizedSpriteBody@VN-SHADOW:
+	WithMakeAnimation:
+		BodyNames: body
+
+cn-narefn:
+	RenderSprites:
+		FactionImages:
+			-vietnam:
+	-GrantConditionOnFaction@DELTA:
+	-WithSpriteBody@DELTA:
+	-WithSynchronizedSpriteBody@VN-SHADOW:
+	WithMakeAnimation:
+		BodyNames: body
+	WithSpriteBody:
+		-RequiresCondition:

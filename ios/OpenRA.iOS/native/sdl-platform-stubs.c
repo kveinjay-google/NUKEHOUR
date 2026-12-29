@@ -1,3 +1,5 @@
+#include "process-resource-diagnostics.h"
+
 // iOS does not implement SDL's Android, GDK, or Direct3D entry points.
 // SDL2-CS exposes these symbols for all platforms, so static linking needs
 // harmless definitions even though OpenRA never calls them on iOS.
@@ -25,6 +27,9 @@ void SDL_WinRTRunApp(void) {}
 // reference ensures the symbol is pulled from libSDL2.a.
 extern unsigned int OpenRA_SDL_GetDrawableFramebuffer(void);
 extern void OpenRA_SDL_GetDrawableSize(int *width, int *height);
+extern void UIKit_GL_RestoreCurrentContext(void);
+extern void UIKit_SetAnimationCallbackRunning(int running);
+extern long OpenRA_iOS_MaximumFramesPerSecond;
 unsigned int OpenRA_iOS_GetDrawableFramebuffer(void)
 {
 	return OpenRA_SDL_GetDrawableFramebuffer();
@@ -33,4 +38,29 @@ unsigned int OpenRA_iOS_GetDrawableFramebuffer(void)
 void OpenRA_iOS_GetDrawableSize(int *width, int *height)
 {
 	OpenRA_SDL_GetDrawableSize(width, height);
+}
+
+// SDL builds UIKit_GL_RestoreCurrentContext with hidden visibility.  Managed
+// __Internal P/Invokes can only resolve exported executable symbols, so retain
+// the SDL implementation through this public bridge in the forced-load stubs.
+void OpenRA_iOS_RestoreCurrentContext(void)
+{
+	UIKit_GL_RestoreCurrentContext();
+}
+
+// The managed CADisplayLink replaces SDL's native animation callback. Reuse
+// SDL's event-pump marker so SDL_PollEvent does not recursively run UIKit and
+// dispatch another managed frame before the current engine frame completes.
+void OpenRA_iOS_SetManagedDisplayLinkRunning(int running)
+{
+	UIKit_SetAnimationCallbackRunning(running ? 1 : 0);
+}
+
+// SDL's native controller normally updates this value while creating its own
+// display link. OpenRA owns the active managed display link instead, so keep
+// the OpenGL present duration synchronized with the same screen capability.
+void OpenRA_iOS_SetMaximumFramesPerSecond(long maximumFramesPerSecond)
+{
+	OpenRA_iOS_MaximumFramesPerSecond = maximumFramesPerSecond > 0 ?
+		maximumFramesPerSecond : 60;
 }

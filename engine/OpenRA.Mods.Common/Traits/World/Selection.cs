@@ -11,6 +11,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common.Traits
@@ -28,6 +29,12 @@ namespace OpenRA.Mods.Common.Traits
 
 		readonly HashSet<Actor> actors = new();
 		readonly List<Actor> rolloverActors = new();
+
+		// Preserve the ordered list in snapshots. Keep only IDs in the transient lookup,
+		// and avoid paying for a table lookup on hover and small selections.
+		const int RolloverIndexThreshold = 16;
+		static readonly ConditionalWeakTable<List<Actor>, HashSet<uint>> RolloverIndexes = new();
+
 		World world;
 
 		INotifySelection[] worldNotifySelection;
@@ -156,12 +163,28 @@ namespace OpenRA.Mods.Common.Traits
 
 		public void SetRollover(IEnumerable<Actor> rollover)
 		{
+			// Invalidate first. A lazy input can query the partial list or fail during AddRange.
+			if (rolloverActors.Count >= RolloverIndexThreshold && RolloverIndexes.TryGetValue(rolloverActors, out var previous))
+				previous.Clear();
+
 			rolloverActors.Clear();
 			rolloverActors.AddRange(rollover);
+			if (rolloverActors.Count < RolloverIndexThreshold)
+				return;
+
+			var index = RolloverIndexes.GetOrCreateValue(rolloverActors);
+			foreach (var actor in rolloverActors)
+				if (actor != null)
+					index.Add(actor.ActorID);
 		}
 
 		public bool RolloverContains(Actor a)
 		{
+			// A restored list has no index until the next preview update.
+			if (rolloverActors.Count >= RolloverIndexThreshold && a != null &&
+				RolloverIndexes.TryGetValue(rolloverActors, out var index) && index.Count != 0)
+				return index.Contains(a.ActorID);
+
 			return rolloverActors.Contains(a);
 		}
 

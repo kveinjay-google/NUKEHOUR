@@ -40,6 +40,11 @@ namespace OpenRA.Mods.Common.Traits
 		readonly DeveloperMode devMode;
 
 		readonly Dictionary<Actor, int> powerDrain = new();
+		readonly HashSet<object> powerDrainSources = new();
+
+		[Sync]
+		public int ActivePowerDrains => powerDrainSources.Count;
+		public bool HasPowerOutage => PowerOutageRemainingTicks > 0 || ActivePowerDrains > 0;
 
 		[Sync]
 		public int PowerProvided { get; private set; }
@@ -127,7 +132,7 @@ namespace OpenRA.Mods.Common.Traits
 
 		void UpdatePowerState()
 		{
-			isLowPower = ExcessPower < 0;
+			isLowPower = ActivePowerDrains > 0 || ExcessPower < 0;
 
 			if (isLowPower != wasLowPower)
 				UpdatePowerRequiringActors();
@@ -177,6 +182,9 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			get
 			{
+				if (ActivePowerDrains > 0)
+					return PowerState.Critical;
+
 				if (PowerProvided >= PowerDrained)
 					return PowerState.Normal;
 
@@ -185,6 +193,20 @@ namespace OpenRA.Mods.Common.Traits
 
 				return PowerState.Critical;
 			}
+		}
+
+		// Independent sources must release their own outage without cancelling other
+		// discs or the timed spy outage. Notify buildings only on state transitions.
+		public void SetPowerDrain(object source, bool active)
+		{
+			if (source == null) return;
+			var previous = powerDrainSources.Count;
+			if (active) powerDrainSources.Add(source);
+			else powerDrainSources.Remove(source);
+			if ((previous == 0) == (powerDrainSources.Count == 0)) return;
+			UpdatePowerOutageActors();
+			UpdatePowerState();
+			UpdatePowerRequiringActors();
 		}
 
 		public void TriggerPowerOutage(int totalTicks)

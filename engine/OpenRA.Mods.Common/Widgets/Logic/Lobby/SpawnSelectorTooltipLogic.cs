@@ -92,7 +92,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 			label.GetText = () => labelText;
 			flag.IsVisible = () => playerFaction != null;
-			flag.GetImageCollection = () => "flags";
+			FactionFlagPresentation.Configure(flag);
 			flag.GetImageName = () => playerFaction;
 			team.GetText = () => playerTeam > 0 ? teamMessage.Update(playerTeam) : "";
 			team.IsVisible = () => playerTeam > 0;

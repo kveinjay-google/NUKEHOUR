@@ -82,6 +82,13 @@ namespace OpenRA
 		GLProfile[] SupportedGLProfiles { get; }
 	}
 
+	// Hosts with a non-blocking platform run loop can restore any native graphics
+	// state that the OS may replace between externally scheduled frames.
+	public interface IExternalFramePumpWindow
+	{
+		void PrepareExternalFrame();
+	}
+
 	public interface IGraphicsContext : IDisposable
 	{
 		IVertexBuffer<T> CreateVertexBuffer<T>(int size) where T : struct;
@@ -127,6 +134,13 @@ namespace OpenRA
 	public interface IIndexBuffer : IDisposable
 	{
 		void Bind();
+	}
+
+	// Optional fast path. Implementations snapshot caller-owned uniforms before returning.
+	public interface IModelDrawShader
+	{
+		bool TryDrawModel(IVertexBuffer<ModelVertex> vertices, ITexture texture, int first, int count,
+			float color, float normals, float[] transform, float[] direction, float[] ambient, float[] diffuse);
 	}
 
 	public interface IShader

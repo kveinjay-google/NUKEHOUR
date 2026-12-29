@@ -64,10 +64,10 @@ namespace OpenRA.Mods.Common.Traits
 		readonly List<(int RequiredExperience, string Condition)> nextLevel = new();
 
 		// Stored as a percentage of our value
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashExperience))]
 		public int Experience { get; private set; }
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashLevel))]
 		public int Level { get; private set; }
 		public readonly int MaxLevel;
 
@@ -149,6 +149,9 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			init.Add(new ExperienceInit(info, Experience));
 		}
+
+		static int HashLevel(object trait) => ((GainsExperience)trait).Level;
+		static int HashExperience(object trait) => ((GainsExperience)trait).Experience;
 	}
 
 	sealed class ExperienceInit : ValueActorInit<int>

@@ -25,7 +25,7 @@ namespace OpenRA.Traits
 		public override object Create(ActorInitializer init) { return new ScreenShaker(this); }
 	}
 
-	public class ScreenShaker : ITick, IWorldLoaded
+	public class ScreenShaker : ITick, IWorldLoaded, IGameSaveSnapshotPresentation
 	{
 		readonly ScreenShakerInfo info;
 		WorldRenderer worldRenderer;
@@ -38,6 +38,9 @@ namespace OpenRA.Traits
 		}
 
 		void IWorldLoaded.WorldLoaded(World w, WorldRenderer wr) { worldRenderer = wr; }
+
+		GameSaveSnapshotPresentationStage IGameSaveSnapshotPresentation.SnapshotPresentationStage => GameSaveSnapshotPresentationStage.RendererBindings;
+		void IGameSaveSnapshotPresentation.RestoreSnapshotPresentation(World world, WorldRenderer renderer) { worldRenderer = renderer; }
 
 		void ITick.Tick(Actor self)
 		{

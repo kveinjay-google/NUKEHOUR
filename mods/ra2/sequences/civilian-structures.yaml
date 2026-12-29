@@ -2390,6 +2390,10 @@ camov02:
 
 capars01:
 	Inherits: ^CivStructure
+	icon:
+		Filename: uibits/production-cameos-additions/capars01.png
+		Offset: 0, 0
+		ShadowStart: -1
 	Defaults:
 		Filename: cgpars01.shp
 		Offset: 0, -60, 60

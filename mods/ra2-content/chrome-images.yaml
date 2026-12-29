@@ -1,0 +1,63 @@
+cc-resource-wallpaper:
+	Image: ra2|uibits/cc-soviet-subpage-import.png
+	PanelRegion: 0, 0, 0, 0, 1920, 1080, 0, 0
+	PanelSides: Center
+
+tactical-theme-cc-resource-wallpaper:
+	Image: ra2|uibits/lobby-posters/tactical-harbor.png
+	PanelRegion: 0, 0, 0, 0, 1672, 941, 0, 0
+	PanelSides: Center
+cc-resource-panel:
+	Image: ra2|uibits/lobby-posters/metal-controls.png
+	PanelRegion: 0, 192, 10, 10, 236, 44, 10, 10
+tactical-theme-cc-resource-panel:
+	Image: ra2|uibits/lobby-posters/tactical-rounded-controls.png
+	PanelRegion: 0, 0, 6, 6, 244, 52, 6, 6
+cc-resource-control:
+	Image: ra2|uibits/lobby-posters/metal-controls.png
+	PanelRegion: 0, 0, 10, 10, 236, 44, 10, 10
+cc-resource-control-hover:
+	Image: ra2|uibits/lobby-posters/metal-controls.png
+	PanelRegion: 0, 64, 10, 10, 236, 44, 10, 10
+cc-resource-control-pressed:
+	Image: ra2|uibits/lobby-posters/metal-controls.png
+	PanelRegion: 0, 128, 10, 10, 236, 44, 10, 10
+cc-resource-control-disabled:
+	Image: ra2|uibits/lobby-posters/metal-controls.png
+	PanelRegion: 0, 192, 10, 10, 236, 44, 10, 10
+cc-resource-control-highlighted:
+	Image: ra2|uibits/lobby-posters/metal-controls.png
+	PanelRegion: 0, 128, 10, 10, 236, 44, 10, 10
+cc-resource-control-highlighted-hover:
+	Image: ra2|uibits/lobby-posters/metal-controls.png
+	PanelRegion: 0, 128, 10, 10, 236, 44, 10, 10
+cc-resource-control-highlighted-pressed:
+	Image: ra2|uibits/lobby-posters/metal-controls.png
+	PanelRegion: 0, 128, 10, 10, 236, 44, 10, 10
+cc-resource-control-highlighted-disabled:
+	Image: ra2|uibits/lobby-posters/metal-controls.png
+	PanelRegion: 0, 192, 10, 10, 236, 44, 10, 10
+tactical-theme-cc-resource-control:
+	Image: ra2|uibits/lobby-posters/tactical-rounded-controls.png
+	PanelRegion: 0, 0, 6, 6, 244, 52, 6, 6
+tactical-theme-cc-resource-control-hover:
+	Image: ra2|uibits/lobby-posters/tactical-rounded-controls.png
+	PanelRegion: 0, 64, 6, 6, 244, 52, 6, 6
+tactical-theme-cc-resource-control-pressed:
+	Image: ra2|uibits/lobby-posters/tactical-rounded-controls.png
+	PanelRegion: 0, 128, 6, 6, 244, 52, 6, 6
+tactical-theme-cc-resource-control-disabled:
+	Image: ra2|uibits/lobby-posters/tactical-rounded-controls.png
+	PanelRegion: 0, 192, 6, 6, 244, 52, 6, 6
+tactical-theme-cc-resource-control-highlighted:
+	Image: ra2|uibits/lobby-posters/tactical-rounded-controls.png
+	PanelRegion: 0, 128, 6, 6, 244, 52, 6, 6
+tactical-theme-cc-resource-control-highlighted-hover:
+	Image: ra2|uibits/lobby-posters/tactical-rounded-controls.png
+	PanelRegion: 0, 128, 6, 6, 244, 52, 6, 6
+tactical-theme-cc-resource-control-highlighted-pressed:
+	Image: ra2|uibits/lobby-posters/tactical-rounded-controls.png
+	PanelRegion: 0, 128, 6, 6, 244, 52, 6, 6
+tactical-theme-cc-resource-control-highlighted-disabled:
+	Image: ra2|uibits/lobby-posters/tactical-rounded-controls.png
+	PanelRegion: 0, 192, 6, 6, 244, 52, 6, 6

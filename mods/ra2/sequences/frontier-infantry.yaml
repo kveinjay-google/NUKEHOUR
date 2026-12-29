@@ -1,0 +1,609 @@
+# Icons are registered separately in frontier-production.yaml.
+
+vn-pathfinder:
+	Inherits@MC: ^MindControllable
+	garrison-muzzle:
+		Filename: uccons.shp
+		Length: *
+		Tick: 80
+	die4:
+		Filename: nukedie.shp
+		Length: *
+		Tick: 50
+	die5:
+		Filename: yuridie.shp
+		Length: *
+		Tick: 80
+	die6:
+		Filename: electro.shp
+		Length: *
+		Tick: 80
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/vn-pathfinder.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	run:
+		Filename: ra2|uibits/frontiers/infantry/vn-pathfinder.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	shoot:
+		Filename: ra2|uibits/frontiers/infantry/vn-pathfinder.shp
+		Start: 112
+		Length: 7
+		Facings: 8
+		Tick: 70
+		Offset: 0, -20, 16
+	prone-stand:
+		Filename: ra2|uibits/frontiers/infantry/vn-pathfinder.shp
+		Start: 168
+		Length: 4
+		Facings: 8
+		Tick: 200
+		Offset: 0, -20, 16
+	prone-run:
+		Filename: ra2|uibits/frontiers/infantry/vn-pathfinder.shp
+		Start: 200
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	prone-shoot:
+		Filename: ra2|uibits/frontiers/infantry/vn-pathfinder.shp
+		Start: 248
+		Length: 6
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	liedown:
+		Filename: ra2|uibits/frontiers/infantry/vn-pathfinder.shp
+		Start: 296
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	standup:
+		Filename: ra2|uibits/frontiers/infantry/vn-pathfinder.shp
+		Start: 328
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	idle1:
+		Filename: ra2|uibits/frontiers/infantry/vn-pathfinder.shp
+		Start: 360
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	idle2:
+		Filename: ra2|uibits/frontiers/infantry/vn-pathfinder.shp
+		Start: 424
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	cheer:
+		Filename: ra2|uibits/frontiers/infantry/vn-pathfinder.shp
+		Start: 488
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die1:
+		Filename: ra2|uibits/frontiers/infantry/vn-pathfinder.shp
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	die2:
+		Filename: ra2|uibits/frontiers/infantry/vn-pathfinder.shp
+		Start: 600
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	paradrop:
+		Filename: ra2|uibits/frontiers/infantry/vn-pathfinder.shp
+		Start: 664
+		Length: 2
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+
+in-medic:
+	die4:
+		Filename: nukedie.shp
+		Length: *
+		Tick: 50
+	die5:
+		Filename: yuridie.shp
+		Length: *
+		Tick: 80
+	die6:
+		Filename: electro.shp
+		Length: *
+		Tick: 80
+	muzzle:
+		Filename: gunfire.shp
+		Length: *
+		Tick: 30
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/in-medic.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	run:
+		Filename: ra2|uibits/frontiers/infantry/in-medic.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	shoot:
+		Filename: ra2|uibits/frontiers/infantry/in-medic.shp
+		Start: 112
+		Length: 7
+		Facings: 8
+		Tick: 70
+		Offset: 0, -20, 16
+	prone-stand:
+		Filename: ra2|uibits/frontiers/infantry/in-medic.shp
+		Start: 168
+		Length: 4
+		Facings: 8
+		Tick: 200
+		Offset: 0, -20, 16
+	prone-run:
+		Filename: ra2|uibits/frontiers/infantry/in-medic.shp
+		Start: 200
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	prone-shoot:
+		Filename: ra2|uibits/frontiers/infantry/in-medic.shp
+		Start: 248
+		Length: 6
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	liedown:
+		Filename: ra2|uibits/frontiers/infantry/in-medic.shp
+		Start: 296
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	standup:
+		Filename: ra2|uibits/frontiers/infantry/in-medic.shp
+		Start: 328
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	idle1:
+		Filename: ra2|uibits/frontiers/infantry/in-medic.shp
+		Start: 360
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	idle2:
+		Filename: ra2|uibits/frontiers/infantry/in-medic.shp
+		Start: 424
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	cheer:
+		Filename: ra2|uibits/frontiers/infantry/in-medic.shp
+		Start: 488
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die1:
+		Filename: ra2|uibits/frontiers/infantry/in-medic.shp
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	die2:
+		Filename: ra2|uibits/frontiers/infantry/in-medic.shp
+		Start: 600
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	paradrop:
+		Filename: ra2|uibits/frontiers/infantry/in-medic.shp
+		Start: 664
+		Length: 2
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+
+mn-rider:
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/mn-rider.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -25, 21
+	run:
+		Filename: ra2|uibits/frontiers/infantry/mn-rider.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 88
+		Offset: 0, -25, 21
+	charge:
+		Filename: ra2|uibits/frontiers/infantry/mn-rider.shp
+		Start: 112
+		Length: 10
+		Facings: 8
+		Tick: 54
+		Offset: 0, -25, 21
+	slash:
+		Filename: ra2|uibits/frontiers/infantry/mn-rider.shp
+		Start: 192
+		Length: 8
+		Facings: 8
+		Tick: 65
+		Offset: 0, -25, 21
+	throw:
+		Filename: ra2|uibits/frontiers/infantry/mn-rider.shp
+		Start: 256
+		Length: 8
+		Facings: 8
+		Tick: 65
+		Offset: 0, -25, 21
+	fall:
+		Filename: ra2|uibits/frontiers/infantry/mn-rider.shp
+		Start: 320
+		Length: 9
+		Facings: 8
+		Tick: 80
+		Offset: 0, -25, 21
+
+tr-warden:
+	Inherits@MC: ^MindControllable
+	garrison-muzzle:
+		Filename: uccons.shp
+		Length: *
+		Tick: 80
+	die4:
+		Filename: nukedie.shp
+		Length: *
+		Tick: 50
+	die5:
+		Filename: yuridie.shp
+		Length: *
+		Tick: 80
+	die6:
+		Filename: electro.shp
+		Length: *
+		Tick: 80
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/tr-warden.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	run:
+		Filename: ra2|uibits/frontiers/infantry/tr-warden.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	shoot:
+		Filename: ra2|uibits/frontiers/infantry/tr-warden.shp
+		Start: 112
+		Length: 7
+		Facings: 8
+		Tick: 70
+		Offset: 0, -20, 16
+	prone-stand:
+		Filename: ra2|uibits/frontiers/infantry/tr-warden.shp
+		Start: 168
+		Length: 4
+		Facings: 8
+		Tick: 200
+		Offset: 0, -20, 16
+	prone-run:
+		Filename: ra2|uibits/frontiers/infantry/tr-warden.shp
+		Start: 200
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	prone-shoot:
+		Filename: ra2|uibits/frontiers/infantry/tr-warden.shp
+		Start: 248
+		Length: 6
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	liedown:
+		Filename: ra2|uibits/frontiers/infantry/tr-warden.shp
+		Start: 296
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	standup:
+		Filename: ra2|uibits/frontiers/infantry/tr-warden.shp
+		Start: 328
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	idle1:
+		Filename: ra2|uibits/frontiers/infantry/tr-warden.shp
+		Start: 360
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	idle2:
+		Filename: ra2|uibits/frontiers/infantry/tr-warden.shp
+		Start: 424
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	cheer:
+		Filename: ra2|uibits/frontiers/infantry/tr-warden.shp
+		Start: 488
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die1:
+		Filename: ra2|uibits/frontiers/infantry/tr-warden.shp
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	die2:
+		Filename: ra2|uibits/frontiers/infantry/tr-warden.shp
+		Start: 600
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	paradrop:
+		Filename: ra2|uibits/frontiers/infantry/tr-warden.shp
+		Start: 664
+		Length: 2
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+# period-sequences
+
+jp-runner:
+	Inherits@MC: ^MindControllable
+	die4:
+		Filename: nukedie.shp
+		Length: *
+		Tick: 50
+	die5:
+		Filename: yuridie.shp
+		Length: *
+		Tick: 80
+	die6:
+		Filename: electro.shp
+		Length: *
+		Tick: 80
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-runner.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	run:
+		Filename: ra2|uibits/frontiers/infantry/jp-runner.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	prone-stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-runner.shp
+		Start: 112
+		Length: 4
+		Facings: 8
+		Tick: 200
+		Offset: 0, -20, 16
+	prone-run:
+		Filename: ra2|uibits/frontiers/infantry/jp-runner.shp
+		Start: 144
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	liedown:
+		Filename: ra2|uibits/frontiers/infantry/jp-runner.shp
+		Start: 192
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	standup:
+		Filename: ra2|uibits/frontiers/infantry/jp-runner.shp
+		Start: 224
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	idle1:
+		Filename: ra2|uibits/frontiers/infantry/jp-runner.shp
+		Start: 256
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	idle2:
+		Filename: ra2|uibits/frontiers/infantry/jp-runner.shp
+		Start: 320
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	cheer:
+		Filename: ra2|uibits/frontiers/infantry/jp-runner.shp
+		Start: 384
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die1:
+		Filename: ra2|uibits/frontiers/infantry/jp-runner.shp
+		Start: 432
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	die2:
+		Filename: ra2|uibits/frontiers/infantry/jp-runner.shp
+		Start: 496
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	paradrop:
+		Filename: ra2|uibits/frontiers/infantry/jp-runner.shp
+		Start: 560
+		Length: 2
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+
+jp-fitter:
+	Inherits@MC: ^MindControllable
+	die4:
+		Filename: nukedie.shp
+		Length: *
+		Tick: 50
+	die5:
+		Filename: yuridie.shp
+		Length: *
+		Tick: 80
+	die6:
+		Filename: electro.shp
+		Length: *
+		Tick: 80
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-fitter.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	run:
+		Filename: ra2|uibits/frontiers/infantry/jp-fitter.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-fitter.shp
+		Start: 112
+		Length: 7
+		Facings: 8
+		Tick: 70
+		Offset: 0, -20, 16
+	prone-stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-fitter.shp
+		Start: 168
+		Length: 4
+		Facings: 8
+		Tick: 200
+		Offset: 0, -20, 16
+	prone-run:
+		Filename: ra2|uibits/frontiers/infantry/jp-fitter.shp
+		Start: 200
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	prone-shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-fitter.shp
+		Start: 248
+		Length: 6
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	liedown:
+		Filename: ra2|uibits/frontiers/infantry/jp-fitter.shp
+		Start: 296
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	standup:
+		Filename: ra2|uibits/frontiers/infantry/jp-fitter.shp
+		Start: 328
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	idle1:
+		Filename: ra2|uibits/frontiers/infantry/jp-fitter.shp
+		Start: 360
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	idle2:
+		Filename: ra2|uibits/frontiers/infantry/jp-fitter.shp
+		Start: 424
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	cheer:
+		Filename: ra2|uibits/frontiers/infantry/jp-fitter.shp
+		Start: 488
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die1:
+		Filename: ra2|uibits/frontiers/infantry/jp-fitter.shp
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	die2:
+		Filename: ra2|uibits/frontiers/infantry/jp-fitter.shp
+		Start: 600
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	paradrop:
+		Filename: ra2|uibits/frontiers/infantry/jp-fitter.shp
+		Start: 664
+		Length: 2
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+# end-period-sequences

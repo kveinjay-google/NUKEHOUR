@@ -12,6 +12,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Primitives;
+using OpenRA.Saves;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common.Traits
@@ -81,13 +82,11 @@ namespace OpenRA.Mods.Common.Traits
 			move = self.TraitOrDefault<IMove>();
 			progressWatchers = self.TraitsImplementing<ICaptureProgressWatcher>().ToArray();
 
-			enabledCapturable = self.TraitsImplementing<Capturable>()
-				.ToArray()
-				.Where(t => !t.IsTraitDisabled);
+			enabledCapturable = SnapshotQuery.Where(
+				self.TraitsImplementing<Capturable>().ToArray(), t => !t.IsTraitDisabled);
 
-			enabledCaptures = self.TraitsImplementing<Captures>()
-				.ToArray()
-				.Where(t => !t.IsTraitDisabled);
+			enabledCaptures = SnapshotQuery.Where(
+				self.TraitsImplementing<Captures>().ToArray(), t => !t.IsTraitDisabled);
 
 			RefreshCaptures();
 			RefreshCapturable();
@@ -140,6 +139,9 @@ namespace OpenRA.Mods.Common.Traits
 
 		bool CanTarget(Player target, BitSet<CaptureType> captureTypes)
 		{
+			if (PeaceTime.Blocks(self, target))
+				return false;
+
 			var relationship = self.Owner.RelationshipWith(target);
 			if (relationship.HasRelationship(PlayerRelationship.Enemy))
 				return captureTypes.Overlaps(enemyCapturesTypes);

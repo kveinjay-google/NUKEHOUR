@@ -290,6 +290,8 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 			var packages = content.Packages.Values
 				.Where(package => package.Sources.Contains(key) && !package.IsInstalled())
+				.Where(package => source.Type.Value != "MacOSDirectory" ||
+					MacOSDirectorySourceResolver.HasPackageFiles(source, package.Identifier, path))
 				.ToArray();
 
 			// Ignore the source when all of its content is already installed.
@@ -330,6 +332,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			new Task(() =>
 			{
 				var extracted = new List<string>();
+				var warnings = new List<string>();
 
 				try
 				{
@@ -347,6 +350,8 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 								key = key[..split];
 							var sourceAction = modData.ObjectCreator.CreateObject<ISourceAction>($"{key}SourceAction");
 							sourceAction.RunActionOnSource(sourceActionNode.Value, path, modData, extracted, m => message = m);
+							if (sourceAction is ISourceActionWarnings completed)
+								warnings.AddRange(completed.Warnings);
 						}
 					}
 
@@ -366,7 +371,28 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 					if (afterInstall != null)
 						RunSourceActions(afterInstall);
 
-					Game.RunAfterTick(Ui.CloseWindow);
+					foreach (var warning in warnings)
+						Log.Write("install", warning);
+					Game.RunAfterTick(() =>
+					{
+						if (warnings.Count == 0) { Ui.CloseWindow(); return; }
+						var chinese = FluentProvider.CurrentLanguage.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+						ShowList(chinese ? "导入结果" : "Import results",
+							chinese ? "有效资源已保存；以下文件或内容仍需处理。" : "Valid resources were saved; these files or content still need attention.",
+							new Dictionary<string, IEnumerable<string>> { { "", warnings } });
+						var y = listPanel.TopBottomSpacing;
+						foreach (var label in listPanel.Children.OfType<LabelWidget>())
+						{
+							var wrapped = WidgetUtils.WrapText(label.GetText(), Math.Max(1, label.Bounds.Width), Game.Renderer.Fonts[label.Font]);
+							label.GetText = () => wrapped;
+							label.Bounds.Y = y;
+							label.Bounds.Height = Game.Renderer.Fonts[label.Font].Measure(wrapped).Y;
+							y += label.Bounds.Height + listPanel.ItemSpacing;
+						}
+						listPanel.ContentHeight = y + listPanel.TopBottomSpacing;
+						ShowContinueCancel(Ui.CloseWindow);
+						secondaryButton.Visible = false;
+					});
 				}
 				catch (Exception e)
 				{
@@ -460,7 +486,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 			foreach (var kv in groups)
 			{
-				if (kv.Value.Any())
+				if (kv.Value.Any() && !string.IsNullOrEmpty(kv.Key))
 				{
 					var groupTitle = kv.Key;
 					var headerWidget = listHeaderTemplate.Clone();

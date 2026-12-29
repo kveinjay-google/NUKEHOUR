@@ -106,6 +106,12 @@ namespace OpenRA.Mods.Common.Pathfinder
 
 		public List<GraphConnection> GetConnections(CPos position, Func<CPos, bool> targetPredicate)
 		{
+			// Callers of IPathGraph may retain the returned list.
+			return GetConnections(position, targetPredicate, null);
+		}
+
+		internal List<GraphConnection> GetConnections(CPos position, Func<CPos, bool> targetPredicate, List<GraphConnection> buffer)
+		{
 			var layer = position.Layer;
 			var info = this[position];
 			var previousNode = info.PreviousNode;
@@ -120,7 +126,8 @@ namespace OpenRA.Mods.Common.Pathfinder
 				? DirectedNeighborsConservative
 				: DirectedNeighbors)[index];
 
-			var validNeighbors = new List<GraphConnection>(directions.Length + (layer == 0 ? customMovementLayersEnabledForLocomotor : 1));
+			var validNeighbors = buffer ?? new List<GraphConnection>(directions.Length + (layer == 0 ? customMovementLayersEnabledForLocomotor : 1));
+			validNeighbors.Clear();
 			for (var i = 0; i < directions.Length; i++)
 			{
 				var dir = directions[i];

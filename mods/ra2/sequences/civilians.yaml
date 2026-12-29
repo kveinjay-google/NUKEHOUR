@@ -26,7 +26,6 @@ civ3:
 		Start: 228
 	panic-run:
 		Start: 132
-
 vladimir:
 	Inherits: ^CivInfantry
 	Defaults:

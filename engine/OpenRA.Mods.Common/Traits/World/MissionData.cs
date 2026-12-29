@@ -17,8 +17,35 @@ namespace OpenRA.Mods.Common.Traits
 	[TraitLocation(SystemActors.World)]
 	public class MissionDataInfo : TraitInfo<MissionData>
 	{
+		[Desc("Stable mission identifier used for local campaign progression.")]
+		public readonly string MissionId;
+
+		[Desc("Fluent key used as the mission title in the mission browser.")]
+		public readonly string BrowserTitle;
+
+		[Desc("Mission identifier that must be completed before this mission can be started.")]
+		public readonly string UnlockPrerequisite;
+
 		[Desc("Briefing text displayed in the mission browser.")]
 		public readonly string Briefing;
+
+		[Desc("Prevents players from changing mission-defined lobby options.")]
+		public readonly bool FixedRules;
+
+		[Desc("Mission theme text or Fluent key displayed in the mission browser.")]
+		public readonly string Theme;
+
+		[Desc("Alternate-history background text or Fluent key displayed in the mission browser.")]
+		public readonly string HistoricalBackground;
+
+		[Desc("Primary objective text or Fluent key displayed in the mission browser.")]
+		public readonly string PrimaryObjectives;
+
+		[Desc("Starting assets text or Fluent key displayed in the mission browser.")]
+		public readonly string StartingAssets;
+
+		[Desc("Operational notes text or Fluent key displayed in the mission browser.")]
+		public readonly string OperationalNotes;
 
 		[Desc("Played by the \"Background Info\" button in the mission browser.")]
 		public readonly string BackgroundVideo;

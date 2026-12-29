@@ -1,17 +1,20 @@
 # 本文件由启动器「AI 配置」页自动生成（ai_profiles.py），请勿手改。
 Player:
-	ModularBot@profturtle:
-		Name: 龟缩防御
-		Type: profturtle
-	GrantConditionOnBotOwner@profturtle:
-		Condition: enable-ai-profturtle
-		Bots: profturtle
-	SupportPowerBotModule@profturtle:
-		RequiresCondition: enable-ai-profturtle
+	ModularBot@difficulty-beginner:
+		Name: ai-difficulty-beginner
+		Type: difficulty-beginner
+		MinOrderQuotientPerTick: 2
+	GrantConditionOnBotOwner@difficulty-beginner:
+		Condition: enable-ai-difficulty-beginner
+		Bots: difficulty-beginner
+	SupportPowerBotModule@difficulty-beginner:
+		RequiresCondition: enable-ai-difficulty-beginner && ai-superweapons
 		Decisions:
 			airborne:
 				OrderName: AmericanParatroopers
 				MinimumAttractiveness: 5
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
 				Consideration@1:
 					Against: Enemy
 					Types: Structure
@@ -27,6 +30,8 @@ Player:
 			nukepower:
 				OrderName: NukePowerInfoOrder
 				MinimumAttractiveness: 3000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
 				Consideration@1:
 					Against: Enemy
 					Types: Structure
@@ -34,6 +39,2514 @@ Player:
 					TargetMetric: Value
 					CheckRadius: 5c0
 				Consideration@2:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			weather:
+				OrderName: WeatherControlDevice
+				MinimumAttractiveness: 1000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Structure, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			mutator:
+				OrderName: GeneticMutator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			dominator:
+				OrderName: PsychicDominator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+	BaseBuilderBotModule@difficulty-beginner:
+		RequiresCondition: enable-ai-difficulty-beginner
+		DefenseQueues: Support
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		RefineryTypes: garefn, narefn, yarefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr
+		BarracksTypes: gapile, nahand, yabrck
+		VehiclesFactoryTypes: gaweap, naweap, yaweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr
+		NavalProductionTypes: nayard, gayard, yayard
+		MaxBaseRadius: 50
+		StructureProductionActiveDelay: 10
+		StructureProductionInactiveDelay: 50
+		StructureProductionRandomBonusDelay: 4
+		ProductionMinCashRequirement: 200
+		NewProductionCashThreshold: 2000
+		BuildingLimits:
+			garefn: 6
+			narefn: 6
+			yarefn: 6
+			gapowr: 8
+			napowr: 8
+			yapowr: 8
+			nanrct: 1
+			gapile: 4
+			nahand: 4
+			yabrck: 4
+			gaweap: 5
+			naweap: 5
+			yaweap: 5
+			nayard: 3
+			gayard: 3
+			yayard: 3
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			gaairc: 4
+			amradr: 4
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			yagrnd: 1
+			gagap: 2
+		BuildingFractions:
+			gapowr: 20
+			napowr: 20
+			yapowr: 20
+			nanrct: 1
+			garefn: 15
+			narefn: 15
+			yarefn: 15
+			gapile: 1
+			nahand: 1
+			yabrck: 1
+			gaweap: 6
+			naweap: 6
+			yaweap: 6
+			nayard: 1
+			gayard: 1
+			yayard: 1
+			gaairc: 1
+			amradr: 1
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			naclon: 1
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			yagrnd: 1
+			gapill: 10
+			nalasr: 10
+			yaggun: 10
+			yapsyt: 4
+			nasam: 4
+			naflak: 4
+			tesla: 4
+			atesla: 4
+			gtgcan: 1
+			gagap: 1
+			namisl: 1
+			yagntc: 1
+			yappet: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt
+	SquadManagerBotModule@difficulty-beginner:
+		RequiresCondition: enable-ai-difficulty-beginner
+		SquadSize: 5
+		SquadSizeRandomBonus: 30
+		AssignRolesInterval: 20
+		RushInterval: 240
+		AttackForceInterval: 30
+		MinimumAttackForceDelay: 1
+		PriorityAttackActorTypes: caoild
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub
+		NavalProductionTypes: nayard, gayard, yayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav
+	UnitBuilderBotModule@difficulty-beginner:
+		RequiresCondition: enable-ai-difficulty-beginner
+		ProductionMinCashRequirement: 200
+		UnitProductionInterval: 10
+		UnitsToBuild:
+			e1: 90
+			e2: 90
+			init: 90
+			brute: 10
+			virus: 5
+			engineer: 1
+			dog: 1
+			flakt: 10
+			shk: 10
+			ivan: 3
+			jumpjet: 2
+			deso: 1
+			tany: 1
+			yuri: 1
+			yurix: 1
+			snipe: 5
+			cmin: 10
+			harv: 10
+			smin: 10
+			htnk: 50
+			htk: 20
+			mtnk: 50
+			ltnk: 50
+			ytnk: 20
+			caos: 10
+			tele: 10
+			mind: 4
+			disk: 5
+			fv: 20
+			sref: 10
+			mgtk: 10
+			apoc: 10
+			tnkd: 15
+			ttnk: 15
+			dest: 20
+			aegis: 20
+			dlph: 5
+			carrier: 3
+			sub: 20
+			hyd: 20
+			sqd: 5
+			yhvr: 5
+			bsub: 3
+		UnitLimits:
+			engineer: 1
+			dog: 4
+			cmin: 14
+			harv: 14
+			smin: 14
+	McvManagerBotModule@difficulty-beginner:
+		RequiresCondition: enable-ai-difficulty-beginner && ai-expand-base
+		MinimumConstructionYardCount: 2
+		McvTypes: amcv, smcv, pcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		McvFactoryTypes: gaweap, naweap, yaweap
+	HarvesterBotModule@difficulty-beginner:
+		RequiresCondition: enable-ai-difficulty-beginner
+		HarvesterTypes: cmin, harv, smin, slav
+		RefineryTypes: garefn, narefn, yarefn
+	BuildingRepairBotModule@difficulty-beginner:
+		RequiresCondition: enable-ai-difficulty-beginner && ai-repair-buildings
+	CaptureManagerBotModule@difficulty-beginner:
+		RequiresCondition: enable-ai-difficulty-beginner && ai-capture-tech
+		CapturingActorTypes: engineer
+		PriorityCaptureActorTypes: caoild
+		PriorityCaptureUnit: engineer
+		CapturableActorTypes: caoild, caairp, cahosp, cathosp, caoutp
+		CapturableRelationships: Neutral
+		CheckCaptureTargetsForVisibility: false
+		MaximumCaptureTargetOptions: 15
+	ModularBot@difficulty-easy:
+		Name: ai-difficulty-easy
+		Type: difficulty-easy
+		MinOrderQuotientPerTick: 2
+	GrantConditionOnBotOwner@difficulty-easy:
+		Condition: enable-ai-difficulty-easy
+		Bots: difficulty-easy
+	SupportPowerBotModule@difficulty-easy:
+		RequiresCondition: enable-ai-difficulty-easy && ai-superweapons
+		Decisions:
+			airborne:
+				OrderName: AmericanParatroopers
+				MinimumAttractiveness: 5
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 8c0
+				Consideration@2:
+					Against: Enemy
+					Types: Water
+					Attractiveness: -5
+					TargetMetric: None
+					CheckRadius: 8c0
+			nukepower:
+				OrderName: NukePowerInfoOrder
+				MinimumAttractiveness: 3000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@2:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			weather:
+				OrderName: WeatherControlDevice
+				MinimumAttractiveness: 1000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Structure, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			mutator:
+				OrderName: GeneticMutator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			dominator:
+				OrderName: PsychicDominator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+	BaseBuilderBotModule@difficulty-easy:
+		RequiresCondition: enable-ai-difficulty-easy
+		DefenseQueues: Support
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		RefineryTypes: garefn, narefn, yarefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr
+		BarracksTypes: gapile, nahand, yabrck
+		VehiclesFactoryTypes: gaweap, naweap, yaweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr
+		NavalProductionTypes: nayard, gayard, yayard
+		MaxBaseRadius: 50
+		StructureProductionActiveDelay: 10
+		StructureProductionInactiveDelay: 50
+		StructureProductionRandomBonusDelay: 4
+		ProductionMinCashRequirement: 200
+		NewProductionCashThreshold: 2000
+		BuildingLimits:
+			garefn: 6
+			narefn: 6
+			yarefn: 6
+			gapowr: 8
+			napowr: 8
+			yapowr: 8
+			nanrct: 1
+			gapile: 4
+			nahand: 4
+			yabrck: 4
+			gaweap: 5
+			naweap: 5
+			yaweap: 5
+			nayard: 3
+			gayard: 3
+			yayard: 3
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			gaairc: 4
+			amradr: 4
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			yagrnd: 1
+			gagap: 2
+		BuildingFractions:
+			gapowr: 20
+			napowr: 20
+			yapowr: 20
+			nanrct: 1
+			garefn: 15
+			narefn: 15
+			yarefn: 15
+			gapile: 1
+			nahand: 1
+			yabrck: 1
+			gaweap: 6
+			naweap: 6
+			yaweap: 6
+			nayard: 1
+			gayard: 1
+			yayard: 1
+			gaairc: 1
+			amradr: 1
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			naclon: 1
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			yagrnd: 1
+			gapill: 10
+			nalasr: 10
+			yaggun: 10
+			yapsyt: 4
+			nasam: 4
+			naflak: 4
+			tesla: 4
+			atesla: 4
+			gtgcan: 1
+			gagap: 1
+			namisl: 1
+			yagntc: 1
+			yappet: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt
+	SquadManagerBotModule@difficulty-easy:
+		RequiresCondition: enable-ai-difficulty-easy
+		SquadSize: 5
+		SquadSizeRandomBonus: 30
+		AssignRolesInterval: 20
+		RushInterval: 240
+		AttackForceInterval: 30
+		MinimumAttackForceDelay: 1
+		PriorityAttackActorTypes: caoild
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub
+		NavalProductionTypes: nayard, gayard, yayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav
+	UnitBuilderBotModule@difficulty-easy:
+		RequiresCondition: enable-ai-difficulty-easy
+		ProductionMinCashRequirement: 200
+		UnitProductionInterval: 10
+		UnitsToBuild:
+			e1: 90
+			e2: 90
+			init: 90
+			brute: 10
+			virus: 5
+			engineer: 1
+			dog: 1
+			flakt: 10
+			shk: 10
+			ivan: 3
+			jumpjet: 2
+			deso: 1
+			tany: 1
+			yuri: 1
+			yurix: 1
+			snipe: 5
+			cmin: 10
+			harv: 10
+			smin: 10
+			htnk: 50
+			htk: 20
+			mtnk: 50
+			ltnk: 50
+			ytnk: 20
+			caos: 10
+			tele: 10
+			mind: 4
+			disk: 5
+			fv: 20
+			sref: 10
+			mgtk: 10
+			apoc: 10
+			tnkd: 15
+			ttnk: 15
+			dest: 20
+			aegis: 20
+			dlph: 5
+			carrier: 3
+			sub: 20
+			hyd: 20
+			sqd: 5
+			yhvr: 5
+			bsub: 3
+		UnitLimits:
+			engineer: 1
+			dog: 4
+			cmin: 14
+			harv: 14
+			smin: 14
+	McvManagerBotModule@difficulty-easy:
+		RequiresCondition: enable-ai-difficulty-easy && ai-expand-base
+		MinimumConstructionYardCount: 2
+		McvTypes: amcv, smcv, pcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		McvFactoryTypes: gaweap, naweap, yaweap
+	HarvesterBotModule@difficulty-easy:
+		RequiresCondition: enable-ai-difficulty-easy
+		HarvesterTypes: cmin, harv, smin, slav
+		RefineryTypes: garefn, narefn, yarefn
+	BuildingRepairBotModule@difficulty-easy:
+		RequiresCondition: enable-ai-difficulty-easy && ai-repair-buildings
+	CaptureManagerBotModule@difficulty-easy:
+		RequiresCondition: enable-ai-difficulty-easy && ai-capture-tech
+		CapturingActorTypes: engineer
+		PriorityCaptureActorTypes: caoild
+		PriorityCaptureUnit: engineer
+		CapturableActorTypes: caoild, caairp, cahosp, cathosp, caoutp
+		CapturableRelationships: Neutral
+		CheckCaptureTargetsForVisibility: false
+		MaximumCaptureTargetOptions: 15
+	ModularBot@difficulty-normal:
+		Name: ai-difficulty-normal
+		Type: difficulty-normal
+		MinOrderQuotientPerTick: 2
+	GrantConditionOnBotOwner@difficulty-normal:
+		Condition: enable-ai-difficulty-normal
+		Bots: difficulty-normal
+	SupportPowerBotModule@difficulty-normal:
+		RequiresCondition: enable-ai-difficulty-normal && ai-superweapons
+		Decisions:
+			airborne:
+				OrderName: AmericanParatroopers
+				MinimumAttractiveness: 5
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 8c0
+				Consideration@2:
+					Against: Enemy
+					Types: Water
+					Attractiveness: -5
+					TargetMetric: None
+					CheckRadius: 8c0
+			nukepower:
+				OrderName: NukePowerInfoOrder
+				MinimumAttractiveness: 3000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@2:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			weather:
+				OrderName: WeatherControlDevice
+				MinimumAttractiveness: 1000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Structure, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			mutator:
+				OrderName: GeneticMutator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			dominator:
+				OrderName: PsychicDominator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+	BaseBuilderBotModule@difficulty-normal:
+		RequiresCondition: enable-ai-difficulty-normal
+		DefenseQueues: Support
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		RefineryTypes: garefn, narefn, yarefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr
+		BarracksTypes: gapile, nahand, yabrck
+		VehiclesFactoryTypes: gaweap, naweap, yaweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr
+		NavalProductionTypes: nayard, gayard, yayard
+		MaxBaseRadius: 50
+		StructureProductionActiveDelay: 10
+		StructureProductionInactiveDelay: 50
+		StructureProductionRandomBonusDelay: 4
+		ProductionMinCashRequirement: 200
+		NewProductionCashThreshold: 2000
+		BuildingLimits:
+			garefn: 6
+			narefn: 6
+			yarefn: 6
+			gapowr: 8
+			napowr: 8
+			yapowr: 8
+			nanrct: 1
+			gapile: 4
+			nahand: 4
+			yabrck: 4
+			gaweap: 5
+			naweap: 5
+			yaweap: 5
+			nayard: 3
+			gayard: 3
+			yayard: 3
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			gaairc: 4
+			amradr: 4
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			yagrnd: 1
+			gagap: 2
+		BuildingFractions:
+			gapowr: 20
+			napowr: 20
+			yapowr: 20
+			nanrct: 1
+			garefn: 15
+			narefn: 15
+			yarefn: 15
+			gapile: 1
+			nahand: 1
+			yabrck: 1
+			gaweap: 6
+			naweap: 6
+			yaweap: 6
+			nayard: 1
+			gayard: 1
+			yayard: 1
+			gaairc: 1
+			amradr: 1
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			naclon: 1
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			yagrnd: 1
+			gapill: 10
+			nalasr: 10
+			yaggun: 10
+			yapsyt: 4
+			nasam: 4
+			naflak: 4
+			tesla: 4
+			atesla: 4
+			gtgcan: 1
+			gagap: 1
+			namisl: 1
+			yagntc: 1
+			yappet: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt
+	SquadManagerBotModule@difficulty-normal:
+		RequiresCondition: enable-ai-difficulty-normal
+		SquadSize: 5
+		SquadSizeRandomBonus: 30
+		AssignRolesInterval: 20
+		RushInterval: 240
+		AttackForceInterval: 30
+		MinimumAttackForceDelay: 1
+		PriorityAttackActorTypes: caoild
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub
+		NavalProductionTypes: nayard, gayard, yayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav
+	UnitBuilderBotModule@difficulty-normal:
+		RequiresCondition: enable-ai-difficulty-normal
+		ProductionMinCashRequirement: 200
+		UnitProductionInterval: 10
+		UnitsToBuild:
+			e1: 90
+			e2: 90
+			init: 90
+			brute: 10
+			virus: 5
+			engineer: 1
+			dog: 1
+			flakt: 10
+			shk: 10
+			ivan: 3
+			jumpjet: 2
+			deso: 1
+			tany: 1
+			yuri: 1
+			yurix: 1
+			snipe: 5
+			cmin: 10
+			harv: 10
+			smin: 10
+			htnk: 50
+			htk: 20
+			mtnk: 50
+			ltnk: 50
+			ytnk: 20
+			caos: 10
+			tele: 10
+			mind: 4
+			disk: 5
+			fv: 20
+			sref: 10
+			mgtk: 10
+			apoc: 10
+			tnkd: 15
+			ttnk: 15
+			dest: 20
+			aegis: 20
+			dlph: 5
+			carrier: 3
+			sub: 20
+			hyd: 20
+			sqd: 5
+			yhvr: 5
+			bsub: 3
+		UnitLimits:
+			engineer: 1
+			dog: 4
+			cmin: 14
+			harv: 14
+			smin: 14
+	McvManagerBotModule@difficulty-normal:
+		RequiresCondition: enable-ai-difficulty-normal && ai-expand-base
+		MinimumConstructionYardCount: 2
+		McvTypes: amcv, smcv, pcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		McvFactoryTypes: gaweap, naweap, yaweap
+	HarvesterBotModule@difficulty-normal:
+		RequiresCondition: enable-ai-difficulty-normal
+		HarvesterTypes: cmin, harv, smin, slav
+		RefineryTypes: garefn, narefn, yarefn
+	BuildingRepairBotModule@difficulty-normal:
+		RequiresCondition: enable-ai-difficulty-normal && ai-repair-buildings
+	CaptureManagerBotModule@difficulty-normal:
+		RequiresCondition: enable-ai-difficulty-normal && ai-capture-tech
+		CapturingActorTypes: engineer
+		PriorityCaptureActorTypes: caoild
+		PriorityCaptureUnit: engineer
+		CapturableActorTypes: caoild, caairp, cahosp, cathosp, caoutp
+		CapturableRelationships: Neutral
+		CheckCaptureTargetsForVisibility: false
+		MaximumCaptureTargetOptions: 15
+	ModularBot@difficulty-hard:
+		Name: ai-difficulty-hard
+		Type: difficulty-hard
+		MinOrderQuotientPerTick: 2
+	GrantConditionOnBotOwner@difficulty-hard:
+		Condition: enable-ai-difficulty-hard
+		Bots: difficulty-hard
+	SupportPowerBotModule@difficulty-hard:
+		RequiresCondition: enable-ai-difficulty-hard && ai-superweapons
+		Decisions:
+			airborne:
+				OrderName: AmericanParatroopers
+				MinimumAttractiveness: 5
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 8c0
+				Consideration@2:
+					Against: Enemy
+					Types: Water
+					Attractiveness: -5
+					TargetMetric: None
+					CheckRadius: 8c0
+			nukepower:
+				OrderName: NukePowerInfoOrder
+				MinimumAttractiveness: 3000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@2:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			weather:
+				OrderName: WeatherControlDevice
+				MinimumAttractiveness: 1000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Structure, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			mutator:
+				OrderName: GeneticMutator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			dominator:
+				OrderName: PsychicDominator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+	BaseBuilderBotModule@difficulty-hard:
+		RequiresCondition: enable-ai-difficulty-hard
+		DefenseQueues: Support
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		RefineryTypes: garefn, narefn, yarefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr
+		BarracksTypes: gapile, nahand, yabrck
+		VehiclesFactoryTypes: gaweap, naweap, yaweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr
+		NavalProductionTypes: nayard, gayard, yayard
+		MaxBaseRadius: 50
+		StructureProductionActiveDelay: 10
+		StructureProductionInactiveDelay: 50
+		StructureProductionRandomBonusDelay: 4
+		ProductionMinCashRequirement: 200
+		NewProductionCashThreshold: 2000
+		BuildingLimits:
+			garefn: 6
+			narefn: 6
+			yarefn: 6
+			gapowr: 8
+			napowr: 8
+			yapowr: 8
+			nanrct: 1
+			gapile: 4
+			nahand: 4
+			yabrck: 4
+			gaweap: 5
+			naweap: 5
+			yaweap: 5
+			nayard: 3
+			gayard: 3
+			yayard: 3
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			gaairc: 4
+			amradr: 4
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			yagrnd: 1
+			gagap: 2
+		BuildingFractions:
+			gapowr: 20
+			napowr: 20
+			yapowr: 20
+			nanrct: 1
+			garefn: 15
+			narefn: 15
+			yarefn: 15
+			gapile: 1
+			nahand: 1
+			yabrck: 1
+			gaweap: 6
+			naweap: 6
+			yaweap: 6
+			nayard: 1
+			gayard: 1
+			yayard: 1
+			gaairc: 1
+			amradr: 1
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			naclon: 1
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			yagrnd: 1
+			gapill: 10
+			nalasr: 10
+			yaggun: 10
+			yapsyt: 4
+			nasam: 4
+			naflak: 4
+			tesla: 4
+			atesla: 4
+			gtgcan: 1
+			gagap: 1
+			namisl: 1
+			yagntc: 1
+			yappet: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt
+	SquadManagerBotModule@difficulty-hard:
+		RequiresCondition: enable-ai-difficulty-hard
+		SquadSize: 5
+		SquadSizeRandomBonus: 30
+		AssignRolesInterval: 20
+		RushInterval: 240
+		AttackForceInterval: 30
+		MinimumAttackForceDelay: 1
+		PriorityAttackActorTypes: caoild
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub
+		NavalProductionTypes: nayard, gayard, yayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav
+	UnitBuilderBotModule@difficulty-hard:
+		RequiresCondition: enable-ai-difficulty-hard
+		ProductionMinCashRequirement: 200
+		UnitProductionInterval: 10
+		UnitsToBuild:
+			e1: 90
+			e2: 90
+			init: 90
+			brute: 10
+			virus: 5
+			engineer: 1
+			dog: 1
+			flakt: 10
+			shk: 10
+			ivan: 3
+			jumpjet: 2
+			deso: 1
+			tany: 1
+			yuri: 1
+			yurix: 1
+			snipe: 5
+			cmin: 10
+			harv: 10
+			smin: 10
+			htnk: 50
+			htk: 20
+			mtnk: 50
+			ltnk: 50
+			ytnk: 20
+			caos: 10
+			tele: 10
+			mind: 4
+			disk: 5
+			fv: 20
+			sref: 10
+			mgtk: 10
+			apoc: 10
+			tnkd: 15
+			ttnk: 15
+			dest: 20
+			aegis: 20
+			dlph: 5
+			carrier: 3
+			sub: 20
+			hyd: 20
+			sqd: 5
+			yhvr: 5
+			bsub: 3
+		UnitLimits:
+			engineer: 1
+			dog: 4
+			cmin: 14
+			harv: 14
+			smin: 14
+	McvManagerBotModule@difficulty-hard:
+		RequiresCondition: enable-ai-difficulty-hard && ai-expand-base
+		MinimumConstructionYardCount: 2
+		McvTypes: amcv, smcv, pcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		McvFactoryTypes: gaweap, naweap, yaweap
+	HarvesterBotModule@difficulty-hard:
+		RequiresCondition: enable-ai-difficulty-hard
+		HarvesterTypes: cmin, harv, smin, slav
+		RefineryTypes: garefn, narefn, yarefn
+	BuildingRepairBotModule@difficulty-hard:
+		RequiresCondition: enable-ai-difficulty-hard && ai-repair-buildings
+	CaptureManagerBotModule@difficulty-hard:
+		RequiresCondition: enable-ai-difficulty-hard && ai-capture-tech
+		CapturingActorTypes: engineer
+		PriorityCaptureActorTypes: caoild
+		PriorityCaptureUnit: engineer
+		CapturableActorTypes: caoild, caairp, cahosp, cathosp, caoutp
+		CapturableRelationships: Neutral
+		CheckCaptureTargetsForVisibility: false
+		MaximumCaptureTargetOptions: 15
+	ModularBot@difficulty-brutal:
+		Name: ai-difficulty-brutal
+		Type: difficulty-brutal
+		MinOrderQuotientPerTick: 2
+	GrantConditionOnBotOwner@difficulty-brutal:
+		Condition: enable-ai-difficulty-brutal
+		Bots: difficulty-brutal
+	SupportPowerBotModule@difficulty-brutal:
+		RequiresCondition: enable-ai-difficulty-brutal && ai-superweapons
+		Decisions:
+			airborne:
+				OrderName: AmericanParatroopers
+				MinimumAttractiveness: 5
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 8c0
+				Consideration@2:
+					Against: Enemy
+					Types: Water
+					Attractiveness: -5
+					TargetMetric: None
+					CheckRadius: 8c0
+			nukepower:
+				OrderName: NukePowerInfoOrder
+				MinimumAttractiveness: 3000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@2:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			weather:
+				OrderName: WeatherControlDevice
+				MinimumAttractiveness: 1000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Structure, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			mutator:
+				OrderName: GeneticMutator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			dominator:
+				OrderName: PsychicDominator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+	BaseBuilderBotModule@difficulty-brutal:
+		RequiresCondition: enable-ai-difficulty-brutal
+		DefenseQueues: Support
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		RefineryTypes: garefn, narefn, yarefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr
+		BarracksTypes: gapile, nahand, yabrck
+		VehiclesFactoryTypes: gaweap, naweap, yaweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr
+		NavalProductionTypes: nayard, gayard, yayard
+		MaxBaseRadius: 50
+		StructureProductionActiveDelay: 10
+		StructureProductionInactiveDelay: 50
+		StructureProductionRandomBonusDelay: 4
+		ProductionMinCashRequirement: 200
+		NewProductionCashThreshold: 2000
+		BuildingLimits:
+			garefn: 6
+			narefn: 6
+			yarefn: 6
+			gapowr: 8
+			napowr: 8
+			yapowr: 8
+			nanrct: 1
+			gapile: 4
+			nahand: 4
+			yabrck: 4
+			gaweap: 5
+			naweap: 5
+			yaweap: 5
+			nayard: 3
+			gayard: 3
+			yayard: 3
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			gaairc: 4
+			amradr: 4
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			yagrnd: 1
+			gagap: 2
+		BuildingFractions:
+			gapowr: 20
+			napowr: 20
+			yapowr: 20
+			nanrct: 1
+			garefn: 15
+			narefn: 15
+			yarefn: 15
+			gapile: 1
+			nahand: 1
+			yabrck: 1
+			gaweap: 6
+			naweap: 6
+			yaweap: 6
+			nayard: 1
+			gayard: 1
+			yayard: 1
+			gaairc: 1
+			amradr: 1
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			naclon: 1
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			yagrnd: 1
+			gapill: 10
+			nalasr: 10
+			yaggun: 10
+			yapsyt: 4
+			nasam: 4
+			naflak: 4
+			tesla: 4
+			atesla: 4
+			gtgcan: 1
+			gagap: 1
+			namisl: 1
+			yagntc: 1
+			yappet: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt
+	SquadManagerBotModule@difficulty-brutal:
+		RequiresCondition: enable-ai-difficulty-brutal
+		SquadSize: 5
+		SquadSizeRandomBonus: 30
+		AssignRolesInterval: 20
+		RushInterval: 240
+		AttackForceInterval: 30
+		MinimumAttackForceDelay: 1
+		PriorityAttackActorTypes: caoild
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub
+		NavalProductionTypes: nayard, gayard, yayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav
+	UnitBuilderBotModule@difficulty-brutal:
+		RequiresCondition: enable-ai-difficulty-brutal
+		ProductionMinCashRequirement: 200
+		UnitProductionInterval: 10
+		UnitsToBuild:
+			e1: 90
+			e2: 90
+			init: 90
+			brute: 10
+			virus: 5
+			engineer: 1
+			dog: 1
+			flakt: 10
+			shk: 10
+			ivan: 3
+			jumpjet: 2
+			deso: 1
+			tany: 1
+			yuri: 1
+			yurix: 1
+			snipe: 5
+			cmin: 10
+			harv: 10
+			smin: 10
+			htnk: 50
+			htk: 20
+			mtnk: 50
+			ltnk: 50
+			ytnk: 20
+			caos: 10
+			tele: 10
+			mind: 4
+			disk: 5
+			fv: 20
+			sref: 10
+			mgtk: 10
+			apoc: 10
+			tnkd: 15
+			ttnk: 15
+			dest: 20
+			aegis: 20
+			dlph: 5
+			carrier: 3
+			sub: 20
+			hyd: 20
+			sqd: 5
+			yhvr: 5
+			bsub: 3
+		UnitLimits:
+			engineer: 1
+			dog: 4
+			cmin: 14
+			harv: 14
+			smin: 14
+	McvManagerBotModule@difficulty-brutal:
+		RequiresCondition: enable-ai-difficulty-brutal && ai-expand-base
+		MinimumConstructionYardCount: 2
+		McvTypes: amcv, smcv, pcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		McvFactoryTypes: gaweap, naweap, yaweap
+	HarvesterBotModule@difficulty-brutal:
+		RequiresCondition: enable-ai-difficulty-brutal
+		HarvesterTypes: cmin, harv, smin, slav
+		RefineryTypes: garefn, narefn, yarefn
+	BuildingRepairBotModule@difficulty-brutal:
+		RequiresCondition: enable-ai-difficulty-brutal && ai-repair-buildings
+	CaptureManagerBotModule@difficulty-brutal:
+		RequiresCondition: enable-ai-difficulty-brutal && ai-capture-tech
+		CapturingActorTypes: engineer
+		PriorityCaptureActorTypes: caoild
+		PriorityCaptureUnit: engineer
+		CapturableActorTypes: caoild, caairp, cahosp, cathosp, caoutp
+		CapturableRelationships: Neutral
+		CheckCaptureTargetsForVisibility: false
+		MaximumCaptureTargetOptions: 15
+	ModularBot@difficulty-expert:
+		Name: ai-difficulty-expert
+		Type: difficulty-expert
+		MinOrderQuotientPerTick: 2
+	GrantConditionOnBotOwner@difficulty-expert:
+		Condition: enable-ai-difficulty-expert
+		Bots: difficulty-expert
+	SupportPowerBotModule@difficulty-expert:
+		RequiresCondition: enable-ai-difficulty-expert && ai-superweapons
+		Decisions:
+			airborne:
+				OrderName: AmericanParatroopers
+				MinimumAttractiveness: 5
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 8c0
+				Consideration@2:
+					Against: Enemy
+					Types: Water
+					Attractiveness: -5
+					TargetMetric: None
+					CheckRadius: 8c0
+			nukepower:
+				OrderName: NukePowerInfoOrder
+				MinimumAttractiveness: 3000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@2:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			weather:
+				OrderName: WeatherControlDevice
+				MinimumAttractiveness: 1000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Structure, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			mutator:
+				OrderName: GeneticMutator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			dominator:
+				OrderName: PsychicDominator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+	BaseBuilderBotModule@difficulty-expert:
+		RequiresCondition: enable-ai-difficulty-expert
+		DefenseQueues: Support
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		RefineryTypes: garefn, narefn, yarefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr
+		BarracksTypes: gapile, nahand, yabrck
+		VehiclesFactoryTypes: gaweap, naweap, yaweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr
+		NavalProductionTypes: nayard, gayard, yayard
+		MaxBaseRadius: 50
+		StructureProductionActiveDelay: 10
+		StructureProductionInactiveDelay: 50
+		StructureProductionRandomBonusDelay: 4
+		ProductionMinCashRequirement: 200
+		NewProductionCashThreshold: 2000
+		BuildingLimits:
+			garefn: 6
+			narefn: 6
+			yarefn: 6
+			gapowr: 8
+			napowr: 8
+			yapowr: 8
+			nanrct: 1
+			gapile: 4
+			nahand: 4
+			yabrck: 4
+			gaweap: 5
+			naweap: 5
+			yaweap: 5
+			nayard: 3
+			gayard: 3
+			yayard: 3
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			gaairc: 4
+			amradr: 4
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			yagrnd: 1
+			gagap: 2
+		BuildingFractions:
+			gapowr: 20
+			napowr: 20
+			yapowr: 20
+			nanrct: 1
+			garefn: 15
+			narefn: 15
+			yarefn: 15
+			gapile: 1
+			nahand: 1
+			yabrck: 1
+			gaweap: 6
+			naweap: 6
+			yaweap: 6
+			nayard: 1
+			gayard: 1
+			yayard: 1
+			gaairc: 1
+			amradr: 1
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			naclon: 1
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			yagrnd: 1
+			gapill: 10
+			nalasr: 10
+			yaggun: 10
+			yapsyt: 4
+			nasam: 4
+			naflak: 4
+			tesla: 4
+			atesla: 4
+			gtgcan: 1
+			gagap: 1
+			namisl: 1
+			yagntc: 1
+			yappet: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt
+	SquadManagerBotModule@difficulty-expert:
+		RequiresCondition: enable-ai-difficulty-expert
+		SquadSize: 5
+		SquadSizeRandomBonus: 30
+		AssignRolesInterval: 20
+		RushInterval: 240
+		AttackForceInterval: 30
+		MinimumAttackForceDelay: 1
+		PriorityAttackActorTypes: caoild
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub
+		NavalProductionTypes: nayard, gayard, yayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav
+	UnitBuilderBotModule@difficulty-expert:
+		RequiresCondition: enable-ai-difficulty-expert
+		ProductionMinCashRequirement: 200
+		UnitProductionInterval: 10
+		UnitsToBuild:
+			e1: 90
+			e2: 90
+			init: 90
+			brute: 10
+			virus: 5
+			engineer: 1
+			dog: 1
+			flakt: 10
+			shk: 10
+			ivan: 3
+			jumpjet: 2
+			deso: 1
+			tany: 1
+			yuri: 1
+			yurix: 1
+			snipe: 5
+			cmin: 10
+			harv: 10
+			smin: 10
+			htnk: 50
+			htk: 20
+			mtnk: 50
+			ltnk: 50
+			ytnk: 20
+			caos: 10
+			tele: 10
+			mind: 4
+			disk: 5
+			fv: 20
+			sref: 10
+			mgtk: 10
+			apoc: 10
+			tnkd: 15
+			ttnk: 15
+			dest: 20
+			aegis: 20
+			dlph: 5
+			carrier: 3
+			sub: 20
+			hyd: 20
+			sqd: 5
+			yhvr: 5
+			bsub: 3
+		UnitLimits:
+			engineer: 1
+			dog: 4
+			cmin: 14
+			harv: 14
+			smin: 14
+	McvManagerBotModule@difficulty-expert:
+		RequiresCondition: enable-ai-difficulty-expert && ai-expand-base
+		MinimumConstructionYardCount: 2
+		McvTypes: amcv, smcv, pcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		McvFactoryTypes: gaweap, naweap, yaweap
+	HarvesterBotModule@difficulty-expert:
+		RequiresCondition: enable-ai-difficulty-expert
+		HarvesterTypes: cmin, harv, smin, slav
+		RefineryTypes: garefn, narefn, yarefn
+	BuildingRepairBotModule@difficulty-expert:
+		RequiresCondition: enable-ai-difficulty-expert && ai-repair-buildings
+	CaptureManagerBotModule@difficulty-expert:
+		RequiresCondition: enable-ai-difficulty-expert && ai-capture-tech
+		CapturingActorTypes: engineer
+		PriorityCaptureActorTypes: caoild
+		PriorityCaptureUnit: engineer
+		CapturableActorTypes: caoild, caairp, cahosp, cathosp, caoutp
+		CapturableRelationships: Neutral
+		CheckCaptureTargetsForVisibility: false
+		MaximumCaptureTargetOptions: 15
+	ModularBot@difficulty-master:
+		Name: ai-difficulty-master
+		Type: difficulty-master
+		MinOrderQuotientPerTick: 2
+	GrantConditionOnBotOwner@difficulty-master:
+		Condition: enable-ai-difficulty-master
+		Bots: difficulty-master
+	SupportPowerBotModule@difficulty-master:
+		RequiresCondition: enable-ai-difficulty-master && ai-superweapons
+		Decisions:
+			airborne:
+				OrderName: AmericanParatroopers
+				MinimumAttractiveness: 5
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 8c0
+				Consideration@2:
+					Against: Enemy
+					Types: Water
+					Attractiveness: -5
+					TargetMetric: None
+					CheckRadius: 8c0
+			nukepower:
+				OrderName: NukePowerInfoOrder
+				MinimumAttractiveness: 3000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@2:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			weather:
+				OrderName: WeatherControlDevice
+				MinimumAttractiveness: 1000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Structure, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			mutator:
+				OrderName: GeneticMutator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			dominator:
+				OrderName: PsychicDominator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+	BaseBuilderBotModule@difficulty-master:
+		RequiresCondition: enable-ai-difficulty-master
+		DefenseQueues: Support
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		RefineryTypes: garefn, narefn, yarefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr
+		BarracksTypes: gapile, nahand, yabrck
+		VehiclesFactoryTypes: gaweap, naweap, yaweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr
+		NavalProductionTypes: nayard, gayard, yayard
+		MaxBaseRadius: 50
+		StructureProductionActiveDelay: 10
+		StructureProductionInactiveDelay: 50
+		StructureProductionRandomBonusDelay: 4
+		ProductionMinCashRequirement: 200
+		NewProductionCashThreshold: 2000
+		BuildingLimits:
+			garefn: 6
+			narefn: 6
+			yarefn: 6
+			gapowr: 8
+			napowr: 8
+			yapowr: 8
+			nanrct: 1
+			gapile: 4
+			nahand: 4
+			yabrck: 4
+			gaweap: 5
+			naweap: 5
+			yaweap: 5
+			nayard: 3
+			gayard: 3
+			yayard: 3
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			gaairc: 4
+			amradr: 4
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			yagrnd: 1
+			gagap: 2
+		BuildingFractions:
+			gapowr: 20
+			napowr: 20
+			yapowr: 20
+			nanrct: 1
+			garefn: 15
+			narefn: 15
+			yarefn: 15
+			gapile: 1
+			nahand: 1
+			yabrck: 1
+			gaweap: 6
+			naweap: 6
+			yaweap: 6
+			nayard: 1
+			gayard: 1
+			yayard: 1
+			gaairc: 1
+			amradr: 1
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			naclon: 1
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			yagrnd: 1
+			gapill: 10
+			nalasr: 10
+			yaggun: 10
+			yapsyt: 4
+			nasam: 4
+			naflak: 4
+			tesla: 4
+			atesla: 4
+			gtgcan: 1
+			gagap: 1
+			namisl: 1
+			yagntc: 1
+			yappet: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt
+	SquadManagerBotModule@difficulty-master:
+		RequiresCondition: enable-ai-difficulty-master
+		SquadSize: 5
+		SquadSizeRandomBonus: 30
+		AssignRolesInterval: 20
+		RushInterval: 240
+		AttackForceInterval: 30
+		MinimumAttackForceDelay: 1
+		PriorityAttackActorTypes: caoild
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub
+		NavalProductionTypes: nayard, gayard, yayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav
+	UnitBuilderBotModule@difficulty-master:
+		RequiresCondition: enable-ai-difficulty-master
+		ProductionMinCashRequirement: 200
+		UnitProductionInterval: 10
+		UnitsToBuild:
+			e1: 90
+			e2: 90
+			init: 90
+			brute: 10
+			virus: 5
+			engineer: 1
+			dog: 1
+			flakt: 10
+			shk: 10
+			ivan: 3
+			jumpjet: 2
+			deso: 1
+			tany: 1
+			yuri: 1
+			yurix: 1
+			snipe: 5
+			cmin: 10
+			harv: 10
+			smin: 10
+			htnk: 50
+			htk: 20
+			mtnk: 50
+			ltnk: 50
+			ytnk: 20
+			caos: 10
+			tele: 10
+			mind: 4
+			disk: 5
+			fv: 20
+			sref: 10
+			mgtk: 10
+			apoc: 10
+			tnkd: 15
+			ttnk: 15
+			dest: 20
+			aegis: 20
+			dlph: 5
+			carrier: 3
+			sub: 20
+			hyd: 20
+			sqd: 5
+			yhvr: 5
+			bsub: 3
+		UnitLimits:
+			engineer: 1
+			dog: 4
+			cmin: 14
+			harv: 14
+			smin: 14
+	McvManagerBotModule@difficulty-master:
+		RequiresCondition: enable-ai-difficulty-master && ai-expand-base
+		MinimumConstructionYardCount: 2
+		McvTypes: amcv, smcv, pcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		McvFactoryTypes: gaweap, naweap, yaweap
+	HarvesterBotModule@difficulty-master:
+		RequiresCondition: enable-ai-difficulty-master
+		HarvesterTypes: cmin, harv, smin, slav
+		RefineryTypes: garefn, narefn, yarefn
+	BuildingRepairBotModule@difficulty-master:
+		RequiresCondition: enable-ai-difficulty-master && ai-repair-buildings
+	CaptureManagerBotModule@difficulty-master:
+		RequiresCondition: enable-ai-difficulty-master && ai-capture-tech
+		CapturingActorTypes: engineer
+		PriorityCaptureActorTypes: caoild
+		PriorityCaptureUnit: engineer
+		CapturableActorTypes: caoild, caairp, cahosp, cathosp, caoutp
+		CapturableRelationships: Neutral
+		CheckCaptureTargetsForVisibility: false
+		MaximumCaptureTargetOptions: 15
+	ModularBot@difficulty-nightmare:
+		Name: ai-difficulty-nightmare
+		Type: difficulty-nightmare
+		MinOrderQuotientPerTick: 2
+	GrantConditionOnBotOwner@difficulty-nightmare:
+		Condition: enable-ai-difficulty-nightmare
+		Bots: difficulty-nightmare
+	SupportPowerBotModule@difficulty-nightmare:
+		RequiresCondition: enable-ai-difficulty-nightmare && ai-superweapons
+		Decisions:
+			airborne:
+				OrderName: AmericanParatroopers
+				MinimumAttractiveness: 5
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 8c0
+				Consideration@2:
+					Against: Enemy
+					Types: Water
+					Attractiveness: -5
+					TargetMetric: None
+					CheckRadius: 8c0
+			nukepower:
+				OrderName: NukePowerInfoOrder
+				MinimumAttractiveness: 3000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@2:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			weather:
+				OrderName: WeatherControlDevice
+				MinimumAttractiveness: 1000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Structure, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			mutator:
+				OrderName: GeneticMutator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			dominator:
+				OrderName: PsychicDominator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+	BaseBuilderBotModule@difficulty-nightmare:
+		RequiresCondition: enable-ai-difficulty-nightmare
+		DefenseQueues: Support
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		RefineryTypes: garefn, narefn, yarefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr
+		BarracksTypes: gapile, nahand, yabrck
+		VehiclesFactoryTypes: gaweap, naweap, yaweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr
+		NavalProductionTypes: nayard, gayard, yayard
+		MaxBaseRadius: 50
+		StructureProductionActiveDelay: 10
+		StructureProductionInactiveDelay: 50
+		StructureProductionRandomBonusDelay: 4
+		ProductionMinCashRequirement: 200
+		NewProductionCashThreshold: 2000
+		BuildingLimits:
+			garefn: 6
+			narefn: 6
+			yarefn: 6
+			gapowr: 8
+			napowr: 8
+			yapowr: 8
+			nanrct: 1
+			gapile: 4
+			nahand: 4
+			yabrck: 4
+			gaweap: 5
+			naweap: 5
+			yaweap: 5
+			nayard: 3
+			gayard: 3
+			yayard: 3
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			gaairc: 4
+			amradr: 4
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			yagrnd: 1
+			gagap: 2
+		BuildingFractions:
+			gapowr: 20
+			napowr: 20
+			yapowr: 20
+			nanrct: 1
+			garefn: 15
+			narefn: 15
+			yarefn: 15
+			gapile: 1
+			nahand: 1
+			yabrck: 1
+			gaweap: 6
+			naweap: 6
+			yaweap: 6
+			nayard: 1
+			gayard: 1
+			yayard: 1
+			gaairc: 1
+			amradr: 1
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			naclon: 1
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			yagrnd: 1
+			gapill: 10
+			nalasr: 10
+			yaggun: 10
+			yapsyt: 4
+			nasam: 4
+			naflak: 4
+			tesla: 4
+			atesla: 4
+			gtgcan: 1
+			gagap: 1
+			namisl: 1
+			yagntc: 1
+			yappet: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt
+	SquadManagerBotModule@difficulty-nightmare:
+		RequiresCondition: enable-ai-difficulty-nightmare
+		SquadSize: 5
+		SquadSizeRandomBonus: 30
+		AssignRolesInterval: 20
+		RushInterval: 240
+		AttackForceInterval: 30
+		MinimumAttackForceDelay: 1
+		PriorityAttackActorTypes: caoild
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub
+		NavalProductionTypes: nayard, gayard, yayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav
+	UnitBuilderBotModule@difficulty-nightmare:
+		RequiresCondition: enable-ai-difficulty-nightmare
+		ProductionMinCashRequirement: 200
+		UnitProductionInterval: 10
+		UnitsToBuild:
+			e1: 90
+			e2: 90
+			init: 90
+			brute: 10
+			virus: 5
+			engineer: 1
+			dog: 1
+			flakt: 10
+			shk: 10
+			ivan: 3
+			jumpjet: 2
+			deso: 1
+			tany: 1
+			yuri: 1
+			yurix: 1
+			snipe: 5
+			cmin: 10
+			harv: 10
+			smin: 10
+			htnk: 50
+			htk: 20
+			mtnk: 50
+			ltnk: 50
+			ytnk: 20
+			caos: 10
+			tele: 10
+			mind: 4
+			disk: 5
+			fv: 20
+			sref: 10
+			mgtk: 10
+			apoc: 10
+			tnkd: 15
+			ttnk: 15
+			dest: 20
+			aegis: 20
+			dlph: 5
+			carrier: 3
+			sub: 20
+			hyd: 20
+			sqd: 5
+			yhvr: 5
+			bsub: 3
+		UnitLimits:
+			engineer: 1
+			dog: 4
+			cmin: 14
+			harv: 14
+			smin: 14
+	McvManagerBotModule@difficulty-nightmare:
+		RequiresCondition: enable-ai-difficulty-nightmare && ai-expand-base
+		MinimumConstructionYardCount: 2
+		McvTypes: amcv, smcv, pcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		McvFactoryTypes: gaweap, naweap, yaweap
+	HarvesterBotModule@difficulty-nightmare:
+		RequiresCondition: enable-ai-difficulty-nightmare
+		HarvesterTypes: cmin, harv, smin, slav
+		RefineryTypes: garefn, narefn, yarefn
+	BuildingRepairBotModule@difficulty-nightmare:
+		RequiresCondition: enable-ai-difficulty-nightmare && ai-repair-buildings
+	CaptureManagerBotModule@difficulty-nightmare:
+		RequiresCondition: enable-ai-difficulty-nightmare && ai-capture-tech
+		CapturingActorTypes: engineer
+		PriorityCaptureActorTypes: caoild
+		PriorityCaptureUnit: engineer
+		CapturableActorTypes: caoild, caairp, cahosp, cathosp, caoutp
+		CapturableRelationships: Neutral
+		CheckCaptureTargetsForVisibility: false
+		MaximumCaptureTargetOptions: 15
+	ModularBot@difficulty-custom:
+		Name: ai-difficulty-custom
+		Type: difficulty-custom
+		MinOrderQuotientPerTick: 2
+	GrantConditionOnBotOwner@difficulty-custom:
+		Condition: enable-ai-difficulty-custom
+		Bots: difficulty-custom
+	SupportPowerBotModule@difficulty-custom:
+		RequiresCondition: enable-ai-difficulty-custom && ai-superweapons
+		Decisions:
+			airborne:
+				OrderName: AmericanParatroopers
+				MinimumAttractiveness: 5
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 8c0
+				Consideration@2:
+					Against: Enemy
+					Types: Water
+					Attractiveness: -5
+					TargetMetric: None
+					CheckRadius: 8c0
+			nukepower:
+				OrderName: NukePowerInfoOrder
+				MinimumAttractiveness: 3000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@2:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			weather:
+				OrderName: WeatherControlDevice
+				MinimumAttractiveness: 1000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Structure, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			mutator:
+				OrderName: GeneticMutator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			dominator:
+				OrderName: PsychicDominator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+	BaseBuilderBotModule@difficulty-custom:
+		RequiresCondition: enable-ai-difficulty-custom
+		DefenseQueues: Support
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		RefineryTypes: garefn, narefn, yarefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr
+		BarracksTypes: gapile, nahand, yabrck
+		VehiclesFactoryTypes: gaweap, naweap, yaweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr
+		NavalProductionTypes: nayard, gayard, yayard
+		MaxBaseRadius: 50
+		StructureProductionActiveDelay: 10
+		StructureProductionInactiveDelay: 50
+		StructureProductionRandomBonusDelay: 4
+		ProductionMinCashRequirement: 200
+		NewProductionCashThreshold: 2000
+		BuildingLimits:
+			garefn: 6
+			narefn: 6
+			yarefn: 6
+			gapowr: 8
+			napowr: 8
+			yapowr: 8
+			nanrct: 1
+			gapile: 4
+			nahand: 4
+			yabrck: 4
+			gaweap: 5
+			naweap: 5
+			yaweap: 5
+			nayard: 3
+			gayard: 3
+			yayard: 3
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			gaairc: 4
+			amradr: 4
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			yagrnd: 1
+			gagap: 2
+		BuildingFractions:
+			gapowr: 20
+			napowr: 20
+			yapowr: 20
+			nanrct: 1
+			garefn: 15
+			narefn: 15
+			yarefn: 15
+			gapile: 1
+			nahand: 1
+			yabrck: 1
+			gaweap: 6
+			naweap: 6
+			yaweap: 6
+			nayard: 1
+			gayard: 1
+			yayard: 1
+			gaairc: 1
+			amradr: 1
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			naclon: 1
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			yagrnd: 1
+			gapill: 10
+			nalasr: 10
+			yaggun: 10
+			yapsyt: 4
+			nasam: 4
+			naflak: 4
+			tesla: 4
+			atesla: 4
+			gtgcan: 1
+			gagap: 1
+			namisl: 1
+			yagntc: 1
+			yappet: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt
+	SquadManagerBotModule@difficulty-custom:
+		RequiresCondition: enable-ai-difficulty-custom
+		SquadSize: 5
+		SquadSizeRandomBonus: 30
+		AssignRolesInterval: 20
+		RushInterval: 240
+		AttackForceInterval: 30
+		MinimumAttackForceDelay: 1
+		PriorityAttackActorTypes: caoild
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub
+		NavalProductionTypes: nayard, gayard, yayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav
+	UnitBuilderBotModule@difficulty-custom:
+		RequiresCondition: enable-ai-difficulty-custom
+		ProductionMinCashRequirement: 200
+		UnitProductionInterval: 10
+		UnitsToBuild:
+			e1: 90
+			e2: 90
+			init: 90
+			brute: 10
+			virus: 5
+			engineer: 1
+			dog: 1
+			flakt: 10
+			shk: 10
+			ivan: 3
+			jumpjet: 2
+			deso: 1
+			tany: 1
+			yuri: 1
+			yurix: 1
+			snipe: 5
+			cmin: 10
+			harv: 10
+			smin: 10
+			htnk: 50
+			htk: 20
+			mtnk: 50
+			ltnk: 50
+			ytnk: 20
+			caos: 10
+			tele: 10
+			mind: 4
+			disk: 5
+			fv: 20
+			sref: 10
+			mgtk: 10
+			apoc: 10
+			tnkd: 15
+			ttnk: 15
+			dest: 20
+			aegis: 20
+			dlph: 5
+			carrier: 3
+			sub: 20
+			hyd: 20
+			sqd: 5
+			yhvr: 5
+			bsub: 3
+		UnitLimits:
+			engineer: 1
+			dog: 4
+			cmin: 14
+			harv: 14
+			smin: 14
+	McvManagerBotModule@difficulty-custom:
+		RequiresCondition: enable-ai-difficulty-custom && ai-expand-base
+		MinimumConstructionYardCount: 2
+		McvTypes: amcv, smcv, pcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		McvFactoryTypes: gaweap, naweap, yaweap
+	HarvesterBotModule@difficulty-custom:
+		RequiresCondition: enable-ai-difficulty-custom
+		HarvesterTypes: cmin, harv, smin, slav
+		RefineryTypes: garefn, narefn, yarefn
+	BuildingRepairBotModule@difficulty-custom:
+		RequiresCondition: enable-ai-difficulty-custom && ai-repair-buildings
+	CaptureManagerBotModule@difficulty-custom:
+		RequiresCondition: enable-ai-difficulty-custom && ai-capture-tech
+		CapturingActorTypes: engineer
+		PriorityCaptureActorTypes: caoild
+		PriorityCaptureUnit: engineer
+		CapturableActorTypes: caoild, caairp, cahosp, cathosp, caoutp
+		CapturableRelationships: Neutral
+		CheckCaptureTargetsForVisibility: false
+		MaximumCaptureTargetOptions: 15
+	ModularBot@profturtle:
+		Name: 龟缩防御
+		Type: profturtle
+		MinOrderQuotientPerTick: 2
+	GrantConditionOnBotOwner@profturtle:
+		Condition: enable-ai-profturtle
+		Bots: profturtle
+	SupportPowerBotModule@profturtle:
+		RequiresCondition: enable-ai-profturtle && ai-superweapons
+		Decisions:
+			airborne:
+				OrderName: AmericanParatroopers
+				MinimumAttractiveness: 5
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 8c0
+				Consideration@2:
+					Against: Enemy
+					Types: Water
+					Attractiveness: -5
+					TargetMetric: None
+					CheckRadius: 8c0
+			nukepower:
+				OrderName: NukePowerInfoOrder
+				MinimumAttractiveness: 3000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@2:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			weather:
+				OrderName: WeatherControlDevice
+				MinimumAttractiveness: 1000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Structure, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			mutator:
+				OrderName: GeneticMutator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			dominator:
+				OrderName: PsychicDominator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
 					Against: Ally
 					Types: Air, Ground, Water
 					Attractiveness: -10
@@ -42,60 +2555,81 @@ Player:
 	BaseBuilderBotModule@profturtle:
 		RequiresCondition: enable-ai-profturtle
 		DefenseQueues: Support
-		ConstructionYardTypes: gacnst, nacnst
-		RefineryTypes: garefn, narefn
-		PowerTypes: gapowr, napowr, nanrct
-		BarracksTypes: gapile, nahand
-		VehiclesFactoryTypes: gaweap, naweap
-		ProductionTypes: gapile, nahand, gaweap, naweap, gaairc, amradr
-		NavalProductionTypes: nayard, gayard
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		RefineryTypes: garefn, narefn, yarefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr
+		BarracksTypes: gapile, nahand, yabrck
+		VehiclesFactoryTypes: gaweap, naweap, yaweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr
+		NavalProductionTypes: nayard, gayard, yayard
 		MaxBaseRadius: 50
-		StructureProductionActiveDelay: 30
-		StructureProductionInactiveDelay: 150
-		StructureProductionRandomBonusDelay: 10
-		ProductionMinCashRequirement: 1000
+		StructureProductionActiveDelay: 12
+		StructureProductionInactiveDelay: 60
+		StructureProductionRandomBonusDelay: 4
+		ProductionMinCashRequirement: 400
+		NewProductionCashThreshold: 2500
 		BuildingLimits:
-			garefn: 4
-			narefn: 4
+			garefn: 6
+			narefn: 6
+			yarefn: 6
 			gapowr: 8
 			napowr: 8
+			yapowr: 8
 			nanrct: 1
-			gapile: 2
-			nahand: 2
-			gaweap: 2
-			naweap: 2
-			nayard: 1
-			gayard: 1
+			gapile: 4
+			nahand: 4
+			yabrck: 4
+			gaweap: 4
+			naweap: 4
+			yaweap: 4
+			nayard: 2
+			gayard: 2
+			yayard: 2
 			gadept: 1
 			nadept: 1
-			gaairc: 2
-			amradr: 2
+			yadept: 1
+			gaairc: 3
+			amradr: 3
 			naradr: 1
+			yadome: 1
 			gatech: 1
 			natech: 1
+			yatech: 1
+			yagrnd: 1
 			gagap: 2
 		BuildingFractions:
 			gapowr: 20
 			napowr: 20
+			yapowr: 20
 			nanrct: 1
 			garefn: 15
 			narefn: 15
+			yarefn: 15
 			gapile: 1
 			nahand: 1
+			yabrck: 1
 			gaweap: 6
 			naweap: 6
+			yaweap: 6
 			nayard: 1
 			gayard: 1
+			yayard: 1
 			gaairc: 1
 			amradr: 1
 			naradr: 1
+			yadome: 1
 			gatech: 1
 			natech: 1
+			yatech: 1
 			naclon: 1
 			gadept: 1
 			nadept: 1
+			yadept: 1
+			yagrnd: 1
 			gapill: 10
 			nalasr: 10
+			yaggun: 10
+			yapsyt: 4
 			nasam: 4
 			naflak: 4
 			tesla: 4
@@ -103,25 +2637,34 @@ Player:
 			gtgcan: 1
 			gagap: 1
 			namisl: 1
-		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr
+			yagntc: 1
+			yappet: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt
 	SquadManagerBotModule@profturtle:
 		RequiresCondition: enable-ai-profturtle
 		SquadSize: 10
 		SquadSizeRandomBonus: 10
-		RushInterval: 1500
-		MinimumAttackForceDelay: 250
-		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, dog, engineer
-		ConstructionYardTypes: gacnst, nacnst
-		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd
-		NavalProductionTypes: nayard, gayard
-		AirUnitsTypes: jumpjet, shad, zep, orca, beag
-		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, amcv, cmin, smcv, harv
+		AssignRolesInterval: 20
+		RushInterval: 600
+		AttackForceInterval: 30
+		MinimumAttackForceDelay: 100
+		PriorityAttackActorTypes: caoild
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub
+		NavalProductionTypes: nayard, gayard, yayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav
 	UnitBuilderBotModule@profturtle:
 		RequiresCondition: enable-ai-profturtle
-		ProductionMinCashRequirement: 1000
+		ProductionMinCashRequirement: 400
+		UnitProductionInterval: 10
 		UnitsToBuild:
 			e1: 90
 			e2: 90
+			init: 90
+			brute: 10
+			virus: 5
 			engineer: 1
 			dog: 1
 			flakt: 10
@@ -131,12 +2674,20 @@ Player:
 			deso: 1
 			tany: 1
 			yuri: 1
+			yurix: 1
 			snipe: 5
 			cmin: 10
 			harv: 10
+			smin: 10
 			htnk: 50
 			htk: 20
 			mtnk: 50
+			ltnk: 50
+			ytnk: 20
+			caos: 10
+			tele: 10
+			mind: 4
+			disk: 5
 			fv: 20
 			sref: 10
 			mgtk: 10
@@ -150,26 +2701,31 @@ Player:
 			sub: 20
 			hyd: 20
 			sqd: 5
+			yhvr: 5
+			bsub: 3
 		UnitLimits:
 			engineer: 1
 			dog: 4
-			cmin: 10
-			harv: 10
+			cmin: 16
+			harv: 16
+			smin: 16
 	McvManagerBotModule@profturtle:
-		RequiresCondition: enable-ai-profturtle
-		MinimumConstructionYardCount: 1
-		McvTypes: amcv, smcv
-		ConstructionYardTypes: gacnst, nacnst
-		McvFactoryTypes: gaweap, naweap
+		RequiresCondition: enable-ai-profturtle && ai-expand-base
+		MinimumConstructionYardCount: 2
+		McvTypes: amcv, smcv, pcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		McvFactoryTypes: gaweap, naweap, yaweap
 	HarvesterBotModule@profturtle:
 		RequiresCondition: enable-ai-profturtle
-		HarvesterTypes: cmin, harv
-		RefineryTypes: garefn, narefn
+		HarvesterTypes: cmin, harv, smin, slav
+		RefineryTypes: garefn, narefn, yarefn
 	BuildingRepairBotModule@profturtle:
-		RequiresCondition: enable-ai-profturtle
+		RequiresCondition: enable-ai-profturtle && ai-repair-buildings
 	CaptureManagerBotModule@profturtle:
-		RequiresCondition: enable-ai-profturtle
+		RequiresCondition: enable-ai-profturtle && ai-capture-tech
 		CapturingActorTypes: engineer
+		PriorityCaptureActorTypes: caoild
+		PriorityCaptureUnit: engineer
 		CapturableActorTypes: caoild, caairp, cahosp, cathosp, caoutp
 		CapturableRelationships: Neutral
 		CheckCaptureTargetsForVisibility: false
@@ -177,15 +2733,18 @@ Player:
 	ModularBot@profbalanced:
 		Name: 均衡标准
 		Type: profbalanced
+		MinOrderQuotientPerTick: 2
 	GrantConditionOnBotOwner@profbalanced:
 		Condition: enable-ai-profbalanced
 		Bots: profbalanced
 	SupportPowerBotModule@profbalanced:
-		RequiresCondition: enable-ai-profbalanced
+		RequiresCondition: enable-ai-profbalanced && ai-superweapons
 		Decisions:
 			airborne:
 				OrderName: AmericanParatroopers
 				MinimumAttractiveness: 5
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
 				Consideration@1:
 					Against: Enemy
 					Types: Structure
@@ -201,6 +2760,8 @@ Player:
 			nukepower:
 				OrderName: NukePowerInfoOrder
 				MinimumAttractiveness: 3000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
 				Consideration@1:
 					Against: Enemy
 					Types: Structure
@@ -208,6 +2769,57 @@ Player:
 					TargetMetric: Value
 					CheckRadius: 5c0
 				Consideration@2:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			weather:
+				OrderName: WeatherControlDevice
+				MinimumAttractiveness: 1000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Structure, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			mutator:
+				OrderName: GeneticMutator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			dominator:
+				OrderName: PsychicDominator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
 					Against: Ally
 					Types: Air, Ground, Water
 					Attractiveness: -10
@@ -216,60 +2828,81 @@ Player:
 	BaseBuilderBotModule@profbalanced:
 		RequiresCondition: enable-ai-profbalanced
 		DefenseQueues: Support
-		ConstructionYardTypes: gacnst, nacnst
-		RefineryTypes: garefn, narefn
-		PowerTypes: gapowr, napowr, nanrct
-		BarracksTypes: gapile, nahand
-		VehiclesFactoryTypes: gaweap, naweap
-		ProductionTypes: gapile, nahand, gaweap, naweap, gaairc, amradr
-		NavalProductionTypes: nayard, gayard
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		RefineryTypes: garefn, narefn, yarefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr
+		BarracksTypes: gapile, nahand, yabrck
+		VehiclesFactoryTypes: gaweap, naweap, yaweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr
+		NavalProductionTypes: nayard, gayard, yayard
 		MaxBaseRadius: 50
-		StructureProductionActiveDelay: 25
-		StructureProductionInactiveDelay: 125
-		StructureProductionRandomBonusDelay: 10
-		ProductionMinCashRequirement: 500
+		StructureProductionActiveDelay: 10
+		StructureProductionInactiveDelay: 50
+		StructureProductionRandomBonusDelay: 4
+		ProductionMinCashRequirement: 200
+		NewProductionCashThreshold: 2000
 		BuildingLimits:
-			garefn: 4
-			narefn: 4
+			garefn: 6
+			narefn: 6
+			yarefn: 6
 			gapowr: 8
 			napowr: 8
+			yapowr: 8
 			nanrct: 1
-			gapile: 2
-			nahand: 2
-			gaweap: 2
-			naweap: 2
-			nayard: 1
-			gayard: 1
+			gapile: 4
+			nahand: 4
+			yabrck: 4
+			gaweap: 5
+			naweap: 5
+			yaweap: 5
+			nayard: 3
+			gayard: 3
+			yayard: 3
 			gadept: 1
 			nadept: 1
-			gaairc: 2
-			amradr: 2
+			yadept: 1
+			gaairc: 4
+			amradr: 4
 			naradr: 1
+			yadome: 1
 			gatech: 1
 			natech: 1
+			yatech: 1
+			yagrnd: 1
 			gagap: 2
 		BuildingFractions:
 			gapowr: 20
 			napowr: 20
+			yapowr: 20
 			nanrct: 1
 			garefn: 15
 			narefn: 15
+			yarefn: 15
 			gapile: 1
 			nahand: 1
+			yabrck: 1
 			gaweap: 6
 			naweap: 6
+			yaweap: 6
 			nayard: 1
 			gayard: 1
+			yayard: 1
 			gaairc: 1
 			amradr: 1
 			naradr: 1
+			yadome: 1
 			gatech: 1
 			natech: 1
+			yatech: 1
 			naclon: 1
 			gadept: 1
 			nadept: 1
+			yadept: 1
+			yagrnd: 1
 			gapill: 10
 			nalasr: 10
+			yaggun: 10
+			yapsyt: 4
 			nasam: 4
 			naflak: 4
 			tesla: 4
@@ -277,25 +2910,34 @@ Player:
 			gtgcan: 1
 			gagap: 1
 			namisl: 1
-		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr
+			yagntc: 1
+			yappet: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt
 	SquadManagerBotModule@profbalanced:
 		RequiresCondition: enable-ai-profbalanced
 		SquadSize: 5
 		SquadSizeRandomBonus: 30
-		RushInterval: 600
+		AssignRolesInterval: 20
+		RushInterval: 240
+		AttackForceInterval: 30
 		MinimumAttackForceDelay: 1
-		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, dog, engineer
-		ConstructionYardTypes: gacnst, nacnst
-		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd
-		NavalProductionTypes: nayard, gayard
-		AirUnitsTypes: jumpjet, shad, zep, orca, beag
-		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, amcv, cmin, smcv, harv
+		PriorityAttackActorTypes: caoild
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub
+		NavalProductionTypes: nayard, gayard, yayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav
 	UnitBuilderBotModule@profbalanced:
 		RequiresCondition: enable-ai-profbalanced
-		ProductionMinCashRequirement: 500
+		ProductionMinCashRequirement: 200
+		UnitProductionInterval: 10
 		UnitsToBuild:
 			e1: 90
 			e2: 90
+			init: 90
+			brute: 10
+			virus: 5
 			engineer: 1
 			dog: 1
 			flakt: 10
@@ -305,12 +2947,20 @@ Player:
 			deso: 1
 			tany: 1
 			yuri: 1
+			yurix: 1
 			snipe: 5
 			cmin: 10
 			harv: 10
+			smin: 10
 			htnk: 50
 			htk: 20
 			mtnk: 50
+			ltnk: 50
+			ytnk: 20
+			caos: 10
+			tele: 10
+			mind: 4
+			disk: 5
 			fv: 20
 			sref: 10
 			mgtk: 10
@@ -324,26 +2974,31 @@ Player:
 			sub: 20
 			hyd: 20
 			sqd: 5
+			yhvr: 5
+			bsub: 3
 		UnitLimits:
 			engineer: 1
 			dog: 4
-			cmin: 8
-			harv: 8
+			cmin: 14
+			harv: 14
+			smin: 14
 	McvManagerBotModule@profbalanced:
-		RequiresCondition: enable-ai-profbalanced
-		MinimumConstructionYardCount: 1
-		McvTypes: amcv, smcv
-		ConstructionYardTypes: gacnst, nacnst
-		McvFactoryTypes: gaweap, naweap
+		RequiresCondition: enable-ai-profbalanced && ai-expand-base
+		MinimumConstructionYardCount: 2
+		McvTypes: amcv, smcv, pcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		McvFactoryTypes: gaweap, naweap, yaweap
 	HarvesterBotModule@profbalanced:
 		RequiresCondition: enable-ai-profbalanced
-		HarvesterTypes: cmin, harv
-		RefineryTypes: garefn, narefn
+		HarvesterTypes: cmin, harv, smin, slav
+		RefineryTypes: garefn, narefn, yarefn
 	BuildingRepairBotModule@profbalanced:
-		RequiresCondition: enable-ai-profbalanced
+		RequiresCondition: enable-ai-profbalanced && ai-repair-buildings
 	CaptureManagerBotModule@profbalanced:
-		RequiresCondition: enable-ai-profbalanced
+		RequiresCondition: enable-ai-profbalanced && ai-capture-tech
 		CapturingActorTypes: engineer
+		PriorityCaptureActorTypes: caoild
+		PriorityCaptureUnit: engineer
 		CapturableActorTypes: caoild, caairp, cahosp, cathosp, caoutp
 		CapturableRelationships: Neutral
 		CheckCaptureTargetsForVisibility: false
@@ -351,15 +3006,18 @@ Player:
 	ModularBot@profrush:
 		Name: 狂暴 Rush
 		Type: profrush
+		MinOrderQuotientPerTick: 2
 	GrantConditionOnBotOwner@profrush:
 		Condition: enable-ai-profrush
 		Bots: profrush
 	SupportPowerBotModule@profrush:
-		RequiresCondition: enable-ai-profrush
+		RequiresCondition: enable-ai-profrush && ai-superweapons
 		Decisions:
 			airborne:
 				OrderName: AmericanParatroopers
 				MinimumAttractiveness: 5
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
 				Consideration@1:
 					Against: Enemy
 					Types: Structure
@@ -375,6 +3033,8 @@ Player:
 			nukepower:
 				OrderName: NukePowerInfoOrder
 				MinimumAttractiveness: 3000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
 				Consideration@1:
 					Against: Enemy
 					Types: Structure
@@ -387,63 +3047,135 @@ Player:
 					Attractiveness: -10
 					TargetMetric: Value
 					CheckRadius: 7c0
+			weather:
+				OrderName: WeatherControlDevice
+				MinimumAttractiveness: 1000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Structure, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			mutator:
+				OrderName: GeneticMutator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			dominator:
+				OrderName: PsychicDominator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
 	BaseBuilderBotModule@profrush:
 		RequiresCondition: enable-ai-profrush
 		DefenseQueues: Support
-		ConstructionYardTypes: gacnst, nacnst
-		RefineryTypes: garefn, narefn
-		PowerTypes: gapowr, napowr, nanrct
-		BarracksTypes: gapile, nahand
-		VehiclesFactoryTypes: gaweap, naweap
-		ProductionTypes: gapile, nahand, gaweap, naweap, gaairc, amradr
-		NavalProductionTypes: nayard, gayard
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		RefineryTypes: garefn, narefn, yarefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr
+		BarracksTypes: gapile, nahand, yabrck
+		VehiclesFactoryTypes: gaweap, naweap, yaweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr
+		NavalProductionTypes: nayard, gayard, yayard
 		MaxBaseRadius: 50
-		StructureProductionActiveDelay: 15
-		StructureProductionInactiveDelay: 50
-		StructureProductionRandomBonusDelay: 10
-		ProductionMinCashRequirement: 100
+		StructureProductionActiveDelay: 6
+		StructureProductionInactiveDelay: 20
+		StructureProductionRandomBonusDelay: 4
+		ProductionMinCashRequirement: 0
+		NewProductionCashThreshold: 1000
 		BuildingLimits:
-			garefn: 3
-			narefn: 3
+			garefn: 5
+			narefn: 5
+			yarefn: 5
 			gapowr: 8
 			napowr: 8
+			yapowr: 8
 			nanrct: 1
-			gapile: 2
-			nahand: 2
-			gaweap: 2
-			naweap: 2
-			nayard: 1
-			gayard: 1
+			gapile: 6
+			nahand: 6
+			yabrck: 6
+			gaweap: 6
+			naweap: 6
+			yaweap: 6
+			nayard: 3
+			gayard: 3
+			yayard: 3
 			gadept: 1
 			nadept: 1
-			gaairc: 2
-			amradr: 2
+			yadept: 1
+			gaairc: 4
+			amradr: 4
 			naradr: 1
+			yadome: 1
 			gatech: 1
 			natech: 1
+			yatech: 1
+			yagrnd: 1
 			gagap: 2
 		BuildingFractions:
 			gapowr: 20
 			napowr: 20
+			yapowr: 20
 			nanrct: 1
 			garefn: 15
 			narefn: 15
+			yarefn: 15
 			gapile: 1
 			nahand: 1
+			yabrck: 1
 			gaweap: 6
 			naweap: 6
+			yaweap: 6
 			nayard: 1
 			gayard: 1
+			yayard: 1
 			gaairc: 1
 			amradr: 1
 			naradr: 1
+			yadome: 1
 			gatech: 1
 			natech: 1
+			yatech: 1
 			naclon: 1
 			gadept: 1
 			nadept: 1
+			yadept: 1
+			yagrnd: 1
 			gapill: 10
 			nalasr: 10
+			yaggun: 10
+			yapsyt: 4
 			nasam: 4
 			naflak: 4
 			tesla: 4
@@ -451,25 +3183,34 @@ Player:
 			gtgcan: 1
 			gagap: 1
 			namisl: 1
-		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr
+			yagntc: 1
+			yappet: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt
 	SquadManagerBotModule@profrush:
 		RequiresCondition: enable-ai-profrush
 		SquadSize: 3
 		SquadSizeRandomBonus: 5
-		RushInterval: 150
+		AssignRolesInterval: 20
+		RushInterval: 60
+		AttackForceInterval: 30
 		MinimumAttackForceDelay: 1
-		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, dog, engineer
-		ConstructionYardTypes: gacnst, nacnst
-		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd
-		NavalProductionTypes: nayard, gayard
-		AirUnitsTypes: jumpjet, shad, zep, orca, beag
-		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, amcv, cmin, smcv, harv
+		PriorityAttackActorTypes: caoild
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub
+		NavalProductionTypes: nayard, gayard, yayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav
 	UnitBuilderBotModule@profrush:
 		RequiresCondition: enable-ai-profrush
-		ProductionMinCashRequirement: 100
+		ProductionMinCashRequirement: 0
+		UnitProductionInterval: 5
 		UnitsToBuild:
 			e1: 90
 			e2: 90
+			init: 90
+			brute: 10
+			virus: 5
 			engineer: 1
 			dog: 1
 			flakt: 10
@@ -479,12 +3220,20 @@ Player:
 			deso: 1
 			tany: 1
 			yuri: 1
+			yurix: 1
 			snipe: 5
 			cmin: 10
 			harv: 10
+			smin: 10
 			htnk: 50
 			htk: 20
 			mtnk: 50
+			ltnk: 50
+			ytnk: 20
+			caos: 10
+			tele: 10
+			mind: 4
+			disk: 5
 			fv: 20
 			sref: 10
 			mgtk: 10
@@ -498,26 +3247,850 @@ Player:
 			sub: 20
 			hyd: 20
 			sqd: 5
+			yhvr: 5
+			bsub: 3
 		UnitLimits:
 			engineer: 1
 			dog: 4
-			cmin: 6
-			harv: 6
+			cmin: 12
+			harv: 12
+			smin: 12
 	McvManagerBotModule@profrush:
-		RequiresCondition: enable-ai-profrush
-		MinimumConstructionYardCount: 1
-		McvTypes: amcv, smcv
-		ConstructionYardTypes: gacnst, nacnst
-		McvFactoryTypes: gaweap, naweap
+		RequiresCondition: enable-ai-profrush && ai-expand-base
+		MinimumConstructionYardCount: 2
+		McvTypes: amcv, smcv, pcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		McvFactoryTypes: gaweap, naweap, yaweap
 	HarvesterBotModule@profrush:
 		RequiresCondition: enable-ai-profrush
-		HarvesterTypes: cmin, harv
-		RefineryTypes: garefn, narefn
+		HarvesterTypes: cmin, harv, smin, slav
+		RefineryTypes: garefn, narefn, yarefn
 	BuildingRepairBotModule@profrush:
-		RequiresCondition: enable-ai-profrush
+		RequiresCondition: enable-ai-profrush && ai-repair-buildings
 	CaptureManagerBotModule@profrush:
-		RequiresCondition: enable-ai-profrush
+		RequiresCondition: enable-ai-profrush && ai-capture-tech
 		CapturingActorTypes: engineer
+		PriorityCaptureActorTypes: caoild
+		PriorityCaptureUnit: engineer
+		CapturableActorTypes: caoild, caairp, cahosp, cathosp, caoutp
+		CapturableRelationships: Neutral
+		CheckCaptureTargetsForVisibility: false
+		MaximumCaptureTargetOptions: 15
+	ModularBot@profhard:
+		Name: 困难·压迫
+		Type: profhard
+		MinOrderQuotientPerTick: 2
+	GrantConditionOnBotOwner@profhard:
+		Condition: enable-ai-profhard
+		Bots: profhard
+	SupportPowerBotModule@profhard:
+		RequiresCondition: enable-ai-profhard && ai-superweapons
+		Decisions:
+			airborne:
+				OrderName: AmericanParatroopers
+				MinimumAttractiveness: 5
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 8c0
+				Consideration@2:
+					Against: Enemy
+					Types: Water
+					Attractiveness: -5
+					TargetMetric: None
+					CheckRadius: 8c0
+			nukepower:
+				OrderName: NukePowerInfoOrder
+				MinimumAttractiveness: 3000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@2:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			weather:
+				OrderName: WeatherControlDevice
+				MinimumAttractiveness: 1000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Structure, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			mutator:
+				OrderName: GeneticMutator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			dominator:
+				OrderName: PsychicDominator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+	BaseBuilderBotModule@profhard:
+		RequiresCondition: enable-ai-profhard
+		DefenseQueues: Support
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		RefineryTypes: garefn, narefn, yarefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr
+		BarracksTypes: gapile, nahand, yabrck
+		VehiclesFactoryTypes: gaweap, naweap, yaweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr
+		NavalProductionTypes: nayard, gayard, yayard
+		MaxBaseRadius: 50
+		StructureProductionActiveDelay: 4
+		StructureProductionInactiveDelay: 25
+		StructureProductionRandomBonusDelay: 4
+		ProductionMinCashRequirement: 0
+		NewProductionCashThreshold: 2000
+		BuildingLimits:
+			garefn: 8
+			narefn: 8
+			yarefn: 8
+			gapowr: 8
+			napowr: 8
+			yapowr: 8
+			nanrct: 1
+			gapile: 5
+			nahand: 5
+			yabrck: 5
+			gaweap: 6
+			naweap: 6
+			yaweap: 6
+			nayard: 3
+			gayard: 3
+			yayard: 3
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			gaairc: 4
+			amradr: 4
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			yagrnd: 1
+			gagap: 2
+		BuildingFractions:
+			gapowr: 20
+			napowr: 20
+			yapowr: 20
+			nanrct: 1
+			garefn: 15
+			narefn: 15
+			yarefn: 15
+			gapile: 1
+			nahand: 1
+			yabrck: 1
+			gaweap: 6
+			naweap: 6
+			yaweap: 6
+			nayard: 1
+			gayard: 1
+			yayard: 1
+			gaairc: 1
+			amradr: 1
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			naclon: 1
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			yagrnd: 1
+			gapill: 10
+			nalasr: 10
+			yaggun: 10
+			yapsyt: 4
+			nasam: 4
+			naflak: 4
+			tesla: 4
+			atesla: 4
+			gtgcan: 1
+			gagap: 1
+			namisl: 1
+			yagntc: 1
+			yappet: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt
+	SquadManagerBotModule@profhard:
+		RequiresCondition: enable-ai-profhard
+		SquadSize: 10
+		SquadSizeRandomBonus: 14
+		AssignRolesInterval: 20
+		RushInterval: 125
+		AttackForceInterval: 30
+		MinimumAttackForceDelay: 1
+		PriorityAttackActorTypes: caoild
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub
+		NavalProductionTypes: nayard, gayard, yayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav
+	UnitBuilderBotModule@profhard:
+		RequiresCondition: enable-ai-profhard
+		ProductionMinCashRequirement: 0
+		UnitProductionInterval: 4
+		UnitsToBuild:
+			e1: 90
+			e2: 90
+			init: 90
+			brute: 10
+			virus: 5
+			engineer: 1
+			dog: 1
+			flakt: 10
+			shk: 10
+			ivan: 3
+			jumpjet: 2
+			deso: 1
+			tany: 1
+			yuri: 1
+			yurix: 1
+			snipe: 5
+			cmin: 10
+			harv: 10
+			smin: 10
+			htnk: 50
+			htk: 20
+			mtnk: 50
+			ltnk: 50
+			ytnk: 20
+			caos: 10
+			tele: 10
+			mind: 4
+			disk: 5
+			fv: 20
+			sref: 10
+			mgtk: 10
+			apoc: 10
+			tnkd: 15
+			ttnk: 15
+			dest: 20
+			aegis: 20
+			dlph: 5
+			carrier: 3
+			sub: 20
+			hyd: 20
+			sqd: 5
+			yhvr: 5
+			bsub: 3
+		UnitLimits:
+			engineer: 1
+			dog: 4
+			cmin: 18
+			harv: 18
+			smin: 18
+	McvManagerBotModule@profhard:
+		RequiresCondition: enable-ai-profhard && ai-expand-base
+		MinimumConstructionYardCount: 3
+		McvTypes: amcv, smcv, pcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		McvFactoryTypes: gaweap, naweap, yaweap
+	HarvesterBotModule@profhard:
+		RequiresCondition: enable-ai-profhard
+		HarvesterTypes: cmin, harv, smin, slav
+		RefineryTypes: garefn, narefn, yarefn
+	BuildingRepairBotModule@profhard:
+		RequiresCondition: enable-ai-profhard && ai-repair-buildings
+	CaptureManagerBotModule@profhard:
+		RequiresCondition: enable-ai-profhard && ai-capture-tech
+		CapturingActorTypes: engineer
+		PriorityCaptureActorTypes: caoild
+		PriorityCaptureUnit: engineer
+		CapturableActorTypes: caoild, caairp, cahosp, cathosp, caoutp
+		CapturableRelationships: Neutral
+		CheckCaptureTargetsForVisibility: false
+		MaximumCaptureTargetOptions: 15
+	ModularBot@profelite:
+		Name: 精英·碾压
+		Type: profelite
+		MinOrderQuotientPerTick: 2
+	GrantConditionOnBotOwner@profelite:
+		Condition: enable-ai-profelite
+		Bots: profelite
+	SupportPowerBotModule@profelite:
+		RequiresCondition: enable-ai-profelite && ai-superweapons
+		Decisions:
+			airborne:
+				OrderName: AmericanParatroopers
+				MinimumAttractiveness: 5
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 8c0
+				Consideration@2:
+					Against: Enemy
+					Types: Water
+					Attractiveness: -5
+					TargetMetric: None
+					CheckRadius: 8c0
+			nukepower:
+				OrderName: NukePowerInfoOrder
+				MinimumAttractiveness: 3000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@2:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			weather:
+				OrderName: WeatherControlDevice
+				MinimumAttractiveness: 1000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Structure, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			mutator:
+				OrderName: GeneticMutator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			dominator:
+				OrderName: PsychicDominator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+	BaseBuilderBotModule@profelite:
+		RequiresCondition: enable-ai-profelite
+		DefenseQueues: Support
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		RefineryTypes: garefn, narefn, yarefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr
+		BarracksTypes: gapile, nahand, yabrck
+		VehiclesFactoryTypes: gaweap, naweap, yaweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr
+		NavalProductionTypes: nayard, gayard, yayard
+		MaxBaseRadius: 50
+		StructureProductionActiveDelay: 3
+		StructureProductionInactiveDelay: 25
+		StructureProductionRandomBonusDelay: 4
+		ProductionMinCashRequirement: 0
+		NewProductionCashThreshold: 2000
+		BuildingLimits:
+			garefn: 10
+			narefn: 10
+			yarefn: 10
+			gapowr: 8
+			napowr: 8
+			yapowr: 8
+			nanrct: 1
+			gapile: 6
+			nahand: 6
+			yabrck: 6
+			gaweap: 7
+			naweap: 7
+			yaweap: 7
+			nayard: 3
+			gayard: 3
+			yayard: 3
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			gaairc: 5
+			amradr: 5
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			yagrnd: 1
+			gagap: 2
+		BuildingFractions:
+			gapowr: 20
+			napowr: 20
+			yapowr: 20
+			nanrct: 1
+			garefn: 15
+			narefn: 15
+			yarefn: 15
+			gapile: 1
+			nahand: 1
+			yabrck: 1
+			gaweap: 6
+			naweap: 6
+			yaweap: 6
+			nayard: 1
+			gayard: 1
+			yayard: 1
+			gaairc: 1
+			amradr: 1
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			naclon: 1
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			yagrnd: 1
+			gapill: 10
+			nalasr: 10
+			yaggun: 10
+			yapsyt: 4
+			nasam: 4
+			naflak: 4
+			tesla: 4
+			atesla: 4
+			gtgcan: 1
+			gagap: 1
+			namisl: 1
+			yagntc: 1
+			yappet: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt
+	SquadManagerBotModule@profelite:
+		RequiresCondition: enable-ai-profelite
+		SquadSize: 12
+		SquadSizeRandomBonus: 16
+		AssignRolesInterval: 20
+		RushInterval: 100
+		AttackForceInterval: 30
+		MinimumAttackForceDelay: 1
+		PriorityAttackActorTypes: caoild
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub
+		NavalProductionTypes: nayard, gayard, yayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav
+	UnitBuilderBotModule@profelite:
+		RequiresCondition: enable-ai-profelite
+		ProductionMinCashRequirement: 0
+		UnitProductionInterval: 3
+		UnitsToBuild:
+			e1: 90
+			e2: 90
+			init: 90
+			brute: 10
+			virus: 5
+			engineer: 1
+			dog: 1
+			flakt: 10
+			shk: 10
+			ivan: 3
+			jumpjet: 2
+			deso: 1
+			tany: 1
+			yuri: 1
+			yurix: 1
+			snipe: 5
+			cmin: 10
+			harv: 10
+			smin: 10
+			htnk: 50
+			htk: 20
+			mtnk: 50
+			ltnk: 50
+			ytnk: 20
+			caos: 10
+			tele: 10
+			mind: 4
+			disk: 5
+			fv: 20
+			sref: 10
+			mgtk: 10
+			apoc: 10
+			tnkd: 15
+			ttnk: 15
+			dest: 20
+			aegis: 20
+			dlph: 5
+			carrier: 3
+			sub: 20
+			hyd: 20
+			sqd: 5
+			yhvr: 5
+			bsub: 3
+		UnitLimits:
+			engineer: 1
+			dog: 4
+			cmin: 20
+			harv: 20
+			smin: 20
+	McvManagerBotModule@profelite:
+		RequiresCondition: enable-ai-profelite && ai-expand-base
+		MinimumConstructionYardCount: 3
+		McvTypes: amcv, smcv, pcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		McvFactoryTypes: gaweap, naweap, yaweap
+	HarvesterBotModule@profelite:
+		RequiresCondition: enable-ai-profelite
+		HarvesterTypes: cmin, harv, smin, slav
+		RefineryTypes: garefn, narefn, yarefn
+	BuildingRepairBotModule@profelite:
+		RequiresCondition: enable-ai-profelite && ai-repair-buildings
+	CaptureManagerBotModule@profelite:
+		RequiresCondition: enable-ai-profelite && ai-capture-tech
+		CapturingActorTypes: engineer
+		PriorityCaptureActorTypes: caoild
+		PriorityCaptureUnit: engineer
+		CapturableActorTypes: caoild, caairp, cahosp, cathosp, caoutp
+		CapturableRelationships: Neutral
+		CheckCaptureTargetsForVisibility: false
+		MaximumCaptureTargetOptions: 15
+	ModularBot@profhell:
+		Name: 地狱·狂潮
+		Type: profhell
+		MinOrderQuotientPerTick: 2
+	GrantConditionOnBotOwner@profhell:
+		Condition: enable-ai-profhell
+		Bots: profhell
+	SupportPowerBotModule@profhell:
+		RequiresCondition: enable-ai-profhell && ai-superweapons
+		Decisions:
+			airborne:
+				OrderName: AmericanParatroopers
+				MinimumAttractiveness: 5
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 8c0
+				Consideration@2:
+					Against: Enemy
+					Types: Water
+					Attractiveness: -5
+					TargetMetric: None
+					CheckRadius: 8c0
+			nukepower:
+				OrderName: NukePowerInfoOrder
+				MinimumAttractiveness: 3000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@2:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			weather:
+				OrderName: WeatherControlDevice
+				MinimumAttractiveness: 1000
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Structure, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			mutator:
+				OrderName: GeneticMutator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			dominator:
+				OrderName: PsychicDominator
+				MinimumAttractiveness: 500
+				MinimumScanTimeInterval: 100
+				MaximumScanTimeInterval: 105
+				Consideration@enemy:
+					Against: Enemy
+					Types: Infantry, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@ally:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+	BaseBuilderBotModule@profhell:
+		RequiresCondition: enable-ai-profhell
+		DefenseQueues: Support
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		RefineryTypes: garefn, narefn, yarefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr
+		BarracksTypes: gapile, nahand, yabrck
+		VehiclesFactoryTypes: gaweap, naweap, yaweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr
+		NavalProductionTypes: nayard, gayard, yayard
+		MaxBaseRadius: 50
+		StructureProductionActiveDelay: 3
+		StructureProductionInactiveDelay: 25
+		StructureProductionRandomBonusDelay: 4
+		ProductionMinCashRequirement: 0
+		NewProductionCashThreshold: 2000
+		BuildingLimits:
+			garefn: 12
+			narefn: 12
+			yarefn: 12
+			gapowr: 8
+			napowr: 8
+			yapowr: 8
+			nanrct: 1
+			gapile: 7
+			nahand: 7
+			yabrck: 7
+			gaweap: 8
+			naweap: 8
+			yaweap: 8
+			nayard: 3
+			gayard: 3
+			yayard: 3
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			gaairc: 6
+			amradr: 6
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			yagrnd: 1
+			gagap: 2
+		BuildingFractions:
+			gapowr: 20
+			napowr: 20
+			yapowr: 20
+			nanrct: 1
+			garefn: 15
+			narefn: 15
+			yarefn: 15
+			gapile: 1
+			nahand: 1
+			yabrck: 1
+			gaweap: 6
+			naweap: 6
+			yaweap: 6
+			nayard: 1
+			gayard: 1
+			yayard: 1
+			gaairc: 1
+			amradr: 1
+			naradr: 1
+			yadome: 1
+			gatech: 1
+			natech: 1
+			yatech: 1
+			naclon: 1
+			gadept: 1
+			nadept: 1
+			yadept: 1
+			yagrnd: 1
+			gapill: 10
+			nalasr: 10
+			yaggun: 10
+			yapsyt: 4
+			nasam: 4
+			naflak: 4
+			tesla: 4
+			atesla: 4
+			gtgcan: 1
+			gagap: 1
+			namisl: 1
+			yagntc: 1
+			yappet: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt
+	SquadManagerBotModule@profhell:
+		RequiresCondition: enable-ai-profhell
+		SquadSize: 8
+		SquadSizeRandomBonus: 10
+		AssignRolesInterval: 20
+		RushInterval: 75
+		AttackForceInterval: 30
+		MinimumAttackForceDelay: 1
+		PriorityAttackActorTypes: caoild
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub
+		NavalProductionTypes: nayard, gayard, yayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav
+	UnitBuilderBotModule@profhell:
+		RequiresCondition: enable-ai-profhell
+		ProductionMinCashRequirement: 0
+		UnitProductionInterval: 3
+		UnitsToBuild:
+			e1: 90
+			e2: 90
+			init: 90
+			brute: 10
+			virus: 5
+			engineer: 1
+			dog: 1
+			flakt: 10
+			shk: 10
+			ivan: 3
+			jumpjet: 2
+			deso: 1
+			tany: 1
+			yuri: 1
+			yurix: 1
+			snipe: 5
+			cmin: 10
+			harv: 10
+			smin: 10
+			htnk: 50
+			htk: 20
+			mtnk: 50
+			ltnk: 50
+			ytnk: 20
+			caos: 10
+			tele: 10
+			mind: 4
+			disk: 5
+			fv: 20
+			sref: 10
+			mgtk: 10
+			apoc: 10
+			tnkd: 15
+			ttnk: 15
+			dest: 20
+			aegis: 20
+			dlph: 5
+			carrier: 3
+			sub: 20
+			hyd: 20
+			sqd: 5
+			yhvr: 5
+			bsub: 3
+		UnitLimits:
+			engineer: 1
+			dog: 4
+			cmin: 24
+			harv: 24
+			smin: 24
+	McvManagerBotModule@profhell:
+		RequiresCondition: enable-ai-profhell && ai-expand-base
+		MinimumConstructionYardCount: 3
+		McvTypes: amcv, smcv, pcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst
+		McvFactoryTypes: gaweap, naweap, yaweap
+	HarvesterBotModule@profhell:
+		RequiresCondition: enable-ai-profhell
+		HarvesterTypes: cmin, harv, smin, slav
+		RefineryTypes: garefn, narefn, yarefn
+	BuildingRepairBotModule@profhell:
+		RequiresCondition: enable-ai-profhell && ai-repair-buildings
+	CaptureManagerBotModule@profhell:
+		RequiresCondition: enable-ai-profhell && ai-capture-tech
+		CapturingActorTypes: engineer
+		PriorityCaptureActorTypes: caoild
+		PriorityCaptureUnit: engineer
 		CapturableActorTypes: caoild, caairp, cahosp, cathosp, caoutp
 		CapturableRelationships: Neutral
 		CheckCaptureTargetsForVisibility: false

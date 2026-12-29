@@ -1,4 +1,6 @@
 cow:
+	DeliversCash:
+		Payload: 200
 	Inherits: ^Animal
 	Tooltip:
 		Name: actor-cow-name
@@ -17,6 +19,8 @@ cow:
 		-DefaultAttackSequence:
 
 all:
+	DeliversCash:
+		Payload: 200
 	Inherits: ^Animal
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Tooltip:
@@ -27,6 +31,8 @@ all:
 		Weapon: AlligatorBite
 
 polarb:
+	DeliversCash:
+		Payload: 200
 	Inherits: ^Animal
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Tooltip:
@@ -37,6 +43,8 @@ polarb:
 		Weapon: BearBite
 
 josh:
+	DeliversCash:
+		Payload: 200
 	Inherits: ^Animal
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Tooltip:

@@ -50,6 +50,16 @@ namespace OpenRA.Platforms.Default
 			OpenGL.CheckGLError();
 		}
 
+		internal void PrepareExternalFrame()
+		{
+			VerifyThreadAffinity();
+
+			// The iOS host restores SDL's EAGL context through its native bridge
+			// immediately before invoking this frame pump. Calling MakeCurrent here
+			// again also runs setSDLWindow and can block for most of a 16.7 ms display
+			// interval, which prevents ProMotion from scheduling the next 120 Hz callback.
+		}
+
 		public IVertexBuffer<T> CreateVertexBuffer<T>(int size) where T : struct
 		{
 			VerifyThreadAffinity();
@@ -114,10 +124,11 @@ namespace OpenRA.Platforms.Default
 
 			if (windowSize != surfaceSize)
 			{
-				x = (int)Math.Round(windowScale * x);
-				y = (int)Math.Round(windowScale * y);
-				width = (int)Math.Round(windowScale * width);
-				height = (int)Math.Round(windowScale * height);
+				var scaled = ScissorBounds.Scale(x, y, width, height, windowScale);
+				x = scaled.X;
+				y = scaled.Y;
+				width = scaled.Width;
+				height = scaled.Height;
 			}
 
 			OpenGL.glScissor(x, y, width, height);

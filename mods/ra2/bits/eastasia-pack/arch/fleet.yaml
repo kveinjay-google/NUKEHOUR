@@ -1,0 +1,97 @@
+jp-mtnk:
+	RenderVoxels:
+		Image: eas-finished-hayate
+		PlayerPalette: arch-kite
+		Scale: 13.4
+		NormalsPalette: normals
+		LightAmbientColor: 0.06,0.06,0.06
+		LightDiffuseColor: 0.53,0.53,0.53
+jp-sref:
+	RenderVoxels:
+		Image: eas-finished-raijin
+		PlayerPalette: arch-kite
+		Scale: 14.9
+		NormalsPalette: normals
+		LightAmbientColor: 0.06,0.06,0.06
+		LightDiffuseColor: 0.53,0.53,0.53
+jp-tnkd:
+	RenderVoxels:
+		Image: eas-finished-kagero
+		PlayerPalette: arch-kite
+		Scale: 14.9
+		NormalsPalette: normals
+		LightAmbientColor: 0.06,0.06,0.06
+		LightDiffuseColor: 0.53,0.53,0.53
+jp-fv:
+	Tooltip:
+		Name: arch-kite-name
+	WithVoxelWalkerBody@wheels:
+		Sequence: wheels
+		TickRate: 1
+	RenderVoxels:
+		Image: arch-kite
+		PlayerPalette: arch-kite
+		NormalsPalette: normals
+		LightAmbientColor: 0.06,0.06,0.06
+		LightDiffuseColor: 0.53,0.53,0.53
+jp-beag:
+	Tooltip:
+		Name: arch-swallow-name
+	RenderVoxels:
+		Image: arch-swallow
+		PlayerPalette: arch-swallow
+		Scale: 9.6
+		NormalsPalette: normals
+		LightAmbientColor: 0.06,0.06,0.06
+		LightDiffuseColor: 0.53,0.53,0.53
+jp-shad:
+	Tooltip:
+		Name: arch-kumo-name
+	RenderVoxels:
+		Image: arch-kumo
+		PlayerPalette: arch-kumo
+		NormalsPalette: normals
+		LightAmbientColor: 0.06,0.06,0.06
+		LightDiffuseColor: 0.53,0.53,0.53
+jp-dest:
+	Tooltip:
+		Name: arch-rain-name
+	RenderVoxels:
+		Image: arch-rain
+		PlayerPalette: arch-sea
+		NormalsPalette: normals
+		LightAmbientColor: 0.06,0.06,0.06
+		LightDiffuseColor: 0.53,0.53,0.53
+jp-aegis:
+	Tooltip:
+		Name: arch-mist-name
+	RenderVoxels:
+		Image: arch-mist
+		PlayerPalette: arch-sea
+		NormalsPalette: normals
+		LightAmbientColor: 0.06,0.06,0.06
+		LightDiffuseColor: 0.53,0.53,0.53
+jp-carrier:
+	Tooltip:
+		Name: arch-dawn-name
+	RenderVoxels:
+		Image: arch-dawn
+		PlayerPalette: arch-sea
+		NormalsPalette: normals
+		LightAmbientColor: 0.06,0.06,0.06
+		LightDiffuseColor: 0.53,0.53,0.53
+jp-shadhusk:
+	RenderVoxels:
+		Image: arch-kumo
+		PlayerPalette: arch-kumo
+		NormalsPalette: normals
+		LightAmbientColor: 0.06,0.06,0.06
+		LightDiffuseColor: 0.53,0.53,0.53
+jp-beaghusk:
+	RenderVoxels:
+		Image: arch-swallow
+		PlayerPalette: arch-swallow
+		Scale: 9.6
+		NormalsPalette: normals
+		LightAmbientColor: 0.06,0.06,0.06
+		LightDiffuseColor: 0.53,0.53,0.53

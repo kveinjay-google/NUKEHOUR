@@ -1,0 +1,31 @@
+{
+  "source": "Twemoji v16.0.1",
+  "license": "CC-BY-4.0",
+  "attribution": "Twemoji graphics by Twitter, Inc. and other contributors. https://github.com/jdecked/twemoji",
+  "glyphs": [
+    {
+      "key": "1f3c2-1f3fb",
+      "url": "https://raw.githubusercontent.com/jdecked/twemoji/v16.0.1/assets/72x72/1f3c2-1f3fb.png",
+      "sha256": "da3e2a9c5b21a9a8f66b3214ba6172ab1f92311d6434f5346eabbb876fc54245",
+      "pixelSha256": "9eba9320472911746ccd3ded45d59766d3a6244fe2bca21403047111c2982ab2",
+      "bounds": [
+        0,
+        0,
+        72,
+        72
+      ]
+    },
+    {
+      "key": "1f4b0",
+      "url": "https://raw.githubusercontent.com/jdecked/twemoji/v16.0.1/assets/72x72/1f4b0.png",
+      "sha256": "356cbaf73b1793d3073c3f153e9b80e6e93793f7dca9e620094ca9abccc8f401",
+      "pixelSha256": "c3467a7fae4d8d0d33210292c35181cc69b491ce047ef3ca6e86781cca526f4d",
+      "bounds": [
+        80,
+        0,
+        72,
+        72
+      ]
+    }
+  ]
+}

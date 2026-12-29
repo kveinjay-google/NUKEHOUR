@@ -1,0 +1,82 @@
+arch-yard:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/arch/yard.shp
+		Offset: 42,-56,60
+		DepthSprite: ra2|bits/eastasia-pack/arch/yard-depth.shp
+		DepthSpriteFrame: 0
+	idle:
+		Start: 0
+		Length: 20
+		Tick: 120
+	damaged-idle:
+		Start: 20
+		Length: 20
+		Tick: 120
+	critical-idle:
+		Start: 20
+		Length: 20
+		Tick: 120
+	build:
+		Start: 0
+		Length: 20
+		Tick: 120
+	damaged-build:
+		Start: 20
+		Length: 20
+		Tick: 120
+	critical-build:
+		Start: 20
+		Length: 20
+		Tick: 120
+	return-home:
+		Start: 0
+		Length: 20
+		Tick: 120
+	damaged-return-home:
+		Start: 20
+		Length: 20
+		Tick: 120
+	critical-return-home:
+		Start: 20
+		Length: 20
+		Tick: 120
+	ground-shadow:
+		Start: 69
+		Length: 20
+		Tick: 120
+		ZRamp: 1
+		DepthSprite:
+		Offset: 42,-56,1
+		ZOffset: -512
+	damaged-ground-shadow:
+		Start: 89
+		Length: 20
+		Tick: 120
+		ZRamp: 1
+		DepthSprite:
+		Offset: 42,-56,1
+		ZOffset: -512
+	critical-ground-shadow:
+		Start: 89
+		Length: 20
+		Tick: 120
+		ZRamp: 1
+		DepthSprite:
+		Offset: 42,-56,1
+		ZOffset: -512
+	make:
+		Start: 40
+		Length: 29
+		Tick: 80
+	make-shadow:
+		Start: 109
+		Length: 29
+		Tick: 80
+		ZRamp: 1
+		DepthSprite:
+		Offset: 42,-56,1
+		ZOffset: -512
+	icon:
+		Filename: acnsicon.shp
+		DepthSprite:
+		Offset: 0,0

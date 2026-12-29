@@ -1,0 +1,46 @@
+^BaseWorld:
+	PaletteFromFile@cn-sense56:
+		Name: cn-sense56
+		Filename: ra2|bits/eastasia-pack/jointdeploy/cn-sense56.pal
+		ShadowIndex: 1
+	PlayerColorPalette@cn-sense56:
+		BasePalette: cn-sense56
+		BaseName: cn-sense56
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+cn-sense56:
+	Inherits: napsis
+	Tooltip:
+		Name: cn-sense56-name
+	Buildable:
+		Prerequisites: cn-natech, ~eastasia.china
+	RenderSprites:
+		Image: cn-sense56
+		PlayerPalette: cn-sense56
+
+	-WithIdleOverlay@spin:
+	WithSpriteBody:
+		RequiresCondition: !lowpower || build-incomplete
+	WithSpriteBody@offline:
+		Name: offline
+		Sequence: offline
+		RequiresCondition: lowpower && !build-incomplete
+^BaseWorld:
+	PaletteFromFile@cn-shelter56:
+		Name: cn-shelter56
+		Filename: ra2|bits/eastasia-pack/jointdeploy/cn-shelter56.pal
+		ShadowIndex: 1
+	PlayerColorPalette@cn-shelter56:
+		BasePalette: cn-shelter56
+		BaseName: cn-shelter56
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+cn-shelter56:
+	Inherits: nabnkr
+	Tooltip:
+		Name: cn-shelter56-name
+	Buildable:
+		Prerequisites: cn-nahand, ~eastasia.china
+	RenderSprites:
+		Image: cn-shelter56
+		PlayerPalette: cn-shelter56

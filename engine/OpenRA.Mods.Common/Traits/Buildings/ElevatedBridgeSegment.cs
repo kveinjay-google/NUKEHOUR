@@ -51,7 +51,8 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new ElevatedBridgeSegment(init.Self, this); }
 	}
 
-	public class ElevatedBridgeSegment : IBridgeSegment, INotifyAddedToWorld, INotifyRemovedFromWorld
+	public class ElevatedBridgeSegment : IBridgeSegment, INotifyAddedToWorld, INotifyRemovedFromWorld,
+		INotifyDamageStateChanged
 	{
 		readonly ElevatedBridgeSegmentInfo info;
 		readonly Actor self;
@@ -73,7 +74,11 @@ namespace OpenRA.Mods.Common.Traits
 		void INotifyAddedToWorld.AddedToWorld(Actor self)
 		{
 			bridgeLayer.Add(self, cells);
-			elevatedBridgeLayer.EnableBridgeCells(cells);
+			if (health.IsDead)
+				elevatedBridgeLayer.DisableBridgeCells(cells);
+			else
+				elevatedBridgeLayer.EnableBridgeCells(cells);
+
 			KillInvalidActorsInFootprint(self);
 		}
 
@@ -98,6 +103,15 @@ namespace OpenRA.Mods.Common.Traits
 		void IBridgeSegment.Repair(Actor repairer)
 		{
 			health.InflictDamage(self, repairer, new Damage(-health.MaxHP), true);
+		}
+
+		void INotifyDamageStateChanged.DamageStateChanged(Actor self, AttackInfo e)
+		{
+			if (e.DamageState == DamageState.Dead)
+			{
+				elevatedBridgeLayer.DisableBridgeCells(cells);
+				KillInvalidActorsInFootprint(self);
+			}
 		}
 
 		void IBridgeSegment.Demolish(Actor saboteur, BitSet<DamageType> damageTypes)

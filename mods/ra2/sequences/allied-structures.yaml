@@ -461,6 +461,42 @@ gayard:
 	icon:
 		Filename: ayaricon.shp
 
+garobo:
+	Inherits: ^Structure
+	Defaults:
+		Filename: ggrobo.shp
+		Offset: 0, -30, 30
+	idle:
+		Filename: ggrobo.shp
+		TilesetFilenames:
+			SNOW: garobo.shp
+		ShadowStart: 3
+	damaged-idle:
+		Filename: ggrobo.shp
+		TilesetFilenames:
+			SNOW: garobo.shp
+		Start: 1
+		ShadowStart: 4
+	active:
+		Filename: garobo_a.shp
+		Length: 40
+		Tick: 100
+		ZOffset: -50
+	damaged-active:
+		Filename: garobo_a.shp
+		Start: 40
+		Length: 40
+		Tick: 100
+		ZOffset: -50
+	make:
+		Filename: ggrobomk.shp
+		TilesetFilenames:
+			SNOW: garobomk.shp
+		Length: 40
+		ShadowStart: -1
+	icon:
+		Filename: rbccicon.shp
+
 gadept:
 	Inherits: ^Structure
 	Defaults:
@@ -941,7 +977,7 @@ atesla:
 		TilesetFilenames:
 			SNOW: gapris_a.shp
 		Length: 10
-		Tick: 100
+		Tick: 60
 		ShadowStart: 20
 	damaged-active:
 		Filename: ggpris_a.shp
@@ -949,7 +985,7 @@ atesla:
 			SNOW: gapris_a.shp
 		Start: 10
 		Length: 10
-		Tick: 100
+		Tick: 60
 		ShadowStart: 30
 	dead: # SHP broken & unused
 		Filename: ggprisdm.shp

@@ -18,25 +18,25 @@ from PIL import Image, ImageChops
 
 
 EXPECTED_NAME = "NUKE HOUR"
-EXPECTED_BUNDLE_IDENTIFIER = "com.openra.ipad.personal"
+EXPECTED_BUNDLE_IDENTIFIER = "org.example.nukehour.standard"
 EXPECTED_DEVELOPMENT_REGION = "en"
 EXPECTED_LOCALIZATIONS = ["en", "zh-Hans"]
 EXPECTED_LOCALIZATION_DIRECTORIES = {"en.lproj", "zh-Hans.lproj"}
 EXPECTED_PERMISSION_BYTES = {
     "en.lproj": (
-        b'"NSLocalNetworkUsageDescription" = "Used to discover and connect to '
-        b'multiplayer games on the same local network, personal hotspot, or nearby devices.";\n'
+        b'"NSLocalNetworkUsageDescription" = "Used to import game files from a computer browser '
+        b'on the same Wi-Fi and connect to local multiplayer games.";\n'
         b'"NSBluetoothAlwaysUsageDescription" = "NUKE HOUR uses Bluetooth to connect '
         b'to supported wireless game controllers.";\n'
     ),
     "zh-Hans.lproj": (
         '"NSLocalNetworkUsageDescription" = '
-        '"用于发现并连接同一局域网、个人热点或附近设备上的多人游戏。";\n'
+        '"用于从同一 Wi-Fi 的电脑浏览器导入游戏资源，以及发现并连接局域网多人游戏。";\n'
         '"NSBluetoothAlwaysUsageDescription" = '
         '"NUKE HOUR 使用蓝牙连接受支持的无线游戏手柄。";\n'
     ).encode("utf-8"),
 }
-EXPECTED_FALLBACK_PERMISSION = "用于发现并连接同一局域网、个人热点或附近设备上的多人游戏。"
+EXPECTED_FALLBACK_PERMISSION = "用于从同一 Wi-Fi 的电脑浏览器导入游戏资源，以及发现并连接局域网多人游戏。"
 EXPECTED_BLUETOOTH_PERMISSION = (
     "NUKE HOUR uses Bluetooth to connect to supported wireless game controllers."
 )

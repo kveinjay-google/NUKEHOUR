@@ -74,7 +74,7 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new PlayerResources(init.Self, this); }
 	}
 
-	public class PlayerResources : ISync
+	public class PlayerResources : ISync, ITick
 	{
 		public readonly PlayerResourcesInfo Info;
 		readonly Player owner;
@@ -106,6 +106,19 @@ namespace OpenRA.Mods.Common.Traits
 		public int Spent;
 
 		long lastNotificationTime;
+
+		void ITick.Tick(Actor self)
+		{
+			var income = AiDifficultyRuntime.PassiveIncome(owner.AiDifficulty);
+			if (income <= 0 || owner.WinState == WinState.Lost || self.World.Timestep <= 0)
+				return;
+
+			// Use simulation time so pauses, game speed and save replay preserve the same income.
+			var now = (long)self.World.WorldTick * self.World.Timestep;
+			var seconds = now / 1000 - Math.Max(0, now - self.World.Timestep) / 1000;
+			if (seconds > 0)
+				GiveCash((int)Math.Min(int.MaxValue, seconds * income));
+		}
 
 		public int ChangeCash(int amount)
 		{

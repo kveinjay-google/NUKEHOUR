@@ -56,7 +56,7 @@ namespace OpenRA.Mods.Common
 		public static void BotDebug(string format, params object[] args)
 		{
 			if (Game.Settings.Debug.BotDebug)
-				TextNotificationsManager.Debug(format, args);
+				Log.Write("debug", string.Format(format, args));
 		}
 
 		public static IEnumerable<Order> ClearBlockersOrders(List<CPos> tiles, Player owner, Actor ignoreActor = null)

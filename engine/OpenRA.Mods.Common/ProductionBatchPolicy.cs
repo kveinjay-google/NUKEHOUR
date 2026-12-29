@@ -15,6 +15,9 @@ namespace OpenRA.Mods.Common
 {
 	public static class ProductionBatchPolicy
 	{
+		// Instant actions issue bounded individual orders; each validates funds and placement.
+		public static int ResolveActionCount(int multiplier) => Math.Clamp(multiplier, 1, 5);
+
 		public static int ResolveStartCount(Modifiers modifiers, int touchMultiplier)
 		{
 			return modifiers.HasModifier(Modifiers.Shift) ? 5 : Math.Max(1, touchMultiplier);
@@ -34,6 +37,21 @@ namespace OpenRA.Mods.Common
 				accepted = Math.Min(accepted, buildLimit - sameItemCount - ownedCount);
 
 			return Math.Max(0, accepted);
+		}
+
+		public static int ResolveOrderCount(uint requestedCount, bool isStructure, bool bypassLimits,
+			int queueCount, int sameItemCount, int queueLimit, int itemLimit, int buildLimit, int ownedCount)
+		{
+			// Structures and defenses share placement queues. They must remain single-slot even when
+			// batch production or development cheats request more than one item.
+			if (isStructure)
+				return requestedCount > 0 && queueCount == 0 ? 1 : 0;
+
+			if (bypassLimits)
+				return requestedCount > int.MaxValue ? int.MaxValue : (int)requestedCount;
+
+			return ResolveAcceptedCount(requestedCount, queueCount, sameItemCount,
+				queueLimit, itemLimit, buildLimit, ownedCount);
 		}
 	}
 }

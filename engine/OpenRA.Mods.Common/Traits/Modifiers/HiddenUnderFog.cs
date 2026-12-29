@@ -29,7 +29,7 @@ namespace OpenRA.Mods.Common.Traits
 				return base.IsVisibleInner(self, byPlayer);
 
 			if (Info.Type == VisibilityType.Footprint)
-				return byPlayer.Shroud.AnyVisible(self.OccupiesSpace.OccupiedCells());
+				return byPlayer.Shroud.AnyFootprintCell(self.OccupiesSpace, requireVisible: true);
 
 			var pos = self.CenterPosition;
 			if (Info.Type == VisibilityType.GroundPosition)

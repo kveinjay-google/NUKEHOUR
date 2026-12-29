@@ -11,6 +11,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace OpenRA.Primitives
 {
@@ -87,6 +88,17 @@ namespace OpenRA.Primitives
 		}
 
 		public bool Empty => level == 0;
+		public int Capacity => items.Length;
+
+		public void Clear()
+		{
+			// Pop leaves stale entries beyond the active heap. Release those references too.
+			if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+				Array.Clear(items, 0, items.Length);
+
+			level = 0;
+			index = 0;
+		}
 
 		static int Index(int level, int index) { return (1 << level) - 1 + index; }
 

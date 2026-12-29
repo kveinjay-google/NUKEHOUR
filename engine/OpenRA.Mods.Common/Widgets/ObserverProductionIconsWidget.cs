@@ -135,18 +135,23 @@ namespace OpenRA.Mods.Common.Widgets
 				if (actor == null)
 					continue;
 
-				var rsi = actor.TraitInfo<RenderSpritesInfo>();
-				var icon = new Animation(world, rsi.GetImage(actor, faction));
 				var bi = actor.TraitInfo<BuildableInfo>();
-
-				icon.Play(bi.Icon);
+				var hdImage = ProductionIconPresentation.ActorImage(actor.Name);
+				var hasHdImage = ProductionIconPresentation.ShouldUseHighDefinition(
+					Game.Settings.Game, world, hdImage);
+				var rsi = actor.TraitInfo<RenderSpritesInfo>();
+				var icon = new Animation(world, hasHdImage ? hdImage : rsi.GetImage(actor, faction));
+				icon.Play(hasHdImage ? "icon" : bi.Icon);
 				var topLeftOffset = new float2(queueCol * (IconWidth + IconSpacing), 0);
 
 				var iconTopLeft = RenderOrigin + topLeftOffset;
 				var centerPosition = iconTopLeft + 0.5f * iconSize;
 
 				var palette = bi.IconPaletteIsPlayerPalette ? bi.IconPalette + player.InternalName : bi.IconPalette;
-				WidgetUtils.DrawSpriteCentered(icon.Image, worldRenderer.Palette(palette), centerPosition, 0.5f);
+				var cameoScale = ProductionIconPresentation.Scale(
+					new Size((int)icon.Image.Size.X, (int)icon.Image.Size.Y),
+					new Size(IconWidth, IconHeight));
+				WidgetUtils.DrawSpriteCentered(icon.Image, worldRenderer.Palette(palette), centerPosition, cameoScale);
 
 				var rect = new Rectangle((int)iconTopLeft.X, (int)iconTopLeft.Y, (int)iconSize.X, (int)iconSize.Y);
 				productionIcons.Add(new ProductionIcon

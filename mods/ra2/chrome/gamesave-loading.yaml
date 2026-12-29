@@ -4,41 +4,50 @@ Container@GAMESAVE_LOADING_SCREEN:
 	Height: WINDOW_HEIGHT
 	Children:
 		LogicKeyListener@CANCEL_HANDLER:
-		StretchBackground@BACKGROUND:
-			Background: menu-bg-9
-			X: 0
-			Y: 0
-			Width: WINDOW_WIDTH
-			Height: WINDOW_HEIGHT
+		ColorBlock@ARCHIVE_SURFACE:
+			Color: 080F17
+		SaveGalleryFrame@ARCHIVE_BODY:
+			Background: cc-save-chassis
 			ClickThrough: true
-		Background@PANEL:
-			Background: menu-panel
-			X: (WINDOW_WIDTH - WIDTH) / 2
-			Y: (WINDOW_HEIGHT - HEIGHT) / 2
-			Width: 720
-			Height: 220
-			Children:
-				Label@TITLE:
-					X: 24
-					Y: 28
-					Width: PARENT_WIDTH - 48
-					Height: 36
-					Font: Bold
-					Align: Center
-					Shadow: true
-					TextColor: F0C040
-					Text: label-gamesave-loading-screen-title
-				ProgressBar@PROGRESS:
-					X: 48
-					Y: 96
-					Width: PARENT_WIDTH - 96
-					Height: 28
-				Label@DESC:
-					X: 24
-					Y: 140
-					Width: PARENT_WIDTH - 48
-					Height: 30
-					Font: Regular
-					Align: Center
-					Shadow: true
-					Text: label-gamesave-loading-screen-desc
+		Image@TITLE_ACCENT:
+			ImageCollection: cc-save-reference
+			ImageName: loading
+			StretchToFit: true
+		Label@TITLE:
+			Font: Title
+			Align: Center
+			CenterVerticallyOnGlyphs: true
+			Text: label-gamesave-loading-screen-title
+		Background@STATUS_BAND:
+			Background: cc-gamesave-control-gallery-card-highlighted
+		ColorBlock@CARD_WELL:
+			Color: 080F17
+		MapPreview@CARD_MAP:
+			ShowSpawnPoints: false
+			IgnoreMouseInput: true
+		Image@BATTLEFIELD:
+			ImageCollection: cc-save-reference
+			ImageName: body
+			CoverToFit: true
+		Image@CARD_TRIM:
+			ImageCollection: cc-save-reference
+			ImageName: loading-frame
+			StretchToFit: true
+		Label@CARD_FALLBACK:
+			Font: Regular
+			Align: Center
+			CenterVerticallyOnGlyphs: true
+			TextColor: B2C3CA
+			Text: label-gamesave-browser-preview-unavailable
+		Label@MAP_CAPTION:
+			Font: SettingsBold
+			Align: Center
+			CenterVerticallyOnGlyphs: true
+		ProgressBar@PROGRESS:
+			Background: cc-gamesave-control-gallery-track
+			Bar: cc-gamesave-control-gallery-fill
+			BarMargin: 4, 3
+		Label@PERCENTAGE:
+			Font: SettingsBold
+			Align: Center
+			CenterVerticallyOnGlyphs: true

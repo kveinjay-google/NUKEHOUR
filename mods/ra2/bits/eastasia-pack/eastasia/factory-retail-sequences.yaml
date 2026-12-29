@@ -1,0 +1,32 @@
+pla-warfactory-retail:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-warfactory-retail.shp
+		Offset: 0, -48, 48
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 150
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 150
+	make:
+		Start: 48
+		Length: 32
+		Tick: 32
+	build:
+		Start: 0
+	damaged-build:
+		Start: 24
+	icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-warfactory-icon.png
+		Offset: 0, 0
+	build-door:
+		Start: 80
+		Length: 24
+		Tick: 100
+	damaged-build-door:
+		Start: 104
+		Length: 24
+		Tick: 100

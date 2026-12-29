@@ -1,0 +1,385 @@
+Player:
+	BaseBuilderBotModule@test:
+		BuildingLimits:
+			vn-relay: 1
+			in-solar: 2
+			mn-clinic: 1
+			tr-works: 1
+		BuildingFractions:
+			vn-relay: 2
+			in-solar: 2
+			mn-clinic: 2
+			tr-works: 2
+	SquadManagerBotModule@test:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer, jp-kite, jp-crane, jp-ibis, jp-heron, jp-skiff, jp-barge, jp-hosp, jp-ferry, jp-survey, jp-isuzu, jp-spy, jp-scout, jp-courier, jp-runner, jp-transit, jp-trail, jp-signal, jp-tug, jp-hibari, jp-beacon, jp-petrel, jp-kasumi, jp-hotaru, jp-medic, jp-fitter, jp-ambulance, jp-tender, jp-sapper, jp-hauler, jp-asw, jp-hornet, vn-river, in-recovery, mn-supply, tr-survey
+	UnitBuilderBotModule@test:
+		UnitsToBuild:
+			vn-pathfinder: 6
+			in-medic: 3
+			mn-rider: 5
+			tr-warden: 6
+			in-recovery: 2
+		UnitLimits:
+			in-recovery: 1
+			in-medic: 3
+			mn-rider: 5
+	BaseBuilderBotModule@difficulty-beginner:
+		BuildingLimits:
+			vn-relay: 1
+			in-solar: 2
+			mn-clinic: 1
+			tr-works: 1
+		BuildingFractions:
+			vn-relay: 2
+			in-solar: 2
+			mn-clinic: 2
+			tr-works: 2
+	SquadManagerBotModule@difficulty-beginner:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer, jp-kite, jp-crane, jp-ibis, jp-heron, jp-skiff, jp-barge, jp-hosp, jp-ferry, jp-survey, jp-isuzu, jp-spy, jp-scout, jp-courier, jp-runner, jp-transit, jp-trail, jp-signal, jp-tug, jp-hibari, jp-beacon, jp-petrel, jp-kasumi, jp-hotaru, jp-medic, jp-fitter, jp-ambulance, jp-tender, jp-sapper, jp-hauler, jp-asw, jp-hornet, vn-river, in-recovery, mn-supply, tr-survey
+	UnitBuilderBotModule@difficulty-beginner:
+		UnitsToBuild:
+			vn-pathfinder: 6
+			in-medic: 3
+			mn-rider: 5
+			tr-warden: 6
+			in-recovery: 2
+		UnitLimits:
+			in-recovery: 1
+			in-medic: 3
+			mn-rider: 5
+	BaseBuilderBotModule@difficulty-easy:
+		BuildingLimits:
+			vn-relay: 1
+			in-solar: 2
+			mn-clinic: 1
+			tr-works: 1
+		BuildingFractions:
+			vn-relay: 2
+			in-solar: 2
+			mn-clinic: 2
+			tr-works: 2
+	SquadManagerBotModule@difficulty-easy:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer, jp-kite, jp-crane, jp-ibis, jp-heron, jp-skiff, jp-barge, jp-hosp, jp-ferry, jp-survey, jp-isuzu, jp-spy, jp-scout, jp-courier, jp-runner, jp-transit, jp-trail, jp-signal, jp-tug, jp-hibari, jp-beacon, jp-petrel, jp-kasumi, jp-hotaru, jp-medic, jp-fitter, jp-ambulance, jp-tender, jp-sapper, jp-hauler, jp-asw, jp-hornet, vn-river, in-recovery, mn-supply, tr-survey
+	UnitBuilderBotModule@difficulty-easy:
+		UnitsToBuild:
+			vn-pathfinder: 6
+			in-medic: 3
+			mn-rider: 5
+			tr-warden: 6
+			in-recovery: 2
+		UnitLimits:
+			in-recovery: 1
+			in-medic: 3
+			mn-rider: 5
+	BaseBuilderBotModule@difficulty-normal:
+		BuildingLimits:
+			vn-relay: 1
+			in-solar: 2
+			mn-clinic: 1
+			tr-works: 1
+		BuildingFractions:
+			vn-relay: 2
+			in-solar: 2
+			mn-clinic: 2
+			tr-works: 2
+	SquadManagerBotModule@difficulty-normal:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer, jp-kite, jp-crane, jp-ibis, jp-heron, jp-skiff, jp-barge, jp-hosp, jp-ferry, jp-survey, jp-isuzu, jp-spy, jp-scout, jp-courier, jp-runner, jp-transit, jp-trail, jp-signal, jp-tug, jp-hibari, jp-beacon, jp-petrel, jp-kasumi, jp-hotaru, jp-medic, jp-fitter, jp-ambulance, jp-tender, jp-sapper, jp-hauler, jp-asw, jp-hornet, vn-river, in-recovery, mn-supply, tr-survey
+	UnitBuilderBotModule@difficulty-normal:
+		UnitsToBuild:
+			vn-pathfinder: 6
+			in-medic: 3
+			mn-rider: 5
+			tr-warden: 6
+			in-recovery: 2
+		UnitLimits:
+			in-recovery: 1
+			in-medic: 3
+			mn-rider: 5
+	BaseBuilderBotModule@difficulty-hard:
+		BuildingLimits:
+			vn-relay: 1
+			in-solar: 2
+			mn-clinic: 1
+			tr-works: 1
+		BuildingFractions:
+			vn-relay: 2
+			in-solar: 2
+			mn-clinic: 2
+			tr-works: 2
+	SquadManagerBotModule@difficulty-hard:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer, jp-kite, jp-crane, jp-ibis, jp-heron, jp-skiff, jp-barge, jp-hosp, jp-ferry, jp-survey, jp-isuzu, jp-spy, jp-scout, jp-courier, jp-runner, jp-transit, jp-trail, jp-signal, jp-tug, jp-hibari, jp-beacon, jp-petrel, jp-kasumi, jp-hotaru, jp-medic, jp-fitter, jp-ambulance, jp-tender, jp-sapper, jp-hauler, jp-asw, jp-hornet, vn-river, in-recovery, mn-supply, tr-survey
+	UnitBuilderBotModule@difficulty-hard:
+		UnitsToBuild:
+			vn-pathfinder: 6
+			in-medic: 3
+			mn-rider: 5
+			tr-warden: 6
+			in-recovery: 2
+		UnitLimits:
+			in-recovery: 1
+			in-medic: 3
+			mn-rider: 5
+	BaseBuilderBotModule@difficulty-brutal:
+		BuildingLimits:
+			vn-relay: 1
+			in-solar: 2
+			mn-clinic: 1
+			tr-works: 1
+		BuildingFractions:
+			vn-relay: 2
+			in-solar: 2
+			mn-clinic: 2
+			tr-works: 2
+	SquadManagerBotModule@difficulty-brutal:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer, jp-kite, jp-crane, jp-ibis, jp-heron, jp-skiff, jp-barge, jp-hosp, jp-ferry, jp-survey, jp-isuzu, jp-spy, jp-scout, jp-courier, jp-runner, jp-transit, jp-trail, jp-signal, jp-tug, jp-hibari, jp-beacon, jp-petrel, jp-kasumi, jp-hotaru, jp-medic, jp-fitter, jp-ambulance, jp-tender, jp-sapper, jp-hauler, jp-asw, jp-hornet, vn-river, in-recovery, mn-supply, tr-survey
+	UnitBuilderBotModule@difficulty-brutal:
+		UnitsToBuild:
+			vn-pathfinder: 6
+			in-medic: 3
+			mn-rider: 5
+			tr-warden: 6
+			in-recovery: 2
+		UnitLimits:
+			in-recovery: 1
+			in-medic: 3
+			mn-rider: 5
+	BaseBuilderBotModule@difficulty-expert:
+		BuildingLimits:
+			vn-relay: 1
+			in-solar: 2
+			mn-clinic: 1
+			tr-works: 1
+		BuildingFractions:
+			vn-relay: 2
+			in-solar: 2
+			mn-clinic: 2
+			tr-works: 2
+	SquadManagerBotModule@difficulty-expert:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer, jp-kite, jp-crane, jp-ibis, jp-heron, jp-skiff, jp-barge, jp-hosp, jp-ferry, jp-survey, jp-isuzu, jp-spy, jp-scout, jp-courier, jp-runner, jp-transit, jp-trail, jp-signal, jp-tug, jp-hibari, jp-beacon, jp-petrel, jp-kasumi, jp-hotaru, jp-medic, jp-fitter, jp-ambulance, jp-tender, jp-sapper, jp-hauler, jp-asw, jp-hornet, vn-river, in-recovery, mn-supply, tr-survey
+	UnitBuilderBotModule@difficulty-expert:
+		UnitsToBuild:
+			vn-pathfinder: 6
+			in-medic: 3
+			mn-rider: 5
+			tr-warden: 6
+			in-recovery: 2
+		UnitLimits:
+			in-recovery: 1
+			in-medic: 3
+			mn-rider: 5
+	BaseBuilderBotModule@difficulty-master:
+		BuildingLimits:
+			vn-relay: 1
+			in-solar: 2
+			mn-clinic: 1
+			tr-works: 1
+		BuildingFractions:
+			vn-relay: 2
+			in-solar: 2
+			mn-clinic: 2
+			tr-works: 2
+	SquadManagerBotModule@difficulty-master:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer, jp-kite, jp-crane, jp-ibis, jp-heron, jp-skiff, jp-barge, jp-hosp, jp-ferry, jp-survey, jp-isuzu, jp-spy, jp-scout, jp-courier, jp-runner, jp-transit, jp-trail, jp-signal, jp-tug, jp-hibari, jp-beacon, jp-petrel, jp-kasumi, jp-hotaru, jp-medic, jp-fitter, jp-ambulance, jp-tender, jp-sapper, jp-hauler, jp-asw, jp-hornet, vn-river, in-recovery, mn-supply, tr-survey
+	UnitBuilderBotModule@difficulty-master:
+		UnitsToBuild:
+			vn-pathfinder: 6
+			in-medic: 3
+			mn-rider: 5
+			tr-warden: 6
+			in-recovery: 2
+		UnitLimits:
+			in-recovery: 1
+			in-medic: 3
+			mn-rider: 5
+	BaseBuilderBotModule@difficulty-nightmare:
+		BuildingLimits:
+			vn-relay: 1
+			in-solar: 2
+			mn-clinic: 1
+			tr-works: 1
+		BuildingFractions:
+			vn-relay: 2
+			in-solar: 2
+			mn-clinic: 2
+			tr-works: 2
+	SquadManagerBotModule@difficulty-nightmare:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer, jp-kite, jp-crane, jp-ibis, jp-heron, jp-skiff, jp-barge, jp-hosp, jp-ferry, jp-survey, jp-isuzu, jp-spy, jp-scout, jp-courier, jp-runner, jp-transit, jp-trail, jp-signal, jp-tug, jp-hibari, jp-beacon, jp-petrel, jp-kasumi, jp-hotaru, jp-medic, jp-fitter, jp-ambulance, jp-tender, jp-sapper, jp-hauler, jp-asw, jp-hornet, vn-river, in-recovery, mn-supply, tr-survey
+	UnitBuilderBotModule@difficulty-nightmare:
+		UnitsToBuild:
+			vn-pathfinder: 6
+			in-medic: 3
+			mn-rider: 5
+			tr-warden: 6
+			in-recovery: 2
+		UnitLimits:
+			in-recovery: 1
+			in-medic: 3
+			mn-rider: 5
+	BaseBuilderBotModule@difficulty-custom:
+		BuildingLimits:
+			vn-relay: 1
+			in-solar: 2
+			mn-clinic: 1
+			tr-works: 1
+		BuildingFractions:
+			vn-relay: 2
+			in-solar: 2
+			mn-clinic: 2
+			tr-works: 2
+	SquadManagerBotModule@difficulty-custom:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer, jp-kite, jp-crane, jp-ibis, jp-heron, jp-skiff, jp-barge, jp-hosp, jp-ferry, jp-survey, jp-isuzu, jp-spy, jp-scout, jp-courier, jp-runner, jp-transit, jp-trail, jp-signal, jp-tug, jp-hibari, jp-beacon, jp-petrel, jp-kasumi, jp-hotaru, jp-medic, jp-fitter, jp-ambulance, jp-tender, jp-sapper, jp-hauler, jp-asw, jp-hornet, vn-river, in-recovery, mn-supply, tr-survey
+	UnitBuilderBotModule@difficulty-custom:
+		UnitsToBuild:
+			vn-pathfinder: 6
+			in-medic: 3
+			mn-rider: 5
+			tr-warden: 6
+			in-recovery: 2
+		UnitLimits:
+			in-recovery: 1
+			in-medic: 3
+			mn-rider: 5
+	BaseBuilderBotModule@profturtle:
+		BuildingLimits:
+			vn-relay: 1
+			in-solar: 2
+			mn-clinic: 1
+			tr-works: 1
+		BuildingFractions:
+			vn-relay: 2
+			in-solar: 2
+			mn-clinic: 2
+			tr-works: 2
+	SquadManagerBotModule@profturtle:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer, jp-kite, jp-crane, jp-ibis, jp-heron, jp-skiff, jp-barge, jp-hosp, jp-ferry, jp-survey, jp-isuzu, jp-spy, jp-scout, jp-courier, jp-runner, jp-transit, jp-trail, jp-signal, jp-tug, jp-hibari, jp-beacon, jp-petrel, jp-kasumi, jp-hotaru, jp-medic, jp-fitter, jp-ambulance, jp-tender, jp-sapper, jp-hauler, jp-asw, jp-hornet, vn-river, in-recovery, mn-supply, tr-survey
+	UnitBuilderBotModule@profturtle:
+		UnitsToBuild:
+			vn-pathfinder: 6
+			in-medic: 3
+			mn-rider: 5
+			tr-warden: 6
+			in-recovery: 2
+		UnitLimits:
+			in-recovery: 1
+			in-medic: 3
+			mn-rider: 5
+	BaseBuilderBotModule@profbalanced:
+		BuildingLimits:
+			vn-relay: 1
+			in-solar: 2
+			mn-clinic: 1
+			tr-works: 1
+		BuildingFractions:
+			vn-relay: 2
+			in-solar: 2
+			mn-clinic: 2
+			tr-works: 2
+	SquadManagerBotModule@profbalanced:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer, jp-kite, jp-crane, jp-ibis, jp-heron, jp-skiff, jp-barge, jp-hosp, jp-ferry, jp-survey, jp-isuzu, jp-spy, jp-scout, jp-courier, jp-runner, jp-transit, jp-trail, jp-signal, jp-tug, jp-hibari, jp-beacon, jp-petrel, jp-kasumi, jp-hotaru, jp-medic, jp-fitter, jp-ambulance, jp-tender, jp-sapper, jp-hauler, jp-asw, jp-hornet, vn-river, in-recovery, mn-supply, tr-survey
+	UnitBuilderBotModule@profbalanced:
+		UnitsToBuild:
+			vn-pathfinder: 6
+			in-medic: 3
+			mn-rider: 5
+			tr-warden: 6
+			in-recovery: 2
+		UnitLimits:
+			in-recovery: 1
+			in-medic: 3
+			mn-rider: 5
+	BaseBuilderBotModule@profrush:
+		BuildingLimits:
+			vn-relay: 1
+			in-solar: 2
+			mn-clinic: 1
+			tr-works: 1
+		BuildingFractions:
+			vn-relay: 2
+			in-solar: 2
+			mn-clinic: 2
+			tr-works: 2
+	SquadManagerBotModule@profrush:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer, jp-kite, jp-crane, jp-ibis, jp-heron, jp-skiff, jp-barge, jp-hosp, jp-ferry, jp-survey, jp-isuzu, jp-spy, jp-scout, jp-courier, jp-runner, jp-transit, jp-trail, jp-signal, jp-tug, jp-hibari, jp-beacon, jp-petrel, jp-kasumi, jp-hotaru, jp-medic, jp-fitter, jp-ambulance, jp-tender, jp-sapper, jp-hauler, jp-asw, jp-hornet, vn-river, in-recovery, mn-supply, tr-survey
+	UnitBuilderBotModule@profrush:
+		UnitsToBuild:
+			vn-pathfinder: 6
+			in-medic: 3
+			mn-rider: 5
+			tr-warden: 6
+			in-recovery: 2
+		UnitLimits:
+			in-recovery: 1
+			in-medic: 3
+			mn-rider: 5
+	BaseBuilderBotModule@profhard:
+		BuildingLimits:
+			vn-relay: 1
+			in-solar: 2
+			mn-clinic: 1
+			tr-works: 1
+		BuildingFractions:
+			vn-relay: 2
+			in-solar: 2
+			mn-clinic: 2
+			tr-works: 2
+	SquadManagerBotModule@profhard:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, jp-amcv, jp-dog, jp-engineer, cn-harv, cn-smcv, cn-dog, cn-engineer, jp-kite, jp-crane, jp-ibis, jp-heron, jp-skiff, jp-barge, jp-hosp, jp-ferry, jp-survey, jp-isuzu, jp-spy, jp-scout, jp-courier, jp-runner, jp-transit, jp-trail, jp-signal, jp-tug, jp-hibari, jp-beacon, jp-petrel, jp-kasumi, jp-hotaru, jp-medic, jp-fitter, jp-ambulance, jp-tender, jp-sapper, jp-hauler, jp-asw, jp-hornet, vn-river, in-recovery, mn-supply, tr-survey
+	UnitBuilderBotModule@profhard:
+		UnitsToBuild:
+			vn-pathfinder: 6
+			in-medic: 3
+			mn-rider: 5
+			tr-warden: 6
+			in-recovery: 2
+		UnitLimits:
+			in-recovery: 1
+			in-medic: 3
+			mn-rider: 5
+	BaseBuilderBotModule@profelite:
+		BuildingLimits:
+			vn-relay: 1
+			in-solar: 2
+			mn-clinic: 1
+			tr-works: 1
+		BuildingFractions:
+			vn-relay: 2
+			in-solar: 2
+			mn-clinic: 2
+			tr-works: 2
+	SquadManagerBotModule@profelite:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, jp-amcv, jp-dog, jp-engineer, cn-harv, cn-smcv, cn-dog, cn-engineer, jp-kite, jp-crane, jp-ibis, jp-heron, jp-skiff, jp-barge, jp-hosp, jp-ferry, jp-survey, jp-isuzu, jp-spy, jp-scout, jp-courier, jp-runner, jp-transit, jp-trail, jp-signal, jp-tug, jp-hibari, jp-beacon, jp-petrel, jp-kasumi, jp-hotaru, jp-medic, jp-fitter, jp-ambulance, jp-tender, jp-sapper, jp-hauler, jp-asw, jp-hornet, vn-river, in-recovery, mn-supply, tr-survey
+	UnitBuilderBotModule@profelite:
+		UnitsToBuild:
+			vn-pathfinder: 6
+			in-medic: 3
+			mn-rider: 5
+			tr-warden: 6
+			in-recovery: 2
+		UnitLimits:
+			in-recovery: 1
+			in-medic: 3
+			mn-rider: 5
+	BaseBuilderBotModule@profhell:
+		BuildingLimits:
+			vn-relay: 1
+			in-solar: 2
+			mn-clinic: 1
+			tr-works: 1
+		BuildingFractions:
+			vn-relay: 2
+			in-solar: 2
+			mn-clinic: 2
+			tr-works: 2
+	SquadManagerBotModule@profhell:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, jp-amcv, jp-dog, jp-engineer, cn-harv, cn-smcv, cn-dog, cn-engineer, jp-kite, jp-crane, jp-ibis, jp-heron, jp-skiff, jp-barge, jp-hosp, jp-ferry, jp-survey, jp-isuzu, jp-spy, jp-scout, jp-courier, jp-runner, jp-transit, jp-trail, jp-signal, jp-tug, jp-hibari, jp-beacon, jp-petrel, jp-kasumi, jp-hotaru, jp-medic, jp-fitter, jp-ambulance, jp-tender, jp-sapper, jp-hauler, jp-asw, jp-hornet, vn-river, in-recovery, mn-supply, tr-survey
+	UnitBuilderBotModule@profhell:
+		UnitsToBuild:
+			vn-pathfinder: 6
+			in-medic: 3
+			mn-rider: 5
+			tr-warden: 6
+			in-recovery: 2
+		UnitLimits:
+			in-recovery: 1
+			in-medic: 3
+			mn-rider: 5

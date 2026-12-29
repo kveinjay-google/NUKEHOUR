@@ -76,22 +76,24 @@ namespace OpenRA
 		static readonly object Sync = new();
 		static Size nativePointSize;
 		static IosSafeAreaInsets safeAreaInsets;
+		static bool useSceneSafeArea;
 
-		public static void Publish(Size nativeSize, IosSafeAreaInsets safeArea)
+		public static void Publish(Size nativeSize, IosSafeAreaInsets safeArea, bool respectSafeArea = false)
 		{
 			lock (Sync)
 			{
 				nativePointSize = nativeSize;
 				safeAreaInsets = safeArea;
+				useSceneSafeArea = respectSafeArea;
 			}
 		}
 
-		public static IosScreenSnapshot SnapshotFor(Size effectiveSize)
+		public static IosScreenSnapshot SnapshotFor(Size effectiveSize, bool forTouchControls = false)
 		{
 			lock (Sync)
 			{
 				var nativeSize = nativePointSize.IsEmpty ? effectiveSize : nativePointSize;
-				return new IosScreenSnapshot(effectiveSize, nativeSize, safeAreaInsets);
+				return new IosScreenSnapshot(effectiveSize, nativeSize, (useSceneSafeArea || forTouchControls) ? safeAreaInsets : default);
 			}
 		}
 	}

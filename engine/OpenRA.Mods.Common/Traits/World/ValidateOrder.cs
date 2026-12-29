@@ -22,8 +22,19 @@ namespace OpenRA.Mods.Common.Traits
 	{
 		public bool OrderValidation(OrderManager orderManager, World world, int clientId, Order order)
 		{
+			if (!MultiplayerCheatPolicy.AllowsCheats(orderManager.LobbyInfo) && MultiplayerCheatPolicy.IsCheatOrder(order.OrderString))
+				return false;
+
+			if (order.OrderString == PopulationLimits.SetTotalOrder)
+				return world.WorldActor.TraitOrDefault<PopulationLimits>()?.ValidateRuntimeOrder(clientId, order) ?? false;
+
 			if (order.Subject == null || order.Subject.Owner == null)
 				return true;
+
+			var owner = order.Subject.Owner;
+			if (owner.TemporaryControllerClientId.HasValue)
+				return TemporaryPlayerControl.AllowsOrder(owner.ClientIndex, owner.TemporaryControllerClientId, clientId, order.OrderString) &&
+					order.Subject.AcceptsOrder(order.OrderString);
 
 			var subjectClientId = order.Subject.Owner.ClientIndex;
 			var subjectClient = orderManager.LobbyInfo.ClientWithIndex(subjectClientId);

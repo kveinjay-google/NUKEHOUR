@@ -1,8 +1,12 @@
 bus:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivVehicle
 	Tooltip:
 		Name: actor-bus-name
 	Cargo:
+		LoadSounds: genter1a.wav
+		UnloadSounds: gexit1a.wav
 		Types: Infantry
 		MaxWeight: 20
 		UnloadVoice: Move
@@ -16,12 +20,32 @@ bus:
 			yellow: pip-yellow
 			green: pip-green
 			red: pip-red
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 limo:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivVehicle
+	RenderVoxels:
+		NormalsPalette: ts-normals
 	Tooltip:
 		Name: actor-limo-name
 	Cargo:
+		LoadSounds: genter1a.wav
+		UnloadSounds: gexit1a.wav
 		Types: Infantry
 		MaxWeight: 20
 		UnloadVoice: Move
@@ -35,84 +59,327 @@ limo:
 			yellow: pip-yellow
 			green: pip-green
 			red: pip-red
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 pick:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivVehicle
 	Tooltip:
 		Name: actor-pick-name
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 car:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivVehicle
 	Tooltip:
 		Name: actor-car-name
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 wini:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivVehicle
 	Tooltip:
 		Name: actor-wini-name
 	RenderVoxels:
 		NormalsPalette: ts-normals
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 propa:
 	Inherits: ^CivVehicle
 	Tooltip:
 		Name: actor-propa-name
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 cop:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivVehicle
 	Tooltip:
 		Name: actor-cop-name
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 euroc:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivVehicle
 	Tooltip:
 		Name: actor-euroc-name
 	RenderVoxels:
 		NormalsPalette: ts-normals
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 cona:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivVehicle
 	Tooltip:
 		Name: actor-cona-name
 	RenderVoxels:
 		NormalsPalette: ts-normals
+	FirepowerMultiplier@VETERAN:
+		Modifier: 100
+	DamageMultiplier@VETERAN:
+		Modifier: 100
+	SpeedMultiplier@VETERAN:
+		Modifier: 100
+	ReloadDelayMultiplier@VETERAN:
+		Modifier: 100
+	FirepowerMultiplier@ELITE:
+		Modifier: 100
+	DamageMultiplier@ELITE:
+		Modifier: 100
+	SpeedMultiplier@ELITE:
+		Modifier: 100
+	ReloadDelayMultiplier@ELITE:
+		Modifier: 100
 
 trucka:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivVehicle
 	Tooltip:
 		Name: actor-trucka-name
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
+	Health:
+		HP: 200
 
 truckb:
+	RetailCargoCrate:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivVehicle
 	Tooltip:
 		Name: actor-truckb-name
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
+	Health:
+		HP: 200
 
 suvb:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivVehicle
 	Tooltip:
 		Name: actor-suvb-name
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 suvw:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivVehicle
 	Tooltip:
 		Name: actor-suvw-name
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 stang:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivVehicle
 	Tooltip:
 		Name: actor-stang.name
 		GenericName: actor-stang.generic-name
 	RenderVoxels:
 		NormalsPalette: ts-normals
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 ptruck:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivVehicle
 	Tooltip:
 		Name: actor-ptruck-name
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 taxi:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivVehicle
 	Tooltip:
 		Name: actor-taxi-name
 	RenderVoxels:
 		NormalsPalette: ts-normals
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:

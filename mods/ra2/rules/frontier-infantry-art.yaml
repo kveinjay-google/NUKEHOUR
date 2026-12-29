@@ -1,0 +1,98 @@
+# Original indexed voxel actors. Index 1 is the engine shadow, 16..31 are team colors.
+^BaseWorld:
+	PaletteFromFile@fr-vn-field:
+		Name: fr-vn-field
+		Filename: ra2|uibits/frontiers/infantry/vn-pathfinder.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-vn-field:
+		BasePalette: fr-vn-field
+		BaseName: fr-vn-field
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@fr-in-field:
+		Name: fr-in-field
+		Filename: ra2|uibits/frontiers/infantry/in-medic.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-in-field:
+		BasePalette: fr-in-field
+		BaseName: fr-in-field
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@fr-mn-field:
+		Name: fr-mn-field
+		Filename: ra2|uibits/frontiers/infantry/mn-rider.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-mn-field:
+		BasePalette: fr-mn-field
+		BaseName: fr-mn-field
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@fr-tr-field:
+		Name: fr-tr-field
+		Filename: ra2|uibits/frontiers/infantry/tr-warden.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-tr-field:
+		BasePalette: fr-tr-field
+		BaseName: fr-tr-field
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+# period-palettes
+	PaletteFromFile@fr-jp-runner-field:
+		Name: fr-jp-runner-field
+		Filename: ra2|uibits/frontiers/infantry/jp-runner.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-jp-runner-field:
+		BasePalette: fr-jp-runner-field
+		BaseName: fr-jp-runner-field
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@fr-jp-fitter-field:
+		Name: fr-jp-fitter-field
+		Filename: ra2|uibits/frontiers/infantry/jp-fitter.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-jp-fitter-field:
+		BasePalette: fr-jp-fitter-field
+		BaseName: fr-jp-fitter-field
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+# end-period-palettes
+
+vn-pathfinder:
+	RenderSprites:
+		Image: vn-pathfinder
+		PlayerPalette: fr-vn-field
+	WithDeathAnimation@normal:
+		DeathSequencePalette: fr-vn-field
+
+in-medic:
+	RenderSprites:
+		Image: in-medic
+		PlayerPalette: fr-in-field
+	WithDeathAnimation@normal:
+		DeathSequencePalette: fr-in-field
+
+mn-rider:
+	RenderSprites:
+		Image: mn-rider
+		PlayerPalette: fr-mn-field
+	WithFacingDeathEffect:
+		Image: mn-rider
+		Sequence: fall
+		PlayerPalette: fr-mn-field
+
+tr-warden:
+	RenderSprites:
+		Image: tr-warden
+		PlayerPalette: fr-tr-field
+	WithDeathAnimation@normal:
+		DeathSequencePalette: fr-tr-field
+# period-actors
+
+jp-runner:
+	RenderSprites:
+		Image: jp-runner
+		PlayerPalette: fr-jp-runner-field
+	WithDeathAnimation@normal:
+		DeathSequencePalette: fr-jp-runner-field
+
+jp-fitter:
+	RenderSprites:
+		Image: jp-fitter
+		PlayerPalette: fr-jp-fitter-field
+	WithDeathAnimation@normal:
+		DeathSequencePalette: fr-jp-fitter-field
+# end-period-actors

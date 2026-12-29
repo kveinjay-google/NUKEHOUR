@@ -1,0 +1,700 @@
+# Japan. Dedicated map models only. Shared effects and existing portraits are unchanged.
+^BaseWorld:
+	PaletteFromFile@renew-jp-robo:
+		Name: renew-jp-robo
+		Filename: ra2|uibits/frontiers/vehicles/jp-robo.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-robo:
+		BasePalette: renew-jp-robo
+		BaseName: renew-jp-robo
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-bfrt:
+		Name: renew-jp-bfrt
+		Filename: ra2|uibits/frontiers/vehicles/jp-bfrt.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-bfrt:
+		BasePalette: renew-jp-bfrt
+		BaseName: renew-jp-bfrt
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-mgtk:
+		Name: renew-jp-mgtk
+		Filename: ra2|uibits/frontiers/vehicles/jp-mgtk.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-mgtk:
+		BasePalette: renew-jp-mgtk
+		BaseName: renew-jp-mgtk
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-scout:
+		Name: renew-jp-scout
+		Filename: ra2|uibits/frontiers/vehicles/jp-scout.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-scout:
+		BasePalette: renew-jp-scout
+		BaseName: renew-jp-scout
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-dlph:
+		Name: renew-jp-dlph
+		Filename: ra2|uibits/frontiers/vehicles/jp-dlph.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-dlph:
+		BasePalette: renew-jp-dlph
+		BaseName: renew-jp-dlph
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-nasam:
+		Name: renew-jp-nasam
+		Filename: ra2|uibits/frontiers/vehicles/jp-nasam.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-nasam:
+		BasePalette: renew-jp-nasam
+		BaseName: renew-jp-nasam
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-gtgcan:
+		Name: renew-jp-gtgcan
+		Filename: ra2|uibits/frontiers/vehicles/jp-gtgcan.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-gtgcan:
+		BasePalette: renew-jp-gtgcan
+		BaseName: renew-jp-gtgcan
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-asw:
+		Name: renew-jp-asw
+		Filename: ra2|uibits/frontiers/vehicles/jp-asw.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-asw:
+		BasePalette: renew-jp-asw
+		BaseName: renew-jp-asw
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-hornet:
+		Name: renew-jp-hornet
+		Filename: ra2|uibits/frontiers/vehicles/jp-hornet.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-hornet:
+		BasePalette: renew-jp-hornet
+		BaseName: renew-jp-hornet
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-hauler:
+		Name: renew-jp-hauler
+		Filename: ra2|uibits/frontiers/vehicles/jp-hauler.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-hauler:
+		BasePalette: renew-jp-hauler
+		BaseName: renew-jp-hauler
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-ambulance:
+		Name: renew-jp-ambulance
+		Filename: ra2|uibits/frontiers/vehicles/jp-ambulance.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-ambulance:
+		BasePalette: renew-jp-ambulance
+		BaseName: renew-jp-ambulance
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-tender:
+		Name: renew-jp-tender
+		Filename: ra2|uibits/frontiers/vehicles/jp-tender.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-tender:
+		BasePalette: renew-jp-tender
+		BaseName: renew-jp-tender
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-cutter:
+		Name: renew-jp-cutter
+		Filename: ra2|uibits/frontiers/vehicles/jp-cutter.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-cutter:
+		BasePalette: renew-jp-cutter
+		BaseName: renew-jp-cutter
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-courier:
+		Name: renew-jp-courier
+		Filename: ra2|uibits/frontiers/vehicles/jp-courier.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-courier:
+		BasePalette: renew-jp-courier
+		BaseName: renew-jp-courier
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-tankette:
+		Name: renew-jp-tankette
+		Filename: ra2|uibits/frontiers/vehicles/jp-tankette.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-tankette:
+		BasePalette: renew-jp-tankette
+		BaseName: renew-jp-tankette
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+
+jp-robo:
+	RenderSprites:
+		Image: jp-robo
+	RenderVoxels:
+		Image: jp-robo
+		PlayerPalette: renew-jp-robo
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+
+jp-bfrt:
+	RenderSprites:
+		Image: jp-bfrt
+	RenderVoxels:
+		Image: jp-bfrt
+		PlayerPalette: renew-jp-bfrt
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+
+jp-mgtk:
+	RenderSprites:
+		Image: jp-mgtk
+	RenderVoxels:
+		Image: jp-mgtk
+		PlayerPalette: renew-jp-mgtk
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+
+jp-nasam:
+	RenderVoxels:
+		Image: jp-nasam
+		PlayerPalette: renew-jp-nasam
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+
+jp-gtgcan:
+	RenderVoxels:
+		Image: jp-gtgcan
+		PlayerPalette: renew-jp-gtgcan
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+
+jp-dlph:
+	RenderSprites:
+		Image: jp-dlph
+	-QuantizeFacingsFromSequence:
+	-WithInfantryBody:
+	-WithDeathAnimation:
+	-DeathSounds:
+	BodyOrientation:
+		QuantizedFacings: 0
+		CameraPitch: 85
+		UseClassicPerspectiveFudge: false
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: True
+	Voiced:
+		VoiceSet: AlliedNavalVoice
+	Selectable:
+		Bounds: 1206, 1930, 0, -180
+	RepairableNear:
+		RepairActors: gayard, nayard, yayard, jp-gayard
+	RenderVoxels:
+		Image: jp-dlph
+		PlayerPalette: renew-jp-dlph
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+
+jp-scout:
+	RenderSprites:
+		Image: jp-scout
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: True
+	WithVoxelHelicopterBody:
+		Sequence: fan
+		TickRate: 1
+		ShowShadow: false
+	SpawnActorOnDeath:
+		Actor: jp-scout-husk
+	RenderVoxels:
+		Image: jp-scout
+		PlayerPalette: renew-jp-scout
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+
+jp-scout-husk:
+	Inherits: shadhusk
+	Tooltip:
+		Name: eastasia-jp-scout-name
+	RenderVoxels:
+		Image: jp-scout
+		PlayerPalette: renew-jp-scout
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+
+jp-courier-husk:
+	Inherits: shadhusk
+	Tooltip:
+		Name: eastasia-jp-courier-name
+	RenderVoxels:
+		Image: jp-courier
+		PlayerPalette: renew-jp-courier
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+
+jp-dest:
+	CarrierParent:
+		Actors: jp-asw
+	RepairableNear:
+		RepairActors: gayard, nayard, yayard, jp-gayard
+
+jp-aegis:
+	RepairableNear:
+		RepairActors: gayard, nayard, yayard, jp-gayard
+
+jp-lcrf:
+	RepairableNear:
+		RepairActors: gayard, nayard, yayard, jp-gayard
+
+jp-carrier:
+	CarrierParent:
+		Actors: jp-hornet, jp-hornet, jp-hornet
+	RepairableNear:
+		RepairActors: gayard, nayard, yayard, jp-gayard
+
+jp-asw:
+	Inherits: asw
+	Tooltip:
+		Name: eastasia-jp-asw-name
+	RenderSprites:
+		Image: asw
+	Rearmable:
+		RearmActors: jp-dest
+	SpawnActorOnDeath:
+		Actor: jp-asw-husk
+	RenderVoxels:
+		Image: jp-asw
+		PlayerPalette: renew-jp-asw
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+
+jp-asw-husk:
+	Inherits: aswhusk
+	Tooltip:
+		Name: eastasia-jp-asw-name
+	RenderVoxels:
+		Image: jp-asw
+		PlayerPalette: renew-jp-asw
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+
+jp-hornet:
+	Inherits: hornet
+	Tooltip:
+		Name: eastasia-jp-hornet-name
+	RenderSprites:
+		Image: hornet
+	Rearmable:
+		RearmActors: jp-carrier
+	RenderVoxels:
+		Image: jp-hornet
+		PlayerPalette: renew-jp-hornet
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+
+jp-hauler:
+	Inherits: jp-cmin
+	Buildable:
+		Queue: Vehicle
+		Prerequisites: ~eastasia.japan, ~jp-gaweap, jp-garefn
+		BuildPaletteOrder: 12
+		Icon: arch-hauler-portrait
+		Description: eastasia-jp-hauler-desc
+	Tooltip:
+		Name: eastasia-jp-hauler-name
+	Valued:
+		Cost: 1650
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 1050
+	RevealsShroud:
+		Range: 5c0
+	RenderSprites:
+		Image: jp-hauler
+	RenderVoxels:
+		Image: jp-hauler
+		PlayerPalette: renew-jp-hauler
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	Mobile:
+		Speed: 63
+		Locomotor: tracked
+	DeliversCash:
+		Payload: 825
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, jp-gadept
+	-ChronoResourceDelivery:
+	StoresResources:
+		Capacity: 34
+	WithStoresResourcesPipsDecoration:
+		PipCount: 9
+	Voiced:
+		VoiceSet: AlliedVehicleVoice
+
+jp-ambulance:
+	Inherits: ^Vehicle
+	Inherits@MC: ^MindControllable
+	Buildable:
+		Queue: Vehicle
+		Prerequisites: ~eastasia.japan, ~jp-gaweap, jp-gapile
+		BuildPaletteOrder: 27
+		Icon: arch-ambulance-portrait
+		Description: eastasia-jp-ambulance-desc
+	Tooltip:
+		Name: eastasia-jp-ambulance-name
+	Valued:
+		Cost: 650
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 215
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: jp-ambulance
+	RenderVoxels:
+		Image: jp-ambulance
+		PlayerPalette: renew-jp-ambulance
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	Mobile:
+		Speed: 110
+		Locomotor: wheeled
+	DeliversCash:
+		Payload: 325
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, jp-gadept
+	Armor:
+		Type: Light
+	Voiced:
+		VoiceSet: AlliedVehicleVoice
+	Selectable:
+		Bounds: 1544, 2509, 0, -289
+	HitShape:
+		Type: Circle
+			Radius: 400
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: True
+	AttackMove:
+		Voice: Move
+	AttackFrontal:
+		Voice: Move
+	Armament:
+		Weapon: PLAFieldHeal
+		TargetRelationships: Ally
+		ForceTargetRelationships: None
+	AutoTarget:
+	AutoTargetPriority@MEDICAL:
+		ValidTargets: PLAHeal
+		ValidRelationships: Ally
+		InvalidTargets: NoAutoTarget
+
+jp-tender:
+	Inherits: ^Vehicle
+	Inherits@MC: ^MindControllable
+	Buildable:
+		Queue: Vehicle
+		Prerequisites: ~eastasia.japan, ~jp-gaweap, jp-gadept
+		BuildPaletteOrder: 47
+		Icon: arch-tender-portrait
+		Description: eastasia-jp-tender-desc
+	Tooltip:
+		Name: eastasia-jp-tender-name
+	Valued:
+		Cost: 850
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 310
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: jp-tender
+	RenderVoxels:
+		Image: jp-tender
+		PlayerPalette: renew-jp-tender
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	Mobile:
+		Speed: 80
+		Locomotor: tracked
+	DeliversCash:
+		Payload: 425
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, jp-gadept
+	Armor:
+		Type: Light
+	Voiced:
+		VoiceSet: AlliedVehicleVoice
+	Selectable:
+		Bounds: 1544, 2509, 0, -289
+	HitShape:
+		Type: Circle
+			Radius: 400
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: True
+	AttackMove:
+		Voice: Move
+	Turreted:
+		TurnSpeed: 16
+		RealignDelay: -1
+	WithVoxelTurret:
+		Sequence: turret
+	AttackTurreted:
+		Voice: Move
+	Armament:
+		Weapon: RepairBullet
+		Cursor: goldwrench
+		OutsideRangeCursor: goldwrench
+		TargetRelationships: Ally
+		ForceTargetRelationships: None
+	AutoTarget:
+	AutoTargetPriority@REPAIR:
+		ValidTargets: Repair
+		ValidRelationships: Ally
+		InvalidTargets: NoAutoTarget
+
+jp-tankette:
+	Inherits: ^Vehicle
+	Inherits@MC: ^MindControllable
+	Buildable:
+		Queue: Vehicle
+		Prerequisites: ~eastasia.japan, ~jp-gaweap, jp-garefn
+		BuildPaletteOrder: 22
+		Icon: arch-tankette-portrait
+		Description: eastasia-jp-tankette-desc
+	Tooltip:
+		Name: eastasia-jp-tankette-name
+	Valued:
+		Cost: 550
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 205
+	RevealsShroud:
+		Range: 10c0
+	RenderSprites:
+		Image: jp-tankette
+	RenderVoxels:
+		Image: jp-tankette
+		PlayerPalette: renew-jp-tankette
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	Mobile:
+		Speed: 124
+		Locomotor: tracked
+	DeliversCash:
+		Payload: 275
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, jp-gadept
+	Armor:
+		Type: Light
+	Voiced:
+		VoiceSet: AlliedVehicleVoice
+	Selectable:
+		Bounds: 1150, 1740, 0, -190
+	HitShape:
+		Type: Circle
+			Radius: 330
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: True
+	AttackMove:
+		Voice: Attack
+	AttackFrontal:
+		Voice: Attack
+		FacingTolerance: 0
+		WaitForFacingBeforeAttack: true
+	AutoTarget:
+	AutoTargetPriority@PATROL:
+		ValidTargets: Infantry
+		InvalidTargets: Air, Water, NoAutoTarget
+	Armament@primary:
+		Weapon: M60
+		RequiresCondition: !rank-elite
+		LocalOffset: 622,0,520
+		MuzzleSequence: muzzle
+	Armament@elite:
+		Weapon: M60E
+		RequiresCondition: rank-elite
+		LocalOffset: 622,0,520
+		MuzzleSequence: muzzle
+	WithMuzzleOverlay:
+
+jp-cutter:
+	Inherits: ^Ship
+	Inherits@MC: ^MindControllable
+	Buildable:
+		Queue: Ship
+		Prerequisites: ~eastasia.japan, ~jp-gayard
+		BuildPaletteOrder: 15
+		Icon: arch-cutter-portrait
+		Description: eastasia-jp-cutter-desc
+	Tooltip:
+		Name: eastasia-jp-cutter-name
+	Valued:
+		Cost: 650
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 250
+	RevealsShroud:
+		Range: 9c0
+	RenderSprites:
+		Image: jp-cutter
+	RenderVoxels:
+		Image: jp-cutter
+		PlayerPalette: renew-jp-cutter
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	Mobile:
+		Speed: 142
+		Locomotor: naval
+	Armor:
+		Type: Light
+	Voiced:
+		VoiceSet: AlliedNavalVoice
+	Selectable:
+		Bounds: 1544, 2509, 0, -289
+	HitShape:
+		Type: Circle
+			Radius: 400
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: True
+	AttackMove:
+		Voice: Attack
+	AttackFrontal:
+		Voice: Attack
+		FacingTolerance: 0
+		WaitForFacingBeforeAttack: true
+	AutoTarget:
+	AutoTargetPriority@PATROL:
+		ValidTargets: Water, Infantry, Vehicle
+		InvalidTargets: NoAutoTarget, Air, Underwater
+	Armament:
+		Weapon: FlakTrackGun
+		LocalOffset: 930,0,410
+		MuzzleSequence: muzzle
+	WithMuzzleOverlay:
+	RepairableNear:
+		RepairActors: gayard, nayard, yayard, jp-gayard
+
+jp-courier:
+	Inherits: jp-scout
+	Buildable:
+		Queue: Aircraft
+		Prerequisites: ~eastasia.japan, ~jp-gaairc, jp-garefn
+		BuildPaletteOrder: 15
+		Icon: arch-courier-portrait
+		Description: eastasia-jp-courier-desc
+	Tooltip:
+		Name: eastasia-jp-courier-name
+	Valued:
+		Cost: 500
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 80
+	RevealsShroud:
+		Range: 10c0
+	RenderSprites:
+		Image: jp-courier
+	RenderVoxels:
+		Image: jp-courier
+		PlayerPalette: renew-jp-courier
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	-DetectCloaked:
+	SpawnActorOnDeath:
+		Actor: jp-courier-husk
+	Aircraft:
+		CruiseAltitude: 2700
+		Speed: 217

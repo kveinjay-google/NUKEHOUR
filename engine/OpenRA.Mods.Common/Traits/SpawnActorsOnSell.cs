@@ -102,11 +102,15 @@ namespace OpenRA.Mods.Common.Traits
 					guaranteedActorTypes.Remove(at);
 					dudesValue -= at.Cost;
 
-					self.World.AddFrameEndTask(w => w.CreateActor(at.Name, new TypeDictionary
+					self.World.AddFrameEndTask(w =>
 					{
-						new LocationInit(loc),
-						new OwnerInit(self.Owner),
-					}));
+						if (PopulationLimits.CanSpawn(w, self.Owner, at.Name))
+							w.CreateActor(at.Name, new TypeDictionary
+							{
+								new LocationInit(loc),
+								new OwnerInit(self.Owner),
+							});
+					});
 				}
 
 				if (eligibleLocations.Count == 0)
@@ -131,11 +135,15 @@ namespace OpenRA.Mods.Common.Traits
 				eligibleLocations.Remove(loc);
 				dudesValue -= at.Cost;
 
-				self.World.AddFrameEndTask(w => w.CreateActor(at.Name, new TypeDictionary
+				self.World.AddFrameEndTask(w =>
 				{
-					new LocationInit(loc),
-					new OwnerInit(self.Owner),
-				}));
+					if (PopulationLimits.CanSpawn(w, self.Owner, at.Name))
+						w.CreateActor(at.Name, new TypeDictionary
+						{
+							new LocationInit(loc),
+							new OwnerInit(self.Owner),
+						});
+				});
 			}
 		}
 

@@ -37,8 +37,23 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var scrollPanel = panel.Get<ScrollPanelWidget>("SETTINGS_SCROLLPANEL");
 
 			// Advanced
+			SettingsUtils.BindCheckboxPref(panel, "RECORD_REPLAYS", Game.Settings.Game, "RecordReplays");
+			SettingsUtils.BindCheckboxPref(panel, "UNLOCK_SKIRMISH_HEROES", Game.Settings.Game, "UnlockSkirmishHeroes");
 			SettingsUtils.BindCheckboxPref(panel, "NAT_DISCOVERY", ss, "DiscoverNatDevices");
 			SettingsUtils.BindCheckboxPref(panel, "PERFTEXT_CHECKBOX", ds, "PerfText");
+
+			if (!Platform.IsIOS && !IosSettingsLayout.ForPreview(
+				Environment.GetEnvironmentVariable("NUKEHOUR_SETTINGS_PREVIEW"), Game.Renderer.Resolution).Enabled)
+			{
+				foreach (var id in new[] { "RECORD_REPLAYS", "UNLOCK_SKIRMISH_HEROES", "NAT_DISCOVERY", "PERFTEXT_CHECKBOX" })
+				{
+					var check = panel.Get<CheckboxWidget>(id);
+					var caption = check.GetText;
+					check.Parent.AddChild(new LabelWidget(Game.ModData) { Id = "DESKTOP_CAPTION", GetText = caption });
+					check.GetText = () => "";
+				}
+
+			}
 
 			SettingsUtils.AdjustSettingsScrollPanelLayout(scrollPanel);
 
@@ -55,12 +70,15 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			return () =>
 			{
 				ss.DiscoverNatDevices = dss.DiscoverNatDevices;
+				Game.Settings.Game.RecordReplays = false;
+				Game.Settings.Game.UnlockSkirmishHeroes = false;
 				ds.PerfText = dds.PerfText;
 				ds.PerfGraph = dds.PerfGraph;
 				ds.SyncCheckUnsyncedCode = dds.SyncCheckUnsyncedCode;
 				ds.SyncCheckBotModuleCode = dds.SyncCheckBotModuleCode;
 				ds.BotDebug = dds.BotDebug;
 				ds.LuaDebug = dds.LuaDebug;
+				ds.CheckVersion = dds.CheckVersion;
 				ds.EnableDebugCommandsInReplays = dds.EnableDebugCommandsInReplays;
 				ds.EnableSimulationPerfLogging = dds.EnableSimulationPerfLogging;
 			};

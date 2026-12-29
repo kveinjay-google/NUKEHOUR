@@ -9,6 +9,8 @@
  */
 #endregion
 
+using OpenRA.Graphics;
+using OpenRA.Mods.Common.Widgets.Logic;
 using OpenRA.Widgets;
 
 namespace OpenRA.Mods.Common.Widgets
@@ -24,6 +26,10 @@ namespace OpenRA.Mods.Common.Widgets
 		static string active = Default;
 
 		public static string Active => active;
+
+		// Keep the production footer, edit icon and activation lights on their
+		// parent theme. Only touch controls have optional country-specific art.
+		public static string ActiveControls { get; private set; } = Default;
 
 		public static string Resolve(string internalName)
 		{
@@ -44,24 +50,72 @@ namespace OpenRA.Mods.Common.Widgets
 		public static string ActivateForPlayer(string internalName, bool spectating)
 		{
 			SetActive(ResolveForPlayer(internalName, spectating));
+			if (!spectating && HasCountryControls(internalName))
+				ActiveControls = internalName;
+
 			return active;
 		}
 
 		public static void SetActive(string skin)
 		{
-			active = Normalize(skin);
+			ActiveControls = active = Normalize(skin);
 		}
 
-		public static void ResetActive()
+		public static void ResetActive() => SetActive(Default);
+
+		static bool HasCountryControls(string skin) => skin is "china" or "japan";
+
+		static string ParentSkin(string skin) => HasCountryControls(skin) ? Resolve(skin) : Normalize(skin);
+
+		internal static string JoystickPartCollection(string skin, string part)
 		{
-			active = Default;
+			if (!HasCountryControls(skin))
+				return null;
+
+			var collection = "eastasia-joystick-" + skin;
+			return EastAsiaChrome.Has(collection, part) ? collection : null;
+		}
+
+		// A button can move between the ring, the rail and the edit tray.
+		// Resolve by its original symbol, never by its current position.
+		public static string ControlIconCollection(string skin, string image, string fallback)
+		{
+			if (!HasCountryControls(skin) || string.IsNullOrEmpty(image))
+				return fallback;
+
+			var action = image is "ios-deploy" or "ios-select-type" or "ios-force-attack";
+			var collection = (action ? "eastasia-actions-" : "eastasia-shortcuts-") + skin;
+			if (!EastAsiaChrome.Has(collection, image))
+				return fallback;
+
+			// BindButtonIcon appends -highlighted when an order is latched.
+			// The collapse icon is drawn directly and does not need that variant.
+			return image is "collapse" or "expand" || EastAsiaChrome.Has(collection + "-highlighted", image)
+				? collection : fallback;
+		}
+
+		public static string CountryPanel(string skin)
+		{
+			if (!HasCountryControls(skin))
+				return null;
+
+			var name = "eastasia-quickbar-" + skin;
+			if (ChromeProvider.Collections?.TryGetValue(name, out var atlas) != true ||
+				atlas.PanelRegion is not { Length: 8 } || string.IsNullOrEmpty(atlas.Image))
+				return null;
+
+			// PanelRegion collections have no named regions. Check the mounted
+			// files once per skin change, not while painting the panel.
+			var files = Game.ModData?.DefaultFileSystem;
+			bool Available(string path) => string.IsNullOrEmpty(path) || files == null || files.Exists(path);
+			return Available(atlas.Image) && Available(atlas.Image2x) && Available(atlas.Image3x) ? name : null;
 		}
 
 		public static string JoystickCollection(string skin) =>
-			"ios-touch-joystick-" + Normalize(skin);
+			"ios-touch-joystick-" + ParentSkin(skin);
 
 		public static string ActionCollection(string skin) =>
-			"ios-touch-actions-" + Normalize(skin);
+			"ios-touch-actions-" + ParentSkin(skin);
 
 		public static string QuickbarPanelCollection(string skin, bool expanded) =>
 			(expanded ? "ios-touch-quickbar-panel-" : "ios-touch-quickbar-panel-compact-") + Normalize(skin);

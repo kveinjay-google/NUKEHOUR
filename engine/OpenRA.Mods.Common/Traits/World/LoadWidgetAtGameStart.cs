@@ -10,7 +10,6 @@
 #endregion
 
 using OpenRA.Graphics;
-using OpenRA.Mods.Common.Widgets;
 using OpenRA.Traits;
 using OpenRA.Widgets;
 
@@ -37,7 +36,7 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new LoadWidgetAtGameStart(this); }
 	}
 
-	public class LoadWidgetAtGameStart : IWorldLoaded, INotifyGameLoading, INotifyGameLoaded
+	public class LoadWidgetAtGameStart : IWorldLoaded, INotifyGameLoading, INotifyGameLoaded, IGameSaveSnapshotPresentation
 	{
 		readonly LoadWidgetAtGameStartInfo info;
 		Widget root;
@@ -59,7 +58,12 @@ namespace OpenRA.Mods.Common.Traits
 			});
 		}
 
-		void IWorldLoaded.WorldLoaded(World world, WorldRenderer wr)
+		void IWorldLoaded.WorldLoaded(World world, WorldRenderer wr) { LoadWidget(world); }
+
+		GameSaveSnapshotPresentationStage IGameSaveSnapshotPresentation.SnapshotPresentationStage => GameSaveSnapshotPresentationStage.UserInterface;
+		void IGameSaveSnapshotPresentation.RestoreSnapshotPresentation(World world, WorldRenderer renderer) { LoadWidget(world); }
+
+		void LoadWidget(World world)
 		{
 			if (!world.IsLoadingGameSave && info.ClearRoot)
 				Ui.ResetAll();
@@ -79,14 +83,9 @@ namespace OpenRA.Mods.Common.Traits
 			Ui.CloseWindow();
 			root.IsVisible = () => true;
 
-			// Open the options menu
+			// A save made from the pause menu can finish replaying in the paused state.
 			if (!world.IsReplay)
-			{
-				var optionsButton = root.GetOrNull<MenuButtonWidget>("OPTIONS_BUTTON");
 				world.SetPauseState(false);
-				if (optionsButton != null)
-					Sync.RunUnsynced(world, optionsButton.OnClick);
-			}
 		}
 	}
 }

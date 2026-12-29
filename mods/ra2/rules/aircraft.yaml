@@ -40,8 +40,13 @@ shad:
 		Speed: 140
 		AltitudeVelocity: 120
 		CruisingCondition: cruising
-		IdleBehavior: Land
+		IdleBehavior: None
+		CanHover: true
+		VTOL: true
 		Crushes: crate
+	IdleAircraftLanding:
+		Delay: 75
+		SearchRange: 2c0
 	RenderSprites:
 	WithVoxelHelicopterBody:
 		TickRate: 1
@@ -49,6 +54,8 @@ shad:
 		RequiresCondition: cruising
 		BobDistance: -45
 	Cargo:
+		LoadSounds: genter1a.wav
+		UnloadSounds: gexit1a.wav
 		Types: Infantry
 		MaxWeight: 5
 		UnloadVoice: Move
@@ -64,6 +71,8 @@ shad:
 			yellow: pip-yellow
 			green: pip-green
 			red: pip-red
+	ReloadDelayMultiplier@VETERAN:
+		Modifier: 100
 
 shadhusk:
 	Inherits: ^HelicopterHusk
@@ -110,7 +119,7 @@ zep:
 	Health:
 		HP: 2000
 	Armor:
-		Type: Light
+		Type: Medium
 	RevealsShroud:
 		Range: 8c0
 		Type: CenterPosition
@@ -121,6 +130,7 @@ zep:
 		Weapon: BlimpBombE
 		RequiresCondition: rank-elite
 	AttackFrontal:
+		CoordinatedVerticalBombing: true
 		Voice: Attack
 		FacingTolerance: 512
 	AutoTarget:
@@ -140,6 +150,8 @@ zep:
 	SpawnActorOnDeath:
 		Actor: zephusk
 	HitShape:
+	ReloadDelayMultiplier@VETERAN:
+		Modifier: 100
 
 zephusk:
 	Inherits: ^HelicopterHusk
@@ -211,6 +223,8 @@ orca:
 		FullSequence: pip-ammo
 		EmptySequence: pip-ammoempty
 		Palette: pips
+	ReloadDelayMultiplier@VETERAN:
+		Modifier: 100
 
 orcahusk:
 	Inherits: ^PlaneHusk
@@ -241,7 +255,10 @@ beag:
 		Image: beag
 	RenderVoxels:
 		Image: beag
+		NormalsPalette: ts-normals
 	HitShape:
+	ReloadDelayMultiplier@VETERAN:
+		Modifier: 100
 
 beaghusk:
 	Inherits: ^PlaneHusk
@@ -275,9 +292,12 @@ pdplane:
 	RenderSprites:
 	WithVoxelBody:
 	Cargo:
-		MaxWeight: 10
+		MaxWeight: 14
 	ParaDrop:
-		DropRange: 4c0
+		DropRange: 8c0
+		DropInterval: 3
+		DropIntervalJitter: 1
+		LandingScatter: 2
 		ChuteSound: sparadra.wav
 	SpawnActorOnDeath:
 		Actor: pdplanehusk
@@ -299,8 +319,6 @@ hornet:
 		Cost: 50
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
-	GainsExperience:
-		ExperienceModifier: 500
 	Tooltip:
 		Name: actor-hornet-name
 	Interactable:
@@ -345,6 +363,14 @@ hornet:
 		FullSequence: pip-ammo
 		EmptySequence: pip-ammoempty
 		Palette: pips
+	SpeedMultiplier@VETERAN:
+		Modifier: 100
+	ReloadDelayMultiplier@VETERAN:
+		Modifier: 100
+	SpeedMultiplier@ELITE:
+		Modifier: 100
+	ReloadDelayMultiplier@ELITE:
+		Modifier: 100
 
 hornethusk:
 	Inherits: ^PlaneHusk
@@ -365,12 +391,10 @@ asw:
 		Cost: 50
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
-	GainsExperience:
-		ExperienceModifier: 500
 	Tooltip:
 		Name: actor-asw-name
 	Health:
-		HP: 135
+		HP: 30
 	Armor:
 		Type: Light
 	RevealsShroud:
@@ -416,6 +440,22 @@ asw:
 		Position: BottomLeft
 		RequiresSelection: true
 		Palette: pips
+	FirepowerMultiplier@VETERAN:
+		Modifier: 100
+	DamageMultiplier@VETERAN:
+		Modifier: 100
+	SpeedMultiplier@VETERAN:
+		Modifier: 100
+	ReloadDelayMultiplier@VETERAN:
+		Modifier: 100
+	FirepowerMultiplier@ELITE:
+		Modifier: 100
+	DamageMultiplier@ELITE:
+		Modifier: 100
+	SpeedMultiplier@ELITE:
+		Modifier: 100
+	ReloadDelayMultiplier@ELITE:
+		Modifier: 100
 
 aswhusk:
 	Inherits: ^PlaneHusk
@@ -430,3 +470,91 @@ aswhusk:
 	RenderVoxels:
 		Image: asw
 		NormalsPalette: ts-normals
+
+spyp:
+	Inherits: ^SpawnedPlane
+	-Population:
+	-MustBeDestroyed:
+	-Targetable@ground:
+	-Targetable@REPAIR:
+	Tooltip:
+		Name: actor-spyp-name
+	Health:
+		HP: 400
+	Armor:
+		Type: Light
+	Aircraft:
+		Speed: 320
+		CanSlide: false
+	AttackBomber:
+	Armament:
+		Weapon: SpyCameraWeapon
+	HitShape:
+	SpawnActorOnDeath:
+		Actor: spyphusk
+
+spyphusk:
+	Inherits: ^PlaneHusk
+	Tooltip:
+		Name: actor-spyp-name
+	Aircraft:
+		Speed: 320
+	RenderVoxels:
+		Image: spyp
+
+bpln:
+	Inherits: ^SpawnedPlane
+	-Population:
+	Tooltip:
+		Name: actor-bpln-name
+	Health:
+		HP: 100
+	Armor:
+		Type: Light
+	RevealsShroud:
+		Range: 0c0
+		Type: CenterPosition
+	BorisAirstrikeAircraft:
+	Armament:
+		Weapon: BorisMaverick
+		PauseOnCondition: !ammo || !airstrike-guided
+	BorisAttackBomber:
+		FacingTolerance: 80
+	AmmoPool:
+		Ammo: 2
+		AmmoCondition: ammo
+	Aircraft:
+		AltitudeVelocity: 240
+		TurnSpeed: 8
+		Speed: 240
+	RenderSprites:
+	RenderVoxels:
+	SpawnActorOnDeath:
+		Actor: bplnhusk
+	HitShape:
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+
+bplnhusk:
+	Inherits: ^PlaneHusk
+	Tooltip:
+		Name: actor-bplnhusk-name
+	Aircraft:
+		TurnSpeed: 8
+		Speed: 240
+		AltitudeVelocity: 240
+	FallsToEarth:
+		Explosion: BorisMigCrash
+	RenderVoxels:
+		Image: bpln

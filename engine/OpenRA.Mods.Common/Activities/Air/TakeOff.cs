@@ -54,16 +54,16 @@ namespace OpenRA.Mods.Common.Activities
 			}
 
 			var dat = self.World.Map.DistanceAboveTerrain(aircraft.CenterPosition);
-			if (dat < aircraft.Info.CruiseAltitude)
+			if (dat < aircraft.CruiseAltitude || (aircraft.HasDynamicCruiseAltitude && dat != aircraft.CruiseAltitude))
 			{
 				// If we're a VTOL, rise before flying forward
 				if (aircraft.Info.VTOL)
 				{
-					Fly.VerticalTakeOffOrLandTick(self, aircraft, aircraft.Facing, aircraft.Info.CruiseAltitude);
+					Fly.VerticalTakeOffOrLandTick(self, aircraft, aircraft.Facing, aircraft.CruiseAltitude);
 					return false;
 				}
 
-				Fly.FlyTick(self, aircraft, aircraft.Facing, aircraft.Info.CruiseAltitude);
+				Fly.FlyTick(self, aircraft, aircraft.Facing, aircraft.CruiseAltitude);
 				return false;
 			}
 

@@ -1,0 +1,1197 @@
+^BaseWorld:
+	Faction@eastasia-china:
+		Name: eastasia-china
+		InternalName: china
+		Side: East Asia
+		Description: eastasia-china-desc
+	Faction@eastasia-japan:
+		Name: eastasia-japan
+		InternalName: japan
+		Side: East Asia
+		Description: eastasia-japan-desc
+	PaletteFromFile@eastasia-models:
+		Name: eas-models
+		Filename: ra2|bits/eastasia-pack/eastasia/models/eas-units.pal
+		ShadowIndex: 1
+	PlayerColorPalette@eastasia-models:
+		BasePalette: eas-models
+		BaseName: eas-models
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+World:
+	StartingUnits@eastasia-china-none:
+		Class: none
+		ClassName: options-starting-units.mcv-only
+		Factions: china
+		BaseActor: cn-smcv
+		BaseActorFacing: 896
+	StartingUnits@eastasia-china-light:
+		Class: light
+		ClassName: options-starting-units.light
+		Factions: china
+		BaseActor: cn-smcv
+		BaseActorFacing: 896
+		SupportActors: cn-e2, cn-e2
+		InnerSupportRadius: 3
+		OuterSupportRadius: 5
+	StartingUnits@eastasia-china-medium:
+		Class: medium
+		ClassName: options-starting-units.medium
+		Factions: china
+		BaseActor: cn-smcv
+		BaseActorFacing: 896
+		SupportActors: cn-e2, cn-e2, cn-e2, cn-e2, cn-htnk
+		InnerSupportRadius: 3
+		OuterSupportRadius: 5
+	StartingUnits@eastasia-china-heavy:
+		Class: heavy
+		ClassName: options-starting-units.heavy
+		Factions: china
+		BaseActor: cn-smcv
+		BaseActorFacing: 896
+		SupportActors: cn-e2, cn-e2, cn-e2, cn-e2, cn-htnk, cn-htnk
+		InnerSupportRadius: 3
+		OuterSupportRadius: 5
+	StartingUnits@eastasia-japan-none:
+		Class: none
+		ClassName: options-starting-units.mcv-only
+		Factions: japan
+		BaseActor: jp-amcv
+		BaseActorFacing: 896
+	StartingUnits@eastasia-japan-light:
+		Class: light
+		ClassName: options-starting-units.light
+		Factions: japan
+		BaseActor: jp-amcv
+		BaseActorFacing: 896
+		SupportActors: jp-e1, jp-e1
+		InnerSupportRadius: 3
+		OuterSupportRadius: 5
+	StartingUnits@eastasia-japan-medium:
+		Class: medium
+		ClassName: options-starting-units.medium
+		Factions: japan
+		BaseActor: jp-amcv
+		BaseActorFacing: 896
+		SupportActors: jp-e1, jp-e1, jp-e1, jp-e1, jp-mtnk
+		InnerSupportRadius: 3
+		OuterSupportRadius: 5
+	StartingUnits@eastasia-japan-heavy:
+		Class: heavy
+		ClassName: options-starting-units.heavy
+		Factions: japan
+		BaseActor: jp-amcv
+		BaseActorFacing: 896
+		SupportActors: jp-e1, jp-e1, jp-e1, jp-e1, jp-mtnk, jp-mtnk
+		InnerSupportRadius: 3
+		OuterSupportRadius: 5
+Player:
+	ProvidesPrerequisite@EASTASIA_china:
+		Prerequisite: eastasia.china
+		Factions: china
+	ProvidesPrerequisite@EASTASIA_japan:
+		Prerequisite: eastasia.japan
+		Factions: japan
+cn-smcv:
+	Inherits: smcv
+	Tooltip:
+		Name: eastasia-cn-smcv-name
+	Buildable:
+		Icon: eas-cn-smcv-icon
+		Prerequisites: ~cn-naweap, cn-nadept
+		Description: eastasia-cn-smcv-desc
+	Valued:
+		Cost: 3000
+	Health:
+		HP: 1200
+	RenderSprites:
+		Image: smcv
+	RenderVoxels:
+		Image: eas-longmarch
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Mobile:
+		Speed: 55
+	Transforms:
+		IntoActor: cn-nacnst
+cn-nacnst:
+	Inherits: nacnst
+	Tooltip:
+		Name: eastasia-cn-nacnst-name
+	Buildable:
+		Prerequisites: ~disabled
+		Description: eastasia-cn-nacnst-desc
+	Valued:
+		Cost: 3000
+	Health:
+		HP: 1400
+	RenderSprites:
+		Image: nacnst
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: nacnst
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: cn-nacnst
+	Transforms:
+		IntoActor: cn-smcv
+cn-napowr:
+	Inherits: napowr
+	Tooltip:
+		Name: eastasia-cn-napowr-name
+	Buildable:
+		Prerequisites: ~eastasia.china, ~techlevel.infonly
+		Description: eastasia-cn-napowr-desc
+	Valued:
+		Cost: 600
+	Health:
+		HP: 850
+	RenderSprites:
+		Image: napowr
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: napowr
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: cn-napowr
+cn-nahand:
+	Inherits: nahand
+	Tooltip:
+		Name: eastasia-cn-nahand-name
+	Buildable:
+		Prerequisites: power, ~eastasia.china, ~techlevel.infonly
+		Description: eastasia-cn-nahand-desc
+	Valued:
+		Cost: 500
+	Health:
+		HP: 600
+	RenderSprites:
+		Image: nahand
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: nahand
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: cn-nahand
+cn-narefn:
+	Inherits: narefn
+	Tooltip:
+		Name: eastasia-cn-narefn-name
+	Buildable:
+		Prerequisites: power, ~eastasia.china, ~techlevel.infonly
+		Description: eastasia-cn-narefn-desc
+	Valued:
+		Cost: 2000
+	Health:
+		HP: 1100
+	RenderSprites:
+		Image: narefn
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: narefn
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: cn-narefn
+	FreeActor:
+		Actor: cn-harv
+cn-naweap:
+	Inherits: naweap
+	Tooltip:
+		Name: eastasia-cn-naweap-name
+	Buildable:
+		Prerequisites: refinery, cn-nahand, ~eastasia.china, ~techlevel.low
+		Description: eastasia-cn-naweap-desc
+	Valued:
+		Cost: 2000
+	Health:
+		HP: 1200
+	RenderSprites:
+		Image: naweap
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: naweap
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: cn-naweap
+cn-naradr:
+	Inherits: naradr
+	Tooltip:
+		Name: eastasia-cn-naradr-name
+	Buildable:
+		Prerequisites: refinery, ~eastasia.china, ~techlevel.medium
+		Description: eastasia-cn-naradr-desc
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 850
+	RenderSprites:
+		Image: naradr
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: naradr
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: cn-naradr
+cn-nadept:
+	Inherits: nadept
+	Tooltip:
+		Name: eastasia-cn-nadept-name
+	Buildable:
+		Prerequisites: cn-naweap, ~eastasia.china, ~techlevel.low
+		Description: eastasia-cn-nadept-desc
+	Valued:
+		Cost: 800
+	Health:
+		HP: 900
+	RenderSprites:
+		Image: nadept
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: nadept
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: cn-nadept
+cn-natech:
+	Inherits: natech
+	Tooltip:
+		Name: eastasia-cn-natech-name
+	Buildable:
+		Prerequisites: cn-naweap, cn-naradr, ~eastasia.china, ~techlevel.unrestricted
+		Description: eastasia-cn-natech-desc
+	Valued:
+		Cost: 2000
+	Health:
+		HP: 850
+	RenderSprites:
+		Image: natech
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: natech
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: cn-natech
+cn-nayard:
+	Inherits: nayard
+	Tooltip:
+		Name: eastasia-cn-nayard-name
+	Buildable:
+		Prerequisites: power, refinery, ~eastasia.china, ~techlevel.low
+		Description: eastasia-cn-nayard-desc
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 1700
+	RenderSprites:
+		Image: nayard
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: nayard
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: cn-nayard
+cn-nalasr:
+	Inherits: nalasr
+	Tooltip:
+		Name: eastasia-cn-nalasr-name
+	Buildable:
+		Prerequisites: barracks, ~eastasia.china, ~techlevel.infonly
+		Description: eastasia-cn-nalasr-desc
+	Valued:
+		Cost: 500
+	Health:
+		HP: 550
+	RenderSprites:
+		Image: nalasr
+	RenderVoxels:
+		Image: nalasr
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: nalasr
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: cn-nalasr
+cn-naflak:
+	Inherits: naflak
+	Tooltip:
+		Name: eastasia-cn-naflak-name
+	Buildable:
+		Prerequisites: cn-naradr, ~eastasia.china, ~techlevel.medium
+		Description: eastasia-cn-naflak-desc
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 650
+	RenderSprites:
+		Image: naflak
+	RenderVoxels:
+		Image: naflak
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: naflak
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: cn-naflak
+cn-tesla:
+	Inherits: tesla
+	Tooltip:
+		Name: eastasia-cn-tesla-name
+	Buildable:
+		Prerequisites: cn-naradr, ~eastasia.china, ~techlevel.medium
+		Description: eastasia-cn-tesla-desc
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 650
+	RenderSprites:
+		Image: tesla
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: tesla
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: cn-tesla
+cn-namisl:
+	Inherits: namisl
+	Tooltip:
+		Name: eastasia-cn-namisl-name
+	Buildable:
+		Prerequisites: cn-natech, ~eastasia.china, ~techlevel.unrestricted, ~!superweapon-ban.nuclear
+		Description: eastasia-cn-namisl-desc
+	Valued:
+		Cost: 5000
+	Health:
+		HP: 1200
+	RenderSprites:
+		Image: namisl
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: namisl
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: cn-namisl
+cn-harv:
+	Inherits: harv
+	Tooltip:
+		Name: eastasia-cn-harv-name
+	Buildable:
+		Icon: eas-cn-harv-icon
+		Prerequisites: ~cn-naweap, refinery
+		Description: eastasia-cn-harv-desc
+	Valued:
+		Cost: 1400
+	Health:
+		HP: 1200
+	RenderSprites:
+		Image: harv
+	RenderVoxels:
+		Image: eas-crawler
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Mobile:
+		Speed: 55
+cn-e2:
+	Inherits: e2
+	Tooltip:
+		Name: eastasia-cn-e2-name
+	Buildable:
+		Icon: eas-cn-e2-icon
+		Prerequisites: ~cn-nahand
+		Description: eastasia-cn-e2-desc
+	Valued:
+		Cost: 120
+	Health:
+		HP: 150
+	RenderSprites:
+		Image: eas-china-rifle
+		PlayerPalette: eas-models
+	Mobile:
+		Speed: 60
+cn-flakt:
+	Inherits: flakt
+	Tooltip:
+		Name: eastasia-cn-flakt-name
+	Buildable:
+		Icon: eas-cn-flakt-icon
+		Prerequisites: ~cn-nahand
+		Description: eastasia-cn-flakt-desc
+	Valued:
+		Cost: 350
+	Health:
+		HP: 125
+	RenderSprites:
+		Image: eas-china-rocket
+		PlayerPalette: eas-models
+	Mobile:
+		Speed: 65
+cn-engineer:
+	Inherits: engineer
+	Tooltip:
+		Name: eastasia-cn-engineer-name
+	Buildable:
+		Icon: eas-cn-engineer-icon
+		Prerequisites: ~cn-nahand
+		Description: eastasia-cn-engineer-desc
+	Valued:
+		Cost: 500
+	Health:
+		HP: 100
+	RenderSprites:
+		Image: eas-china-engineer
+		PlayerPalette: eas-models
+	Mobile:
+		Speed: 60
+cn-dog:
+	Inherits: dog
+	Tooltip:
+		Name: eastasia-cn-dog-name
+	Buildable:
+		Icon: eas-cn-dog-icon
+		Prerequisites: ~cn-nahand
+		Description: eastasia-cn-dog-desc
+	Valued:
+		Cost: 200
+	Health:
+		HP: 100
+	RenderSprites:
+		-FactionImages:
+		Image: eas-china-scout
+		PlayerPalette: eas-models
+	Mobile:
+		Speed: 140
+cn-htnk:
+	Inherits: htnk
+	Tooltip:
+		Name: eastasia-cn-htnk-name
+	Buildable:
+		Icon: eas-cn-htnk-icon
+		Prerequisites: ~cn-naweap
+		Description: eastasia-cn-htnk-desc
+	Valued:
+		Cost: 950
+	Health:
+		HP: 480
+	RenderSprites:
+		Image: htnk
+	RenderVoxels:
+		Image: eas-vanguard
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Armament@primary:
+		Weapon: EASVanguardCannon
+	Armament@elite:
+		Weapon: EASVanguardCannonElite
+	Mobile:
+		Speed: 85
+cn-apoc:
+	Inherits: apoc
+	Tooltip:
+		Name: eastasia-cn-apoc-name
+	Buildable:
+		Icon: eas-qilin-icon
+		Prerequisites: ~cn-naweap, cn-natech
+		Description: eastasia-cn-apoc-desc
+	Valued:
+		Cost: 2100
+	Health:
+		HP: 1000
+	RenderSprites:
+		Image: apoc
+	RenderVoxels:
+		Image: eas-qilin
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Armament@primary:
+		Weapon: EASQilinTwinCannon
+	Armament@elite:
+		Weapon: EASQilinTwinCannonElite
+	Mobile:
+		Speed: 55
+cn-v3:
+	Inherits: v3
+	Tooltip:
+		Name: eastasia-cn-v3-name
+	Buildable:
+		Icon: eas-cn-v3-icon
+		Prerequisites: ~cn-naweap, cn-naradr
+		Description: eastasia-cn-v3-desc
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 250
+	RenderSprites:
+		Image: v3
+	RenderVoxels:
+		Image: eas-longbow
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Mobile:
+		Speed: 65
+cn-htk:
+	Inherits: htk
+	Tooltip:
+		Name: eastasia-cn-htk-name
+	Buildable:
+		Icon: eas-cn-htk-icon
+		Prerequisites: ~cn-naweap
+		Description: eastasia-cn-htk-desc
+	Valued:
+		Cost: 650
+	Health:
+		HP: 230
+	RenderSprites:
+		Image: htk
+	RenderVoxels:
+		Image: eas-skyguard
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Mobile:
+		Speed: 110
+cn-zep:
+	Inherits: zep
+	Tooltip:
+		Name: eastasia-cn-zep-name
+	Buildable:
+		Icon: eas-cn-zep-icon
+		Prerequisites: ~cn-naweap, cn-natech
+		Description: eastasia-cn-zep-desc
+	Valued:
+		Cost: 2200
+	Health:
+		HP: 1800
+	RenderSprites:
+		Image: zep
+	RenderVoxels:
+		Image: eas-kunpeng
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Aircraft:
+		Speed: 65
+	SpawnActorOnDeath:
+		Actor: cn-zephusk
+cn-sapc:
+	Inherits: sapc
+	Tooltip:
+		Name: eastasia-cn-sapc-name
+	Buildable:
+		Icon: eas-cn-sapc-icon
+		Prerequisites: ~cn-nayard
+		Description: eastasia-cn-sapc-desc
+	Valued:
+		Cost: 900
+	Health:
+		HP: 1000
+	RenderSprites:
+		Image: sapc
+	RenderVoxels:
+		Image: eas-sea-bridge
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Mobile:
+		Speed: 110
+cn-sub:
+	Inherits: sub
+	Tooltip:
+		Name: eastasia-cn-sub-name
+	Buildable:
+		Icon: eas-cn-sub-icon
+		Prerequisites: ~cn-nayard
+		Description: eastasia-cn-sub-desc
+	Valued:
+		Cost: 1100
+	Health:
+		HP: 700
+	RenderSprites:
+		Image: sub
+	RenderVoxels:
+		Image: eas-hailong
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Mobile:
+		Speed: 65
+cn-hyd:
+	Inherits: hyd
+	Tooltip:
+		Name: eastasia-cn-hyd-name
+	Buildable:
+		Icon: eas-cn-hyd-icon
+		Prerequisites: ~cn-nayard
+		Description: eastasia-cn-hyd-desc
+	Valued:
+		Cost: 700
+	Health:
+		HP: 350
+	RenderSprites:
+		Image: hyd
+	RenderVoxels:
+		Image: eas-sea-shield
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Mobile:
+		Speed: 120
+cn-dred:
+	Inherits: dred
+	Tooltip:
+		Name: eastasia-cn-dred-name
+	Buildable:
+		Icon: eas-cn-dred-icon
+		Prerequisites: ~cn-nayard, cn-natech
+		Description: eastasia-cn-dred-desc
+	Valued:
+		Cost: 2200
+	Health:
+		HP: 950
+	RenderSprites:
+		Image: dred
+	RenderVoxels:
+		Image: eas-longbow-cruiser
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Mobile:
+		Speed: 60
+jp-amcv:
+	Inherits: amcv
+	Tooltip:
+		Name: eastasia-jp-amcv-name
+	Buildable:
+		Icon: eas-jp-amcv-icon
+		Prerequisites: ~jp-gaweap, jp-gadept
+		Description: eastasia-jp-amcv-desc
+	Valued:
+		Cost: 3000
+	Health:
+		HP: 950
+	RenderSprites:
+		Image: amcv
+	RenderVoxels:
+		Image: eas-dawn
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Mobile:
+		Speed: 70
+	Transforms:
+		IntoActor: jp-gacnst
+jp-gacnst:
+	Inherits: gacnst
+	Tooltip:
+		Name: eastasia-jp-gacnst-name
+	Buildable:
+		Prerequisites: ~disabled
+		Description: eastasia-jp-gacnst-desc
+	Valued:
+		Cost: 3000
+	Health:
+		HP: 1100
+	RenderSprites:
+		Image: gacnst
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: gacnst
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: jp-gacnst
+	Transforms:
+		IntoActor: jp-amcv
+jp-gapowr:
+	Inherits: gapowr
+	Tooltip:
+		Name: eastasia-jp-gapowr-name
+	Buildable:
+		Prerequisites: ~eastasia.japan, ~techlevel.infonly
+		Description: eastasia-jp-gapowr-desc
+	Valued:
+		Cost: 700
+	Health:
+		HP: 700
+	RenderSprites:
+		Image: gapowr
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: gapowr
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: jp-gapowr
+jp-gapile:
+	Inherits: gapile
+	Tooltip:
+		Name: eastasia-jp-gapile-name
+	Buildable:
+		Prerequisites: power, ~eastasia.japan, ~techlevel.infonly
+		Description: eastasia-jp-gapile-desc
+	Valued:
+		Cost: 600
+	Health:
+		HP: 500
+	RenderSprites:
+		Image: gapile
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: gapile
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: jp-gapile
+jp-garefn:
+	Inherits: garefn
+	Tooltip:
+		Name: eastasia-jp-garefn-name
+	Buildable:
+		Prerequisites: power, ~eastasia.japan, ~techlevel.infonly
+		Description: eastasia-jp-garefn-desc
+	Valued:
+		Cost: 2000
+	Health:
+		HP: 900
+	RenderSprites:
+		Image: garefn
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: garefn
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: jp-garefn
+	FreeActor:
+		Actor: jp-cmin
+jp-gaweap:
+	Inherits: gaweap
+	Tooltip:
+		Name: eastasia-jp-gaweap-name
+	Buildable:
+		Prerequisites: refinery, jp-gapile, ~eastasia.japan, ~techlevel.low
+		Description: eastasia-jp-gaweap-desc
+	Valued:
+		Cost: 2000
+	Health:
+		HP: 950
+	RenderSprites:
+		Image: gaweap
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: gaweap
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: jp-gaweap
+jp-gaairc:
+	Inherits: gaairc
+	Tooltip:
+		Name: eastasia-jp-gaairc-name
+	Buildable:
+		Prerequisites: refinery, ~eastasia.japan, ~techlevel.medium
+		Description: eastasia-jp-gaairc-desc
+	Valued:
+		Cost: 1200
+	Health:
+		HP: 700
+	RenderSprites:
+		Image: gaairc
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: gaairc
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: jp-gaairc
+jp-gadept:
+	Inherits: gadept
+	Tooltip:
+		Name: eastasia-jp-gadept-name
+	Buildable:
+		Prerequisites: jp-gaweap, ~eastasia.japan, ~techlevel.low
+		Description: eastasia-jp-gadept-desc
+	Valued:
+		Cost: 800
+	Health:
+		HP: 750
+	RenderSprites:
+		Image: gadept
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: gadept
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: jp-gadept
+jp-gatech:
+	Inherits: gatech
+	Tooltip:
+		Name: eastasia-jp-gatech-name
+	Buildable:
+		Prerequisites: jp-gaweap, jp-gaairc, ~eastasia.japan, ~techlevel.unrestricted
+		Description: eastasia-jp-gatech-desc
+	Valued:
+		Cost: 2000
+	Health:
+		HP: 700
+	RenderSprites:
+		Image: gatech
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: gatech
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: jp-gatech
+jp-gayard:
+	Inherits: gayard
+	Tooltip:
+		Name: eastasia-jp-gayard-name
+	Buildable:
+		Prerequisites: power, refinery, ~eastasia.japan, ~techlevel.low
+		Description: eastasia-jp-gayard-desc
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 1500
+	RenderSprites:
+		Image: gayard
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: gayard
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: jp-gayard
+jp-gapill:
+	Inherits: gapill
+	Tooltip:
+		Name: eastasia-jp-gapill-name
+	Buildable:
+		Prerequisites: barracks, ~eastasia.japan, ~techlevel.infonly
+		Description: eastasia-jp-gapill-desc
+	Valued:
+		Cost: 500
+	Health:
+		HP: 450
+	RenderSprites:
+		Image: gapill
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: gapill
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: jp-gapill
+jp-nasam:
+	Inherits: nasam
+	Tooltip:
+		Name: eastasia-jp-nasam-name
+	Buildable:
+		Prerequisites: jp-gaairc, ~eastasia.japan, ~techlevel.medium
+		Description: eastasia-jp-nasam-desc
+	Valued:
+		Cost: 1100
+	Health:
+		HP: 550
+	RenderSprites:
+		Image: nasam
+	RenderVoxels:
+		Image: nasam
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: nasam
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: jp-nasam
+jp-gtgcan:
+	Inherits: gtgcan
+	Tooltip:
+		Name: eastasia-jp-gtgcan-name
+	Buildable:
+		Prerequisites: jp-gatech, ~eastasia.japan, ~techlevel.unrestricted
+		Description: eastasia-jp-gtgcan-desc
+	Valued:
+		Cost: 2200
+	Health:
+		HP: 800
+	RenderSprites:
+		Image: gtgcan
+	RenderVoxels:
+		Image: gtgcan
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: gtgcan
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: jp-gtgcan
+jp-gaweat:
+	Inherits: gaweat
+	Tooltip:
+		Name: eastasia-jp-gaweat-name
+	Buildable:
+		Prerequisites: jp-gatech, ~eastasia.japan, ~techlevel.unrestricted, ~!superweapon-ban.weather
+		Description: eastasia-jp-gaweat-desc
+	Valued:
+		Cost: 5000
+	Health:
+		HP: 1000
+	RenderSprites:
+		Image: gaweat
+	ProvidesPrerequisite@EASTASIA_ALIAS:
+		Prerequisite: gaweat
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: jp-gaweat
+jp-cmin:
+	Inherits: cmin
+	Tooltip:
+		Name: eastasia-jp-cmin-name
+	Buildable:
+		Icon: eas-jp-cmin-icon
+		Prerequisites: ~jp-gaweap, refinery
+		Description: eastasia-jp-cmin-desc
+	Valued:
+		Cost: 1400
+	Health:
+		HP: 850
+	RenderSprites:
+		Image: cmin
+	RenderVoxels:
+		Image: eas-hikari
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Mobile:
+		Speed: 75
+	ChronoResourceDelivery:
+		Image: cmin
+jp-e1:
+	Inherits: e1
+	Tooltip:
+		Name: eastasia-jp-e1-name
+	Buildable:
+		Icon: eas-jp-e1-icon
+		Prerequisites: ~jp-gapile
+		Description: eastasia-jp-e1-desc
+	Valued:
+		Cost: 220
+	Health:
+		HP: 130
+	RenderSprites:
+		Image: eas-japan-rifle
+		PlayerPalette: eas-models
+	Mobile:
+		Speed: 70
+jp-ggi:
+	Inherits: ggi
+	Tooltip:
+		Name: eastasia-jp-ggi-name
+	Buildable:
+		Icon: eas-jp-ggi-icon
+		Prerequisites: ~jp-gapile
+		Description: eastasia-jp-ggi-desc
+	Valued:
+		Cost: 450
+	Health:
+		HP: 130
+	RenderSprites:
+		Image: eas-japan-rocket
+		PlayerPalette: eas-models
+	Mobile:
+		Speed: 65
+jp-engineer:
+	Inherits: engineer
+	Tooltip:
+		Name: eastasia-jp-engineer-name
+	Buildable:
+		Icon: eas-jp-engineer-icon
+		Prerequisites: ~jp-gapile
+		Description: eastasia-jp-engineer-desc
+	Valued:
+		Cost: 500
+	Health:
+		HP: 100
+	RenderSprites:
+		Image: eas-japan-engineer
+		PlayerPalette: eas-models
+	Mobile:
+		Speed: 65
+jp-dog:
+	Inherits: dog
+	Tooltip:
+		Name: eastasia-jp-dog-name
+	Buildable:
+		Icon: eas-jp-dog-icon
+		Prerequisites: ~jp-gapile
+		Description: eastasia-jp-dog-desc
+	Valued:
+		Cost: 200
+	Health:
+		HP: 100
+	RenderSprites:
+		-FactionImages:
+		Image: eas-japan-scout
+		PlayerPalette: eas-models
+	Mobile:
+		Speed: 150
+jp-mtnk:
+	Inherits: mtnk
+	Tooltip:
+		Name: eastasia-jp-mtnk-name
+	Buildable:
+		Icon: eas-jp-mtnk-icon
+		Prerequisites: ~jp-gaweap
+		Description: eastasia-jp-mtnk-desc
+	Valued:
+		Cost: 850
+	Health:
+		HP: 330
+	RenderSprites:
+		Image: mtnk
+	RenderVoxels:
+		Image: eas-hayate
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Armament@primary:
+		Weapon: EASHayateCannon
+	Armament@elite:
+		Weapon: EASHayateCannonElite
+	Mobile:
+		Speed: 125
+jp-sref:
+	Inherits: sref
+	Tooltip:
+		Name: eastasia-jp-sref-name
+	Buildable:
+		Icon: eas-raijin-icon
+		Prerequisites: ~jp-gaweap, jp-gatech
+		Description: eastasia-jp-sref-desc
+	Valued:
+		Cost: 1600
+	Health:
+		HP: 200
+	RenderSprites:
+		Image: sref
+	RenderVoxels:
+		Image: eas-raijin
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Armament@primary:
+		Weapon: EASRaijinLance
+	Armament@elite:
+		Weapon: EASRaijinLanceElite
+	Mobile:
+		Speed: 90
+jp-tnkd:
+	Inherits: tnkd
+	Tooltip:
+		Name: eastasia-jp-tnkd-name
+	Buildable:
+		Icon: eas-jp-tnkd-icon
+		Prerequisites: ~jp-gaweap, jp-gaairc
+		Description: eastasia-jp-tnkd-desc
+	Valued:
+		Cost: 1100
+	Health:
+		HP: 340
+	RenderSprites:
+		Image: tnkd
+	RenderVoxels:
+		Image: eas-kagero
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Mobile:
+		Speed: 95
+jp-fv:
+	Inherits: fv
+	Tooltip:
+		Name: eastasia-jp-fv-name
+	Buildable:
+		Icon: eas-jp-fv-icon
+		Prerequisites: ~jp-gaweap
+		Description: eastasia-jp-fv-desc
+	Valued:
+		Cost: 700
+	Health:
+		HP: 230
+	RenderSprites:
+		Image: fv
+	RenderVoxels:
+		Image: eas-kite
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Mobile:
+		Speed: 125
+jp-beag:
+	Inherits: beag
+	Tooltip:
+		Name: eastasia-jp-beag-name
+	Buildable:
+		Icon: eas-jp-beag-icon
+		Prerequisites: ~jp-gaairc
+		Description: eastasia-jp-beag-desc
+	Valued:
+		Cost: 1400
+	Health:
+		HP: 200
+	RenderSprites:
+		Image: beag
+	RenderVoxels:
+		Image: eas-tsubame
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Aircraft:
+		Speed: 240
+	SpawnActorOnDeath:
+		Actor: jp-beaghusk
+	Rearmable:
+		RearmActors: jp-gaairc, gaairc, amradr
+jp-shad:
+	Inherits: shad
+	Tooltip:
+		Name: eastasia-jp-shad-name
+	Buildable:
+		Icon: eas-jp-shad-icon
+		Prerequisites: ~jp-gaweap, jp-gaairc
+		Description: eastasia-jp-shad-desc
+	Valued:
+		Cost: 1100
+	Health:
+		HP: 220
+	RenderSprites:
+		Image: shad
+	RenderVoxels:
+		Image: eas-kumo
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Aircraft:
+		Speed: 160
+	SpawnActorOnDeath:
+		Actor: jp-shadhusk
+jp-lcrf:
+	Inherits: lcrf
+	Tooltip:
+		Name: eastasia-jp-lcrf-name
+	Buildable:
+		Icon: eas-jp-lcrf-icon
+		Prerequisites: ~jp-gayard
+		Description: eastasia-jp-lcrf-desc
+	Valued:
+		Cost: 900
+	Health:
+		HP: 800
+	RenderSprites:
+		Image: lcrf
+	RenderVoxels:
+		Image: eas-wave-bridge
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Mobile:
+		Speed: 145
+jp-dest:
+	Inherits: dest
+	Tooltip:
+		Name: eastasia-jp-dest-name
+	Buildable:
+		Icon: eas-jp-dest-icon
+		Prerequisites: ~jp-gayard
+		Description: eastasia-jp-dest-desc
+	Valued:
+		Cost: 1200
+	Health:
+		HP: 650
+	RenderSprites:
+		Image: dest
+	RenderVoxels:
+		Image: eas-murasame
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Mobile:
+		Speed: 85
+jp-aegis:
+	Inherits: aegis
+	Tooltip:
+		Name: eastasia-jp-aegis-name
+	Buildable:
+		Icon: eas-jp-aegis-icon
+		Prerequisites: ~jp-gayard, jp-gaairc
+		Description: eastasia-jp-aegis-desc
+	Valued:
+		Cost: 1400
+	Health:
+		HP: 750
+	RenderSprites:
+		Image: aegis
+	RenderVoxels:
+		Image: eas-sky-screen
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Mobile:
+		Speed: 75
+jp-carrier:
+	Inherits: carrier
+	Tooltip:
+		Name: eastasia-jp-carrier-name
+	Buildable:
+		Icon: eas-jp-carrier-icon
+		Prerequisites: ~jp-gayard, jp-gatech
+		Description: eastasia-jp-carrier-desc
+	Valued:
+		Cost: 2400
+	Health:
+		HP: 900
+	RenderSprites:
+		Image: carrier
+	RenderVoxels:
+		Image: eas-akatsuki
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+	Mobile:
+		Speed: 65
+cn-zephusk:
+	Inherits: zephusk
+	RenderVoxels:
+		Image: eas-kunpeng
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+jp-beaghusk:
+	Inherits: beaghusk
+	RenderVoxels:
+		Image: eas-tsubame
+		PlayerPalette: eas-models
+		NormalsPalette: normals
+jp-shadhusk:
+	Inherits: shadhusk
+	RenderVoxels:
+		Image: eas-kumo
+		PlayerPalette: eas-models
+		NormalsPalette: normals

@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Threading;
 
 namespace OpenRA.Support
 {
@@ -57,6 +59,23 @@ namespace OpenRA.Support
 				listenerPosition = position + new WVec(0, 0, ListenerHeight);
 		}
 
+		public PcmPlayback PlayStream(Func<Stream> open, int channels, int sampleBits, int sampleRate,
+			bool loop, float volume, bool relative, WPos position)
+		{
+			ValidateStreamFormat(channels, sampleBits, sampleRate);
+			var playback = new PcmPlayback(Array.Empty<byte>(), channels, sampleBits, sampleRate, loop, volume, relative, position);
+			playback.stream = new PcmStreamBuffer(open, channels, sampleBits, loop);
+			lock (sync)
+				playbacks.Add(playback);
+			return playback;
+		}
+
+		static void ValidateStreamFormat(int channels, int sampleBits, int sampleRate)
+		{
+			if (channels is < 1 or > 2 || sampleBits is not (8 or 16) || sampleRate <= 0)
+				throw new ArgumentOutOfRangeException(nameof(channels), "Only mono/stereo 8/16-bit PCM is supported.");
+		}
+
 		public void SetPlaybackPosition(PcmPlayback playback, WPos position)
 		{
 			if (playback == null)
@@ -75,6 +94,8 @@ namespace OpenRA.Support
 			{
 				playback.Stopped = true;
 				playback.Complete = true;
+				playback.Data = Array.Empty<byte>();
+				playback.stream?.Dispose();
 				playbacks.Remove(playback);
 			}
 		}
@@ -87,6 +108,8 @@ namespace OpenRA.Support
 				{
 					playback.Stopped = true;
 					playback.Complete = true;
+					playback.Data = Array.Empty<byte>();
+					playback.stream?.Dispose();
 				}
 
 				playbacks.Clear();
@@ -104,6 +127,8 @@ namespace OpenRA.Support
 					if (sound.Stopped)
 					{
 						sound.Complete = true;
+						sound.Data = Array.Empty<byte>();
+						sound.stream?.Dispose();
 						playbacks.RemoveAt(i);
 						continue;
 					}
@@ -113,15 +138,31 @@ namespace OpenRA.Support
 
 					MixSound(sound, output);
 					if (sound.Complete)
+					{
+						sound.Data = Array.Empty<byte>();
+						sound.stream?.Dispose();
 						playbacks.RemoveAt(i);
+					}
 				}
 			}
 		}
 
 		void MixSound(PcmPlayback sound, float[] output)
 		{
+			if (sound.stream != null)
+			{
+				MixStream(sound, output);
+				return;
+			}
+
 			var outputFrames = output.Length / outputChannels;
 			var sourceFrames = sound.Data.Length / (sound.Channels * sound.BytesPerSample);
+			if (sourceFrames == 0)
+			{
+				sound.Complete = true;
+				return;
+			}
+
 			var distanceGain = DistanceGain(sound);
 			for (var frame = 0; frame < outputFrames; frame++)
 			{
@@ -142,6 +183,46 @@ namespace OpenRA.Support
 				{
 					var sourceChannel = sound.Channels == 1 ? 0 : Math.Min(channel, sound.Channels - 1);
 					var sample = ReadSample(sound, sourceFrame, sourceChannel) * sound.Volume * Volume * distanceGain;
+					var index = frame * outputChannels + channel;
+					output[index] = Math.Clamp(output[index] + sample, -1f, 1f);
+				}
+
+				sound.FramePosition += (double)sound.SampleRate / outputRate;
+			}
+		}
+
+		void MixStream(PcmPlayback sound, float[] output)
+		{
+			var gain = sound.Volume * Volume * DistanceGain(sound);
+			for (var frame = 0; frame < output.Length / outputChannels; frame++)
+			{
+				var target = (long)sound.FramePosition;
+				while (sound.StreamFrame < target)
+				{
+					var result = sound.stream.TryReadFrame(out var left, out var right, out var recordingFrame);
+					if (result == 2)
+					{
+						// Match the memory mixer at each recording boundary rather
+						// than accumulating rounding error across an entire session.
+						sound.FramePosition %= recordingFrame;
+						sound.StreamFrame = -1;
+						target = (long)sound.FramePosition;
+						continue;
+					}
+					if (result <= 0)
+					{
+						if (result < 0) sound.Complete = true;
+						return;
+					}
+
+					sound.StreamLeft = left;
+					sound.StreamRight = right;
+					sound.StreamFrame++;
+				}
+
+				for (var channel = 0; channel < outputChannels; channel++)
+				{
+					var sample = (channel == 0 ? sound.StreamLeft : sound.StreamRight) * gain;
 					var index = frame * outputChannels + channel;
 					output[index] = Math.Clamp(output[index] + sample, -1f, 1f);
 				}
@@ -172,17 +253,25 @@ namespace OpenRA.Support
 
 	public sealed class PcmPlayback
 	{
-		internal readonly byte[] Data;
+		internal byte[] Data;
+		internal PcmStreamBuffer stream;
+		internal long StreamFrame = -1;
+		internal float StreamLeft, StreamRight;
 		internal readonly int Channels;
 		internal readonly int SampleBits;
 		internal readonly int SampleRate;
 		internal readonly int BytesPerSample;
 		internal double FramePosition;
-		internal bool Stopped;
+		internal volatile bool Stopped;
 		internal readonly bool Relative;
 		internal WPos Position;
 
-		public bool Loop { get; set; }
+		bool loop;
+		public bool Loop
+		{
+			get => Volatile.Read(ref loop);
+			set { Volatile.Write(ref loop, value); if (stream != null) stream.Loop = value; }
+		}
 		public bool Paused { get; set; }
 		public bool Complete { get; internal set; }
 		public float Volume { get; set; }

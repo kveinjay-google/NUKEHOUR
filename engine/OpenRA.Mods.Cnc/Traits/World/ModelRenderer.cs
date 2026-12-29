@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Graphics;
+using OpenRA.Mods.Cnc.Graphics;
 using OpenRA.Primitives;
 using OpenRA.Traits;
 
@@ -23,10 +24,15 @@ namespace OpenRA.Mods.Cnc.Traits
 		public readonly Sprite Sprite;
 		public readonly Sprite ShadowSprite;
 		public readonly float ShadowDirection;
+		internal readonly float MinimumScreenZ;
 		public readonly float3[] ProjectedShadowBounds;
 
 		public ModelRenderProxy(Sprite sprite, Sprite shadowSprite, float3[] projectedShadowBounds, float shadowDirection)
+			: this(sprite, shadowSprite, projectedShadowBounds, shadowDirection, 0) { }
+
+		internal ModelRenderProxy(Sprite sprite, Sprite shadowSprite, float3[] projectedShadowBounds, float shadowDirection, float minimumScreenZ)
 		{
+			MinimumScreenZ = minimumScreenZ;
 			Sprite = sprite;
 			ShadowSprite = shadowSprite;
 			ProjectedShadowBounds = projectedShadowBounds;
@@ -41,7 +47,7 @@ namespace OpenRA.Mods.Cnc.Traits
 		public override object Create(ActorInitializer init) { return new ModelRenderer(this, init.Self); }
 	}
 
-	public sealed class ModelRenderer : IDisposable, IRenderer, INotifyActorDisposing
+	public sealed class ModelRenderer : IDisposable, IRenderer, INotifyActorDisposing, IGameSaveSnapshotHostResource
 	{
 		// Static constants
 		static readonly float[] ShadowDiffuse = new float[] { 0, 0, 0 };
@@ -51,7 +57,6 @@ namespace OpenRA.Mods.Cnc.Traits
 		static readonly float[] ZVector = new float[] { 0, 0, 1, 1 };
 		static readonly float[] FlipMtx = Util.ScaleMatrix(1, -1, 1);
 		static readonly float[] ShadowScaleFlipMtx = Util.ScaleMatrix(2, -2, 2);
-		static readonly float[] GroundNormal = { 0, 0, 1, 1 };
 
 		readonly Renderer renderer;
 		readonly IShader shader;
@@ -61,9 +66,22 @@ namespace OpenRA.Mods.Cnc.Traits
 		readonly Stack<KeyValuePair<Sheet, IFrameBuffer>> unmappedBuffers = new();
 		readonly List<(Sheet Sheet, Action Func)> doRender = new();
 		readonly int sheetSize;
+		readonly FixedModelTransformCache fixedTransforms = new();
+		const int MaxCachedPoses = 512;
+		readonly Dictionary<ModelFrameKey, ModelRenderProxy> frameCache = new();
 
+		List<ModelPartPose> poseScratch;
 		SheetBuilder sheetBuilderForFrame;
 		bool isInFrame;
+
+		// Color pixels only: excludes depth attachments and driver overhead.
+		// Read cache bookkeeping without touching textures or retained proxies.
+		public (int MappedBuffers, int UnmappedBuffers, int QueuedRenders, long ColorPixelEstimateBytes) GetCacheSnapshot()
+		{
+			var mapped = mappedBuffers.Count;
+			var unmapped = unmappedBuffers.Count;
+			return (mapped, unmapped, doRender.Count, 4L * sheetSize * sheetSize * (mapped + unmapped));
+		}
 
 		public void SetPalette(HardwarePalette palette)
 		{
@@ -97,25 +115,72 @@ namespace OpenRA.Mods.Cnc.Traits
 			in WRot groundOrientation, in WRot lightSource, float[] lightAmbientColor, float[] lightDiffuseColor,
 			PaletteReference color, PaletteReference normals, PaletteReference shadowPalette)
 		{
+			return RenderPose(wr, models, camera, scale, groundOrientation, lightSource, lightAmbientColor,
+				lightDiffuseColor, color, normals, shadowPalette, false);
+		}
+
+		internal ModelRenderProxy RenderPose(
+			WorldRenderer wr, IEnumerable<ModelAnimation> models, in WRot camera, float scale,
+			in WRot groundOrientation, in WRot lightSource, float[] lightAmbientColor, float[] lightDiffuseColor,
+			PaletteReference color, PaletteReference normals, PaletteReference shadowPalette, bool visibleOnly)
+		{
 			if (!isInFrame)
 				throw new InvalidOperationException("BeginFrame has not been called. You cannot render until a frame has been started.");
 
-			// Correct for inverted y-axis
-			var scaleTransform = Util.ScaleMatrix(scale, scale, scale);
+			// Keep this entry's owned arrays alive for the deferred RenderFunc.
+			var fixedTransform = fixedTransforms.Get(camera, scale, groundOrientation, lightSource);
+			// A cache miss transfers ownership to the deferred draw and its key.
+			// Detach before invoking any component callback, including visibility.
+			var parts = poseScratch ?? new List<ModelPartPose>(2);
+			poseScratch = null;
+			var reusable = true;
+			void Capture(in ModelAnimation part)
+			{
+				if (visibleOnly && !part.IsVisible)
+					return;
 
-			// Correct for bogus light source definition
-			var lightYaw = Util.MakeFloatMatrix(new WRot(WAngle.Zero, WAngle.Zero, -lightSource.Yaw).AsMatrix());
-			var lightPitch = Util.MakeFloatMatrix(new WRot(WAngle.Zero, -lightSource.Pitch, WAngle.Zero).AsMatrix());
-			var ground = Util.MakeFloatMatrix(groundOrientation.AsMatrix());
-			var shadowTransform = Util.MatrixMultiply(Util.MatrixMultiply(lightPitch, lightYaw), Util.MatrixInverse(ground));
+				parts.Add(new ModelPartPose(part));
+				reusable &= part.Model is Voxel;
+			}
 
-			var groundNormal = Util.MatrixVectorMultiply(ground, GroundNormal);
+			if (models is List<ModelAnimation> components)
+			{
+				foreach (var part in components)
+					Capture(part);
+			}
+			else
+			{
+				foreach (var part in models)
+					Capture(part);
+			}
 
-			var invShadowTransform = Util.MatrixInverse(shadowTransform);
-			var cameraTransform = Util.MakeFloatMatrix(camera.AsMatrix());
-			var invCameraTransform = Util.MatrixInverse(cameraTransform);
-			if (invCameraTransform == null)
-				throw new InvalidOperationException("Failed to invert the cameraTransform matrix during RenderAsync.");
+			reusable &= parts.Count > 0 && parts.Count <= 8;
+			var key = reusable ? new ModelFrameKey(wr, fixedTransform, lightAmbientColor, lightDiffuseColor,
+				color, normals, shadowPalette, parts) : default;
+			if (reusable && frameCache.TryGetValue(key, out var cached))
+			{
+				parts.Clear();
+				if (parts.Capacity <= 8)
+					poseScratch = parts;
+				return cached;
+			}
+
+			var proxy = QueueModel(wr, parts, fixedTransform, lightAmbientColor, lightDiffuseColor, color, normals, shadowPalette);
+			if (reusable && frameCache.Count < MaxCachedPoses)
+				frameCache.Add(key, proxy);
+
+			return proxy;
+		}
+
+		ModelRenderProxy QueueModel(WorldRenderer wr, List<ModelPartPose> models, FixedModelTransformCache.Entry fixedTransform,
+			float[] lightAmbientColor, float[] lightDiffuseColor, PaletteReference color, PaletteReference normals, PaletteReference shadowPalette)
+		{
+			var minZ = float.MaxValue;
+			var scaleTransform = fixedTransform.ScaleTransform;
+			var shadowTransform = fixedTransform.ShadowTransform;
+			var invShadowTransform = fixedTransform.InvShadowTransform;
+			var cameraTransform = fixedTransform.CameraTransform;
+			var invCameraTransform = fixedTransform.InvCameraTransform;
 
 			// Sprite rectangle
 			var tl = new float2(float.MaxValue, float.MaxValue);
@@ -125,20 +190,46 @@ namespace OpenRA.Mods.Cnc.Traits
 			var stl = new float2(float.MaxValue, float.MaxValue);
 			var sbr = new float2(float.MinValue, float.MinValue);
 
-			foreach (var m in models)
+			// Only the current pose uses this scratch. Bound it independently of
+			// part count and keep it local in case a model callback renders again.
+			Span<float> screenOffset = stackalloc float[4];
+			Span<float> offsetVec = stackalloc float[4];
+			Span<float> translation = stackalloc float[16];
+			Span<float> scaledRotation = stackalloc float[16];
+			Span<float> worldBounds = stackalloc float[6];
+			Span<float> screenBounds = stackalloc float[6];
+			Span<float> shadowBounds = stackalloc float[6];
+			screenOffset[3] = 1f;
+
+			// Both passes need these exact matrices. Keep them with the deferred
+			// render instead of rebuilding them (also on a split body/shadow sheet).
+			var transforms = new (float[] World, float[] Rotation)[models.Count];
+			for (var part = 0; part < models.Count; part++)
 			{
-				// Convert screen offset back to world coords
-				var offsetVec = Util.MatrixVectorMultiply(invCameraTransform, wr.ScreenVector(m.OffsetFunc()));
-				var offsetTransform = Util.TranslationMatrix(offsetVec[0], offsetVec[1], offsetVec[2]);
+				var m = models[part];
+				// Queue all newly visible geometry before the first vertex upload.
+				if (m.Model is Voxel voxel)
+					voxel.PrepareRenderData();
 
-				var worldTransform = Util.MakeFloatMatrix(m.RotationFunc().AsMatrix());
-				worldTransform = Util.MatrixMultiply(scaleTransform, worldTransform);
-				worldTransform = Util.MatrixMultiply(offsetTransform, worldTransform);
+				// Convert screen offset back to world coords.
+				var xyz = wr.ScreenVectorComponents(m.Offset);
+				screenOffset[0] = xyz.X;
+				screenOffset[1] = xyz.Y;
+				screenOffset[2] = xyz.Z;
+				Util.MatrixVectorMultiply(invCameraTransform, screenOffset, offsetVec);
+				Util.TranslationMatrix(offsetVec[0], offsetVec[1], offsetVec[2], translation);
 
-				var bounds = m.Model.Bounds(m.FrameFunc());
-				var worldBounds = Util.MatrixAABBMultiply(worldTransform, bounds);
-				var screenBounds = Util.MatrixAABBMultiply(cameraTransform, worldBounds);
-				var shadowBounds = Util.MatrixAABBMultiply(shadowTransform, worldBounds);
+				var rotation = Util.MakeFloatMatrix(m.Rotation);
+				Util.MatrixMultiply(scaleTransform, rotation, scaledRotation);
+				var worldTransform = new float[16];
+				Util.MatrixMultiply(translation, scaledRotation, worldTransform);
+				transforms[part] = (worldTransform, rotation);
+
+				var bounds = m.Model.Bounds(m.Frame);
+				minZ = ModelRenderable.MinimumScreenZ(minZ, screenOffset[2], cameraTransform, scaledRotation, bounds);
+				Util.MatrixAABBMultiply(worldTransform, bounds, worldBounds);
+				Util.MatrixAABBMultiply(cameraTransform, worldBounds, screenBounds);
+				Util.MatrixAABBMultiply(shadowTransform, worldBounds, shadowBounds);
 
 				// Aggregate bounds rects
 				tl = float2.Min(tl, new float2(screenBounds[0], screenBounds[1]));
@@ -153,28 +244,8 @@ namespace OpenRA.Mods.Cnc.Traits
 			stl -= SpritePadding;
 			sbr += SpritePadding;
 
-			// Corners of the shadow quad, in shadow-space
-			var corners = new float[][]
-			{
-				new[] { stl.X, stl.Y, 0, 1 },
-				new[] { sbr.X, sbr.Y, 0, 1 },
-				new[] { sbr.X, stl.Y, 0, 1 },
-				new[] { stl.X, sbr.Y, 0, 1 }
-			};
-
-			var shadowScreenTransform = Util.MatrixMultiply(cameraTransform, invShadowTransform);
-			var shadowGroundNormal = Util.MatrixVectorMultiply(shadowTransform, groundNormal);
-			var screenCorners = new float3[4];
-			for (var j = 0; j < 4; j++)
-			{
-				// Project to ground plane
-				corners[j][2] = -(corners[j][1] * shadowGroundNormal[1] / shadowGroundNormal[2] +
-								  corners[j][0] * shadowGroundNormal[0] / shadowGroundNormal[2]);
-
-				// Rotate to camera-space
-				corners[j] = Util.MatrixVectorMultiply(shadowScreenTransform, corners[j]);
-				screenCorners[j] = new float3(corners[j][0], corners[j][1], 0);
-			}
+			var screenCorners = ProjectShadowCorners(stl, sbr,
+				fixedTransform.ShadowGroundNormal, fixedTransform.ShadowScreenTransform);
 
 			// Shadows are rendered at twice the resolution to reduce artifacts
 			CalculateSpriteGeometry(tl, br, 1, out var spriteSize, out var spriteOffset);
@@ -189,59 +260,106 @@ namespace OpenRA.Mods.Cnc.Traits
 			var spriteCenter = new float2(sb.Left + sb.Width / 2, sb.Top + sb.Height / 2);
 			var shadowCenter = new float2(ssb.Left + ssb.Width / 2, ssb.Top + ssb.Height / 2);
 
-			var translateMtx = Util.TranslationMatrix(spriteCenter.X - spriteOffset.X, sheetSize - (spriteCenter.Y - spriteOffset.Y), 0);
-			var shadowTranslateMtx = Util.TranslationMatrix(shadowCenter.X - shadowSpriteOffset.X, sheetSize - (shadowCenter.Y - shadowSpriteOffset.Y), 0);
-			var correctionTransform = Util.MatrixMultiply(translateMtx, FlipMtx);
-			var shadowCorrectionTransform = Util.MatrixMultiply(shadowTranslateMtx, ShadowScaleFlipMtx);
+			// The deferred passes own separate correction matrices.
+			var correctionTransform = new float[16];
+			var shadowCorrectionTransform = new float[16];
+			Util.TranslationMatrix(spriteCenter.X - spriteOffset.X, sheetSize - (spriteCenter.Y - spriteOffset.Y), 0, translation);
+			Util.MatrixMultiply(translation, FlipMtx, correctionTransform);
+			Util.TranslationMatrix(shadowCenter.X - shadowSpriteOffset.X, sheetSize - (shadowCenter.Y - shadowSpriteOffset.Y), 0, translation);
+			Util.MatrixMultiply(translation, ShadowScaleFlipMtx, shadowCorrectionTransform);
 
-			void RenderFunc()
+			void RenderFunc(bool drawBody, bool drawShadow)
 			{
-				foreach (var m in models)
+				// One bounded workspace per invocation, including split-sheet passes.
+				// Only the final uniforms escape to the shader, each with its own storage.
+				Span<float> scratch = stackalloc float[16];
+				Span<float> transform = stackalloc float[16];
+				Span<float> shadow = stackalloc float[16];
+				Span<float> lightTransform = stackalloc float[16];
+				Span<float> sectionLight = stackalloc float[16];
+				for (var part = 0; part < models.Count; part++)
 				{
-					// Convert screen offset to world offset
-					var offsetVec = Util.MatrixVectorMultiply(invCameraTransform, wr.ScreenVector(m.OffsetFunc()));
-					var offsetTransform = Util.TranslationMatrix(offsetVec[0], offsetVec[1], offsetVec[2]);
+					var m = models[part];
+					var (worldTransform, rotations) = transforms[part];
+					if (drawBody)
+					{
+						Util.MatrixMultiply(cameraTransform, worldTransform, scratch);
+						Util.MatrixMultiply(correctionTransform, scratch, transform);
+					}
 
-					var rotations = Util.MakeFloatMatrix(m.RotationFunc().AsMatrix());
-					var worldTransform = Util.MatrixMultiply(scaleTransform, rotations);
-					worldTransform = Util.MatrixMultiply(offsetTransform, worldTransform);
+					if (drawShadow && m.ShowShadow)
+					{
+						Util.MatrixMultiply(shadowTransform, worldTransform, scratch);
+						Util.MatrixMultiply(shadowCorrectionTransform, scratch, shadow);
+					}
 
-					var transform = Util.MatrixMultiply(cameraTransform, worldTransform);
-					transform = Util.MatrixMultiply(correctionTransform, transform);
+					if (!Util.TryMatrixInverse(rotations, scratch))
+						throw new InvalidOperationException("Failed to invert the model rotation during RenderAsync.");
 
-					var shadow = Util.MatrixMultiply(shadowTransform, worldTransform);
-					shadow = Util.MatrixMultiply(shadowCorrectionTransform, shadow);
+					Util.MatrixMultiply(scratch, invShadowTransform, lightTransform);
 
-					var lightTransform = Util.MatrixMultiply(Util.MatrixInverse(rotations), invShadowTransform);
-
-					var frame = m.FrameFunc();
+					var frame = m.Frame;
 					for (uint i = 0; i < m.Model.Sections; i++)
 					{
 						var rd = m.Model.RenderData(i);
+						if (rd.Count == 0)
+							continue;
 						var t = m.Model.TransformationMatrix(i, frame);
-						var it = Util.MatrixInverse(t);
-						if (it == null)
+						if (!Util.TryMatrixInverse(t, scratch))
 							throw new InvalidOperationException($"Failed to invert the transformed matrix of frame {i} during RenderAsync.");
 
 						// Transform light vector from shadow -> world -> limb coords
-						var lightDirection = ExtractRotationVector(Util.MatrixMultiply(it, lightTransform));
+						Util.MatrixMultiply(scratch, lightTransform, sectionLight);
+						var lightDirection = ExtractRotationVector(sectionLight);
 
-						Render(rd, ModelCache, Util.MatrixMultiply(transform, t), lightDirection,
-							lightAmbientColor, lightDiffuseColor, color.TextureIndex, normals.TextureIndex);
+						if (drawBody)
+							Render(rd, ModelCache, Util.MatrixMultiply(transform, t), lightDirection,
+								lightAmbientColor, lightDiffuseColor, color.TextureIndex, normals.TextureIndex);
 
 						// Disable shadow normals by forcing zero diffuse and identity ambient light
-						if (m.ShowShadow)
+						if (drawShadow && m.ShowShadow)
 							Render(rd, ModelCache, Util.MatrixMultiply(shadow, t), lightDirection,
 								ShadowAmbient, ShadowDiffuse, shadowPalette.TextureIndex, normals.TextureIndex);
 					}
 				}
 			}
 
-			doRender.Add((sprite.Sheet, RenderFunc));
+			// Allocating the shadow can roll over to a fresh framebuffer sheet.
+			if (sprite.Sheet == shadowSprite.Sheet)
+				doRender.Add((sprite.Sheet, () => RenderFunc(true, true)));
+			else
+			{
+				doRender.Add((sprite.Sheet, () => RenderFunc(true, false)));
+				doRender.Add((shadowSprite.Sheet, () => RenderFunc(false, true)));
+			}
 
-			var screenLightVector = Util.MatrixVectorMultiply(invShadowTransform, ZVector);
-			screenLightVector = Util.MatrixVectorMultiply(cameraTransform, screenLightVector);
-			return new ModelRenderProxy(sprite, shadowSprite, screenCorners, -screenLightVector[2] / screenLightVector[1]);
+			return new ModelRenderProxy(sprite, shadowSprite, screenCorners, fixedTransform.ShadowDirection, minZ);
+		}
+
+		static float3[] ProjectShadowCorners(float2 tl, float2 br, float[] normal, float[] transform)
+		{
+			// Scratch never escapes this call. Only the result must outlive it for
+			// the deferred proxy; keep its ownership separate from subsequent units.
+			Span<float> corner = stackalloc float[4];
+			Span<float> projected = stackalloc float[4];
+			var result = new float3[4];
+			for (var i = 0; i < 4; i++)
+			{
+				corner[0] = i == 0 || i == 3 ? tl.X : br.X;
+				corner[1] = i == 0 || i == 2 ? tl.Y : br.Y;
+				corner[2] = -(corner[1] * normal[1] / normal[2] + corner[0] * normal[0] / normal[2]);
+				corner[3] = 1;
+				for (var j = 0; j < 4; j++)
+				{
+					projected[j] = 0;
+					for (var k = 0; k < 4; k++)
+						projected[j] += transform[4 * k + j] * corner[k];
+				}
+
+				result[i] = new float3(projected[0], projected[1], 0);
+			}
+
+			return result;
 		}
 
 		static void CalculateSpriteGeometry(float2 tl, float2 br, float scale, out Size size, out int2 offset)
@@ -259,10 +377,12 @@ namespace OpenRA.Mods.Cnc.Traits
 			size = new Size(width, height);
 		}
 
-		static float[] ExtractRotationVector(float[] mtx)
+		static float[] ExtractRotationVector(ReadOnlySpan<float> mtx)
 		{
-			var tVec = Util.MatrixVectorMultiply(mtx, ZVector);
-			var tOrigin = Util.MatrixVectorMultiply(mtx, ZeroVector);
+			var tVec = new float[4];
+			Span<float> tOrigin = stackalloc float[4];
+			Util.MatrixVectorMultiply(mtx, ZVector, tVec);
+			Util.MatrixVectorMultiply(mtx, ZeroVector, tOrigin);
 			tVec[0] -= tOrigin[0] * tVec[3] / tOrigin[3];
 			tVec[1] -= tOrigin[1] * tVec[3] / tOrigin[3];
 			tVec[2] -= tOrigin[2] * tVec[3] / tOrigin[3];
@@ -284,7 +404,16 @@ namespace OpenRA.Mods.Cnc.Traits
 			float[] ambientLight, float[] diffuseLight,
 			float colorPaletteTextureIndex, float normalsPaletteTextureIndex)
 		{
-			shader.SetTexture("DiffuseTexture", renderData.Sheet.GetTexture());
+			var texture = renderData.Sheet.GetTexture();
+			if (shader is IModelDrawShader threaded && threaded.TryDrawModel(cache.VertexBuffer, texture,
+				renderData.Start, renderData.Count, colorPaletteTextureIndex, normalsPaletteTextureIndex,
+				t, lightDirection, ambientLight, diffuseLight))
+			{
+				Support.PerfHistory.Increment("batches", 1);
+				return;
+			}
+
+			shader.SetTexture("DiffuseTexture", texture);
 			shader.SetVec("Palettes", colorPaletteTextureIndex, normalsPaletteTextureIndex);
 			shader.SetMatrix("TransformMatrix", t);
 			shader.SetVec("LightDirection", lightDirection, 4);
@@ -331,31 +460,47 @@ namespace OpenRA.Mods.Cnc.Traits
 
 			isInFrame = false;
 			sheetBuilderForFrame = null;
+			frameCache?.Clear();
 
 			if (doRender.Count == 0)
 				return;
 
 			Sheet currentSheet = null;
 			IFrameBuffer fbo = null;
-			foreach (var v in doRender)
+			try
 			{
-				// Change sheet
-				if (v.Sheet != currentSheet)
+				foreach (var v in doRender)
+				{
+					// Change sheet; relinquish the previous binding before attempting
+					// a new one, so a failed switch cannot unbind it twice.
+					if (v.Sheet != currentSheet)
+					{
+						var previous = fbo;
+						fbo = null;
+						if (previous != null)
+							DisableFrameBuffer(previous);
+
+						currentSheet = v.Sheet;
+						fbo = EnableFrameBuffer(currentSheet);
+					}
+
+					v.Func();
+				}
+			}
+			finally
+			{
+				try
 				{
 					if (fbo != null)
 						DisableFrameBuffer(fbo);
-
-					currentSheet = v.Sheet;
-					fbo = EnableFrameBuffer(currentSheet);
 				}
-
-				v.Func();
+				finally
+				{
+					// Delegates capture models/world state. Release even if drawing
+					// or framebuffer teardown fails; never replay a failed frame.
+					doRender.Clear();
+				}
 			}
-
-			if (fbo != null)
-				DisableFrameBuffer(fbo);
-
-			doRender.Clear();
 		}
 
 		public Sheet AllocateSheet()
@@ -385,8 +530,18 @@ namespace OpenRA.Mods.Cnc.Traits
 
 			mappedBuffers.Clear();
 			unmappedBuffers.Clear();
+			frameCache.Clear();
+			fixedTransforms.Clear();
 			renderer.WorldRenderers = renderer.WorldRenderers.Where(r => r != this).ToArray();
 		}
+
+		void IGameSaveSnapshotHostResource.ValidateSnapshotHostResource(object restoredTrait)
+		{
+			if (!ReferenceEquals(this, restoredTrait))
+				throw new InvalidOperationException("The snapshot must retain the fresh host model renderer.");
+		}
+
+		void IGameSaveSnapshotHostResource.TransferSnapshotHostResource(object restoredTrait) { }
 
 		void INotifyActorDisposing.Disposing(Actor a)
 		{

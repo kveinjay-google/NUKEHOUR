@@ -237,6 +237,12 @@ namespace OpenRA.Mods.Common.Traits
 			}
 		}
 
+		public bool ContainsSegmentActor(Actor actor)
+		{
+			var segment = actor.TraitOrDefault<IBridgeSegment>();
+			return segment != null && segments.ContainsValue(segment);
+		}
+
 		public bool Repairing => repairStep < segmentLocations.Count;
 	}
 }

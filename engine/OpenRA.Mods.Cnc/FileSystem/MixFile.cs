@@ -27,8 +27,10 @@ namespace OpenRA.Mods.Cnc.FileSystem
 		{
 			public string Name { get; }
 			public IEnumerable<string> Contents => index.Keys;
+			public int EntryCount => rawIndex.Count;
 
 			readonly Dictionary<string, PackageEntry> index;
+			readonly Dictionary<uint, PackageEntry> rawIndex;
 			readonly long dataStart;
 			readonly Stream s;
 
@@ -53,14 +55,31 @@ namespace OpenRA.Mods.Cnc.FileSystem
 					else
 						entries = ParseHeader(s, isCncMix ? 0 : 4, out dataStart);
 
-					index = ParseIndex(entries.ToDictionaryWithConflictLog(x => x.Hash,
+					rawIndex = entries.ToDictionaryWithConflictLog(x => x.Hash,
 						$"{filename} ({(isCncMix ? "C&C" : "RA/TS/RA2")} format, Encrypted: {isEncrypted}, DataStart: {dataStart})",
-						null, x => $"(offs={x.Offset}, len={x.Length})"), globalFilenames);
+						null, x => $"(offs={x.Offset}, len={x.Length})");
+					ValidateEntries(rawIndex.Values);
+					index = ParseIndex(rawIndex, globalFilenames);
 				}
 				catch (Exception)
 				{
 					Dispose();
 					throw;
+				}
+			}
+
+			void ValidateEntries(IEnumerable<PackageEntry> entries)
+			{
+				var dataLength = s.Length - dataStart;
+				if (dataLength < 0)
+					throw new InvalidDataException($"MIX archive {Name} has an invalid data offset.");
+
+				foreach (var entry in entries)
+				{
+					var end = (ulong)entry.Offset + entry.Length;
+					if (end > (ulong)dataLength)
+						throw new InvalidDataException(
+							$"MIX archive {Name} contains an entry outside its data area.");
 				}
 			}
 
@@ -205,6 +224,15 @@ namespace OpenRA.Mods.Cnc.FileSystem
 			public bool Contains(string filename)
 			{
 				return index.ContainsKey(filename);
+			}
+
+			public bool ContainsHash(string filename)
+			{
+				if (string.IsNullOrEmpty(filename))
+					return false;
+
+				return rawIndex.ContainsKey(PackageEntry.HashFilename(filename, PackageHashType.Classic)) ||
+					rawIndex.ContainsKey(PackageEntry.HashFilename(filename, PackageHashType.CRC32));
 			}
 
 			public IReadOnlyPackage OpenPackage(string filename, FS context)

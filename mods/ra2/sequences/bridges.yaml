@@ -366,6 +366,8 @@ lobrdg_r_sw:
 			SNOW: lobrdg26.sno
 			URBAN: lobrdg26.urb
 
+# Deck pixels stand four 15px terrain steps above the anchor. With ZRamp=1,
+# Include the 4px railing height and a 1px bias so the bank cannot clip the rail.
 bridge1:
 	idle:
 		TilesetFilenames:
@@ -375,7 +377,31 @@ bridge1:
 		# Disabled to avoid glitches until shadow rendering is fixed
 		# ShadowStart: 18
 		ZRamp: 1
-		Offset: 0, -16, 12
+		Offset: 0, -16, 65
+	adead:
+		TilesetFilenames:
+			TEMPERATE: bridge.tem
+			SNOW: bridge.sno
+			URBAN: bridge.urb
+		ZRamp: 1
+		Offset: 0, -16, 65
+		Start: 7
+	bdead:
+		TilesetFilenames:
+			TEMPERATE: bridge.tem
+			SNOW: bridge.sno
+			URBAN: bridge.urb
+		ZRamp: 1
+		Offset: 0, -16, 65
+		Start: 8
+	isolated:
+		TilesetFilenames:
+			TEMPERATE: bridge.tem
+			SNOW: bridge.sno
+			URBAN: bridge.urb
+		ZRamp: 1
+		Offset: 0, -16, 65
+		Start: 6
 
 bridge2:
 	idle:
@@ -387,7 +413,31 @@ bridge2:
 		# Disabled to avoid glitches until shadow rendering is fixed
 		# ShadowStart: 27
 		ZRamp: 1
-		Offset: 0, -31, 12
+		Offset: 0, -31, 65
+	adead:
+		TilesetFilenames:
+			TEMPERATE: bridge.tem
+			SNOW: bridge.sno
+			URBAN: bridge.urb
+		ZRamp: 1
+		Offset: 0, -31, 65
+		Start: 16
+	bdead:
+		TilesetFilenames:
+			TEMPERATE: bridge.tem
+			SNOW: bridge.sno
+			URBAN: bridge.urb
+		ZRamp: 1
+		Offset: 0, -31, 65
+		Start: 17
+	isolated:
+		TilesetFilenames:
+			TEMPERATE: bridge.tem
+			SNOW: bridge.sno
+			URBAN: bridge.urb
+		ZRamp: 1
+		Offset: 0, -31, 65
+		Start: 15
 
 bridgb1:
 	idle:
@@ -398,7 +448,31 @@ bridgb1:
 		# Disabled to avoid glitches until shadow rendering is fixed
 		# ShadowStart: 18
 		ZRamp: 1
-		Offset: 0, -16, 12
+		Offset: 0, -16, 65
+	adead:
+		TilesetFilenames:
+			TEMPERATE: bridgb.tem
+			SNOW: bridgb.sno
+			URBAN: bridgb.urb
+		ZRamp: 1
+		Offset: 0, -16, 65
+		Start: 7
+	bdead:
+		TilesetFilenames:
+			TEMPERATE: bridgb.tem
+			SNOW: bridgb.sno
+			URBAN: bridgb.urb
+		ZRamp: 1
+		Offset: 0, -16, 65
+		Start: 8
+	isolated:
+		TilesetFilenames:
+			TEMPERATE: bridgb.tem
+			SNOW: bridgb.sno
+			URBAN: bridgb.urb
+		ZRamp: 1
+		Offset: 0, -16, 65
+		Start: 6
 
 bridgb2:
 	idle:
@@ -410,4 +484,29 @@ bridgb2:
 		# Disabled to avoid glitches until shadow rendering is fixed
 		# ShadowStart: 27
 		ZRamp: 1
-		Offset: 0, -31, 12
+		Offset: 0, -31, 65
+
+	adead:
+		TilesetFilenames:
+			TEMPERATE: bridgb.tem
+			SNOW: bridgb.sno
+			URBAN: bridgb.urb
+		ZRamp: 1
+		Offset: 0, -31, 65
+		Start: 16
+	bdead:
+		TilesetFilenames:
+			TEMPERATE: bridgb.tem
+			SNOW: bridgb.sno
+			URBAN: bridgb.urb
+		ZRamp: 1
+		Offset: 0, -31, 65
+		Start: 17
+	isolated:
+		TilesetFilenames:
+			TEMPERATE: bridgb.tem
+			SNOW: bridgb.sno
+			URBAN: bridgb.urb
+		ZRamp: 1
+		Offset: 0, -31, 65
+		Start: 15

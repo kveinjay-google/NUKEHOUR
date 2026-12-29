@@ -102,7 +102,7 @@ namespace OpenRA.Mods.RA2.Traits
 		[Sync]
 		int remainingTime;
 
-		CPos? lastPos;
+		WPos? lastPos;
 		bool wasMirage;
 		int mirageToken = Actor.InvalidConditionToken;
 
@@ -171,10 +171,12 @@ namespace OpenRA.Mods.RA2.Traits
 				if (remainingTime > 0)
 					remainingTime--;
 
-				if (Info.RevealOn.HasFlag(MirageRevealType.Move) && (lastPos == null || lastPos.Value != self.Location))
+				// A slow vehicle can move inside one cell for longer than the reveal delay.
+				// Camouflage requires being still, not merely remaining in the same cell.
+				if (Info.RevealOn.HasFlag(MirageRevealType.Move) && (lastPos == null || lastPos.Value != self.CenterPosition))
 				{
 					Reveal();
-					lastPos = self.Location;
+					lastPos = self.CenterPosition;
 				}
 			}
 

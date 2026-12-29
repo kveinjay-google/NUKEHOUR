@@ -1,56 +1,62 @@
 Background@MISSIONBROWSER_PANEL:
 	Logic: MissionBrowserLogic, IosTouchMenuLogic
-	X: (WINDOW_WIDTH - WIDTH) / 2
-	Y: (WINDOW_HEIGHT - HEIGHT) / 2
-	Width: 700
-	Height: 500
+	X: WINDOW_WIDTH / 20
+	Y: WINDOW_HEIGHT / 20
+	Width: WINDOW_WIDTH * 9 / 10
+	Height: WINDOW_HEIGHT * 9 / 10
 	Children:
 		Label@MISSIONBROWSER_TITLE:
-			Y: 21
+			Y: 12
 			Width: PARENT_WIDTH
-			Height: 25
+			Height: 30
 			Text: label-missions-title
 			Align: Center
 			Font: Bold
 		ScrollPanel@MISSION_LIST:
-			X: 20
-			Y: 50
-			Width: 288
-			Height: PARENT_HEIGHT - 110
+			X: 24
+			Y: 54
+			Width: PARENT_WIDTH * 2 / 5 - 34
+			Height: PARENT_HEIGHT - 120
 			Children:
 				ScrollItem@HEADER:
 					Background: scrollheader
 					Width: PARENT_WIDTH - 27
-					Height: 13
+					Height: 22
 					X: 2
 					Visible: false
 					Children:
 						Label@LABEL:
 							Font: TinyBold
 							Width: PARENT_WIDTH
-							Height: 13
+							Height: 22
 							Align: Center
 				ScrollItem@TEMPLATE:
 					Width: PARENT_WIDTH - 27
-					Height: 25
+					Height: 42
 					X: 2
 					EnableChildMouseOver: True
 					Children:
 						LabelWithTooltip@TITLE:
 							X: 10
-							Width: PARENT_WIDTH - 20
-							Height: 25
+							Width: PARENT_WIDTH - 112
+							Height: 42
 							TooltipContainer: TOOLTIP_CONTAINER
 							TooltipTemplate: SIMPLE_TOOLTIP
+						Label@STATUS:
+							X: PARENT_WIDTH - 94
+							Width: 80
+							Height: 42
+							Align: Right
+							Font: TinyBold
 		Container@MISSION_INFO:
-			X: 318
-			Y: 50
-			Width: 362
-			Height: PARENT_HEIGHT - 110
+			X: PARENT_WIDTH * 2 / 5
+			Y: 54
+			Width: PARENT_WIDTH * 3 / 5 - 24
+			Height: PARENT_HEIGHT - 120
 			Children:
 				Background@MISSION_BG:
 					Width: PARENT_WIDTH
-					Height: 202
+					Height: PARENT_HEIGHT * 3 / 5
 					Background: dialog3
 					Children:
 						MapPreview@MISSION_PREVIEW:
@@ -63,17 +69,17 @@ Background@MISSIONBROWSER_PANEL:
 							ShowSpawnPoints: False
 				Container@MISSION_TABS:
 					Width: PARENT_WIDTH
-					Y: PARENT_HEIGHT - 31
+					Y: PARENT_HEIGHT - 36
 					Children:
 						Button@MISSIONINFO_TAB:
 							Width: PARENT_WIDTH / 2
-							Height: 31
+							Height: 36
 							Font: Bold
 							Text: button-missionbrowser-panel-mission-info
 						Button@OPTIONS_TAB:
 							X: PARENT_WIDTH / 2
 							Width: PARENT_WIDTH / 2
-							Height: 31
+							Height: 36
 							Font: Bold
 							Text: button-missionbrowser-panel-mission-options
 				Container@MISSION_MINIFIED_OPTIONS:
@@ -115,12 +121,12 @@ Background@MISSIONBROWSER_PANEL:
 							PanelRoot: MISSION_DROPDOWN_PANEL_ROOT
 							TooltipContainer: TOOLTIP_CONTAINER
 				Container@MISSION_DETAIL:
-					Y: 212
+					Y: PARENT_HEIGHT * 3 / 5 + 10
 					Width: PARENT_WIDTH
-					Height: PARENT_HEIGHT - 212
+					Height: PARENT_HEIGHT * 2 / 5 - 10
 					Children:
 						ScrollPanel@MISSION_DESCRIPTION_PANEL:
-							Height: PARENT_HEIGHT - 30
+							Height: PARENT_HEIGHT - 36 # Fixed missions expand this at runtime after hiding the tabs.
 							Width: PARENT_WIDTH
 							TopBottomSpacing: 5
 							Children:
@@ -130,7 +136,7 @@ Background@MISSIONBROWSER_PANEL:
 									VAlign: Top
 									Font: Small
 						ScrollPanel@MISSION_OPTIONS:
-							Height: PARENT_HEIGHT - 30
+							Height: PARENT_HEIGHT - 36
 							Width: PARENT_WIDTH
 							TopBottomSpacing: 5
 							Children:
@@ -183,53 +189,53 @@ Background@MISSIONBROWSER_PANEL:
 											PanelRoot: MISSION_DROPDOWN_PANEL_ROOT
 											TooltipContainer: TOOLTIP_CONTAINER
 		Button@START_BRIEFING_VIDEO_BUTTON:
-			X: 20
-			Y: PARENT_HEIGHT - 45
-			Width: 130
-			Height: 25
+			X: 24
+			Y: PARENT_HEIGHT - 52
+			Width: 140
+			Height: 34
 			Text: button-missionbrowser-panel-start-briefing-video
 			Font: Bold
 		Button@STOP_BRIEFING_VIDEO_BUTTON:
-			X: 20
-			Y: PARENT_HEIGHT - 45
-			Width: 130
-			Height: 25
+			X: 24
+			Y: PARENT_HEIGHT - 52
+			Width: 140
+			Height: 34
 			Text: button-missionbrowser-panel-stop-briefing-video
 			Font: Bold
 		Button@START_INFO_VIDEO_BUTTON:
-			X: 160
-			Y: PARENT_HEIGHT - 45
-			Width: 130
-			Height: 25
+			X: 174
+			Y: PARENT_HEIGHT - 52
+			Width: 140
+			Height: 34
 			Text: button-missionbrowser-panel-start-info-video
 			Font: Bold
 		Button@STOP_INFO_VIDEO_BUTTON:
-			X: 160
-			Y: PARENT_HEIGHT - 45
-			Width: 130
-			Height: 25
+			X: 174
+			Y: PARENT_HEIGHT - 52
+			Width: 140
+			Height: 34
 			Text: button-missionbrowser-panel-stop-info-video
 			Font: Bold
 		Button@STARTGAME_BUTTON:
-			X: PARENT_WIDTH - 140 - 130
-			Y: PARENT_HEIGHT - 45
-			Width: 120
-			Height: 25
+			X: PARENT_WIDTH - 310
+			Y: PARENT_HEIGHT - 52
+			Width: 140
+			Height: 34
 			Text: button-missionbrowser-panel-play
 			Font: Bold
 		Button@BACK_BUTTON:
-			X: PARENT_WIDTH - 140
-			Y: PARENT_HEIGHT - 45
-			Width: 120
-			Height: 25
+			X: PARENT_WIDTH - 160
+			Y: PARENT_HEIGHT - 52
+			Width: 140
+			Height: 34
 			Text: button-back
 			Font: Bold
 			Key: escape
 		Background@MISSION_BIN:
-			X: 20
-			Y: 50
-			Width: PARENT_WIDTH - 40
-			Height: PARENT_HEIGHT - 110
+			X: 24
+			Y: 54
+			Width: PARENT_WIDTH - 48
+			Height: PARENT_HEIGHT - 120
 			Background: dialog3
 			Children:
 				VideoPlayer@MISSION_VIDEO:

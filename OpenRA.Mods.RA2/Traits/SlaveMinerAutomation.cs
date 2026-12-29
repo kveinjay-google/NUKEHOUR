@@ -12,8 +12,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Activities;
+using OpenRA.Mods.Common;
 using OpenRA.Mods.Common.Activities;
 using OpenRA.Mods.Common.Traits;
+using OpenRA.Primitives;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.RA2.Traits
@@ -103,6 +105,30 @@ namespace OpenRA.Mods.RA2.Traits
 		{
 			var window = Math.Max(1, Math.Min(InitialScanWindow, searchInterval));
 			return 1 + (int)(actorId % (uint)window);
+		}
+
+		public static int AdvanceWorkerRespawnCountdown(
+			int currentTicks,
+			int liveWorkers,
+			int desiredWorkers,
+			int respawnDelay,
+			out bool spawnReplacement)
+		{
+			spawnReplacement = false;
+			var delay = Math.Max(1, respawnDelay);
+			if (desiredWorkers <= 0 || liveWorkers >= desiredWorkers)
+				return delay;
+
+			if (currentTicks > 1)
+				return currentTicks - 1;
+
+			spawnReplacement = true;
+			return delay;
+		}
+
+		public static bool ShouldRelocateInitialPlacement(bool placedByConstruction, bool hasPreferredResource)
+		{
+			return placedByConstruction && !hasPreferredResource;
 		}
 
 		public static CPos? ResolveCandidate(
@@ -346,11 +372,30 @@ namespace OpenRA.Mods.RA2.Traits
 	[Desc("Keeps a deployed Slave Miner working, and undeploys it after its field is exhausted.")]
 	public sealed class AutoDeployedSlaveMinerInfo : TraitInfo, Requires<TransformsInfo>
 	{
+		[ActorReference]
+		[Desc("Worker actor replenished when a slave is killed.")]
+		public readonly string WorkerActor = "slav";
+
+		[Desc("Number of living workers maintained by the deployed miner.")]
+		public readonly int WorkerCount = 5;
+
+		[Desc("Ticks between replacement workers. Retail YR uses 500.")]
+		public readonly int WorkerRespawnDelay = 500;
+
+		[Desc("Cell offset where replacement workers leave the miner.")]
+		public readonly CVec WorkerSpawnOffset = new(2, 1);
+
+		[Desc("Facing of replacement workers.")]
+		public readonly WAngle WorkerFacing = new(640);
+
 		[Desc("Resource types gathered by this miner's workers.")]
 		public readonly HashSet<string> Resources = new() { "Ore", "Gems" };
 
 		[Desc("Resource search radius used by deployed workers.")]
 		public readonly int WorkRadius = 12;
+
+		[Desc("Maximum distance to resources where a miner placed directly from the construction queue may remain deployed.")]
+		public readonly int InitialPlacementResourceRadius = 4;
 
 		[Desc("Ticks between exhaustion checks.")]
 		public readonly int ScanInterval = 25;
@@ -361,7 +406,7 @@ namespace OpenRA.Mods.RA2.Traits
 		[Desc("Maximum time to wait for blocked workers to deliver before migrating anyway.")]
 		public readonly int MaximumDeliveryWait = 750;
 
-		public override object Create(ActorInitializer init) { return new AutoDeployedSlaveMiner(this); }
+		public override object Create(ActorInitializer init) { return new AutoDeployedSlaveMiner(init, this); }
 	}
 
 	public sealed class AutoDeployedSlaveMiner : ITick, INotifyCreated, ISync
@@ -376,10 +421,18 @@ namespace OpenRA.Mods.RA2.Traits
 		[Sync]
 		int depletedTicks;
 
-		public AutoDeployedSlaveMiner(AutoDeployedSlaveMinerInfo info)
+		[Sync]
+		bool initialPlacementMigrationPending;
+
+		[Sync]
+		int workerRespawnTicks;
+
+		public AutoDeployedSlaveMiner(ActorInitializer init, AutoDeployedSlaveMinerInfo info)
 		{
 			this.info = info;
 			scanTicks = info.ScanInterval;
+			workerRespawnTicks = info.WorkerRespawnDelay;
+			initialPlacementMigrationPending = init.Contains<PlaceBuildingInit>(null);
 		}
 
 		void INotifyCreated.Created(Actor self)
@@ -390,13 +443,40 @@ namespace OpenRA.Mods.RA2.Traits
 
 		void ITick.Tick(Actor self)
 		{
-			if (self.IsDead || !self.IsInWorld || !self.IsIdle)
+			if (self.IsDead || !self.IsInWorld)
+				return;
+
+			ReplenishWorkers(self);
+
+			if (!self.IsIdle)
 				return;
 
 			if (--scanTicks > 0)
 				return;
 
 			scanTicks = info.ScanInterval;
+
+			if (initialPlacementMigrationPending)
+			{
+				var hasPreferredResource = AutoSlaveMiner.HasResourceNear(
+					self.World, resourceLayer, self.Location, info.Resources, info.InitialPlacementResourceRadius);
+				if (!SlaveMinerDeploymentPolicy.ShouldRelocateInitialPlacement(true, hasPreferredResource))
+				{
+					initialPlacementMigrationPending = false;
+					return;
+				}
+
+				// Direct construction creates the deployed actor near the base. Wait until its make
+				// animation completes, then switch to the mobile actor so AutoSlaveMiner can choose
+				// the closest reachable resource field and deploy there.
+				if (!transforms.CanDeploy())
+					return;
+
+				initialPlacementMigrationPending = false;
+				depletedTicks = 0;
+				self.QueueActivity(transforms.GetTransformActivity());
+				return;
+			}
 
 			if (AutoSlaveMiner.HasResourceNear(self.World, resourceLayer, self.Location, info.Resources, info.WorkRadius))
 			{
@@ -414,6 +494,54 @@ namespace OpenRA.Mods.RA2.Traits
 			depletedTicks = 0;
 			if (transforms.CanDeploy())
 				self.QueueActivity(transforms.GetTransformActivity());
+		}
+
+		void ReplenishWorkers(Actor self)
+		{
+			// FreeActor creates the initial roster only after construction completes.
+			// Keep the replacement timer fresh until the deployed actor is operational,
+			// otherwise a long make animation could add a sixth worker on completion.
+			if (!transforms.CanDeploy())
+			{
+				workerRespawnTicks = Math.Max(1, info.WorkerRespawnDelay);
+				return;
+			}
+
+			var liveWorkers = 0;
+			foreach (var worker in self.World.ActorsWithTrait<SlaveMinerWorker>())
+			{
+				if (worker.Actor.IsDead || !worker.Actor.IsInWorld || worker.Actor.Owner != self.Owner)
+					continue;
+
+				if (worker.Trait.CurrentMiner == self)
+					liveWorkers++;
+			}
+
+			workerRespawnTicks = SlaveMinerDeploymentPolicy.AdvanceWorkerRespawnCountdown(
+				workerRespawnTicks,
+				liveWorkers,
+				info.WorkerCount,
+				info.WorkerRespawnDelay,
+				out var spawnReplacement);
+
+			if (!spawnReplacement)
+				return;
+
+			self.World.AddFrameEndTask(w =>
+			{
+				// A deploy/undeploy can remove this actor between the simulation tick and
+				// the frame-end task. The mobile replacement will replenish after deploying.
+				if (self.IsDead || !self.IsInWorld || !PopulationLimits.CanSpawn(w, self.Owner, info.WorkerActor))
+					return;
+
+				w.CreateActor(info.WorkerActor, new TypeDictionary
+				{
+					new ParentActorInit(self),
+					new LocationInit(self.Location + info.WorkerSpawnOffset),
+					new OwnerInit(self.Owner),
+					new FacingInit(info.WorkerFacing),
+				});
+			});
 		}
 
 		static bool WorkersHaveFinishedDelivering(Actor self)

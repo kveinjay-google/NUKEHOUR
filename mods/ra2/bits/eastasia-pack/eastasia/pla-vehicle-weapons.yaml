@@ -1,0 +1,102 @@
+# Ground support autocannon. All inherited targeting layers agree.
+PLA30mm:
+	Inherits: 20mm
+	ReloadDelay: 14
+	Range: 5c512
+	ValidTargets: Ground, Water
+	Warhead@1Dam: SpreadDamage
+		Damage: 24
+		ValidTargets: Ground, Water
+	Warhead@2Eff: CreateEffect
+		ValidTargets: Ground, Water
+
+PLACoastalCannon:
+	Inherits: GrandCannonWeapon
+	MinRange: 1c0
+	ReloadDelay: 100
+	Range: 12c0
+	Burst: 2
+	BurstDelays: 8
+	ValidTargets: Ground, Water
+	Warhead@1Dam: SpreadDamage
+		Damage: 110
+		ValidTargets: Ground, Water
+
+PLARailAir:
+	ReloadDelay: 90
+	Range: 15c0
+	MinRange: 3c0
+	Report: btespow.wav
+	ValidTargets: Air
+	Projectile: Missile
+		Image: pla-rail-energy
+		Palette: pla-rail-energy
+		Shadow: false
+		Speed: 1800
+		Acceleration: 1800
+		AllowSnapping: true
+		HorizontalRateOfTurn: 100
+		VerticalRateOfTurn: 100
+		RangeLimit: 20c0
+		TerrainHeightAware: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 256
+		Damage: 140
+		ValidTargets: Air
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Wood: 100
+			Steel: 100
+			Concrete: 100
+	Warhead@2Eff: CreateEffect
+		Image: pla-rail-impact
+		Explosions: idle
+		ExplosionPalette: pla-rail-energy
+		ValidTargets: Ground, Water, Air
+
+	Warhead@3Current: GrantExternalCondition
+		Condition: rail-electrified
+		Duration: 30
+		Range: 0c512
+		ValidTargets: Ground, Water, Air
+
+PLARailGround:
+	Inherits: PLARailAir
+	Range: 15c0
+	ValidTargets: Ground, Water
+	Warhead@1Dam: SpreadDamage
+		ValidTargets: Ground, Water
+
+PLZ05Shell:
+	Inherits: GrandCannonWeapon
+	Range: 12c0
+	MinRange: 3c0
+	ReloadDelay: 105
+	ValidTargets: Ground, Water
+	Projectile: Bullet
+		LaunchAngle: 45
+		Speed: 480
+	Warhead@1Dam: SpreadDamage
+		Damage: 115
+		Spread: 320
+		ValidTargets: Ground, Water
+
+PLAPGZ09Ground:
+	Inherits: PLA30mm
+	Burst: 2
+	BurstDelays: 8
+	ReloadDelay: 20
+	Warhead@1Dam:
+		Versus:
+			Heavy: 25
+
+PLAPGZ09Air:
+	Inherits: FlakTrackAAGun
+	Range: 6c0
+	Burst: 2
+	BurstDelays: 8

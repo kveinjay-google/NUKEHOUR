@@ -37,6 +37,10 @@ namespace OpenRA.Mods.Common.Traits
 			"Possible values are Exit, Suicide, Dispose.")]
 		public readonly EnterBehaviour EnterBehaviour = EnterBehaviour.Exit;
 
+		[Desc("Enter mobile targets before planting charges. If false, plant from an adjacent cell.",
+			"Buildings still use the normal enter/exit sequence.")]
+		public readonly bool EnterMobileTargets = true;
+
 		[Desc("Types of damage that this trait causes. Leave empty for no damage types.")]
 		public readonly BitSet<DamageType> DamageTypes = default;
 
@@ -100,7 +104,7 @@ namespace OpenRA.Mods.Common.Traits
 		public Demolish GetDemolishActivity(Actor self, Target target, Color? targetLineColor)
 		{
 			return new Demolish(self, target, Info.EnterBehaviour, Info.DetonationDelay, Info.Flashes,
-				Info.FlashesDelay, Info.FlashInterval, Info.DamageTypes, targetLineColor);
+				Info.FlashesDelay, Info.FlashInterval, Info.DamageTypes, targetLineColor, Info.EnterMobileTargets);
 		}
 
 		public string VoicePhraseForOrder(Actor self, Order order)

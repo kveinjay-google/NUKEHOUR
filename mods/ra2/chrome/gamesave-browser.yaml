@@ -1,0 +1,260 @@
+Background@GAMESAVE_BROWSER_PANEL:
+	Logic: GameSaveBrowserLogic, IosTouchMenuLogic
+	Background: cc-mp-surface
+	Width: WINDOW_WIDTH
+	Height: WINDOW_HEIGHT
+	Children:
+		ColorBlock@ARCHIVE_SURFACE:
+			Color: 080F17
+		SaveGalleryFrame@ARCHIVE_BODY:
+			Background: cc-save-chassis
+			ClickThrough: true
+		Background@FOOTER_FRAME:
+			Background: cc-save-footer
+			ClickThrough: true
+		Image@TITLE_ACCENT:
+			ImageCollection: cc-save-reference
+			ImageName: save
+			StretchToFit: true
+		Label@LOAD_TITLE:
+			Font: SettingsTitle
+			Align: Center
+			CenterVerticallyOnGlyphs: true
+			Text: label-gamesave-gallery-load
+			Visible: False
+		Label@SAVE_TITLE:
+			Font: SettingsTitle
+			Align: Center
+			CenterVerticallyOnGlyphs: true
+			Text: label-gamesave-browser-panel-save-title
+			Visible: False
+		ScrollPanel@GAME_LIST:
+			Background: cc-mp-scrollpanel
+			ScrollBarBackground: cc-mp-surface
+			Button: cc-mp-control
+			ScrollBar: Hidden
+			CollapseHiddenChildren: true
+			Children:
+				ScrollItem@NEW_TEMPLATE:
+					CornerRadius: 12
+					X: 4
+					Width: PARENT_WIDTH - 48
+					Height: 52
+					Background: cc-save-ui-card
+					Visible: false
+					Children:
+						Image@ADD_MARK:
+							ImageCollection: cc-save-add-hd
+							ImageName: add
+							StretchToFit: true
+						Label@TITLE:
+							X: 16
+							Width: PARENT_WIDTH - 32
+							Height: PARENT_HEIGHT
+							Align: Center
+							Font: SettingsBold
+							Text: label-gamesave-browser-new
+				ScrollItem@GAME_TEMPLATE:
+					CornerRadius: 12
+					X: 4
+					Width: PARENT_WIDTH - 48
+					Height: 52
+					Background: cc-save-ui-neutral
+					Visible: false
+					EnableChildMouseOver: True
+					Children:
+						ColorBlock@CARD_WELL:
+							Color: 080F17
+						MapPreview@CARD_MAP:
+							ShowSpawnPoints: false
+							IgnoreMouseInput: true
+						Image@BATTLEFIELD:
+							ImageCollection: cc-save-reference
+							ImageName: body
+							CoverToFit: true
+						Label@CARD_FALLBACK:
+							Align: Center
+							CenterVerticallyOnGlyphs: true
+							Font: Regular
+							TextColor: B2C3CA
+							Text: label-gamesave-browser-preview-unavailable
+						LabelWithTooltip@TITLE:
+							X: 16
+							Width: PARENT_WIDTH - 232
+							Height: PARENT_HEIGHT
+							Font: SettingsBold
+							Align: Center
+							CenterVerticallyOnGlyphs: true
+							TooltipContainer: GAMESAVE_TOOLTIP_CONTAINER
+							TooltipTemplate: SIMPLE_TOOLTIP
+						Label@DATE:
+							X: PARENT_WIDTH - 212
+							Width: 196
+							Height: PARENT_HEIGHT
+							Align: Center
+							CenterVerticallyOnGlyphs: true
+							TextColor: B2C3CA
+							Font: Regular
+		Container@SAVE_DETAILS:
+			Visible: false
+			Children:
+				ColorBlock@MAP_SURFACE:
+					Color: 0A1520CC
+				ColorBlock@CAPTION_SURFACE:
+					Color: 0A1520DF
+				MapPreview@DETAIL_MAP:
+					CornerRadius: 12
+					ShowSpawnPoints: false
+					IgnoreMouseInput: true
+				Image@DETAIL_BATTLEFIELD:
+					CornerRadius: 12
+					Visible: false
+					CoverToFit: true
+				Label@DETAIL_TITLE:
+					Font: SettingsBold
+					Align: Center
+					CenterVerticallyOnGlyphs: true
+		Button@PREVIOUS_PAGE:
+			Background: lobby-metal-control
+			Text: button-gamesave-previous-page
+			TooltipText: button-gamesave-previous-page.tooltip
+			TooltipContainer: GAMESAVE_TOOLTIP_CONTAINER
+			TooltipTemplate: SIMPLE_TOOLTIP
+			Visible: false
+		Label@PAGE_NUMBER:
+			Font: Regular
+			Align: Center
+			CenterVerticallyOnGlyphs: true
+			Visible: false
+		Button@NEXT_PAGE:
+			Background: lobby-metal-control
+			Text: button-gamesave-next-page
+			TooltipText: button-gamesave-next-page.tooltip
+			TooltipContainer: GAMESAVE_TOOLTIP_CONTAINER
+			TooltipTemplate: SIMPLE_TOOLTIP
+			Visible: false
+		Label@EMPTY_SAVES:
+			Font: SettingsRegular
+			Align: Center
+			Text: label-gamesave-browser-empty
+			Visible: false
+		Container@SAVE_WIDGETS:
+			Visible: False
+			Children:
+				Label@NAME_CAPTION:
+					Font: Regular
+					Text: label-gamesave-browser-filename
+					Align: Center
+					CenterVerticallyOnGlyphs: true
+				TextField@SAVE_TEXTFIELD:
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT
+					Background: cc-save-ui-neutral
+					LeftMargin: 14
+					RightMargin: 14
+					Font: SettingsRegular
+					Type: Filename
+		Button@CANCEL_BUTTON:
+			Key: escape
+			Background: ""
+			Text: button-back
+			Font: SettingsBold
+		Button@MANAGE_BUTTON:
+			TooltipContainer: GAMESAVE_TOOLTIP_CONTAINER
+			TooltipTemplate: SIMPLE_TOOLTIP
+			Background: ""
+			Font: SettingsBold
+		LobbyPosterButton@SHARE_BUTTON:
+			TooltipText: button-gamesave-share
+			TooltipContainer: GAMESAVE_TOOLTIP_CONTAINER
+			Background: lobby-metal-control
+			Text: button-gamesave-share
+			Font: SettingsBold
+			Visible: false
+		LobbyPosterButton@RENAME_BUTTON:
+			TooltipText: button-gamesave-browser-panel-rename
+			TooltipContainer: GAMESAVE_TOOLTIP_CONTAINER
+			Key: F2
+			Background: lobby-metal-control
+			Text: button-gamesave-browser-panel-rename
+			Font: SettingsBold
+		LobbyPosterButton@DELETE_BUTTON:
+			TooltipText: button-gamesave-browser-panel-delete
+			TooltipContainer: GAMESAVE_TOOLTIP_CONTAINER
+			Key: Delete
+			Background: lobby-metal-control
+			Text: button-gamesave-browser-panel-delete
+			Font: SettingsBold
+		LobbyPosterButton@DELETE_ALL_BUTTON:
+			Background: lobby-metal-control
+			Text: button-gamesave-browser-panel-delete-all
+			Font: SettingsBold
+		LobbyPosterButton@LOAD_BUTTON:
+			Key: return
+			Background: lobby-metal-control
+			Text: button-gamesave-gallery-load
+			Font: SettingsBold
+			Visible: False
+		LobbyPosterButton@SAVE_BUTTON:
+			Key: return
+			Background: lobby-metal-control
+			Text: button-gamesave-browser-panel-save
+			Font: SettingsBold
+			Visible: False
+		ProgressBar@SAVE_PROGRESS:
+			Background: cc-gamesave-control-gallery-track
+			Bar: cc-gamesave-control-gallery-fill
+			BarMargin: 3, 2
+			Indeterminate: false
+			Visible: false
+		Label@SAVE_BUSY:
+			Align: Center
+			Text: label-save-busy
+			Visible: false
+		Button@SEARCH_BUTTON:
+			Background: ""
+			TooltipText: label-gamesave-browser-search
+			TooltipContainer: GAMESAVE_TOOLTIP_CONTAINER
+			TooltipTemplate: SIMPLE_TOOLTIP
+			Children:
+				Image@SEARCH_ICON:
+					ImageCollection: tactical-radar-tools
+					ImageName: magnifier
+					StretchToFit: true
+		Background@SAVE_SEARCH_PAGE:
+			Background: cc-mp-surface
+			Visible: false
+			Children:
+				SaveGalleryFrame@SEARCH_FRAME:
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT
+					Background: cc-save-chassis
+					ClickThrough: true
+				Container@SAVE_SEARCH_CONTAINER:
+					Children:
+						TextField@SAVE_SEARCH:
+							Width: PARENT_WIDTH
+							Height: PARENT_HEIGHT
+							Background: cc-save-ui-neutral
+							LeftMargin: 14
+							RightMargin: 14
+							Font: SettingsRegular
+						Label@SAVE_SEARCH_HINT:
+							X: 12
+							Width: PARENT_WIDTH - 24
+							Height: PARENT_HEIGHT
+							Font: SettingsRegular
+							Text: label-gamesave-browser-search
+				Button@SEARCH_BACK:
+					Key: escape
+					Text: button-back
+					Background: lobby-metal-control
+					Font: SettingsBold
+				Button@SEARCH_APPLY:
+					Text: button-gamesave-search-apply
+					Background: lobby-metal-primary
+					Font: SettingsBold
+		TooltipContainer@GAMESAVE_TOOLTIP_CONTAINER:
+		SaveProgressOverlay@SAVE_PROGRESS_OVERLAY:
+			Width: PARENT_WIDTH
+			Height: PARENT_HEIGHT

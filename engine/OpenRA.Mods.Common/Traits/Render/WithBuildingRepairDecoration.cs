@@ -32,7 +32,7 @@ namespace OpenRA.Mods.Common.Traits.Render
 			this.info = info;
 			rb = self.Trait<RepairableBuilding>();
 			anim = new Animation(self.World, info.Image,
-				() => !rb.RepairActive || rb.IsTraitDisabled || !ShouldRender(self));
+				() => self.World.Paused || rb.Repairers.Count == 0 || rb.IsTraitDisabled);
 			anim.PlayThen(info.Sequence, CycleRepairer);
 			CycleRepairer();
 		}

@@ -1,0 +1,768 @@
+World:
+	ParadeReview:
+		Route: 140,28, 166,28, 194,28, 221,28, 221,73, 194,73, 166,73, 140,73, 127,73, 127,28
+		NavalReviewPoint: 194,73
+		StopDepartSeconds: 12, 34, 59, 70, 88, 129, 144, 151, 154, 165
+		AirRoute: 202,73, 158,73, 138,73
+	-SpawnStartingUnits:
+	-CrateSpawner:
+Player:
+	-ConquestVictoryConditions:
+	Shroud:
+		FogCheckboxEnabled: false
+		FogCheckboxLocked: true
+		ExploredMapCheckboxEnabled: true
+		ExploredMapCheckboxLocked: true
+parade-aegis:
+	Inherits: aegis
+	RenderSprites:
+		Image: aegis
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: aegis
+parade-air-beag:
+	Inherits: beag
+	RenderSprites:
+		Image: beag
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: beag
+		LightAmbientColor: 0.55,0.55,0.55
+		LightDiffuseColor: 0.75,0.75,0.75
+	Aircraft:
+		IdleBehavior: None
+		Repulsable: false
+parade-air-orca:
+	Inherits: orca
+	RenderSprites:
+		Image: falc
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: falc
+		LightAmbientColor: 0.55,0.55,0.55
+		LightDiffuseColor: 0.75,0.75,0.75
+	Aircraft:
+		IdleBehavior: None
+		Repulsable: false
+parade-air-shad:
+	Inherits: shad
+	RenderSprites:
+		Image: shad
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: shad
+		LightAmbientColor: 0.55,0.55,0.55
+		LightDiffuseColor: 0.75,0.75,0.75
+	Aircraft:
+		IdleBehavior: None
+		Repulsable: false
+		Speed: 150
+parade-air-zep:
+	Inherits: zep
+	RenderSprites:
+		Image: zep
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: zep
+		LightAmbientColor: 0.55,0.55,0.55
+		LightDiffuseColor: 0.75,0.75,0.75
+	Aircraft:
+		IdleBehavior: None
+		Repulsable: false
+		Speed: 110
+parade-amcv:
+	Inherits: amcv
+	RenderSprites:
+		Image: amcv
+	RejectsOrders:
+	-Buildable:
+	RenderVoxels:
+		Image: amcv
+	Mobile:
+		Speed: 110
+parade-apoc:
+	Inherits: apoc
+	RenderSprites:
+		Image: apoc
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: apoc
+parade-bfrt:
+	Inherits: bfrt
+	RenderSprites:
+		Image: bfrt
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: bfrt
+parade-boris:
+	Inherits: boris
+	RenderSprites:
+		Image: boris
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	Inherits@PARADE_ELITE: ^GainsExperience
+	-WithBorisInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-brute:
+	Inherits: brute
+	RenderSprites:
+		Image: brute
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	Inherits@PARADE_ELITE: ^GainsExperience
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-bsub:
+	Inherits: bsub
+	RenderSprites:
+		Image: bsub
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: bsub
+	ExternalCondition@PARADE_SUBMERGE:
+		Condition: parade-submerge
+	Cloak:
+		RequiresCondition: parade-submerge
+parade-caos:
+	Inherits: caos
+	RenderSprites:
+		Image: caos
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: caos
+parade-carrier:
+	Inherits: carrier
+	RenderSprites:
+		Image: carrier
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: carrier
+parade-civ1:
+	Inherits: civ1
+	RenderSprites:
+		Image: civ1
+	RejectsOrders:
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-civ2:
+	Inherits: civ2
+	RenderSprites:
+		Image: civ2
+	RejectsOrders:
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-civ3:
+	Inherits: civ3
+	RenderSprites:
+		Image: civ3
+	RejectsOrders:
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-cleg:
+	Inherits: cleg
+	RenderSprites:
+		Image: cleg
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	Inherits@PARADE_ELITE: ^GainsExperience
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-cmin:
+	Inherits: cmin
+	RenderSprites:
+		Image: cmin
+	RejectsOrders:
+	-Buildable:
+	RenderVoxels:
+		Image: cmin
+	Harvester:
+		SearchOnCreation: false
+		SearchOnIdle: false
+parade-deso:
+	Inherits: deso
+	RenderSprites:
+		Image: deso
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	Inherits@PARADE_ELITE: ^GainsExperience
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-dest:
+	Inherits: dest
+	RenderSprites:
+		Image: dest
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: dest
+parade-dred:
+	Inherits: dred
+	RenderSprites:
+		Image: dred
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: dred
+parade-dtruck:
+	Inherits: dtruck
+	RenderSprites:
+		Image: dtruck
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: dtruck
+parade-e1:
+	Inherits: e1
+	RenderSprites:
+		Image: e1
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	Inherits@PARADE_ELITE: ^GainsExperience
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-e2:
+	Inherits: e2
+	RenderSprites:
+		Image: e2
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	Inherits@PARADE_ELITE: ^GainsExperience
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-engineer:
+	Inherits: engineer
+	RenderSprites:
+		Image: engineer
+	RejectsOrders:
+	-Buildable:
+	Inherits@PARADE_ELITE: ^GainsExperience
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-flakt:
+	Inherits: flakt
+	RenderSprites:
+		Image: flakt
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	Inherits@PARADE_ELITE: ^GainsExperience
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-fv:
+	Inherits: fv
+	RenderSprites:
+		Image: fv
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: fv
+parade-gapowr:
+	Inherits: gapowr
+	RenderSprites:
+		Image: gapowr
+	RejectsOrders:
+	-Buildable:
+	RenderVoxels:
+		Image: gapowr
+parade-ggi:
+	Inherits: ggi
+	RenderSprites:
+		Image: ggi
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	Inherits@PARADE_ELITE: ^GainsExperience
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-ghost:
+	Inherits: ghost
+	RenderSprites:
+		Image: seal
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	Inherits@PARADE_ELITE: ^GainsExperience
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+	Mobile:
+		Speed: 140
+parade-htk:
+	Inherits: htk
+	RenderSprites:
+		Image: htk
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: htk
+parade-htnk:
+	Inherits: htnk
+	RenderSprites:
+		Image: htnk
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: htnk
+parade-init:
+	Inherits: init
+	RenderSprites:
+		Image: init
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	Inherits@PARADE_ELITE: ^GainsExperience
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-ivan:
+	Inherits: ivan
+	RenderSprites:
+		Image: ivan
+	RejectsOrders:
+	-Buildable:
+	Inherits@PARADE_ELITE: ^GainsExperience
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-limo:
+	Inherits: limo
+	RenderSprites:
+		Image: limo
+	RejectsOrders:
+	RenderVoxels:
+		Image: limo
+		Palette: player
+		LightAmbientColor: 0.55,0.55,0.55
+		LightDiffuseColor: 0.75,0.75,0.75
+	Mobile:
+		Speed: 95
+parade-ltnk:
+	Inherits: ltnk
+	RenderSprites:
+		Image: ltnk
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: ltnk
+parade-mgtk:
+	Inherits: mgtk
+	RenderSprites:
+		Image: mgtk
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: mgtk
+	ExternalCondition@PARADE_CAMOUFLAGE:
+		Condition: parade-camouflage
+	Mirage:
+		RequiresCondition: parade-camouflage
+parade-mind:
+	Inherits: mind
+	RenderSprites:
+		Image: mind
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: mind
+parade-mtnk:
+	Inherits: mtnk
+	RenderSprites:
+		Image: mtnk
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: mtnk
+parade-nanrct:
+	Inherits: nanrct
+	RenderSprites:
+		Image: nanrct
+	RejectsOrders:
+	-Buildable:
+	RenderVoxels:
+		Image: nanrct
+parade-napowr:
+	Inherits: napowr
+	RenderSprites:
+		Image: napowr
+	RejectsOrders:
+	-Buildable:
+	RenderVoxels:
+		Image: napowr
+parade-pcv:
+	Inherits: pcv
+	RenderSprites:
+		Image: pcv
+	RejectsOrders:
+	-Buildable:
+	RenderVoxels:
+		Image: pcv
+parade-robo:
+	Inherits: robo
+	RenderSprites:
+		Image: robo
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: robo
+parade-shk:
+	Inherits: shk
+	RenderSprites:
+		Image: shk
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	Inherits@PARADE_ELITE: ^GainsExperience
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-smcv:
+	Inherits: smcv
+	RenderSprites:
+		Image: smcv
+	RejectsOrders:
+	-Buildable:
+	RenderVoxels:
+		Image: smcv
+parade-snipe:
+	Inherits: snipe
+	RenderSprites:
+		Image: snipe
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	Inherits@PARADE_ELITE: ^GainsExperience
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-spy:
+	Inherits: spy
+	RenderSprites:
+		Image: spy
+	RejectsOrders:
+	-Buildable:
+	Inherits@PARADE_ELITE: ^GainsExperience
+	-WithDisguisingInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-sref:
+	Inherits: sref
+	RenderSprites:
+		Image: sref
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: sref
+parade-sub:
+	Inherits: sub
+	RenderSprites:
+		Image: sub
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: sub
+	ExternalCondition@PARADE_SUBMERGE:
+		Condition: parade-submerge
+	Cloak:
+		RequiresCondition: parade-submerge
+parade-tany:
+	Inherits: tany
+	RenderSprites:
+		Image: tany
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	Inherits@PARADE_ELITE: ^GainsExperience
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-tele:
+	Inherits: tele
+	RenderSprites:
+		Image: tele
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: tele
+parade-terror:
+	Inherits: terror
+	RenderSprites:
+		Image: terror
+	RejectsOrders:
+	-Buildable:
+	Inherits@PARADE_ELITE: ^GainsExperience
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-tnkd:
+	Inherits: tnkd
+	RenderSprites:
+		Image: tnkd
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: tnkd
+parade-ttnk:
+	Inherits: ttnk
+	RenderSprites:
+		Image: ttnk
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: ttnk
+parade-v3:
+	Inherits: v3
+	RenderSprites:
+		Image: v3
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: v3
+parade-virus:
+	Inherits: virus
+	RenderSprites:
+		Image: virus
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	Inherits@PARADE_ELITE: ^GainsExperience
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-ytnk:
+	Inherits: ytnk
+	RenderSprites:
+		Image: ytnk
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	RenderVoxels:
+		Image: ytnk
+parade-yurix:
+	Inherits: yurix
+	RenderSprites:
+		Image: yurix
+	RejectsOrders:
+	-Buildable:
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+		EnableStances: false
+	Inherits@PARADE_ELITE: ^GainsExperience
+	-WithInfantryBody:
+	ParadeInfantryBody:
+		IdleSequences:
+		StandSequences: stand
+parade-redflag:
+	Inherits: carufgl
+	RenderSprites:
+		Image: parade-redflag
+	-SoundOnDamageTransition:
+	-WithIdleOverlay@flag:
+	WithSpriteBody:
+		Sequence: flag
+parade-yuriflag:
+	Inherits: parade-redflag
+	RenderSprites:
+		Image: parade-yuriflag

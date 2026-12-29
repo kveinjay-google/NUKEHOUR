@@ -115,6 +115,9 @@ namespace OpenRA.Graphics
 
 		public Sprite Allocate(Size imageSize, float scale = 1f) { return Allocate(imageSize, 0, float3.Zero, scale); }
 		public Sprite Allocate(Size imageSize, float zRamp, in float3 spriteOffset, float scale = 1f)
+			=> Allocate(imageSize, zRamp, spriteOffset, scale, true);
+
+		internal Sprite Allocate(Size imageSize, float zRamp, in float3 spriteOffset, float scale, bool transferBuffer)
 		{
 			if (imageSize.Width + p.X + margin > Current.Size.Width)
 			{
@@ -135,7 +138,10 @@ namespace OpenRA.Graphics
 
 					// Reuse the backing buffer between sheets where possible.
 					// This avoids allocating additional buffers which the GC must clean up.
-					previous.ReleaseBufferAndTryTransferTo(Current);
+					if (transferBuffer)
+						previous.ReleaseBufferAndTryTransferTo(Current);
+					else
+						previous.SealAtlasPage();
 
 					sheets.Add(Current);
 					CurrentChannel = Type == SheetType.Indexed ? TextureChannel.Red : TextureChannel.RGBA;

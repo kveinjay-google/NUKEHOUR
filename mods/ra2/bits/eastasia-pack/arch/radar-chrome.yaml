@@ -1,0 +1,6 @@
+radar-japan:
+	Image: ra2|bits/eastasia-pack/arch/japan-radar-insignia.png
+	Image2x: ra2|bits/eastasia-pack/arch/japan-radar-insignia2x.png
+	Image3x: ra2|bits/eastasia-pack/arch/japan-radar-insignia3x.png
+	Regions:
+		insignia: 0, 0, 202, 157

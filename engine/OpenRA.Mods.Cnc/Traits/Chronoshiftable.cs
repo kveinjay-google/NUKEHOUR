@@ -55,10 +55,10 @@ namespace OpenRA.Mods.Cnc.Traits
 		IPositionable iPositionable;
 
 		// Return-to-origin logic
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashOrigin), AllowInheritedIosReader = true)]
 		public CPos Origin;
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashReturnTicks), AllowInheritedIosReader = true)]
 		public int ReturnTicks = 0;
 
 		public Chronoshiftable(ActorInitializer init, ChronoshiftableInfo info)
@@ -180,6 +180,9 @@ namespace OpenRA.Mods.Cnc.Traits
 
 		void IDeathActorInitModifier.ModifyDeathActorInit(Actor self, TypeDictionary init) { ModifyActorInit(init); }
 		void ITransformActorInitModifier.ModifyTransformActorInit(Actor self, TypeDictionary init) { ModifyActorInit(init); }
+
+		static int HashOrigin(object trait) => Sync.HashCPos(((Chronoshiftable)trait).Origin);
+		static int HashReturnTicks(object trait) => ((Chronoshiftable)trait).ReturnTicks;
 	}
 
 	public class ChronoshiftReturnInit : CompositeActorInit, ISingleInstanceInit

@@ -53,7 +53,9 @@ namespace OpenRA.Support
 
 	public sealed class RuntimeResourceSampler
 	{
-		const int TaskBasicInfo64Flavor = 5;
+		// MACH_TASK_BASIC_INFO has a fixed 64-bit layout on every Apple ABI.
+		// Legacy flavor 5 returns 32-bit fields even in an arm64 process.
+		const int MachTaskBasicInfoFlavor = 20;
 		const int TaskThreadTimesInfoFlavor = 3;
 
 		public static Func<string> ThermalStateProvider { get; set; }
@@ -69,6 +71,32 @@ namespace OpenRA.Support
 		readonly Func<string> thermalState;
 		readonly int processorCount;
 		readonly int sampleIntervalMilliseconds;
+
+		bool DisplayOnly { get; init; }
+		double LastDisplayManagedReadMilliseconds { get; set; }
+		double LastDisplayProcessReadMilliseconds { get; set; }
+
+		// The panel throttles requests before queuing a read. Never call a platform
+		// thermal-state provider or collect benchmark counters on the panel worker.
+		public static Func<DisplayReading> CreateDisplayReader()
+		{
+			var reader = new RuntimeResourceSampler(1) { DisplayOnly = true };
+			return () => new DisplayReading(reader.Sample(),
+				reader.LastDisplayManagedReadMilliseconds, reader.LastDisplayProcessReadMilliseconds);
+		}
+
+		public readonly struct DisplayReading
+		{
+			public readonly RuntimeResourceSample Resources;
+			public readonly double ManagedMs, ProcessMs;
+
+			public DisplayReading(RuntimeResourceSample resources, double managedMs, double processMs)
+			{
+				Resources = resources;
+				ManagedMs = managedMs;
+				ProcessMs = processMs;
+			}
+		}
 
 		long? previousSampleTime;
 		TimeSpan? previousCpuTime;
@@ -160,6 +188,7 @@ namespace OpenRA.Support
 			if (previousSampleTime.HasValue && now - previousSampleTime.Value < sampleIntervalMilliseconds)
 				return cachedSample;
 
+			var start = DisplayOnly ? Stopwatch.GetTimestamp() : 0;
 			var cpuTime = TryRead(processCpuTime);
 			double? cpuPercent = null;
 			if (cpuTime.HasValue && previousCpuTime.HasValue && previousSampleTime.HasValue)
@@ -168,6 +197,17 @@ namespace OpenRA.Support
 
 			previousSampleTime = now;
 			previousCpuTime = cpuTime;
+			if (DisplayOnly)
+			{
+				var resident = TryRead(residentMemoryBytes);
+				var beforeManaged = Stopwatch.GetTimestamp();
+				var managed = TryRead(managedMemoryBytes);
+				LastDisplayManagedReadMilliseconds = (Stopwatch.GetTimestamp() - beforeManaged) * 1000d / Stopwatch.Frequency;
+				LastDisplayProcessReadMilliseconds = (beforeManaged - start) * 1000d / Stopwatch.Frequency;
+				cachedSample = new RuntimeResourceSample(cpuPercent, resident, managed);
+				return cachedSample;
+			}
+
 			cachedSample = new RuntimeResourceSample(
 				cpuPercent,
 				TryRead(residentMemoryBytes),
@@ -217,10 +257,10 @@ namespace OpenRA.Support
 			if (TaskInfoTimes(task, TaskThreadTimesInfoFlavor, ref timeInfo, ref timeCount) != 0)
 				throw new InvalidOperationException("task_info(TASK_THREAD_TIMES_INFO) failed.");
 
-			var basicInfo = default(TaskBasicInfo64);
-			var basicCount = (uint)(Marshal.SizeOf<TaskBasicInfo64>() / sizeof(int));
-			if (TaskInfoBasic(task, TaskBasicInfo64Flavor, ref basicInfo, ref basicCount) != 0)
-				throw new InvalidOperationException("task_info(TASK_BASIC_INFO_64) failed.");
+			var basicInfo = default(MachTaskBasicInfo);
+			var basicCount = (uint)(Marshal.SizeOf<MachTaskBasicInfo>() / sizeof(int));
+			if (TaskInfoBasic(task, MachTaskBasicInfoFlavor, ref basicInfo, ref basicCount) != 0)
+				throw new InvalidOperationException("task_info(MACH_TASK_BASIC_INFO) failed.");
 
 			var userTicks = (long)timeInfo.UserTime.Seconds * TimeSpan.TicksPerSecond +
 				(long)timeInfo.UserTime.Microseconds * 10;
@@ -244,11 +284,12 @@ namespace OpenRA.Support
 			public TimeValue SystemTime;
 		}
 
-		[StructLayout(LayoutKind.Sequential)]
-		struct TaskBasicInfo64
+		[StructLayout(LayoutKind.Sequential, Pack = 4)]
+		struct MachTaskBasicInfo
 		{
 			public ulong VirtualSize;
 			public ulong ResidentSize;
+			public ulong ResidentSizeMax;
 			public TimeValue UserTime;
 			public TimeValue SystemTime;
 			public int Policy;
@@ -262,7 +303,7 @@ namespace OpenRA.Support
 		static extern int TaskInfoTimes(uint task, int flavor, ref TaskThreadTimesInfo info, ref uint count);
 
 		[DllImport("__Internal", EntryPoint = "task_info")]
-		static extern int TaskInfoBasic(uint task, int flavor, ref TaskBasicInfo64 info, ref uint count);
+		static extern int TaskInfoBasic(uint task, int flavor, ref MachTaskBasicInfo info, ref uint count);
 
 		static T? TryRead<T>(Func<T> read) where T : struct
 		{

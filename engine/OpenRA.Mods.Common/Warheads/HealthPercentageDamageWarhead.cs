@@ -22,7 +22,7 @@ namespace OpenRA.Mods.Common.Warheads
 		{
 			var healthInfo = victim.Info.TraitInfo<HealthInfo>();
 			var damage = Util.ApplyPercentageModifiers(healthInfo.HP, args.DamageModifiers.Append(Damage, DamageVersus(victim, shape, args)));
-			victim.InflictDamage(firedBy, new Damage(damage, DamageTypes));
+			victim.InflictDamage(firedBy, new WeaponDamage(damage, DamageTypes));
 		}
 	}
 }

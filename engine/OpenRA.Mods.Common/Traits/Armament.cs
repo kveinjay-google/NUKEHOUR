@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Linq;
 using OpenRA.GameRules;
 using OpenRA.Mods.Common.Traits.Render;
+using OpenRA.Saves;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common.Traits
@@ -107,6 +108,9 @@ namespace OpenRA.Mods.Common.Traits
 
 			base.RulesetLoaded(rules, ai);
 		}
+
+		[Desc("For AttackFollow traits, restrict this armament to forced (true) or ordinary (false) attacks. Omit to allow both.")]
+		public readonly bool? ForceFireOnly;
 	}
 
 	public class Armament : PausableConditionalTrait<ArmamentInfo>, ITick
@@ -134,6 +138,15 @@ namespace OpenRA.Mods.Common.Traits
 		readonly List<(int Ticks, int Burst, Action<int> Func)> delayedActions = new();
 
 		public WDist Recoil;
+		IAttackDisabled[] attackDisabled;
+
+		// A transport/garrison controls its installed weapon's aim and attack lifecycle;
+		// the passenger remains the projectile source for damage attribution.
+		public Actor AttackController { get; set; }
+
+		bool AttacksDisabled => attackDisabled.Any(t => t.AttackDisabled) ||
+			(AttackController != null && (AttackController.IsDead || !AttackController.IsInWorld ||
+				AttackController.TraitsImplementing<IAttackDisabled>().Any(t => t.AttackDisabled)));
 		public int FireDelay { get; protected set; }
 		public int Burst { get; protected set; }
 
@@ -165,21 +178,22 @@ namespace OpenRA.Mods.Common.Traits
 
 		public virtual WDist MaxRange()
 		{
-			return new WDist(Util.ApplyPercentageModifiers(Weapon.Range.Length, rangeModifiers.ToArray()));
+			return new WDist(Util.ApplyLiveModifiers<IRangeModifier>(Weapon.Range.Length, rangeModifiers));
 		}
 
 		protected override void Created(Actor self)
 		{
+			attackDisabled = self.TraitsImplementing<IAttackDisabled>().ToArray();
 			turret = self.TraitsImplementing<Turreted>().FirstOrDefault(t => t.Name == Info.Turret);
 			hovers = self.TraitOrDefault<Hovers>();
 			coords = self.Trait<BodyOrientation>();
 			notifyBurstComplete = self.TraitsImplementing<INotifyBurstComplete>().ToArray();
 			notifyAttacks = self.TraitsImplementing<INotifyAttack>().Select(a => (self, a)).ToList();
 
-			rangeModifiers = self.TraitsImplementing<IRangeModifier>().ToArray().Select(m => m.GetRangeModifier());
-			reloadModifiers = self.TraitsImplementing<IReloadModifier>().ToArray().Select(m => m.GetReloadModifier());
-			damageModifiers = self.TraitsImplementing<IFirepowerModifier>().ToArray().Select(m => m.GetFirepowerModifier());
-			inaccuracyModifiers = self.TraitsImplementing<IInaccuracyModifier>().ToArray().Select(m => m.GetInaccuracyModifier());
+			rangeModifiers = SnapshotQuery.Select(self.TraitsImplementing<IRangeModifier>().ToArray(), m => m.GetRangeModifier());
+			reloadModifiers = SnapshotQuery.Select(self.TraitsImplementing<IReloadModifier>().ToArray(), m => m.GetReloadModifier());
+			damageModifiers = SnapshotQuery.Select(self.TraitsImplementing<IFirepowerModifier>().ToArray(), m => m.GetFirepowerModifier());
+			inaccuracyModifiers = SnapshotQuery.Select(self.TraitsImplementing<IInaccuracyModifier>().ToArray(), m => m.GetInaccuracyModifier());
 
 			base.Created(self);
 		}
@@ -223,15 +237,25 @@ namespace OpenRA.Mods.Common.Traits
 
 			Recoil = new WDist(Math.Max(0, Recoil.Length - Info.RecoilRecovery.Length));
 
+			// Most weapons have no delayed callbacks during cooldown.
+			if (delayedActions.Count == 0)
+				return;
+
+			var expired = false;
 			for (var i = 0; i < delayedActions.Count; i++)
 			{
 				var x = delayedActions[i];
 				if (--x.Ticks <= 0)
+				{
+					expired = true;
 					x.Func(x.Burst);
+				}
+
 				delayedActions[i] = x;
 			}
 
-			delayedActions.RemoveAll(a => a.Ticks <= 0);
+			if (expired)
+				delayedActions.RemoveAll(a => a.Ticks <= 0);
 		}
 
 		void ITick.Tick(Actor self)
@@ -250,7 +274,7 @@ namespace OpenRA.Mods.Common.Traits
 
 		protected virtual bool CanFire(Actor self, in Target target)
 		{
-			if (IsReloading || IsTraitPaused)
+			if (IsReloading || IsTraitPaused || AttacksDisabled)
 				return false;
 
 			if (turret != null && !turret.HasAchievedDesiredFacing)
@@ -258,6 +282,11 @@ namespace OpenRA.Mods.Common.Traits
 
 			if ((!target.IsInRange(self.CenterPosition, MaxRange()))
 				|| (Weapon.MinRange != WDist.Zero && target.IsInRange(self.CenterPosition, Weapon.MinRange)))
+				return false;
+
+			var targetOwner = target.Type == TargetType.Actor ? target.Actor.Owner :
+				target.Type == TargetType.FrozenActor ? target.FrozenActor.Owner : null;
+			if ((FriendlyFirePolicy.BlocksWeapon(self, targetOwner, Weapon) || PeaceTime.BlocksWeapon(self, targetOwner, Weapon)))
 				return false;
 
 			if (!Weapon.IsValidAgainst(target, self.World, self))
@@ -324,11 +353,11 @@ namespace OpenRA.Mods.Common.Traits
 				Facing = MuzzleFacing(),
 				CurrentMuzzleFacing = MuzzleFacing,
 
-				DamageModifiers = damageModifiers.ToArray(),
+				DamageModifiers = SnapshotQuery.CopySelection<IFirepowerModifier, int>(damageModifiers),
 
-				InaccuracyModifiers = inaccuracyModifiers.ToArray(),
+				InaccuracyModifiers = SnapshotQuery.CopySelection<IInaccuracyModifier, int>(inaccuracyModifiers),
 
-				RangeModifiers = rangeModifiers.ToArray(),
+				RangeModifiers = SnapshotQuery.CopySelection<IRangeModifier, int>(rangeModifiers),
 
 				Source = MuzzlePosition(),
 				CurrentSource = MuzzlePosition,
@@ -339,8 +368,12 @@ namespace OpenRA.Mods.Common.Traits
 
 			// Lambdas can't use 'in' variables, so capture a copy for later
 			var delayedTarget = target;
+			var firingController = AttackController;
 			ScheduleDelayedAction(Info.FireDelay, Burst, (burst) =>
 			{
+				if (self.IsDead || self.Disposed || AttackController != firingController || AttacksDisabled)
+					return;
+
 				if (args.Weapon.Projectile != null)
 				{
 					var projectile = args.Weapon.Projectile.Create(args);
@@ -372,7 +405,7 @@ namespace OpenRA.Mods.Common.Traits
 			}
 			else
 			{
-				var modifiers = reloadModifiers.ToArray();
+				var modifiers = SnapshotQuery.CopySelection<IReloadModifier, int>(reloadModifiers);
 				FireDelay = Util.ApplyPercentageModifiers(Weapon.ReloadDelay, modifiers);
 				if (FireDelay <= 0)
 					FireDelay = 1;

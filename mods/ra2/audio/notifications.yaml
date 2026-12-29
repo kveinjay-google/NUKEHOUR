@@ -10,6 +10,11 @@ Speech:
 		cuba: csof
 		iraq: csof
 		russia: csof
+		vietnam: csof
+		india: ceva
+		mongolia: csof
+		turkey: ceva
+		yuri: cyur
 	Notifications:
 		AllianceBroken: 044
 		AllianceFormed: 043
@@ -143,6 +148,13 @@ Sounds:
 		BuildPaletteOpen: uslide1
 		BuildPaletteClose: uslide2
 		TabClick: utab
+		MenuOpen: uslide1
+			VolumeModifier: 0.65
+		MenuClose: uslide2
+			VolumeModifier: 0.6
+		MenuTab: utab
+			VolumeModifier: 0.6
 		ClickSound: umenucl1
+			VolumeModifier: 0.6
 		ClickDisabledSound: ugamclos
 		Beacon: ubeacon

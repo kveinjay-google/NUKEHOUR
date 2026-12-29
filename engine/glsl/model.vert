@@ -6,7 +6,7 @@ uniform mat4 TransformMatrix;
 in vec4 aVertexPosition;
 in vec4 aVertexTexCoord;
 in vec2 aVertexTexMetadata;
-out highp vec4 vTexCoord;
+out vec4 vTexCoord;
 out vec4 vChannelMask;
 out vec4 vNormalsMask;
 

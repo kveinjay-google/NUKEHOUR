@@ -5,6 +5,9 @@ Background@MAINMENU_INTRODUCTION_PROMPT:
 	Width: 700
 	Height: 525
 	Children:
+		Background@NUKE_HOUR_DESKTOP_PANEL:
+			Visible: false
+			ClickThrough: True
 		Label@PROMPT_TITLE:
 			Width: PARENT_WIDTH
 			Y: 20

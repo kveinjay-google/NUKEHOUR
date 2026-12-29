@@ -1,0 +1,97 @@
+# Opt-in combat variants keep original map actor definitions intact.
+arnd.skirmish:
+	Inherits: arnd
+	Inherits@RANK: ^GainsExperience
+	-ScaredyCat:
+	-Cloneable:
+	RevealsShroud:
+		Range: 6c0
+	GainsExperience:
+		Conditions:
+			300: rank-veteran
+			600: rank-elite
+		LevelUpImage: crate-effects
+		LevelUpNotification: LevelUp
+	TakeCover:
+		DamageModifiers:
+			Prone50Percent: 50
+			Prone70Percent: 70
+			Prone100Percent: 100
+		DamageTriggers: TriggerProne
+	MustBeDestroyed:
+	ProximityCaptor:
+		Types: Infantry
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Infantry
+		BuildLimit: 1
+		BuildPaletteOrder: 930
+		Prerequisites: ~barracks, ~skirmish-heroes-enabled
+		Description: actor-hollywood-arnd.description
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+
+stln.skirmish:
+	Inherits: stln
+	Inherits@RANK: ^GainsExperience
+	-ScaredyCat:
+	-Cloneable:
+	RevealsShroud:
+		Range: 6c0
+	GainsExperience:
+		Conditions:
+			300: rank-veteran
+			600: rank-elite
+		LevelUpImage: crate-effects
+		LevelUpNotification: LevelUp
+	TakeCover:
+		DamageModifiers:
+			Prone50Percent: 50
+			Prone70Percent: 70
+			Prone100Percent: 100
+		DamageTriggers: TriggerProne
+	MustBeDestroyed:
+	ProximityCaptor:
+		Types: Infantry
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Infantry
+		BuildLimit: 1
+		BuildPaletteOrder: 931
+		Prerequisites: ~barracks, ~skirmish-heroes-enabled
+		Description: actor-hollywood-stln.description
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+
+clnt.skirmish:
+	Inherits: clnt
+	Inherits@RANK: ^GainsExperience
+	-ScaredyCat:
+	-Cloneable:
+	RevealsShroud:
+		Range: 6c0
+	GainsExperience:
+		Conditions:
+			300: rank-veteran
+			600: rank-elite
+		LevelUpImage: crate-effects
+		LevelUpNotification: LevelUp
+	TakeCover:
+		DamageModifiers:
+			Prone50Percent: 50
+			Prone70Percent: 70
+			Prone100Percent: 100
+		DamageTriggers: TriggerProne
+	MustBeDestroyed:
+	ProximityCaptor:
+		Types: Infantry
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Infantry
+		BuildLimit: 1
+		BuildPaletteOrder: 932
+		Prerequisites: ~barracks, ~skirmish-heroes-enabled
+		Description: actor-hollywood-clnt.description
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+

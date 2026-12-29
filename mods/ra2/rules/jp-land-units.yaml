@@ -1,0 +1,764 @@
+# Japan • Land forces. The only cross-faction receivers are the construction yards.
+^BaseWorld:
+	PaletteFromFile@fr-jp-kasumi-field:
+		Name: fr-jp-kasumi-field
+		Filename: ra2|uibits/frontiers/infantry/jp-kasumi.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-jp-kasumi-field:
+		BasePalette: fr-jp-kasumi-field
+		BaseName: fr-jp-kasumi-field
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@fr-jp-sora-field:
+		Name: fr-jp-sora-field
+		Filename: ra2|uibits/frontiers/infantry/jp-sora.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-jp-sora-field:
+		BasePalette: fr-jp-sora-field
+		BaseName: fr-jp-sora-field
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@fr-jp-oni-field:
+		Name: fr-jp-oni-field
+		Filename: ra2|uibits/frontiers/infantry/jp-oni.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-jp-oni-field:
+		BasePalette: fr-jp-oni-field
+		BaseName: fr-jp-oni-field
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@fr-jp-hata-field:
+		Name: fr-jp-hata-field
+		Filename: ra2|uibits/frontiers/infantry/jp-hata.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-jp-hata-field:
+		BasePalette: fr-jp-hata-field
+		BaseName: fr-jp-hata-field
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-isuzu:
+		Name: renew-jp-isuzu
+		Filename: ra2|uibits/frontiers/vehicles/jp-isuzu.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-isuzu:
+		BasePalette: renew-jp-isuzu
+		BaseName: renew-jp-isuzu
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-raicho:
+		Name: renew-jp-raicho
+		Filename: ra2|uibits/frontiers/vehicles/jp-raicho.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-raicho:
+		BasePalette: renew-jp-raicho
+		BaseName: renew-jp-raicho
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-kame:
+		Name: renew-jp-kame
+		Filename: ra2|uibits/frontiers/vehicles/jp-kame.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-kame:
+		BasePalette: renew-jp-kame
+		BaseName: renew-jp-kame
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-yama:
+		Name: renew-jp-yama
+		Filename: ra2|uibits/frontiers/vehicles/jp-yama.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-yama:
+		BasePalette: renew-jp-yama
+		BaseName: renew-jp-yama
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-hotaru:
+		Name: renew-jp-hotaru
+		Filename: ra2|uibits/frontiers/vehicles/jp-hotaru.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-hotaru:
+		BasePalette: renew-jp-hotaru
+		BaseName: renew-jp-hotaru
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-nami:
+		Name: renew-jp-nami
+		Filename: ra2|uibits/frontiers/vehicles/jp-nami.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-nami:
+		BasePalette: renew-jp-nami
+		BaseName: renew-jp-nami
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+
+gacnst:
+	AcceptsDeliveredCash:
+		ValidTypes: JapanAid
+		ValidRelationships: Ally
+		RequiresCondition: !build-incomplete
+
+nacnst:
+	AcceptsDeliveredCash:
+		ValidTypes: JapanAid
+		ValidRelationships: Ally
+		RequiresCondition: !build-incomplete
+
+yacnst:
+	AcceptsDeliveredCash:
+		ValidTypes: JapanAid
+		ValidRelationships: Ally
+		RequiresCondition: !build-incomplete
+
+jp-e1:
+	ExternalCondition@HATAMOTO:
+		Condition: jp-hatamoto
+		SourceCap: 1
+	DamageMultiplier@HATAMOTO:
+		RequiresCondition: jp-hatamoto
+		Modifier: 85
+
+jp-ggi:
+	ExternalCondition@HATAMOTO:
+		Condition: jp-hatamoto
+		SourceCap: 1
+	DamageMultiplier@HATAMOTO:
+		RequiresCondition: jp-hatamoto
+		Modifier: 85
+
+jp-warden:
+	ExternalCondition@HATAMOTO:
+		Condition: jp-hatamoto
+		SourceCap: 1
+	DamageMultiplier@HATAMOTO:
+		RequiresCondition: jp-hatamoto
+		Modifier: 85
+
+jp-marine:
+	ExternalCondition@HATAMOTO:
+		Condition: jp-hatamoto
+		SourceCap: 1
+	DamageMultiplier@HATAMOTO:
+		RequiresCondition: jp-hatamoto
+		Modifier: 85
+
+jp-kasumi:
+	Inherits: ^Infantry
+	Inherits@MC: ^MindControllable
+	Inherits@PARACHUTE: ^Parachutable
+	Buildable:
+		Queue: Infantry
+		Prerequisites: ~eastasia.japan, ~jp-gapile, jp-gaairc
+		BuildPaletteOrder: 68
+		Icon: arch-kasumi-portrait
+		Description: eastasia-jp-kasumi-desc
+	Tooltip:
+		Name: eastasia-jp-kasumi-name
+	Valued:
+		Cost: 600
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 100
+	RevealsShroud:
+		Range: 6c0
+	Selectable:
+		Bounds: 482, 1448, 0, -530
+	Passenger:
+		Weight: 1
+	DeliversCash:
+		Payload: 300
+	Mobile:
+		Speed: 53
+	RenderSprites:
+		Image: jp-kasumi
+		PlayerPalette: fr-jp-kasumi-field
+	WithDeathAnimation@normal:
+		DeathSequencePalette: fr-jp-kasumi-field
+	WithDeathAnimation@effect:
+		DeathSequencePalette: fr-jp-kasumi-field
+		DeathPaletteIsPlayerPalette: true
+	AttackMove:
+		Voice: Move
+	WithInfantryBody:
+		DefaultAttackSequence: stand
+	CreatesShroud:
+		ValidRelationships: Enemy
+		Range: 5c0
+		RequiresCondition: !chronodisable && !parachute
+	RenderShroudCircle:
+		RequiresCondition: !chronodisable && !parachute
+
+jp-sora:
+	Inherits: ^Infantry
+	Inherits@MC: ^MindControllable
+	Inherits@PARACHUTE: ^Parachutable
+	Inherits@AUTOTARGET: ^AutoTargetAir
+	Buildable:
+		Queue: Infantry
+		Prerequisites: ~eastasia.japan, ~jp-gapile
+		BuildPaletteOrder: 22
+		Icon: arch-sora-portrait
+		Description: eastasia-jp-sora-desc
+	Tooltip:
+		Name: eastasia-jp-sora-name
+	Valued:
+		Cost: 320
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 115
+	RevealsShroud:
+		Range: 8c0
+	Selectable:
+		Bounds: 482, 1448, 0, -530
+	Passenger:
+		Weight: 1
+	DeliversCash:
+		Payload: 160
+	Mobile:
+		Speed: 65
+	RenderSprites:
+		Image: jp-sora
+		PlayerPalette: fr-jp-sora-field
+	WithDeathAnimation@normal:
+		DeathSequencePalette: fr-jp-sora-field
+	WithDeathAnimation@effect:
+		DeathSequencePalette: fr-jp-sora-field
+		DeathPaletteIsPlayerPalette: true
+	ProducibleWithLevel:
+		Prerequisites: jp-dojo-active
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: jp-dojo-active
+	AttackMove:
+		Voice: Move
+	AttackFrontal:
+		Voice: Attack
+		FacingTolerance: 0
+		WaitForFacingBeforeAttack: true
+	Armament@primary:
+		Weapon: FlakGuyAAGun
+	ExternalCondition@HATAMOTO:
+		Condition: jp-hatamoto
+		SourceCap: 1
+	DamageMultiplier@HATAMOTO:
+		RequiresCondition: jp-hatamoto
+		Modifier: 85
+
+jp-oni:
+	Inherits: ^Infantry
+	Inherits@MC: ^MindControllable
+	Inherits@PARACHUTE: ^Parachutable
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Infantry
+		Prerequisites: ~eastasia.japan, ~jp-gapile, jp-gaairc
+		BuildPaletteOrder: 72
+		Icon: arch-oni-portrait
+		Description: eastasia-jp-oni-desc
+	Tooltip:
+		Name: eastasia-jp-oni-name
+	Valued:
+		Cost: 700
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 370
+	RevealsShroud:
+		Range: 5c0
+	Selectable:
+		Bounds: 724, 1737, 0, -482
+	Passenger:
+		Weight: 2
+	DeliversCash:
+		Payload: 350
+	Mobile:
+		Speed: 46
+	RenderSprites:
+		Image: jp-oni
+		PlayerPalette: fr-jp-oni-field
+	WithDeathAnimation@normal:
+		DeathSequencePalette: fr-jp-oni-field
+	WithDeathAnimation@effect:
+		DeathSequencePalette: fr-jp-oni-field
+		DeathPaletteIsPlayerPalette: true
+	ProducibleWithLevel:
+		Prerequisites: jp-dojo-active
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: jp-dojo-active
+	AttackFrontal:
+		Voice: Attack
+		FacingTolerance: 0
+		WaitForFacingBeforeAttack: true
+	Armament@primary:
+		Weapon: Punch
+	Armor:
+		Type: Plate
+	-TakeCover:
+	-Crushable:
+	Armament@second:
+		Name: secondary
+		Weapon: Smash
+
+jp-hata:
+	Inherits: ^Infantry
+	Inherits@MC: ^MindControllable
+	Inherits@PARACHUTE: ^Parachutable
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Infantry
+		Prerequisites: ~eastasia.japan, ~jp-gapile, jp-gatech, jp-dojo-active
+		BuildPaletteOrder: 110
+		Icon: arch-hata-portrait
+		Description: eastasia-jp-hata-desc
+		BuildLimit: 1
+	Tooltip:
+		Name: eastasia-jp-hata-name
+	Valued:
+		Cost: 1300
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 270
+	RevealsShroud:
+		Range: 7c0
+	Selectable:
+		Bounds: 625, 1588, 0, -540
+	Passenger:
+		Weight: 1
+	DeliversCash:
+		Payload: 650
+	Mobile:
+		Speed: 68
+	RenderSprites:
+		Image: jp-hata
+		PlayerPalette: fr-jp-hata-field
+	WithDeathAnimation@normal:
+		DeathSequencePalette: fr-jp-hata-field
+	WithDeathAnimation@effect:
+		DeathSequencePalette: fr-jp-hata-field
+		DeathPaletteIsPlayerPalette: true
+	AttackFrontal:
+		Voice: Attack
+		FacingTolerance: 0
+		WaitForFacingBeforeAttack: true
+	Armament@primary:
+		Weapon: ElectricBolt
+		RequiresCondition: !rank-elite
+	Armament@elite:
+		Weapon: ElectricBoltE
+		RequiresCondition: rank-elite
+	-Cloneable:
+	Armor:
+		Type: Flak
+	ProximityExternalCondition@HATAMOTO:
+		Condition: jp-hatamoto
+		Range: 5c0
+		ValidRelationships: Ally
+		AffectsParent: false
+		RequiresCondition: !chronodisable && !parachute
+
+jp-isuzu:
+	Inherits: ^Vehicle
+	Inherits@MC: ^MindControllable
+	Buildable:
+		Queue: Vehicle
+		Prerequisites: ~eastasia.japan, ~jp-gaweap, jp-garefn
+		BuildPaletteOrder: 26
+		Icon: arch-isuzu-portrait
+		Description: eastasia-jp-isuzu-desc
+	Tooltip:
+		Name: eastasia-jp-isuzu-name
+	Valued:
+		Cost: 1000
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 260
+	RevealsShroud:
+		Range: 6c0
+	Selectable:
+		Bounds: 1544, 2509, 0, -289
+	Passenger:
+		Weight: 3
+	DeliversCash:
+		Payload: 750
+		Type: JapanAid
+		CapToActorValue: true
+		PlayerExperience: 0
+	Mobile:
+		Speed: 98
+		Locomotor: wheeled
+	RenderSprites:
+		Image: jp-isuzu
+	RenderVoxels:
+		Image: jp-isuzu
+		PlayerPalette: renew-jp-isuzu
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, cn-nadept, jp-gadept
+	Armor:
+		Type: Light
+	HitShape:
+		Type: Circle
+			Radius: 400
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: true
+	AttackMove:
+		Voice: Move
+
+jp-raicho:
+	Inherits: ^Vehicle
+	Inherits@MC: ^MindControllable
+	Inherits@AUTOTARGET: ^AutoTargetAir
+	Buildable:
+		Queue: Vehicle
+		Prerequisites: ~eastasia.japan, ~jp-gaweap, jp-gaairc
+		BuildPaletteOrder: 36
+		Icon: arch-raicho-portrait
+		Description: eastasia-jp-raicho-desc
+	Tooltip:
+		Name: eastasia-jp-raicho-name
+	Valued:
+		Cost: 900
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 295
+	RevealsShroud:
+		Range: 10c0
+	Selectable:
+		Bounds: 1448, 2380, 0, -330
+	Passenger:
+		Weight: 3
+	DeliversCash:
+		Payload: 450
+	Mobile:
+		Speed: 112
+		Locomotor: tracked
+	RenderSprites:
+		Image: jp-raicho
+	RenderVoxels:
+		Image: jp-raicho
+		PlayerPalette: renew-jp-raicho
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, cn-nadept, jp-gadept
+	Armor:
+		Type: Light
+	HitShape:
+		Type: Circle
+			Radius: 400
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: true
+	ProducibleWithLevel:
+		Prerequisites: warfactory.infiltrated
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: warfactory.infiltrated
+	Turreted:
+		TurnSpeed: 28
+		RealignDelay: -1
+	WithVoxelTurret:
+		Sequence: turret
+	AttackMove:
+		Voice: Move
+	AttackTurreted:
+		Voice: Attack
+	Armament@primary:
+		Weapon: FlakTrackAAGun
+
+jp-kame:
+	Inherits: ^Vehicle
+	Inherits@MC: ^MindControllable
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Vehicle
+		Prerequisites: ~eastasia.japan, ~jp-gaweap, jp-gatech
+		BuildPaletteOrder: 66
+		Icon: arch-kame-portrait
+		Description: eastasia-jp-kame-desc
+	Tooltip:
+		Name: eastasia-jp-kame-name
+	Valued:
+		Cost: 1900
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 925
+	RevealsShroud:
+		Range: 6c0
+	Selectable:
+		Bounds: 1672, 2840, 0, -318
+	Passenger:
+		Weight: 5
+	DeliversCash:
+		Payload: 950
+	Mobile:
+		Speed: 64
+		Locomotor: heavytracked
+	RenderSprites:
+		Image: jp-kame
+	RenderVoxels:
+		Image: jp-kame
+		PlayerPalette: renew-jp-kame
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, cn-nadept, jp-gadept
+	Armor:
+		Type: Heavy
+	HitShape:
+		Type: Circle
+			Radius: 460
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: true
+	ProducibleWithLevel:
+		Prerequisites: warfactory.infiltrated
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: warfactory.infiltrated
+	Turreted:
+		TurnSpeed: 16
+		RealignDelay: -1
+	WithVoxelTurret:
+		Sequence: turret
+	AttackTurreted:
+		Voice: Attack
+	Armament@primary:
+		Weapon: TankBolt
+		RequiresCondition: !rank-elite
+	Armament@elite:
+		Weapon: TankBoltE
+		RequiresCondition: rank-elite
+
+jp-yama:
+	Inherits: ^Vehicle
+	Inherits@MC: ^MindControllable
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Vehicle
+		Prerequisites: ~eastasia.japan, ~jp-gaweap, jp-gatech
+		BuildPaletteOrder: 58
+		Icon: arch-yama-portrait
+		Description: eastasia-jp-yama-desc
+	Tooltip:
+		Name: eastasia-jp-yama-name
+	Valued:
+		Cost: 1650
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 265
+	RevealsShroud:
+		Range: 8c0
+	Selectable:
+		Bounds: 1544, 2600, 0, -330
+	Passenger:
+		Weight: 4
+	DeliversCash:
+		Payload: 825
+	Mobile:
+		Speed: 77
+		Locomotor: tracked
+	RenderSprites:
+		Image: jp-yama
+	RenderVoxels:
+		Image: jp-yama
+		PlayerPalette: renew-jp-yama
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, cn-nadept, jp-gadept
+	Armor:
+		Type: Light
+	HitShape:
+		Type: Circle
+			Radius: 400
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: true
+	ProducibleWithLevel:
+		Prerequisites: warfactory.infiltrated
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: warfactory.infiltrated
+	Turreted:
+		TurnSpeed: 20
+		RealignDelay: -1
+	WithVoxelTurret:
+		Sequence: turret
+	AttackTurreted:
+		Voice: Attack
+	Armament@primary:
+		Weapon: Comet
+		RequiresCondition: !rank-elite
+	Armament@elite:
+		Weapon: SuperComet
+		RequiresCondition: rank-elite
+
+jp-hotaru:
+	Inherits: ^Vehicle
+	Inherits@MC: ^MindControllable
+	Buildable:
+		Queue: Vehicle
+		Prerequisites: ~eastasia.japan, ~jp-gaweap, jp-gaairc
+		BuildPaletteOrder: 49
+		Icon: arch-hotaru-portrait
+		Description: eastasia-jp-hotaru-desc
+	Tooltip:
+		Name: eastasia-jp-hotaru-name
+	Valued:
+		Cost: 950
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 245
+	RevealsShroud:
+		Range: 11c0
+	Selectable:
+		Bounds: 1448, 2413, 0, -330
+	Passenger:
+		Weight: 3
+	DeliversCash:
+		Payload: 475
+	Mobile:
+		Speed: 106
+		Locomotor: wheeled
+	RenderSprites:
+		Image: jp-hotaru
+	RenderVoxels:
+		Image: jp-hotaru
+		PlayerPalette: renew-jp-hotaru
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, cn-nadept, jp-gadept
+	Armor:
+		Type: Light
+	HitShape:
+		Type: Circle
+			Radius: 400
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: true
+	Turreted:
+		TurnSpeed: 20
+		RealignDelay: -1
+	WithVoxelTurret:
+		Sequence: turret
+	AttackMove:
+		Voice: Move
+	SpinsTurret:
+		Speed: 8
+		PauseOnCondition: chronodisable || magne-lift
+	DetectCloaked:
+		DetectionTypes: Cloak
+		Range: 8c0
+		RequiresCondition: !chronodisable && !magne-lift
+	RenderDetectionCircle:
+	ProvidesRadar:
+		RequiresCondition: !chronodisable && !magne-lift
+
+jp-nami:
+	Inherits: ^Vehicle
+	Inherits@MC: ^MindControllable
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Vehicle
+		Prerequisites: ~eastasia.japan, ~jp-gaweap, jp-garefn
+		BuildPaletteOrder: 38
+		Icon: arch-nami-portrait
+		Description: eastasia-jp-nami-desc
+	Tooltip:
+		Name: eastasia-jp-nami-name
+	Valued:
+		Cost: 850
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 320
+	RevealsShroud:
+		Range: 7c0
+	Selectable:
+		Bounds: 1544, 2509, 0, -289
+	Passenger:
+		Weight: 4
+	DeliversCash:
+		Payload: 425
+	Mobile:
+		Speed: 103
+		Locomotor: amphibious
+		PauseOnCondition: chronodisable || notmobile
+	RenderSprites:
+		Image: jp-nami
+	RenderVoxels:
+		Image: jp-nami
+		PlayerPalette: renew-jp-nami
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, cn-nadept, jp-gadept
+	Armor:
+		Type: Light
+	HitShape:
+		Type: Circle
+			Radius: 400
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: true
+	ProducibleWithLevel:
+		Prerequisites: warfactory.infiltrated
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: warfactory.infiltrated
+	AttackFrontal:
+		Voice: Attack
+		FacingTolerance: 0
+		WaitForFacingBeforeAttack: true
+	Armament@primary:
+		Weapon: Robogun
+	Cargo:
+		Types: Infantry
+		MaxWeight: 2
+		LoadSounds: genter1a.wav
+		UnloadSounds: gexit1a.wav
+		UnloadVoice: Move
+		UnloadTerrainTypes: Clear, Rough, Rail, Road, DirtRoad, Beach, Ore, Gems
+		LoadingCondition: notmobile
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		PipCount: 2
+		RequiresSelection: true
+		Palette: pips
+		CustomPipSequences:
+			blue: pip-blue
+			yellow: pip-yellow
+			green: pip-green
+			red: pip-red

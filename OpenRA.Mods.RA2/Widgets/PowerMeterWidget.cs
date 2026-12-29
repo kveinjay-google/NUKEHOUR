@@ -106,7 +106,8 @@ namespace OpenRA.Mods.RA2.Widgets.Logic
 			// Height of power meter in pixels
 			var newBarHeight = 0;
 			foreach (var child in sidebarProduction.Children)
-				if (child.Id == MeterAlongside)
+				if (child.Id == MeterAlongside || (MeterAlongside == "ROW_TEMPLATE" &&
+					child.Id is "ONE_COLUMN_ROW_TEMPLATE" or "TWO_COLUMN_ROW_TEMPLATE" or "THREE_COLUMN_ROW_TEMPLATE"))
 					newBarHeight += child.Bounds.Height;
 
 			if (newBarHeight != barHeight)
@@ -213,7 +214,7 @@ namespace OpenRA.Mods.RA2.Widgets.Logic
 
 		public override void Tick()
 		{
-			if (GetSidebar() == null)
+			if (GetSidebar() == null || World.LocalPlayer == null)
 				return;
 
 			CalculateMeterBarDimensions();
@@ -226,25 +227,10 @@ namespace OpenRA.Mods.RA2.Widgets.Logic
 
 			lastMeterCheck = 0;
 
-			// Number of power units represent each bar
-			var stepSize = PowerUnitsPerBar;
-
 			var powerManager = World.LocalPlayer.PlayerActor.Trait<PowerManager>();
 			var totalPowerDisplay = Math.Max(powerManager.PowerProvided, powerManager.PowerDrained);
-
-			var totalPowerStep = decimal.Floor(totalPowerDisplay / stepSize);
-			var powerUsedStep = decimal.Floor(powerManager.PowerDrained / stepSize);
-			var powerAvailableStep = decimal.Floor(powerManager.PowerProvided / stepSize);
-
-			// Display a percentage if the bar is maxed out
-			if (totalPowerStep > Children.Count)
-			{
-				var powerFraction = Children.Count / (float)totalPowerStep;
-				totalPowerDisplay = (int)(totalPowerDisplay * powerFraction);
-				totalPowerStep = (int)((float)totalPowerStep * powerFraction);
-				powerUsedStep = (int)((float)powerUsedStep * powerFraction);
-				powerAvailableStep = (int)((float)powerAvailableStep * powerFraction);
-			}
+			var (totalPowerStep, powerUsedStep, powerAvailableStep) = CalculatePowerSteps(
+				powerManager.PowerProvided, powerManager.PowerDrained, Children.Count, PowerUnitsPerBar);
 
 			CheckFlash(powerManager, totalPowerDisplay);
 
@@ -253,7 +239,7 @@ namespace OpenRA.Mods.RA2.Widgets.Logic
 				if (Children[i] is not ImageWidget image)
 					continue;
 
-				if (i > totalPowerStep || totalPowerStep == 0)
+				if (i >= totalPowerStep)
 				{
 					image.ImageName = NoPowerImage;
 					continue;
@@ -264,14 +250,14 @@ namespace OpenRA.Mods.RA2.Widgets.Logic
 				if (i < powerUsedStep)
 					targetIcon = UsedPowerImage;
 
-				if (i > powerAvailableStep)
+				if (i >= powerAvailableStep)
 					targetIcon = OverUsedPowerImage;
 
-				if (i == totalPowerStep && powerManager.PowerState == PowerState.Low)
+				if (i == totalPowerStep - 1 && powerManager.PowerState == PowerState.Low)
 					targetIcon = OverUsedPowerImage;
 
 				// Flash the top bar if something is wrong
-				if (i == totalPowerStep)
+				if (i == totalPowerStep - 1)
 				{
 					if (warningFlash % 2 != 0)
 						targetIcon = FlashPowerImage;
@@ -289,6 +275,24 @@ namespace OpenRA.Mods.RA2.Widgets.Logic
 			}
 
 			bypassAnimation = false;
+		}
+
+		public static (int Total, int Used, int Available) CalculatePowerSteps(
+			int provided, int drained, int barCount, int unitsPerBar)
+		{
+			provided = Math.Max(0, provided);
+			drained = Math.Max(0, drained);
+			var peak = Math.Max(provided, drained);
+			if (barCount <= 0 || peak == 0)
+				return (0, 0, 0);
+
+			var units = Math.Max(1, unitsPerBar);
+			// Round partial bars up. Once full, retain the capacity/usage ratio.
+			var compressed = ((long)peak + units - 1) / units > barCount;
+			int Steps(int power) => compressed
+				? (int)(((long)power * barCount + peak - 1) / peak)
+				: (int)(((long)power + units - 1) / units);
+			return (Steps(peak), Steps(drained), Steps(provided));
 		}
 	}
 }

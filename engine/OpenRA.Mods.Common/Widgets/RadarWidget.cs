@@ -32,6 +32,33 @@ namespace OpenRA.Mods.Common.Widgets
 		public string SoundUp;
 		public string SoundDown;
 		public Func<bool> IsEnabled = () => true;
+		// Optional full-screen tactical input; normal minimap behavior stays unchanged.
+		public Action<CPos, MouseInput> OnMapClick;
+		public bool ShowControlGroups;
+		public int HighlightedControlGroup = -1;
+		bool tacticalPressed;
+		int2 tacticalPressLocation;
+		MouseButton tacticalButton;
+		Animation orderFeedback;
+		CPos feedbackCell;
+		string feedbackPalette;
+
+		public void ShowOrderFeedback(Order order)
+		{
+			if (order.SuppressVisualFeedback) return;
+			var target = order.VisualFeedbackTarget.Type != TargetType.Invalid ? order.VisualFeedbackTarget : order.Target;
+			var info = world.WorldActor.Info.TraitInfoOrDefault<OrderEffectsInfo>();
+			var sequence = info?.GetOrderFeedbackSequence(order.OrderString, target.Type);
+			if (sequence == null) return;
+			feedbackCell = world.Map.CellContaining(target.CenterPosition);
+			feedbackPalette = info.OrderFeedbackPalette;
+			orderFeedback = new Animation(world, info.OrderFeedbackImage);
+			orderFeedback.PlayThen(sequence, () => orderFeedback = null);
+		}
+
+		RadarMapProjection projection;
+		int2 lastRenderOrigin;
+
 		public Action AfterOpen = () => { };
 		public Action AfterClose = () => { };
 		public Action<float> Animating = _ => { };
@@ -50,10 +77,21 @@ namespace OpenRA.Mods.Common.Widgets
 		int frame;
 		bool hasRadar;
 		bool cachedEnabled;
+		bool disposed;
 
 		float previewScale = 0;
 		int2 previewOrigin = int2.Zero;
 		Rectangle mapRect = Rectangle.Empty;
+
+		public Rectangle MapRenderBounds
+		{
+			get
+			{
+				if (lastMapBounds != world.Map.Bounds || lastWidgetSize != RenderBounds.Size || lastRenderOrigin != RenderOrigin)
+					MapBoundsChanged();
+				return mapRect;
+			}
+		}
 
 		Sheet radarSheet;
 		byte[] radarData;
@@ -104,12 +142,10 @@ namespace OpenRA.Mods.Common.Widgets
 			var player = world.Type == WorldType.Regular ? world.LocalPlayer ?? world.RenderPlayer : null;
 			SetPlayer(player, true);
 
-			if (player == null)
-			{
-				// Set initial terrain data
-				foreach (var uv in world.Map.AllCells.MapCoords)
-					UpdateTerrainColor(uv);
-			}
+			// A restored world already has remembered terrain and will not emit
+			// the first-world terrain events again for a newly created radar.
+			foreach (var uv in world.Map.AllCells.MapCoords)
+				UpdateTerrainColor(uv);
 
 			world.RenderPlayerChanged += WorldOnRenderPlayerChanged;
 		}
@@ -170,48 +206,33 @@ namespace OpenRA.Mods.Common.Widgets
 			}
 		}
 
+		Rectangle lastMapBounds;
+		Size lastWidgetSize;
+
 		void MapBoundsChanged()
 		{
 			var map = world.Map;
+			lastMapBounds = map.Bounds;
 
-			// The minimap is drawn in cell space, so we need to
-			// unproject the bounds to find the extent of the map.
-			// TODO: This attempt to find the map bounds accounting for projected cell heights is bogus.
-			// When a map with height is involved, the bounds may not be optimal, this needs fixing.
-			var projectedLeft = map.Bounds.Left;
-			var projectedRight = map.Bounds.Right;
-			var projectedTop = map.Bounds.Top;
-			var projectedBottom = map.Bounds.Bottom;
-			var top = int.MaxValue;
-			var bottom = int.MinValue;
-			var left = projectedLeft * cellWidth;
-			var right = projectedRight * cellWidth;
-
-			for (var x = projectedLeft; x < projectedRight; x++)
+			// Use the same height-aware extent as the importer-generated preview.
+			var (top, bottom) = map.Grid.MaximumTerrainHeight > 0 ? map.GetCellSpaceBounds() :
+				(map.Bounds.Top, map.Bounds.Bottom);
+			if (top == int.MaxValue || bottom == int.MinValue)
 			{
-				// Unprojects check can fail and return an empty list.
-				// This happens when the map tile is outside the map projected space,
-				// e.g. if a tile on the bottom edge has a height > 0.
-				// Guard against this by using the map bounds as a fallback.
-				var allTop = map.Unproject(new PPos(x, projectedTop));
-				var allBottom = map.Unproject(new PPos(x, projectedBottom));
-
-				if (allTop.Count > 0)
-					top = Math.Min(top, allTop.MinBy(uv => uv.V).V);
-				else
-					top = map.Bounds.Top;
-
-				if (allBottom.Count > 0)
-					bottom = Math.Max(bottom, allBottom.MaxBy(uv => uv.V).V);
-				else
-					bottom = map.Bounds.Bottom;
+				top = map.Bounds.Top;
+				bottom = map.Bounds.Bottom;
 			}
+			var left = map.Bounds.Left * cellWidth;
+			var right = map.Bounds.Right * cellWidth;
 
 			var b = Rectangle.FromLTRB(left, top, right, bottom);
 			var rb = RenderBounds;
-			previewScale = Math.Min(rb.Width * 1f / b.Width, rb.Height * 1f / b.Height);
-			previewOrigin = new int2((int)((rb.Width - previewScale * b.Width) / 2), (int)((rb.Height - previewScale * b.Height) / 2));
-			mapRect = new Rectangle(previewOrigin.X, previewOrigin.Y, (int)(previewScale * b.Width), (int)(previewScale * b.Height));
+			lastWidgetSize = rb.Size;
+			lastRenderOrigin = RenderOrigin;
+			projection = new RadarMapProjection(rb, b, cellWidth);
+			previewScale = projection.Scale;
+			mapRect = projection.MapRect;
+			previewOrigin = new int2(mapRect.X - rb.X, mapRect.Y - rb.Y);
 
 			terrainSprite = new Sprite(radarSheet, b, TextureChannel.RGBA);
 			shroudSprite = new Sprite(radarSheet, new Rectangle(b.Location + new Size(previewWidth, 0), b.Size), TextureChannel.RGBA);
@@ -220,6 +241,7 @@ namespace OpenRA.Mods.Common.Widgets
 
 		void UpdateTerrainColor(MPos uv)
 		{
+			radarSheet.CommitBufferedData();
 			var (leftColor, rightColor) = playerRadarTerrain != null && playerRadarTerrain.IsInitialized ?
 				playerRadarTerrain[uv] : PlayerRadarTerrain.GetColor(world.Map, radarTerrainLayers, uv);
 
@@ -248,6 +270,7 @@ namespace OpenRA.Mods.Common.Widgets
 
 		void UpdateShroudCell(PPos puv)
 		{
+			radarSheet.CommitBufferedData();
 			var color = 0u;
 			var cv = currentPlayer.Shroud.GetVisibility(puv);
 			if (!cv.HasFlag(Shroud.CellVisibility.Explored))
@@ -303,8 +326,38 @@ namespace OpenRA.Mods.Common.Widgets
 			return Game.ModData.CursorProvider.HasCursorSequence(cursor + "-minimap") ? cursor + "-minimap" : cursor;
 		}
 
+		public override bool YieldMouseFocus(MouseInput mi)
+		{
+			tacticalPressed = false;
+			return base.YieldMouseFocus(mi);
+		}
+
 		public override bool HandleMouseInput(MouseInput mi)
 		{
+			if (OnMapClick != null)
+			{
+				if (mi.Event == MouseInputEvent.Down && (mi.Button == MouseButton.Left || mi.Button == MouseButton.Right) &&
+					mapRect.Contains(mi.Location) && hasRadar && TakeMouseFocus(mi))
+				{
+					tacticalPressed = true;
+					tacticalPressLocation = mi.Location;
+					tacticalButton = mi.Button;
+				}
+				else if (mi.Event == MouseInputEvent.Move && tacticalPressed &&
+					(mi.Location - tacticalPressLocation).LengthSquared > 144)
+					tacticalPressed = false;
+				else if (mi.Event == MouseInputEvent.Up)
+				{
+					var send = tacticalPressed && mi.Button == tacticalButton && hasRadar && mapRect.Contains(mi.Location) &&
+						(mi.Location - tacticalPressLocation).LengthSquared <= 144;
+					tacticalPressed = false;
+					YieldMouseFocus(mi);
+					if (send)
+						OnMapClick(world.Map.Clamp(MinimapPixelToCell(mi.Location)), mi);
+				}
+				return true;
+			}
+
 			if (!mapRect.Contains(mi.Location))
 				return false;
 
@@ -353,8 +406,6 @@ namespace OpenRA.Mods.Common.Widgets
 			if (world == null)
 				return;
 
-			radarSheet.CommitBufferedData();
-
 			var o = new float2(mapRect.Location.X, mapRect.Location.Y + world.Map.Bounds.Height * previewScale * (1 - radarMinimapHeight) / 2);
 			var s = new float2(mapRect.Size.Width, mapRect.Size.Height * radarMinimapHeight);
 
@@ -371,9 +422,45 @@ namespace OpenRA.Mods.Common.Widgets
 				var br = CellToMinimapPixel(world.Map.CellContaining(worldRenderer.ProjectedPosition(worldRenderer.Viewport.BottomRight)));
 
 				Game.Renderer.EnableScissor(mapRect);
+				DrawEnemyMarkers();
+				if (ShowControlGroups) DrawControlGroups();
 				DrawRadarPings();
+				if (orderFeedback != null)
+					WidgetUtils.DrawSpriteCentered(orderFeedback.Image, worldRenderer.Palette(feedbackPalette),
+						CellToMinimapPixel(feedbackCell));
 				Game.Renderer.RgbaColorRenderer.DrawRect(tl, br, 1, Color.White);
 				Game.Renderer.DisableScissor();
+			}
+		}
+
+		public static bool ShouldMarkEnemy(bool enabled, bool permitted, bool inWorld, bool dead, PlayerRelationship relationship)
+		{
+			return enabled && permitted && inWorld && !dead && relationship == PlayerRelationship.Enemy;
+		}
+
+		void DrawEnemyMarkers()
+		{
+			var player = world.LocalPlayer;
+			var enabled = world.WorldActor.TraitOrDefault<DebugVisualizations>()?.EnemyRadarMarkers == true;
+			var permitted = player != null && world.RenderPlayer == player &&
+				MultiplayerCheatPolicy.AllowsCheats(world.LobbyInfo) &&
+				player.PlayerActor.TraitOrDefault<DeveloperMode>()?.Enabled == true;
+			if (!enabled || !permitted)
+				return;
+
+			// Read live health-bearing actors directly: radar signatures intentionally omit cloaked/submerged units.
+			foreach (var actor in world.Actors)
+			{
+				if (!ShouldMarkEnemy(enabled, permitted, actor.IsInWorld, actor.IsDead || actor.Disposed,
+					player.RelationshipWith(actor.Owner)) || actor.TraitOrDefault<Health>() == null)
+					continue;
+				var position = CellToMinimapPixel(world.Map.CellContaining(actor.CenterPosition));
+				var renderer = Game.Renderer.RgbaColorRenderer;
+				var radius = 4;
+				renderer.DrawRect(position - new float2(radius, radius), position + new float2(radius, radius), 3, Color.Black);
+				renderer.DrawRect(position - new float2(radius, radius), position + new float2(radius, radius), 1, Color.Yellow);
+				renderer.DrawLine(position - new float2(2, 0), position + new float2(2, 0), 2, Color.Red);
+				renderer.DrawLine(position - new float2(0, 2), position + new float2(0, 2), 2, Color.Red);
 			}
 		}
 
@@ -393,6 +480,9 @@ namespace OpenRA.Mods.Common.Widgets
 
 		public override void Tick()
 		{
+			if (orderFeedback != null) orderFeedback.Tick();
+			if (lastMapBounds != world.Map.Bounds || lastWidgetSize != RenderBounds.Size || lastRenderOrigin != RenderOrigin)
+				MapBoundsChanged();
 			// Enable/Disable the radar
 			var enabled = IsEnabled();
 			if (enabled != cachedEnabled)
@@ -402,6 +492,8 @@ namespace OpenRA.Mods.Common.Widgets
 			if (enabled)
 			{
 				// The actor layer is updated every tick
+				// Upload only changed data, not on every 60/120 Hz render frame.
+				radarSheet.CommitBufferedData();
 				var stride = radarSheet.Size.Width;
 				Array.Clear(radarData, 4 * actorSprite.Bounds.Top * stride, 4 * actorSprite.Bounds.Height * stride);
 
@@ -469,40 +561,62 @@ namespace OpenRA.Mods.Common.Widgets
 			}
 		}
 
-		int2 CellToMinimapPixel(CPos p)
+		public int2 CellToMinimapPixel(CPos p) => projection.PixelAt(p.ToMPos(world.Map));
+
+		public CPos MinimapPixelToCell(int2 p) => projection.CellAt(p).ToCPos(world.Map);
+
+		void DrawControlGroups()
 		{
-			var uv = p.ToMPos(world.Map);
-			var dx = (int)(previewScale * cellWidth * (uv.U - world.Map.Bounds.Left));
-			var dy = (int)(previewScale * (uv.V - world.Map.Bounds.Top));
-
-			// Odd rows are shifted right by 1px
-			if (isRectangularIsometric && (uv.V & 1) == 1)
-				dx++;
-
-			return new int2(mapRect.X + dx, mapRect.Y + dy);
-		}
-
-		CPos MinimapPixelToCell(int2 p)
-		{
-			var u = (int)((p.X - mapRect.X) / (previewScale * cellWidth)) + world.Map.Bounds.Left;
-			var v = (int)((p.Y - mapRect.Y) / previewScale) + world.Map.Bounds.Top;
-			return new MPos(u, v).ToCPos(world.Map);
+			var groups = world.WorldActor.TraitOrDefault<IControlGroups>();
+			if (groups == null || world.LocalPlayer == null) return;
+			var font = Game.Renderer.Fonts["Bold"];
+			for (var group = 0; group < groups.Groups.Length; group++)
+			{
+				foreach (var actor in groups.GetActorsInControlGroup(group))
+				{
+					if (!actor.IsInWorld || actor.IsDead || actor.Disposed || actor.Owner != world.LocalPlayer) continue;
+					var p = CellToMinimapPixel(world.Map.CellContaining(actor.CenterPosition));
+					if (!mapRect.Contains(p)) continue;
+					var text = groups.Groups[group];
+					var size = font.Measure(text);
+					font.DrawTextWithContrast(text, new float2(p.X - size.X / 2, p.Y - size.Y / 2),
+						group == HighlightedControlGroup ? Color.Yellow : Color.White, Color.Black, 2);
+				}
+			}
 		}
 
 		public override void Removed()
 		{
 			base.Removed();
-
-			if (playerRadarTerrain != null)
-				playerRadarTerrain.CellTerrainColorChanged -= CellTerrainColorChanged;
-
-			world.RenderPlayerChanged -= WorldOnRenderPlayerChanged;
 			Dispose();
 		}
 
 		public void Dispose()
 		{
-			radarSheet.Dispose();
+			if (disposed)
+				return;
+			disposed = true;
+
+			// A removed radar can outlive its UI while the world still ticks.
+			// Detach every subscription before invalidating its backing pixels.
+			world.RenderPlayerChanged -= WorldOnRenderPlayerChanged;
+			if (shroud != null)
+				shroud.OnShroudChanged -= UpdateShroudCell;
+			if (playerRadarTerrain != null)
+				playerRadarTerrain.CellTerrainColorChanged -= CellTerrainColorChanged;
+			else
+			{
+				world.Map.Tiles.CellEntryChanged -= CellTerrainColorChanged;
+				foreach (var rtl in radarTerrainLayers)
+					rtl.CellEntryChanged -= CellTerrainColorChanged;
+			}
+
+			shroud = null;
+			playerRadarTerrain = null;
+			currentPlayer = null;
+			radarSheet?.Dispose();
+			radarData = null;
+			terrainSprite = actorSprite = shroudSprite = null;
 		}
 	}
 }

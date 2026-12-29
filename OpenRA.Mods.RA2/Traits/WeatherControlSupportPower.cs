@@ -9,8 +9,11 @@
  */
 #endregion
 
+using System.Collections.Generic;
 using System.Linq;
+using OpenRA.Effects;
 using OpenRA.GameRules;
+using OpenRA.Graphics;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
@@ -28,6 +31,9 @@ namespace OpenRA.Mods.RA2.Traits.SupportPowers
 
 		[Desc("Active duration during the time clouds can spawn.")]
 		public readonly int Duration = 180;
+
+		[Desc("Delay before the storm starts, in ticks.")]
+		public readonly int Deferment = 0;
 
 		[Desc("Delay between direct hits.")]
 		public readonly int HitDelay = 10;
@@ -67,11 +73,12 @@ namespace OpenRA.Mods.RA2.Traits.SupportPowers
 	{
 		readonly WeatherControlSupportPowerInfo info;
 
-		int hitDelay;
-		int scatterDelay;
-		int duration;
-		bool launched;
-		WPos targetPos;
+		[Sync] int deferment;
+		[Sync] int hitDelay;
+		[Sync] int scatterDelay;
+		[Sync] int duration;
+		[Sync] bool launched;
+		[Sync] WPos targetPos;
 
 		public WeatherControlSupportPower(Actor self, WeatherControlSupportPowerInfo info)
 			: base(self, info)
@@ -92,14 +99,27 @@ namespace OpenRA.Mods.RA2.Traits.SupportPowers
 		{
 			base.Activate(self, order, manager);
 
-			targetPos = order.Target.CenterPosition;
+			var position = order.Target.CenterPosition;
 
 			self.World.AddFrameEndTask(w =>
 			{
 				PlayLaunchSounds();
+				if (w.WorldActor.TraitOrDefault<RetailCampaignRuntime>() is { } campaign)
+				{
+					campaign.LaunchCampaignWeatherPower(self, position, info);
+					return;
+				}
+
+				targetPos = position;
+				// Script-granted powers are not registered in the actor trait tick list.
+				if (!launched && self == self.Owner.PlayerActor)
+					w.Add(new StandaloneStorm(self, this));
 
 				launched = true;
 				duration = info.Duration;
+				deferment = info.Deferment;
+				hitDelay = info.HitDelay;
+				scatterDelay = info.ScatterDelay;
 
 				if (!string.IsNullOrEmpty(info.PaletteEffectType))
 				{
@@ -110,13 +130,24 @@ namespace OpenRA.Mods.RA2.Traits.SupportPowers
 			});
 		}
 
-		void ITick.Tick(Actor self)
+		void ITick.Tick(Actor self) => TickStorm(self);
+
+		void TickStorm(Actor self)
 		{
 			if (!launched)
 				return;
 
+			if (deferment > 0)
+			{
+				deferment--;
+				return;
+			}
+
 			if (--duration < 0)
+			{
 				launched = false;
+				return;
+			}
 
 			if (--hitDelay < 0)
 			{
@@ -151,6 +182,27 @@ namespace OpenRA.Mods.RA2.Traits.SupportPowers
 
 			if (info.WeaponInfo.Report != null && info.WeaponInfo.Report.Length != 0)
 				Game.Sound.Play(SoundType.World, info.WeaponInfo.Report.Random(self.World.LocalRandom), targetPos);
+		}
+
+		sealed class StandaloneStorm : IEffect
+		{
+			readonly Actor source;
+			readonly WeatherControlSupportPower power;
+
+			public StandaloneStorm(Actor source, WeatherControlSupportPower power)
+			{
+				this.source = source;
+				this.power = power;
+			}
+
+			public void Tick(World world)
+			{
+				power.TickStorm(source);
+				if (!power.launched)
+					world.AddFrameEndTask(w => w.Remove(this));
+			}
+
+			public IEnumerable<IRenderable> Render(WorldRenderer r) => Enumerable.Empty<IRenderable>();
 		}
 	}
 }

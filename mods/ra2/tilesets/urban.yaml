@@ -4903,7 +4903,7 @@ Templates:
 	Template@277:
 		Categories: Bridges
 		Id: 277
-		Images: ovrps01.urb, ovrps01a.urb
+		Images: ovrps01.urb
 		Size: 3, 5
 		Tiles:
 			0: Cliff
@@ -4962,7 +4962,7 @@ Templates:
 	Template@278:
 		Categories: Bridges
 		Id: 278
-		Images: ovrps02.urb, ovrps02a.urb
+		Images: ovrps02.urb
 		Size: 3, 5
 		Tiles:
 			0: Cliff
@@ -5021,7 +5021,7 @@ Templates:
 	Template@279:
 		Categories: Bridges
 		Id: 279
-		Images: ovrps03.urb, ovrps03a.urb
+		Images: ovrps03.urb
 		Size: 2, 5
 		Tiles:
 			0: Cliff
@@ -5065,7 +5065,7 @@ Templates:
 	Template@280:
 		Categories: Bridges
 		Id: 280
-		Images: ovrps04.urb, ovrps04a.urb
+		Images: ovrps04.urb
 		Size: 5, 3
 		Tiles:
 			0: Cliff
@@ -5124,7 +5124,7 @@ Templates:
 	Template@281:
 		Categories: Bridges
 		Id: 281
-		Images: ovrps05.urb, ovrps05a.urb
+		Images: ovrps05.urb
 		Size: 5, 3
 		Tiles:
 			0: Cliff
@@ -5183,7 +5183,7 @@ Templates:
 	Template@282:
 		Categories: Bridges
 		Id: 282
-		Images: ovrps06.urb, ovrps06a.urb
+		Images: ovrps06.urb
 		Size: 5, 2
 		Tiles:
 			0: Cliff
@@ -15559,7 +15559,7 @@ Templates:
 	Template@1017:
 		Categories: Wood Bridges
 		Id: 1017
-		Images: ovrpsb01.urb, ovrpsb01a.urb
+		Images: ovrpsb01.urb
 		Size: 3, 5
 		Tiles:
 			0: Cliff
@@ -15618,7 +15618,7 @@ Templates:
 	Template@1018:
 		Categories: Wood Bridges
 		Id: 1018
-		Images: ovrpsb02.urb, ovrpsb02a.urb
+		Images: ovrpsb02.urb
 		Size: 3, 5
 		Tiles:
 			0: Cliff
@@ -15677,7 +15677,7 @@ Templates:
 	Template@1019:
 		Categories: Wood Bridges
 		Id: 1019
-		Images: ovrpsb03.urb, ovrpsb03a.urb
+		Images: ovrpsb03.urb
 		Size: 2, 5
 		Tiles:
 			0: Cliff
@@ -15721,7 +15721,7 @@ Templates:
 	Template@1020:
 		Categories: Wood Bridges
 		Id: 1020
-		Images: ovrpsb04.urb, ovrpsb04a.urb
+		Images: ovrpsb04.urb
 		Size: 5, 3
 		Tiles:
 			0: Cliff
@@ -15780,7 +15780,7 @@ Templates:
 	Template@1021:
 		Categories: Wood Bridges
 		Id: 1021
-		Images: ovrpsb05.urb, ovrpsb05a.urb
+		Images: ovrpsb05.urb
 		Size: 5, 3
 		Tiles:
 			0: Cliff
@@ -15839,7 +15839,7 @@ Templates:
 	Template@1022:
 		Categories: Wood Bridges
 		Id: 1022
-		Images: ovrpsb06.urb, ovrpsb06a.urb
+		Images: ovrpsb06.urb
 		Size: 5, 2
 		Tiles:
 			0: Cliff
@@ -16850,3 +16850,47 @@ Templates:
 			0: Road
 				MinColor: 98624A
 				MaxColor: 6D833C
+	Template@1077:
+		Categories: Pave Shore A
+		Id: 1077
+		Images: pshora01.urb
+		Size: 1, 1
+		Tiles:
+			0: Clear
+				MinColor: B1A897
+				MaxColor: 836E58
+				ZOffset: -15
+				ZRamp: 0
+	Template@1078:
+		Categories: Pave Shore A
+		Id: 1078
+		Images: pshora02.urb
+		Size: 1, 1
+		Tiles:
+			0: Clear
+				MinColor: 948470
+				MaxColor: 8E7F6D
+				ZOffset: -15
+				ZRamp: 0
+	Template@1079:
+		Categories: Pave Shore A
+		Id: 1079
+		Images: pshora03.urb
+		Size: 1, 1
+		Tiles:
+			0: Clear
+				MinColor: 77624E
+				MaxColor: B0A797
+				ZOffset: -15
+				ZRamp: 0
+	Template@1080:
+		Categories: Pave Shore A
+		Id: 1080
+		Images: pshora04.urb
+		Size: 1, 1
+		Tiles:
+			0: Clear
+				MinColor: 978773
+				MaxColor: 948472
+				ZOffset: -15
+				ZRamp: 0

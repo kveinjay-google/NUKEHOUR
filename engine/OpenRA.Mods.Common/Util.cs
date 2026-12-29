@@ -366,5 +366,16 @@ namespace OpenRA.Mods.Common
 					throw new InvalidEnumArgumentException(nameof(inaccuracyType), (int)inaccuracyType, typeof(InaccuracyType));
 			}
 		}
+
+		static readonly Func<decimal, int, decimal> ApplyLivePercentage = MultiplyPercentage;
+
+		static decimal MultiplyPercentage(decimal value, int percent) =>
+			percent == 100 ? value : value * (percent / 100m);
+
+		internal static int ApplyLiveModifiers<TSource>(int number, IEnumerable<int> modifiers, int finalPercent = 100)
+		{
+			var result = OpenRA.Saves.SnapshotQuery.Fold<TSource, int, decimal>(modifiers, number, ApplyLivePercentage);
+			return (int)MultiplyPercentage(result, finalPercent);
+		}
 	}
 }

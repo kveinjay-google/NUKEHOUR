@@ -41,6 +41,8 @@ namespace OpenRA.Server
 
 		public void AddOrderTimestamp(int playerIndex)
 		{
+			if (!timestamps.ContainsKey(playerIndex))
+				return;
 			timestamps[playerIndex] = gameTimer.ElapsedMilliseconds;
 
 			if (timestamps.Values.All(t => t != EmptyValue))
@@ -108,6 +110,7 @@ namespace OpenRA.Server
 
 				var adjustedTickScale = tickScale.Clamp(1f, MaxTickScale);
 
+				MultiplayerTiming.Record(MultiplayerMetric.ServerTickScale, client: playerIndex, value: (long)(adjustedTickScale * 1000000), extra: delta);
 				yield return (playerIndex, adjustedTickScale);
 			}
 		}
@@ -122,6 +125,15 @@ namespace OpenRA.Server
 
 			return (a[(n - 1) / 2] + a[n / 2]) / 2;
 		}
+
+        public void AddPlayer(int player)
+        {
+            if (players.Contains(player)) return;
+            players.Add(player);
+            if (players.Count == 1) baselinePlayer = player;
+            timestamps.TryAdd(player, EmptyValue);
+            deltas.TryAdd(player, new Queue<long>());
+        }
 
 		public void RemovePlayer(int player)
 		{

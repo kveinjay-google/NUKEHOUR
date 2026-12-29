@@ -1,0 +1,91 @@
+reactor-v8:
+	icon:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/reactor-v8-cameo.png
+		Offset: 0,0
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-reactor-v8.shp
+		Offset: 0,-34,128
+		DepthSprite: ra2|bits/eastasia-pack/jointdeploy/surface216-reactor-v8-depth.shp
+	idle:
+		Start: 0
+		Length: 48
+		Tick: 50
+	return-home:
+		Start: 0
+		Length: 48
+		Tick: 50
+	ground-shadow:
+		Start: 48
+		Length: 1
+		Tick: 50
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-34,1
+		ZOffset: -512
+	offline-shadow:
+		Start: 48
+		Length: 1
+		Tick: 50
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-34,1
+		ZOffset: -512
+	offline:
+		Start: 49
+		Length: 1
+		Tick: 50
+	damaged-idle:
+		Start: 50
+		Length: 48
+		Tick: 50
+	damaged-offline:
+		Start: 98
+		Length: 1
+		Tick: 50
+	damaged-return-home:
+		Start: 50
+		Length: 48
+		Tick: 50
+	critical-idle:
+		Start: 99
+		Length: 48
+		Tick: 50
+	critical-offline:
+		Start: 147
+		Length: 1
+		Tick: 50
+	critical-return-home:
+		Start: 99
+		Length: 48
+		Tick: 50
+	cooling-near:
+		Filename: nukepuff.shp
+		Length: *
+		Tick: 95
+		Offset: -46,-109,0
+		DepthSprite:
+		ZOffset: 512
+		BlendMode: Additive
+	cooling-far:
+		Filename: nukepuff.shp
+		Length: *
+		Tick: 115
+		Offset: 27,-128,0
+		DepthSprite:
+		ZOffset: 512
+		BlendMode: Additive
+
+	make:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-reactor-rise-ground95.shp
+		Start: 0
+		Length: 32
+		Tick: 40
+	make-shadow:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-reactor-rise-ground95.shp
+		Start: 32
+		Length: 32
+		Tick: 40
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-34,1
+		ZOffset: -512

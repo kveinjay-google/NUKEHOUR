@@ -1,3 +1,8 @@
+^PassableTree:
+	Inherits: ^Tree
+	Building:
+		Footprint: =
+
 TIBTRE01:
 	Inherits: ^OreDrill
 
@@ -8,85 +13,85 @@ TIBTRE03:
 	Inherits: ^OreDrill
 
 TREE01:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE02:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE03:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE04:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE05:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE06:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE07:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE08:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE09:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE10:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE11:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE12:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE13:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE14:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE15:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE16:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE17:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE18:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE19:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE20:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE21:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE22:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE23:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE24:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE25:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE26:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE27:
-	Inherits: ^Tree
+	Inherits: ^PassableTree
 
 TREE28:
-	Inherits: ^Tree
+	Inherits: ^PassableTree

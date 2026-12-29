@@ -36,10 +36,7 @@ namespace OpenRA.Primitives
 				throw new ArgumentNullException(nameof(stream));
 			if (!stream.CanSeek)
 				throw new ArgumentException("stream must be seekable.", nameof(stream));
-			if (offset < 0)
-				throw new ArgumentOutOfRangeException(nameof(offset), "offset must be non-negative.");
-			if (count < 0)
-				throw new ArgumentOutOfRangeException(nameof(count), "count must be non-negative.");
+			ValidateRange(stream, offset, count);
 
 			BaseStream = stream;
 			BaseOffset = offset;
@@ -57,7 +54,13 @@ namespace OpenRA.Primitives
 		public override long Position
 		{
 			get => BaseStream.Position - BaseOffset;
-			set => BaseStream.Position = BaseOffset + value;
+			set
+			{
+				if (value < 0)
+					throw new ArgumentOutOfRangeException(nameof(value));
+
+				BaseStream.Position = checked(BaseOffset + value);
+			}
 		}
 
 		public override int ReadByte()
@@ -102,16 +105,18 @@ namespace OpenRA.Primitives
 		public override void Flush() { BaseStream.Flush(); }
 		public override long Seek(long offset, SeekOrigin origin)
 		{
-			switch (origin)
+			// BufferedStream uses the returned position to decide which bytes it
+			// can reuse. Both the origin and result must be relative to this entry.
+			var start = origin switch
 			{
-				default: throw new InvalidEnumArgumentException(nameof(origin), (int)origin, typeof(SeekOrigin));
-				case SeekOrigin.Begin:
-					return BaseStream.Seek(BaseOffset + offset, SeekOrigin.Begin) - offset;
-				case SeekOrigin.Current:
-					return BaseStream.Seek(offset, SeekOrigin.Current) - offset;
-				case SeekOrigin.End:
-					return BaseStream.Seek(offset, SeekOrigin.End) - offset;
-			}
+				SeekOrigin.Begin => 0L,
+				SeekOrigin.Current => Position,
+				SeekOrigin.End => Length,
+				_ => throw new InvalidEnumArgumentException(nameof(origin), (int)origin, typeof(SeekOrigin))
+			};
+
+			Position = checked(start + offset);
+			return Position;
 		}
 
 		public override void SetLength(long value) { throw new NotSupportedException(); }
@@ -137,13 +142,18 @@ namespace OpenRA.Primitives
 			base.Dispose(disposing);
 		}
 
-		static long GetOverallNestedOffset(Stream stream, out Stream overallBaseStream)
+		static void ValidateRange(Stream stream, long offset, long count)
 		{
-			var offset = 0L;
-			overallBaseStream = stream;
-			if (stream is SegmentStream segmentStream)
-				offset += segmentStream.BaseOffset + GetOverallNestedOffset(segmentStream.BaseStream, out overallBaseStream);
-			return offset;
+			if (offset < 0)
+				throw new ArgumentOutOfRangeException(nameof(offset), "offset must be non-negative.");
+			if (count < 0)
+				throw new ArgumentOutOfRangeException(nameof(count), "count must be non-negative.");
+
+			// Check a nested entry while its parent bounds are still available.
+			// Use the stored length, avoiding a file-length query on every open.
+			var limit = stream is SegmentStream segment ? segment.BaseCount : long.MaxValue;
+			if (offset > limit - count)
+				throw new InvalidDataException("Invalid archive segment range.");
 		}
 
 		/// <summary>
@@ -157,19 +167,31 @@ namespace OpenRA.Primitives
 		/// <param name="count">The length of the segment.</param>
 		public static Stream CreateWithoutOwningStream(Stream stream, long offset, int count)
 		{
-			var nestedOffset = offset + GetOverallNestedOffset(stream, out var parentStream);
+			ValidateRange(stream, offset, count);
+			var nestedOffset = offset;
+			var parentStream = stream;
+			while (parentStream is SegmentStream parent)
+			{
+				nestedOffset = checked(nestedOffset + parent.BaseOffset);
+				parentStream = parent.BaseStream;
+			}
 
 			// Special case FileStream - instead of creating an in-memory copy,
 			// just reference the portion of the on-disk file that we need to save memory.
 			// We use GetType instead of 'is' here since we can't handle any derived classes of FileStream.
 			if (parentStream.GetType() == typeof(FileStream))
 			{
-				var path = ((FileStream)parentStream).Name;
-				return new SegmentStream(File.OpenRead(path), nestedOffset, count);
+				return new SegmentStream(new ArchiveReadStream((FileStream)parentStream), nestedOffset, count);
 			}
+
+			if (parentStream is ArchiveReadStream archive)
+				return new SegmentStream(archive.Clone(), nestedOffset, count);
 
 			// For all other streams, create a copy in memory.
 			// This uses more memory but is the only way in general to ensure the returned streams won't clash.
+			if (stream is MemoryStream && offset > stream.Length - count)
+				throw new InvalidDataException("Invalid in-memory segment range.");
+
 			stream.Seek(offset, SeekOrigin.Begin);
 			return new MemoryStream(stream.ReadBytes(count));
 		}

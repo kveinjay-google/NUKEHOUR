@@ -25,6 +25,9 @@ namespace OpenRA.Mods.Common.Widgets
 		public string ImageName = "";
 		public bool ClickThrough = true;
 		public bool StretchToFit;
+		public bool CoverToFit;
+		public float2 CoverAlignment = new float2(0.5f, 0.5f);
+		public int CornerRadius;
 		public Func<string> GetImageName;
 		public Func<string> GetImageCollection;
 		public Func<Sprite> GetSprite;
@@ -55,6 +58,9 @@ namespace OpenRA.Mods.Common.Widgets
 		{
 			ClickThrough = other.ClickThrough;
 			StretchToFit = other.StretchToFit;
+			CoverToFit = other.CoverToFit;
+			CoverAlignment = other.CoverAlignment;
+			CornerRadius = other.CornerRadius;
 			ImageName = other.ImageName;
 			GetImageName = other.GetImageName;
 			ImageCollection = other.ImageCollection;
@@ -71,12 +77,33 @@ namespace OpenRA.Mods.Common.Widgets
 
 		public override Widget Clone() { return new ImageWidget(this); }
 
-		public override void Draw()
+		public override void Draw() => RoundedWidgetClip.Draw(RenderBounds, CornerRadius, DrawImage);
+
+		void DrawImage()
 		{
-			if (StretchToFit)
-				WidgetUtils.DrawSprite(GetSprite(), RenderOrigin, RenderBounds.Size);
+			var sprite = GetSprite();
+			if (sprite == null || ReferenceEquals(sprite, ChromeProvider.MissingArtSprite))
+			{
+				WidgetUtils.FillRectWithColor(RenderBounds, Color.Black);
+				return;
+			}
+
+			if (CoverToFit)
+			{
+				var scale = Math.Max(RenderBounds.Width / sprite.Size.X, RenderBounds.Height / sprite.Size.Y);
+				var size = new float2(sprite.Size.X * scale, sprite.Size.Y * scale);
+				Game.Renderer.EnableScissor(RenderBounds);
+				try
+				{
+					WidgetUtils.DrawSprite(sprite, new float2(RenderBounds.X + (RenderBounds.Width - size.X) * CoverAlignment.X,
+						RenderBounds.Y + (RenderBounds.Height - size.Y) * CoverAlignment.Y), size);
+				}
+				finally { Game.Renderer.DisableScissor(); }
+			}
+			else if (StretchToFit)
+				WidgetUtils.DrawSprite(sprite, RenderOrigin, RenderBounds.Size);
 			else
-				WidgetUtils.DrawSprite(GetSprite(), RenderOrigin);
+				WidgetUtils.DrawSprite(sprite, RenderOrigin);
 		}
 
 		public override bool HandleMouseInput(MouseInput mi)

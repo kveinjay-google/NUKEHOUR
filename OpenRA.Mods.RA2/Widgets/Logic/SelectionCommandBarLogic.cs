@@ -15,6 +15,7 @@ using OpenRA.Graphics;
 using OpenRA.Mods.Common.Orders;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Mods.Common.Widgets;
+using OpenRA.Mods.RA2.Traits;
 using OpenRA.Orders;
 using OpenRA.Primitives;
 using OpenRA.Traits;
@@ -33,20 +34,51 @@ namespace OpenRA.Mods.RA2.Widgets.Logic
 	public static class ControlGroupButtonPolicy
 	{
 		public static TouchControlGroupAction Resolve(
-			bool touchPlatform, Modifiers modifiers, bool groupEmpty, bool hasOwnedSelection)
+			bool touchPlatform, Modifiers modifiers, bool groupEmpty, bool hasOwnedSelection,
+			bool hasGroupedOwnedSelection, bool jump)
 		{
-			if (!touchPlatform || modifiers != Modifiers.None)
+			if (!touchPlatform)
+				return TouchControlGroupAction.UseDesktopRules;
+
+			if (modifiers.HasModifier(Modifiers.Ctrl))
+				return hasOwnedSelection ? TouchControlGroupAction.Create : TouchControlGroupAction.Ignore;
+
+			if (modifiers != Modifiers.None)
 				return TouchControlGroupAction.UseDesktopRules;
 
 			if (!groupEmpty)
 				return TouchControlGroupAction.Recall;
 
-			return hasOwnedSelection ? TouchControlGroupAction.Create : TouchControlGroupAction.Ignore;
+			return !jump && hasOwnedSelection && !hasGroupedOwnedSelection
+				? TouchControlGroupAction.Create
+				: TouchControlGroupAction.Ignore;
 		}
 	}
 
 	public static class BaseCyclePolicy
 	{
+		internal static void JumpToBase(World world, Viewport viewport, Player player)
+		{
+			if (player == null)
+				return;
+
+			var selection = world.Selection;
+			var bases = BaseCyclePolicy.Order(
+				world.ActorsHavingTrait<BaseBuilding>().Where(a => a.Owner == player),
+				a => a.ActorID,
+				a => a.TraitOrDefault<PrimaryBuilding>()?.IsPrimary == true);
+
+			var nextBase = BaseCyclePolicy.Resolve(
+				bases,
+				world.ActorsHavingTrait<Building>()
+					.Where(a => a.Owner == player && a.Info.HasTraitInfo<SelectableInfo>()),
+				selection.Contains);
+			BaseCyclePolicy.Execute(nextBase,
+				building => selection.Combine(world, new Actor[] { building }, false, true),
+				() => viewport.Center(selection.Actors),
+				() => { });
+		}
+
 		public static IReadOnlyList<T> Order<T>(
 			IEnumerable<T> candidates, Func<T, uint> actorId, Func<T, bool> isPrimary)
 		{
@@ -104,7 +136,6 @@ namespace OpenRA.Mods.RA2.Widgets.Logic
 		readonly ISelection selection;
 		readonly Viewport viewport;
 
-		readonly string clickSound = ChromeMetrics.Get<string>("ClickSound");
 		readonly string clickDisabledSound = ChromeMetrics.Get<string>("ClickDisabledSound");
 
 		[ObjectCreator.UseCtor]
@@ -114,6 +145,36 @@ namespace OpenRA.Mods.RA2.Widgets.Logic
 			this.worldRenderer = worldRenderer;
 			selection = world.Selection;
 			viewport = worldRenderer.Viewport;
+			if (Platform.IsTouchFirst)
+				TouchModifierOverride.Reset();
+
+			var buyCrate = widget.GetOrNull<ButtonWidget>("BUY_CRATE");
+			if (buyCrate != null)
+			{
+				buyCrate.DisableKeySound = true;
+				buyCrate.IsDisabled = () => world.LocalPlayer == null || world.IsReplay || world.Paused ||
+					!Ra2CratePurchase.IsAvailable(world.LocalPlayer.PlayerActor);
+				buyCrate.OnClick = () =>
+				{
+					if (!buyCrate.IsDisabled())
+					{
+						var multiplier = Ui.Root.GetOrNull<ProductionPaletteWidget>("PRODUCTION_PALETTE")?.BuildCountMultiplier ?? 1;
+						for (var i = 0; i < OpenRA.Mods.Common.ProductionBatchPolicy.ResolveActionCount(multiplier); i++)
+							world.IssueOrder(new Order(Ra2CratePurchase.OrderId, world.LocalPlayer.PlayerActor, false));
+					}
+				};
+			}
+
+			var ctrlToggle = widget.GetOrNull<ButtonWidget>("CTRL_TOGGLE");
+			if (ctrlToggle != null)
+			{
+				ctrlToggle.DisableKeySound = false;
+				ctrlToggle.OnClick = () =>
+				{
+					TouchModifierOverride.Toggle();
+				};
+				ctrlToggle.IsHighlighted = () => TouchModifierOverride.Enabled;
+			}
 
 			for (var i = 0; i < world.ControlGroups.Groups.Length; i++)
 			{
@@ -126,6 +187,12 @@ namespace OpenRA.Mods.RA2.Widgets.Logic
 				button.IsHighlighted = () => GroupIsHighlighted(group);
 				button.OnClick = () => ActivateControlGroup(group, false);
 				button.OnDoubleClick = () => ActivateControlGroup(group, true);
+				if (Platform.IsTouchFirst)
+					button.OnLongPress = () =>
+					{
+						if (widget.Parent is not CustomCommandBarWidget { IsEditingLayout: true })
+							ActivateControlGroup(group, false, longPress: true);
+					};
 			}
 
 			Bind(widget, "SELECT_ALL", SelectAllUnits);
@@ -138,7 +205,28 @@ namespace OpenRA.Mods.RA2.Widgets.Logic
 
 			BindOrderGenerator<SellOrderGenerator>(widget, "SELL");
 			BindOrderGenerator<RepairOrderGenerator>(widget, "REPAIR");
+			BindAutoRepair(widget);
 			BindOrderGenerator<BeaconOrderGenerator>(widget, "BEACON");
+		}
+
+		void BindAutoRepair(Widget widget)
+		{
+			var button = widget.GetOrNull<ButtonWidget>("AUTO_REPAIR");
+			if (button == null)
+				return;
+
+			AutoRepairManager Manager() =>
+				world.LocalPlayer?.PlayerActor.TraitOrDefault<AutoRepairManager>();
+
+			BindIcon(button);
+			button.OnClick = () =>
+			{
+				if (world.LocalPlayer == null || world.IsReplay)
+					return;
+
+				world.IssueOrder(new Order("AutoRepair", world.LocalPlayer.PlayerActor, false));
+			};
+			button.IsHighlighted = () => Manager()?.Enabled == true;
 		}
 
 		void BindOrderGenerator<T>(Widget widget, string id)
@@ -167,6 +255,7 @@ namespace OpenRA.Mods.RA2.Widgets.Logic
 
 		static void BindIcon(ButtonWidget button)
 		{
+			button.DisableKeySound = false;
 			if (button.GetOrNull<ImageWidget>("ICON") != null)
 				WidgetUtils.BindButtonIcon(button);
 		}
@@ -180,21 +269,25 @@ namespace OpenRA.Mods.RA2.Widgets.Logic
 			return actors.All(a => selection.Contains(a)) && selection.Actors.Count == actors.Length;
 		}
 
-		void ActivateControlGroup(int group, bool jump)
+		void ActivateControlGroup(int group, bool jump, bool longPress = false)
 		{
 			if (world.IsGameOver || world.LocalPlayer == null)
 				return;
 
-			var mods = Game.GetModifierKeys();
+			var mods = longPress ? Modifiers.Ctrl : TouchModifierOverride.Apply(Game.GetModifierKeys(), Platform.IsTouchFirst);
 			var groupEmpty = !world.ControlGroups.GetActorsInControlGroup(group).Any();
-			var hasOwnedSelection = selection.Actors.Any(a =>
-				a.IsInWorld && !a.IsDead && a.Owner == world.LocalPlayer);
-			var touchAction = ControlGroupButtonPolicy.Resolve(Platform.IsIOS, mods, groupEmpty, hasOwnedSelection);
+			var ownedSelection = selection.Actors
+				.Where(a => a.IsInWorld && !a.IsDead && a.Owner == world.LocalPlayer)
+				.ToArray();
+			var hasOwnedSelection = ownedSelection.Length > 0;
+			var hasGroupedOwnedSelection = ownedSelection.Any(a =>
+				world.ControlGroups.GetControlGroupForActor(a).HasValue);
+			var touchAction = ControlGroupButtonPolicy.Resolve(
+				Platform.IsTouchFirst, mods, groupEmpty, hasOwnedSelection, hasGroupedOwnedSelection, jump);
 
 			if (touchAction == TouchControlGroupAction.Create)
 			{
 				world.ControlGroups.CreateControlGroup(group);
-				PlayClick();
 				return;
 			}
 
@@ -218,7 +311,6 @@ namespace OpenRA.Mods.RA2.Widgets.Logic
 			else
 				world.ControlGroups.SelectControlGroup(group);
 
-			PlayClick();
 		}
 
 		void SelectAllUnits()
@@ -242,7 +334,6 @@ namespace OpenRA.Mods.RA2.Widgets.Logic
 			}
 
 			selection.Combine(world, newSelection, false, false);
-			PlayClick();
 		}
 
 		void SelectUnitsByType()
@@ -280,30 +371,10 @@ namespace OpenRA.Mods.RA2.Widgets.Logic
 			}
 
 			selection.Combine(world, newSelection, true, false);
-			PlayClick();
 		}
 
 		void CycleBase()
-		{
-			var player = world.RenderPlayer ?? world.LocalPlayer;
-			if (player == null)
-				return;
-
-			var bases = BaseCyclePolicy.Order(
-				world.ActorsHavingTrait<BaseBuilding>().Where(a => a.Owner == player),
-				a => a.ActorID,
-				a => a.TraitOrDefault<PrimaryBuilding>()?.IsPrimary == true);
-
-			var nextBase = BaseCyclePolicy.Resolve(
-				bases,
-				world.ActorsHavingTrait<Building>()
-					.Where(a => a.Owner == player && a.Info.HasTraitInfo<SelectableInfo>()),
-				selection.Contains);
-			BaseCyclePolicy.Execute(nextBase,
-				building => selection.Combine(world, new Actor[] { building }, false, true),
-				() => viewport.Center(selection.Actors),
-				PlayClick);
-		}
+			=> BaseCyclePolicy.JumpToBase(world, viewport, world.RenderPlayer ?? world.LocalPlayer);
 
 		void CycleHarvesters()
 		{
@@ -321,7 +392,6 @@ namespace OpenRA.Mods.RA2.Widgets.Logic
 			var nextHarvester = harvesters.SkipWhile(b => !selection.Contains(b)).Skip(1).FirstOrDefault() ?? harvesters[0];
 			selection.Combine(world, new Actor[] { nextHarvester }, false, true);
 			viewport.Center(selection.Actors);
-			PlayClick();
 		}
 
 		void JumpToLastEvent()
@@ -331,7 +401,6 @@ namespace OpenRA.Mods.RA2.Widgets.Logic
 				return;
 
 			viewport.Center(radar.LastPingPosition.Value);
-			PlayClick();
 		}
 
 		void RemoveFromGroup()
@@ -342,12 +411,6 @@ namespace OpenRA.Mods.RA2.Widgets.Logic
 			foreach (var a in selection.Actors.Where(a => a.Owner == world.LocalPlayer).ToList())
 				world.ControlGroups.RemoveFromControlGroup(a);
 
-			PlayClick();
-		}
-
-		void PlayClick()
-		{
-			Game.Sound.PlayNotification(world.Map.Rules, world.LocalPlayer, "Sounds", clickSound, null);
 		}
 	}
 }

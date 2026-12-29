@@ -11,6 +11,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using OpenRA.Saves;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common.Traits
@@ -51,7 +52,7 @@ namespace OpenRA.Mods.Common.Traits
 			exp = info.Experience >= 0 ? info.Experience
 				: valued != null ? valued.Cost : 0;
 
-			experienceModifiers = self.TraitsImplementing<IGivesExperienceModifier>().ToArray().Select(m => m.GetGivesExperienceModifier());
+			experienceModifiers = SnapshotQuery.Select(self.TraitsImplementing<IGivesExperienceModifier>().ToArray(), m => m.GetGivesExperienceModifier());
 		}
 
 		void INotifyKilled.Killed(Actor self, AttackInfo e)

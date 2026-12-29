@@ -1,0 +1,391 @@
+# Preserve the existing construction, capture and MCV behavior while replacing its art.
+cn-nacnst:
+	RenderSprites:
+		Image: pla-command
+		PlayerPalette: pla-buildings
+	-WithIdleOverlay@top:
+	-WithIdleOverlay@normal:
+	Buildable:
+		Icon: icon
+
+^BaseWorld:
+	PaletteFromFile@pla-bunker:
+		Name: pla-bunker
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-bunker.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-bunker:
+		BasePalette: pla-bunker
+		BaseName: pla-bunker
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@pla-buildings:
+		Name: pla-buildings
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-buildings.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-buildings:
+		BasePalette: pla-buildings
+		BaseName: pla-buildings
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+	PaletteFromFile@pla-power:
+		Name: pla-power
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-power.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-power:
+		BasePalette: pla-power
+		BaseName: pla-power
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+	PaletteFromFile@pla-barracks:
+		Name: pla-barracks
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-barracks.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-barracks:
+		BasePalette: pla-barracks
+		BaseName: pla-barracks
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+	PaletteFromFile@pla-refinery:
+		Name: pla-refinery
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-refinery.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-refinery:
+		BasePalette: pla-refinery
+		BaseName: pla-refinery
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+	PaletteFromFile@pla-warfactory:
+		Name: pla-warfactory
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-warfactory.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-warfactory:
+		BasePalette: pla-warfactory
+		BaseName: pla-warfactory
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+	PaletteFromFile@pla-battlelab:
+		Name: pla-battlelab
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-battlelab.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-battlelab:
+		BasePalette: pla-battlelab
+		BaseName: pla-battlelab
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+	PaletteFromFile@pla-aa:
+		Name: pla-aa
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-aa.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-aa:
+		BasePalette: pla-aa
+		BaseName: pla-aa
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+
+	PaletteFromFile@pla-emtower:
+		Name: pla-emtower
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-emtower.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-emtower:
+		BasePalette: pla-emtower
+		BaseName: pla-emtower
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+	PaletteFromFile@pla-radar:
+		Name: pla-radar
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-radar.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-radar:
+		BasePalette: pla-radar
+		BaseName: pla-radar
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+	PaletteFromFile@pla-repair:
+		Name: pla-repair
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-repair.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-repair:
+		BasePalette: pla-repair
+		BaseName: pla-repair
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+	PaletteFromFile@pla-rail-energy:
+		Name: pla-rail-energy
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-rail-energy.pal
+		ShadowIndex: 1
+	PaletteFromFile@pla-shipyard:
+		Name: pla-shipyard
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-shipyard.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-shipyard:
+		BasePalette: pla-shipyard
+		BaseName: pla-shipyard
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+
+cn-napowr:
+	RenderSprites:
+		Image: pla-power
+		PlayerPalette: pla-power
+	-WithIdleOverlay@lights:
+	WithSpriteBody:
+		PauseOnCondition: power-outage || diskdrain
+	Buildable:
+		Icon: icon
+
+cn-nahand:
+	RenderSprites:
+		Image: pla-barracks
+		PlayerPalette: pla-barracks
+	Buildable:
+		Icon: icon
+
+cn-narefn:
+	RenderSprites:
+		Image: pla-refinery
+		PlayerPalette: pla-refinery
+	-WithIdleOverlay@bib:
+	-WithIdleOverlay@drill:
+	-WithDockedOverlay:
+	GrantConditionOnPowerState:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	WithSpriteBody:
+		PauseOnCondition: lowpower
+	Buildable:
+		Icon: icon
+
+cn-naweap:
+	RenderSprites:
+		Image: pla-warfactory
+		PlayerPalette: pla-warfactory
+	-WithExitOverlay@top-vehicles:
+	-WithIdleOverlay@lights:
+	-WithIdleOverlay@bib:
+	-WithIdleOverlay@air-open:
+	-WithIdleOverlay@air-inside:
+	Buildable:
+		Icon: icon
+
+cn-natech:
+	SupportPowerChargeBar:
+	ParatroopersPower@y20:
+		OrderName: ChinaY20Paratroopers
+		Icon: airborne
+		ChargeInterval: 9000
+		Name: eastasia-pla-y20-drop-name
+		Description: eastasia-pla-y20-drop-desc
+		UnitType: pla-y20
+		DropItems: cn-e2,cn-e2,cn-e2,cn-e2,cn-e2,cn-e2
+		QuantizedFacings: 8
+		CameraActor: camera
+		ArrowSequence: arrow
+	RenderSprites:
+		Image: pla-battlelab
+		PlayerPalette: pla-battlelab
+	GrantConditionOnPowerState:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	WithSpriteBody:
+		PauseOnCondition: lowpower
+	Buildable:
+		Icon: icon
+
+cn-naflak:
+	RenderSprites:
+		Image: pla-aa
+		PlayerPalette: pla-aa
+	-RenderVoxels:
+	-WithVoxelTurret:
+	WithSpriteTurret:
+		RequiresCondition: !build-incomplete
+	Turreted:
+		InitialFacing: 256
+		Offset: 0,0,0
+	Armament:
+		# Two source barrel tips have different forward reach and height.
+		LocalOffset: 450,0,3060, 650,0,3000
+	WithSpriteBody:
+		PauseOnCondition: lowpower
+	Buildable:
+		Icon: icon
+
+cn-tesla:
+	RenderSprites:
+		Image: pla-emtower
+		PlayerPalette: pla-emtower
+	-WithIdleOverlay@powered:
+	-WithTeslaChargeOverlay:
+	-AttackTesla:
+	-ExternalCondition@CHARGED:
+	Targetable:
+		TargetTypes: Ground, C4, DetonateAttack, Structure
+	WithRangeCircle:
+		Range: 15c0
+	WithSpriteBody:
+		PauseOnCondition: lowpower
+	Armament:
+		Weapon: PLARailAir
+		RequiresCondition: true
+		LocalOffset: 1712,-64,6481
+	-Armament@charged:
+	Armament@ground:
+		Weapon: PLARailGround
+		LocalOffset: 1857,-64,5279
+	AttackRailTurreted:
+		WaitForFacingBeforeAttack: true
+		Voice: Attack
+		PauseOnCondition: lowpower
+		RequiresCondition: !build-incomplete
+	Turreted:
+		TurnSpeed: 32
+		InitialFacing: 640
+		RealignDelay: 80
+	WithSpriteTurret:
+		RequiresCondition: !build-incomplete && rail-air
+		Recoils: false
+	WithSpriteTurret@ground:
+		Sequence: ground-turret
+		RequiresCondition: !build-incomplete && !rail-air
+		Recoils: false
+	BodyOrientation:
+		QuantizedFacings: 1
+	GrantConditionOnPowerState@LOWPOWER:
+		RequiresCondition: true
+	AutoTargetPriority@DEFAULT:
+		ValidTargets: Ground, Water, Air
+	AutoTargetPriority@ATTACKANYTHING:
+		ValidTargets: Ground, Water, Air
+	Buildable:
+		Icon: icon
+
+
+cn-naradr:
+	SupportPowerChargeBar:
+	AirstrikePower@wz7:
+		OrderName: ChinaWZ7Recon
+		Icon: eas-pla-wz7-recon
+		ChargeInterval: 3750
+		Name: eastasia-pla-wz7-recon-name
+		Description: eastasia-pla-wz7-recon-desc
+		UnitType: pla-wz7
+		QuantizedFacings: 8
+	RenderSprites:
+		Image: pla-radar
+		PlayerPalette: pla-radar
+	-WithIdleOverlay@dish:
+	WithSpriteBody:
+		PauseOnCondition: lowpower
+	Buildable:
+		Icon: icon
+
+cn-bunker:
+	Inherits: gapill
+	Tooltip:
+		Name: eastasia-cn-bunker-name
+	Buildable:
+		Prerequisites: barracks, ~eastasia.china, ~techlevel.infonly
+		Description: eastasia-cn-bunker-desc
+		Icon: icon
+	Health:
+		HP: 550
+	Building:
+		Footprint: xx xx
+		Dimensions: 2, 2
+	IsometricSelectable:
+		Height: 35
+	RenderSprites:
+		Image: pla-bunker
+		PlayerPalette: pla-bunker
+	Armament:
+		Weapon: PLACoastalCannon
+		LocalOffset: 1620,241,2528, 1620,-241,2528
+
+	Turreted:
+		TurnSpeed: 32
+		InitialFacing: 640
+		RealignDelay: 80
+	WithSpriteTurret:
+		RequiresCondition: !build-incomplete
+		Recoils: false
+	BodyOrientation:
+		QuantizedFacings: 1
+	AttackTurreted:
+		WaitForFacingBeforeAttack: true
+
+^Infantry:
+	ExternalCondition@rail-electrified:
+		Condition: rail-electrified
+	WithIdleOverlay@rail-current:
+		Image: pla-rail-current
+		Sequence: idle
+		Palette: pla-rail-energy
+		Offset: 0,0,512
+		RequiresCondition: rail-electrified
+
+^Vehicle:
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, cn-nadept
+	ExternalCondition@rail-electrified:
+		Condition: rail-electrified
+	WithIdleOverlay@rail-current:
+		Image: pla-rail-current
+		Sequence: idle
+		Palette: pla-rail-energy
+		Offset: 0,0,512
+		RequiresCondition: rail-electrified
+
+^Ship:
+	ExternalCondition@rail-electrified:
+		Condition: rail-electrified
+	WithIdleOverlay@rail-current:
+		Image: pla-rail-current
+		Sequence: idle
+		Palette: pla-rail-energy
+		Offset: 0,0,512
+		RequiresCondition: rail-electrified
+
+^NeutralAircraft:
+	ExternalCondition@rail-electrified:
+		Condition: rail-electrified
+	WithIdleOverlay@rail-current:
+		Image: pla-rail-current
+		Sequence: idle
+		Palette: pla-rail-energy
+		Offset: 0,0,512
+		RequiresCondition: rail-electrified
+
+spyp:
+	# The inherited rail-current overlay uses sprite rendering on this voxel aircraft.
+	RenderSprites:
+
+^Building:
+	ExternalCondition@rail-electrified:
+		Condition: rail-electrified
+	WithIdleOverlay@rail-current:
+		Image: pla-rail-current
+		Sequence: idle
+		Palette: pla-rail-energy
+		Offset: 0,0,512
+		RequiresCondition: rail-electrified
+
+cn-nadept:
+	RepairsUnits:
+		DockOffset: 724,724,0
+	RenderSprites:
+		Image: pla-repair
+		FactionImages:
+			china: pla-repair
+		PlayerPalette: pla-repair
+	-WithIdleOverlay@normal:
+	-WithIdleOverlay@bib:
+	Buildable:
+		Icon: icon
+
+cn-nayard:
+	RenderSprites:
+		Image: pla-shipyard
+		PlayerPalette: pla-shipyard
+	-WithIdleOverlay@crane:
+	-WithIdleOverlay@waves:
+	-WithProductionOverlay@lights:
+	-WithRepairOverlay:

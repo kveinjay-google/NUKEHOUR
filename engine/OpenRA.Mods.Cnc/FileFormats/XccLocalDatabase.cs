@@ -21,17 +21,24 @@ namespace OpenRA.Mods.Cnc.FileFormats
 		public readonly string[] Entries;
 		public XccLocalDatabase(Stream s)
 		{
-			// Skip unnecessary header data
+			// Validate the filename database before any allocation driven by imported data.
+			if (!s.CanSeek || s.Length < 52 || s.Length > 4 * 1024 * 1024)
+				throw new InvalidDataException("Invalid bounded MIX filename database.");
 			s.Seek(48, SeekOrigin.Begin);
 			var reader = new BinaryReader(s);
 			var count = reader.ReadInt32();
+			if (count < 0 || count > 65536 || count > s.Length - s.Position)
+				throw new InvalidDataException("Invalid MIX filename entry count.");
 			Entries = new string[count];
 			var chars = new List<char>();
 			for (var i = 0; i < count; i++)
 			{
 				char c;
 				while ((c = reader.ReadChar()) != 0)
+				{
+					if (chars.Count >= 1024) throw new InvalidDataException("MIX filename exceeds 1024 characters.");
 					chars.Add(c);
+				}
 
 				Entries[i] = new string(chars.ToArray());
 				chars.Clear();

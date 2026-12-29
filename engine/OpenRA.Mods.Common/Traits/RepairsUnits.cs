@@ -21,6 +21,9 @@ namespace OpenRA.Mods.Common.Traits
 
 		public readonly int HpPerStep = 10;
 
+		[Desc("Offset from the repair host center for ground units that enter the host.")]
+		public readonly WVec DockOffset = WVec.Zero;
+
 		[Desc("Time (in ticks) between two repair steps.")]
 		public readonly int Interval = 24;
 

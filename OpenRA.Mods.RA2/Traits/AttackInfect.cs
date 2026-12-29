@@ -69,7 +69,7 @@ namespace OpenRA.Mods.RA2.Traits
 
 		public void GrantJoustCondition(Actor self)
 		{
-			if (!string.IsNullOrEmpty(InfectInfo.JumpCondition))
+			if (joustToken == Actor.InvalidConditionToken && !string.IsNullOrEmpty(InfectInfo.JumpCondition))
 				joustToken = self.GrantCondition(InfectInfo.JumpCondition);
 		}
 

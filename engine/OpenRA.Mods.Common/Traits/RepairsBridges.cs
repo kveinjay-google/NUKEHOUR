@@ -10,6 +10,7 @@
 #endregion
 
 using System.Collections.Generic;
+using System.Linq;
 using OpenRA.Mods.Common.Activities;
 using OpenRA.Mods.Common.Orders;
 using OpenRA.Primitives;
@@ -65,10 +66,35 @@ namespace OpenRA.Mods.Common.Traits
 
 		public Order IssueOrder(Actor self, IOrderTargeter order, in Target target, bool queued)
 		{
-			if (order.OrderID == "RepairBridge")
-				return new Order(order.OrderID, self, target, queued);
+			if (order.OrderID == "RepairBridge" && target.Type == TargetType.Actor &&
+				TryResolveRepairHut(self, target.Actor, out var repairHut, out _, out _))
+				return new Order(order.OrderID, self, Target.FromActor(repairHut), queued);
 
 			return null;
+		}
+
+		static bool TryResolveRepairHut(Actor self, Actor target, out Actor repairHut,
+			out LegacyBridgeHut legacyHut, out BridgeHut hut)
+		{
+			repairHut = target;
+			legacyHut = target.TraitOrDefault<LegacyBridgeHut>();
+			hut = target.TraitOrDefault<BridgeHut>();
+			if (legacyHut != null || hut != null)
+				return true;
+
+			if (target.TraitOrDefault<IBridgeSegment>() == null)
+				return false;
+
+			var match = self.World.ActorsWithTrait<BridgeHut>()
+				.Where(pair => pair.Trait.ContainsSegmentActor(target))
+				.OrderBy(pair => (pair.Actor.Location - self.Location).LengthSquared)
+				.FirstOrDefault();
+			if (match.Actor == null)
+				return false;
+
+			repairHut = match.Actor;
+			hut = match.Trait;
+			return true;
 		}
 
 		public string VoicePhraseForOrder(Actor self, Order order)
@@ -77,12 +103,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (order.OrderString != "RepairBridge" || order.Target.Type != TargetType.Actor)
 				return null;
 
-			var targetActor = order.Target.Actor;
-			var legacyHut = targetActor.TraitOrDefault<LegacyBridgeHut>();
+			if (!TryResolveRepairHut(self, order.Target.Actor, out _, out var legacyHut, out var hut))
+				return null;
+
 			if (legacyHut != null)
 				return legacyHut.BridgeDamageState == DamageState.Undamaged || legacyHut.Repairing || legacyHut.Bridge.IsDangling ? null : info.Voice;
 
-			var hut = targetActor.TraitOrDefault<BridgeHut>();
 			if (hut != null)
 				return hut.BridgeDamageState == DamageState.Undamaged || hut.Repairing ? null : info.Voice;
 
@@ -95,9 +121,9 @@ namespace OpenRA.Mods.Common.Traits
 			// The activity supports it, but still missing way to freeze bridge state on the hut
 			if (order.OrderString == "RepairBridge" && order.Target.Type == TargetType.Actor)
 			{
-				var targetActor = order.Target.Actor;
-				var legacyHut = targetActor.TraitOrDefault<LegacyBridgeHut>();
-				var hut = targetActor.TraitOrDefault<BridgeHut>();
+				if (!TryResolveRepairHut(self, order.Target.Actor, out var repairHut, out var legacyHut, out var hut))
+					return;
+
 				if (legacyHut != null)
 				{
 					if (legacyHut.BridgeDamageState == DamageState.Undamaged || legacyHut.Repairing || legacyHut.Bridge.IsDangling)
@@ -113,7 +139,7 @@ namespace OpenRA.Mods.Common.Traits
 
 				self.QueueActivity(
 					order.Queued,
-					new RepairBridge(self, order.Target, info.EnterBehaviour, info.RepairNotification, info.RepairTextNotification, info.TargetLineColor));
+					new RepairBridge(self, Target.FromActor(repairHut), info.EnterBehaviour, info.RepairNotification, info.RepairTextNotification, info.TargetLineColor));
 				self.ShowTargetLines();
 			}
 		}
@@ -134,8 +160,9 @@ namespace OpenRA.Mods.Common.Traits
 				if (modifiers.HasModifier(TargetModifiers.ForceMove))
 					return false;
 
-				var legacyHut = target.TraitOrDefault<LegacyBridgeHut>();
-				var hut = target.TraitOrDefault<BridgeHut>();
+				if (!TryResolveRepairHut(self, target, out _, out var legacyHut, out var hut))
+					return false;
+
 				if (legacyHut != null)
 				{
 					// Require force attack to heal partially damaged bridges to avoid unnecessary cursor noise
@@ -158,8 +185,6 @@ namespace OpenRA.Mods.Common.Traits
 					if (damage == DamageState.Undamaged || hut.Repairing)
 						cursor = info.TargetBlockedCursor;
 				}
-				else
-					return false;
 
 				return true;
 			}

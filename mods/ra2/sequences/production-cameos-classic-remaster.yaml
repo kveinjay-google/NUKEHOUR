@@ -1,0 +1,1425 @@
+# Reference-generated classic remasters; not the obsolete custom large-card set.
+
+hd-production-shad:
+	icon:
+		Filename: uibits/classic-remaster/allies/shad.png
+
+wide-production-shad:
+	icon:
+		Filename: uibits/classic-remaster/allies/shad.png
+
+hd-production-zep:
+	icon:
+		Filename: uibits/classic-remaster/soviets/zep.png
+
+wide-production-zep:
+	icon:
+		Filename: uibits/classic-remaster/soviets/zep.png
+
+hd-production-orca:
+	icon:
+		Filename: uibits/classic-remaster/allies/orca.png
+
+wide-production-orca:
+	icon:
+		Filename: uibits/classic-remaster/allies/orca.png
+
+hd-production-beag:
+	icon:
+		Filename: uibits/classic-remaster/allies/beag.png
+
+wide-production-beag:
+	icon:
+		Filename: uibits/classic-remaster/allies/beag.png
+
+hd-production-engineer:
+	icon:
+		Filename: uibits/classic-remaster/allies/engineer.png
+
+wide-production-engineer:
+	icon:
+		Filename: uibits/classic-remaster/allies/engineer.png
+
+hd-production-dog:
+	icon:
+		Filename: uibits/classic-remaster/allies/dog.png
+
+wide-production-dog:
+	icon:
+		Filename: uibits/classic-remaster/allies/dog.png
+
+hd-production-e1:
+	icon:
+		Filename: uibits/classic-remaster/allies/e1.png
+
+wide-production-e1:
+	icon:
+		Filename: uibits/classic-remaster/allies/e1.png
+
+hd-production-snipe:
+	icon:
+		Filename: uibits/classic-remaster/allies/snipe.png
+
+wide-production-snipe:
+	icon:
+		Filename: uibits/classic-remaster/allies/snipe.png
+
+hd-production-spy:
+	icon:
+		Filename: uibits/classic-remaster/allies/spy.png
+
+wide-production-spy:
+	icon:
+		Filename: uibits/classic-remaster/allies/spy.png
+
+hd-production-ghost:
+	icon:
+		Filename: uibits/classic-remaster/allies/ghost.png
+
+wide-production-ghost:
+	icon:
+		Filename: uibits/classic-remaster/allies/ghost.png
+
+hd-production-ccomand:
+	icon:
+		Filename: uibits/classic-remaster/allies/ccomand.png
+
+wide-production-ccomand:
+	icon:
+		Filename: uibits/classic-remaster/allies/ccomand.png
+
+hd-production-ptroop:
+	icon:
+		Filename: uibits/classic-remaster/allies/ptroop.png
+
+wide-production-ptroop:
+	icon:
+		Filename: uibits/classic-remaster/allies/ptroop.png
+
+hd-production-tany:
+	icon:
+		Filename: uibits/classic-remaster/allies/tany.png
+
+wide-production-tany:
+	icon:
+		Filename: uibits/classic-remaster/allies/tany.png
+
+hd-production-jumpjet:
+	icon:
+		Filename: uibits/classic-remaster/allies/jumpjet.png
+
+wide-production-jumpjet:
+	icon:
+		Filename: uibits/classic-remaster/allies/jumpjet.png
+
+hd-production-cleg:
+	icon:
+		Filename: uibits/classic-remaster/allies/cleg.png
+
+wide-production-cleg:
+	icon:
+		Filename: uibits/classic-remaster/allies/cleg.png
+
+hd-production-lcrf:
+	icon:
+		Filename: uibits/classic-remaster/allies/lcrf.png
+
+wide-production-lcrf:
+	icon:
+		Filename: uibits/classic-remaster/allies/lcrf.png
+
+hd-production-dest:
+	icon:
+		Filename: uibits/classic-remaster/allies/dest.png
+
+wide-production-dest:
+	icon:
+		Filename: uibits/classic-remaster/allies/dest.png
+
+hd-production-aegis:
+	icon:
+		Filename: uibits/classic-remaster/allies/aegis.png
+
+wide-production-aegis:
+	icon:
+		Filename: uibits/classic-remaster/allies/aegis.png
+
+hd-production-dlph:
+	icon:
+		Filename: uibits/classic-remaster/allies/dlph.png
+
+wide-production-dlph:
+	icon:
+		Filename: uibits/classic-remaster/allies/dlph.png
+
+hd-production-carrier:
+	icon:
+		Filename: uibits/classic-remaster/allies/carrier.png
+
+wide-production-carrier:
+	icon:
+		Filename: uibits/classic-remaster/allies/carrier.png
+
+hd-production-gacnst:
+	icon:
+		Filename: uibits/classic-remaster/allies/gacnst.png
+
+wide-production-gacnst:
+	icon:
+		Filename: uibits/classic-remaster/allies/gacnst.png
+
+hd-production-gapowr:
+	icon:
+		Filename: uibits/classic-remaster/allies/gapowr.png
+
+wide-production-gapowr:
+	icon:
+		Filename: uibits/classic-remaster/allies/gapowr.png
+
+hd-production-gapile:
+	icon:
+		Filename: uibits/classic-remaster/allies/gapile.png
+
+wide-production-gapile:
+	icon:
+		Filename: uibits/classic-remaster/allies/gapile.png
+
+hd-production-garefn:
+	icon:
+		Filename: uibits/classic-remaster/allies/garefn.png
+
+wide-production-garefn:
+	icon:
+		Filename: uibits/classic-remaster/allies/garefn.png
+
+hd-production-gaairc:
+	icon:
+		Filename: uibits/classic-remaster/allies/gaairc.png
+
+wide-production-gaairc:
+	icon:
+		Filename: uibits/classic-remaster/allies/gaairc.png
+
+hd-production-amradr:
+	icon:
+		Filename: uibits/classic-remaster/allies/amradr.png
+
+wide-production-amradr:
+	icon:
+		Filename: uibits/classic-remaster/allies/amradr.png
+
+hd-production-gaweap:
+	icon:
+		Filename: uibits/classic-remaster/allies/gaweap.png
+
+wide-production-gaweap:
+	icon:
+		Filename: uibits/classic-remaster/allies/gaweap.png
+
+hd-production-gayard:
+	icon:
+		Filename: uibits/classic-remaster/allies/gayard.png
+
+wide-production-gayard:
+	icon:
+		Filename: uibits/classic-remaster/allies/gayard.png
+
+hd-production-gadept:
+	icon:
+		Filename: uibits/classic-remaster/allies/gadept.png
+
+wide-production-gadept:
+	icon:
+		Filename: uibits/classic-remaster/allies/gadept.png
+
+hd-production-gatech:
+	icon:
+		Filename: uibits/classic-remaster/allies/gatech.png
+
+wide-production-gatech:
+	icon:
+		Filename: uibits/classic-remaster/allies/gatech.png
+
+hd-production-gawall:
+	icon:
+		Filename: uibits/classic-remaster/allies/gawall.png
+
+wide-production-gawall:
+	icon:
+		Filename: uibits/classic-remaster/allies/gawall.png
+
+hd-production-gapill:
+	icon:
+		Filename: uibits/classic-remaster/allies/gapill.png
+
+wide-production-gapill:
+	icon:
+		Filename: uibits/classic-remaster/allies/gapill.png
+
+hd-production-nasam:
+	icon:
+		Filename: uibits/classic-remaster/allies/nasam.png
+
+wide-production-nasam:
+	icon:
+		Filename: uibits/classic-remaster/allies/nasam.png
+
+hd-production-gtgcan:
+	icon:
+		Filename: uibits/classic-remaster/allies/gtgcan.png
+
+wide-production-gtgcan:
+	icon:
+		Filename: uibits/classic-remaster/allies/gtgcan.png
+
+hd-production-gaorep:
+	icon:
+		Filename: uibits/classic-remaster/allies/gaorep.png
+
+wide-production-gaorep:
+	icon:
+		Filename: uibits/classic-remaster/allies/gaorep.png
+
+hd-production-gaspysat:
+	icon:
+		Filename: uibits/classic-remaster/allies/gaspysat.png
+
+wide-production-gaspysat:
+	icon:
+		Filename: uibits/classic-remaster/allies/gaspysat.png
+
+hd-production-gagap:
+	icon:
+		Filename: uibits/classic-remaster/allies/gagap.png
+
+wide-production-gagap:
+	icon:
+		Filename: uibits/classic-remaster/allies/gagap.png
+
+hd-production-gaweat:
+	icon:
+		Filename: uibits/classic-remaster/allies/gaweat.png
+
+wide-production-gaweat:
+	icon:
+		Filename: uibits/classic-remaster/allies/gaweat.png
+
+hd-production-gacsph:
+	icon:
+		Filename: uibits/classic-remaster/allies/gacsph.png
+
+wide-production-gacsph:
+	icon:
+		Filename: uibits/classic-remaster/allies/gacsph.png
+
+hd-production-atesla:
+	icon:
+		Filename: uibits/classic-remaster/allies/atesla.png
+
+wide-production-atesla:
+	icon:
+		Filename: uibits/classic-remaster/allies/atesla.png
+
+hd-production-amcv:
+	icon:
+		Filename: uibits/classic-remaster/allies/amcv.png
+
+wide-production-amcv:
+	icon:
+		Filename: uibits/classic-remaster/allies/amcv.png
+
+hd-production-cmin:
+	icon:
+		Filename: uibits/classic-remaster/allies/cmin.png
+
+wide-production-cmin:
+	icon:
+		Filename: uibits/classic-remaster/allies/cmin.png
+
+hd-production-mtnk:
+	icon:
+		Filename: uibits/classic-remaster/allies/mtnk.png
+
+wide-production-mtnk:
+	icon:
+		Filename: uibits/classic-remaster/allies/mtnk.png
+
+hd-production-tnkd:
+	icon:
+		Filename: uibits/classic-remaster/allies/tnkd.png
+
+wide-production-tnkd:
+	icon:
+		Filename: uibits/classic-remaster/allies/tnkd.png
+
+hd-production-fv:
+	icon:
+		Filename: uibits/classic-remaster/allies/fv.png
+
+wide-production-fv:
+	icon:
+		Filename: uibits/classic-remaster/allies/fv.png
+
+hd-production-sref:
+	icon:
+		Filename: uibits/classic-remaster/allies/sref.png
+
+wide-production-sref:
+	icon:
+		Filename: uibits/classic-remaster/allies/sref.png
+
+hd-production-mgtk:
+	icon:
+		Filename: uibits/classic-remaster/allies/mgtk.png
+
+wide-production-mgtk:
+	icon:
+		Filename: uibits/classic-remaster/allies/mgtk.png
+
+hd-production-e2:
+	icon:
+		Filename: uibits/classic-remaster/soviets/e2.png
+
+wide-production-e2:
+	icon:
+		Filename: uibits/classic-remaster/soviets/e2.png
+
+hd-production-flakt:
+	icon:
+		Filename: uibits/classic-remaster/soviets/flakt.png
+
+wide-production-flakt:
+	icon:
+		Filename: uibits/classic-remaster/soviets/flakt.png
+
+hd-production-shk:
+	icon:
+		Filename: uibits/classic-remaster/soviets/shk.png
+
+wide-production-shk:
+	icon:
+		Filename: uibits/classic-remaster/soviets/shk.png
+
+hd-production-terror:
+	icon:
+		Filename: uibits/classic-remaster/soviets/terror.png
+
+wide-production-terror:
+	icon:
+		Filename: uibits/classic-remaster/soviets/terror.png
+
+hd-production-deso:
+	icon:
+		Filename: uibits/classic-remaster/soviets/deso.png
+
+wide-production-deso:
+	icon:
+		Filename: uibits/classic-remaster/soviets/deso.png
+
+hd-production-ivan:
+	icon:
+		Filename: uibits/classic-remaster/soviets/ivan.png
+
+wide-production-ivan:
+	icon:
+		Filename: uibits/classic-remaster/soviets/ivan.png
+
+hd-production-civan:
+	icon:
+		Filename: uibits/classic-remaster/soviets/civan.png
+
+wide-production-civan:
+	icon:
+		Filename: uibits/classic-remaster/soviets/civan.png
+
+hd-production-yuri:
+	icon:
+		Filename: uibits/classic-remaster/soviets/yuri.png
+
+wide-production-yuri:
+	icon:
+		Filename: uibits/classic-remaster/soviets/yuri.png
+
+hd-production-yuripr:
+	icon:
+		Filename: uibits/classic-remaster/soviets/yuripr.png
+
+wide-production-yuripr:
+	icon:
+		Filename: uibits/classic-remaster/soviets/yuripr.png
+
+hd-production-sapc:
+	icon:
+		Filename: uibits/classic-remaster/soviets/sapc.png
+
+wide-production-sapc:
+	icon:
+		Filename: uibits/classic-remaster/soviets/sapc.png
+
+hd-production-sub:
+	icon:
+		Filename: uibits/classic-remaster/soviets/sub.png
+
+wide-production-sub:
+	icon:
+		Filename: uibits/classic-remaster/soviets/sub.png
+
+hd-production-hyd:
+	icon:
+		Filename: uibits/classic-remaster/soviets/hyd.png
+
+wide-production-hyd:
+	icon:
+		Filename: uibits/classic-remaster/soviets/hyd.png
+
+hd-production-sqd:
+	icon:
+		Filename: uibits/classic-remaster/soviets/sqd.png
+
+wide-production-sqd:
+	icon:
+		Filename: uibits/classic-remaster/soviets/sqd.png
+
+hd-production-dred:
+	icon:
+		Filename: uibits/classic-remaster/soviets/dred.png
+
+wide-production-dred:
+	icon:
+		Filename: uibits/classic-remaster/soviets/dred.png
+
+hd-production-nacnst:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nacnst.png
+
+wide-production-nacnst:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nacnst.png
+
+hd-production-napowr:
+	icon:
+		Filename: uibits/classic-remaster/soviets/napowr.png
+
+wide-production-napowr:
+	icon:
+		Filename: uibits/classic-remaster/soviets/napowr.png
+
+hd-production-nahand:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nahand.png
+
+wide-production-nahand:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nahand.png
+
+hd-production-narefn:
+	icon:
+		Filename: uibits/classic-remaster/soviets/narefn.png
+
+wide-production-narefn:
+	icon:
+		Filename: uibits/classic-remaster/soviets/narefn.png
+
+hd-production-naradr:
+	icon:
+		Filename: uibits/classic-remaster/soviets/naradr.png
+
+wide-production-naradr:
+	icon:
+		Filename: uibits/classic-remaster/soviets/naradr.png
+
+hd-production-naweap:
+	icon:
+		Filename: uibits/classic-remaster/soviets/naweap.png
+
+wide-production-naweap:
+	icon:
+		Filename: uibits/classic-remaster/soviets/naweap.png
+
+hd-production-nayard:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nayard.png
+
+wide-production-nayard:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nayard.png
+
+hd-production-nadept:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nadept.png
+
+wide-production-nadept:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nadept.png
+
+hd-production-nanrct:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nanrct.png
+
+wide-production-nanrct:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nanrct.png
+
+hd-production-natech:
+	icon:
+		Filename: uibits/classic-remaster/soviets/natech.png
+
+wide-production-natech:
+	icon:
+		Filename: uibits/classic-remaster/soviets/natech.png
+
+hd-production-naclon:
+	icon:
+		Filename: uibits/classic-remaster/soviets/naclon.png
+
+wide-production-naclon:
+	icon:
+		Filename: uibits/classic-remaster/soviets/naclon.png
+
+hd-production-napsis:
+	icon:
+		Filename: uibits/classic-remaster/soviets/napsis.png
+
+wide-production-napsis:
+	icon:
+		Filename: uibits/classic-remaster/soviets/napsis.png
+
+hd-production-nairon:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nairon.png
+
+wide-production-nairon:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nairon.png
+
+hd-production-namisl:
+	icon:
+		Filename: uibits/classic-remaster/soviets/namisl.png
+
+wide-production-namisl:
+	icon:
+		Filename: uibits/classic-remaster/soviets/namisl.png
+
+hd-production-nawall:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nawall.png
+
+wide-production-nawall:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nawall.png
+
+hd-production-naflak:
+	icon:
+		Filename: uibits/classic-remaster/soviets/naflak.png
+
+wide-production-naflak:
+	icon:
+		Filename: uibits/classic-remaster/soviets/naflak.png
+
+hd-production-tesla:
+	icon:
+		Filename: uibits/classic-remaster/soviets/tesla.png
+
+wide-production-tesla:
+	icon:
+		Filename: uibits/classic-remaster/soviets/tesla.png
+
+hd-production-nalasr:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nalasr.png
+
+wide-production-nalasr:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nalasr.png
+
+hd-production-smcv:
+	icon:
+		Filename: uibits/classic-remaster/soviets/smcv.png
+
+wide-production-smcv:
+	icon:
+		Filename: uibits/classic-remaster/soviets/smcv.png
+
+hd-production-harv:
+	icon:
+		Filename: uibits/classic-remaster/soviets/harv.png
+
+wide-production-harv:
+	icon:
+		Filename: uibits/classic-remaster/soviets/harv.png
+
+hd-production-dron:
+	icon:
+		Filename: uibits/classic-remaster/soviets/dron.png
+
+wide-production-dron:
+	icon:
+		Filename: uibits/classic-remaster/soviets/dron.png
+
+hd-production-htk:
+	icon:
+		Filename: uibits/classic-remaster/soviets/htk.png
+
+wide-production-htk:
+	icon:
+		Filename: uibits/classic-remaster/soviets/htk.png
+
+hd-production-htnk:
+	icon:
+		Filename: uibits/classic-remaster/soviets/htnk.png
+
+wide-production-htnk:
+	icon:
+		Filename: uibits/classic-remaster/soviets/htnk.png
+
+hd-production-apoc:
+	icon:
+		Filename: uibits/classic-remaster/soviets/apoc.png
+
+wide-production-apoc:
+	icon:
+		Filename: uibits/classic-remaster/soviets/apoc.png
+
+hd-production-ttnk:
+	icon:
+		Filename: uibits/classic-remaster/soviets/ttnk.png
+
+wide-production-ttnk:
+	icon:
+		Filename: uibits/classic-remaster/soviets/ttnk.png
+
+hd-production-dtruck:
+	icon:
+		Filename: uibits/classic-remaster/soviets/dtruck.png
+
+wide-production-dtruck:
+	icon:
+		Filename: uibits/classic-remaster/soviets/dtruck.png
+
+hd-production-v3:
+	icon:
+		Filename: uibits/classic-remaster/soviets/v3.png
+
+wide-production-v3:
+	icon:
+		Filename: uibits/classic-remaster/soviets/v3.png
+
+hd-production-init:
+	icon:
+		Filename: uibits/classic-remaster/yuri/init.png
+
+wide-production-init:
+	icon:
+		Filename: uibits/classic-remaster/yuri/init.png
+
+hd-production-brute:
+	icon:
+		Filename: uibits/classic-remaster/yuri/brute.png
+
+wide-production-brute:
+	icon:
+		Filename: uibits/classic-remaster/yuri/brute.png
+
+hd-production-virus:
+	icon:
+		Filename: uibits/classic-remaster/yuri/virus.png
+
+wide-production-virus:
+	icon:
+		Filename: uibits/classic-remaster/yuri/virus.png
+
+hd-production-yurix:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yurix.png
+
+wide-production-yurix:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yurix.png
+
+hd-production-yhvr:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yhvr.png
+
+wide-production-yhvr:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yhvr.png
+
+hd-production-bsub:
+	icon:
+		Filename: uibits/classic-remaster/yuri/bsub.png
+
+wide-production-bsub:
+	icon:
+		Filename: uibits/classic-remaster/yuri/bsub.png
+
+hd-production-yacnst:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yacnst.png
+
+wide-production-yacnst:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yacnst.png
+
+hd-production-yapowr:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yapowr.png
+
+wide-production-yapowr:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yapowr.png
+
+hd-production-yabrck:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yabrck.png
+
+wide-production-yabrck:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yabrck.png
+
+hd-production-yarefn:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yarefn.png
+
+wide-production-yarefn:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yarefn.png
+
+hd-production-yaweap:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yaweap.png
+
+wide-production-yaweap:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yaweap.png
+
+hd-production-yadome:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yadome.png
+
+wide-production-yadome:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yadome.png
+
+hd-production-yawall:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yawall.png
+
+wide-production-yawall:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yawall.png
+
+hd-production-yaggun:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yaggun.png
+
+wide-production-yaggun:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yaggun.png
+
+hd-production-yatech:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yatech.png
+
+wide-production-yatech:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yatech.png
+
+hd-production-yagrnd:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yagrnd.png
+
+wide-production-yagrnd:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yagrnd.png
+
+hd-production-yadept:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yadept.png
+
+wide-production-yadept:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yadept.png
+
+hd-production-yayard:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yayard.png
+
+wide-production-yayard:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yayard.png
+
+hd-production-yapsyt:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yapsyt.png
+
+wide-production-yapsyt:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yapsyt.png
+
+hd-production-natbnk:
+	icon:
+		Filename: uibits/classic-remaster/yuri/natbnk.png
+
+wide-production-natbnk:
+	icon:
+		Filename: uibits/classic-remaster/yuri/natbnk.png
+
+hd-production-yagntc:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yagntc.png
+
+wide-production-yagntc:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yagntc.png
+
+hd-production-yappet:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yappet.png
+
+wide-production-yappet:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yappet.png
+
+hd-production-pcv:
+	icon:
+		Filename: uibits/classic-remaster/yuri/pcv.png
+
+wide-production-pcv:
+	icon:
+		Filename: uibits/classic-remaster/yuri/pcv.png
+
+hd-production-smin:
+	icon:
+		Filename: uibits/classic-remaster/yuri/smin.png
+
+wide-production-smin:
+	icon:
+		Filename: uibits/classic-remaster/yuri/smin.png
+
+hd-production-ltnk:
+	icon:
+		Filename: uibits/classic-remaster/yuri/ltnk.png
+
+wide-production-ltnk:
+	icon:
+		Filename: uibits/classic-remaster/yuri/ltnk.png
+
+hd-production-ytnk:
+	icon:
+		Filename: uibits/classic-remaster/yuri/ytnk.png
+
+wide-production-ytnk:
+	icon:
+		Filename: uibits/classic-remaster/yuri/ytnk.png
+
+hd-production-caos:
+	icon:
+		Filename: uibits/classic-remaster/yuri/caos.png
+
+wide-production-caos:
+	icon:
+		Filename: uibits/classic-remaster/yuri/caos.png
+
+hd-production-tele:
+	icon:
+		Filename: uibits/classic-remaster/yuri/tele.png
+
+wide-production-tele:
+	icon:
+		Filename: uibits/classic-remaster/yuri/tele.png
+
+hd-production-mind:
+	icon:
+		Filename: uibits/classic-remaster/yuri/mind.png
+
+wide-production-mind:
+	icon:
+		Filename: uibits/classic-remaster/yuri/mind.png
+
+hd-production-disk:
+	icon:
+		Filename: uibits/classic-remaster/yuri/disk.png
+
+wide-production-disk:
+	icon:
+		Filename: uibits/classic-remaster/yuri/disk.png
+
+large-production-shad:
+	icon:
+		Filename: uibits/classic-remaster/allies/shad.png
+
+large-production-zep:
+	icon:
+		Filename: uibits/classic-remaster/soviets/zep.png
+
+large-production-orca:
+	icon:
+		Filename: uibits/classic-remaster/allies/orca.png
+
+large-production-beag:
+	icon:
+		Filename: uibits/classic-remaster/allies/beag.png
+
+large-production-engineer:
+	icon:
+		Filename: uibits/classic-remaster/allies/engineer.png
+
+large-production-dog:
+	icon:
+		Filename: uibits/classic-remaster/allies/dog.png
+
+large-production-e1:
+	icon:
+		Filename: uibits/classic-remaster/allies/e1.png
+
+large-production-snipe:
+	icon:
+		Filename: uibits/classic-remaster/allies/snipe.png
+
+large-production-spy:
+	icon:
+		Filename: uibits/classic-remaster/allies/spy.png
+
+large-production-ghost:
+	icon:
+		Filename: uibits/classic-remaster/allies/ghost.png
+
+large-production-ccomand:
+	icon:
+		Filename: uibits/classic-remaster/allies/ccomand.png
+
+large-production-ptroop:
+	icon:
+		Filename: uibits/classic-remaster/allies/ptroop.png
+
+large-production-tany:
+	icon:
+		Filename: uibits/classic-remaster/allies/tany.png
+
+large-production-jumpjet:
+	icon:
+		Filename: uibits/classic-remaster/allies/jumpjet.png
+
+large-production-cleg:
+	icon:
+		Filename: uibits/classic-remaster/allies/cleg.png
+
+large-production-lcrf:
+	icon:
+		Filename: uibits/classic-remaster/allies/lcrf.png
+
+large-production-dest:
+	icon:
+		Filename: uibits/classic-remaster/allies/dest.png
+
+large-production-aegis:
+	icon:
+		Filename: uibits/classic-remaster/allies/aegis.png
+
+large-production-dlph:
+	icon:
+		Filename: uibits/classic-remaster/allies/dlph.png
+
+large-production-carrier:
+	icon:
+		Filename: uibits/classic-remaster/allies/carrier.png
+
+large-production-gacnst:
+	icon:
+		Filename: uibits/classic-remaster/allies/gacnst.png
+
+large-production-gapowr:
+	icon:
+		Filename: uibits/classic-remaster/allies/gapowr.png
+
+large-production-gapile:
+	icon:
+		Filename: uibits/classic-remaster/allies/gapile.png
+
+large-production-garefn:
+	icon:
+		Filename: uibits/classic-remaster/allies/garefn.png
+
+large-production-gaairc:
+	icon:
+		Filename: uibits/classic-remaster/allies/gaairc.png
+
+large-production-amradr:
+	icon:
+		Filename: uibits/classic-remaster/allies/amradr.png
+
+large-production-gaweap:
+	icon:
+		Filename: uibits/classic-remaster/allies/gaweap.png
+
+large-production-gayard:
+	icon:
+		Filename: uibits/classic-remaster/allies/gayard.png
+
+large-production-gadept:
+	icon:
+		Filename: uibits/classic-remaster/allies/gadept.png
+
+large-production-gatech:
+	icon:
+		Filename: uibits/classic-remaster/allies/gatech.png
+
+large-production-gawall:
+	icon:
+		Filename: uibits/classic-remaster/allies/gawall.png
+
+large-production-gapill:
+	icon:
+		Filename: uibits/classic-remaster/allies/gapill.png
+
+large-production-nasam:
+	icon:
+		Filename: uibits/classic-remaster/allies/nasam.png
+
+large-production-gtgcan:
+	icon:
+		Filename: uibits/classic-remaster/allies/gtgcan.png
+
+large-production-gaorep:
+	icon:
+		Filename: uibits/classic-remaster/allies/gaorep.png
+
+large-production-gaspysat:
+	icon:
+		Filename: uibits/classic-remaster/allies/gaspysat.png
+
+large-production-gagap:
+	icon:
+		Filename: uibits/classic-remaster/allies/gagap.png
+
+large-production-gaweat:
+	icon:
+		Filename: uibits/classic-remaster/allies/gaweat.png
+
+large-production-gacsph:
+	icon:
+		Filename: uibits/classic-remaster/allies/gacsph.png
+
+large-production-atesla:
+	icon:
+		Filename: uibits/classic-remaster/allies/atesla.png
+
+large-production-amcv:
+	icon:
+		Filename: uibits/classic-remaster/allies/amcv.png
+
+large-production-cmin:
+	icon:
+		Filename: uibits/classic-remaster/allies/cmin.png
+
+large-production-mtnk:
+	icon:
+		Filename: uibits/classic-remaster/allies/mtnk.png
+
+large-production-tnkd:
+	icon:
+		Filename: uibits/classic-remaster/allies/tnkd.png
+
+large-production-fv:
+	icon:
+		Filename: uibits/classic-remaster/allies/fv.png
+
+large-production-sref:
+	icon:
+		Filename: uibits/classic-remaster/allies/sref.png
+
+large-production-mgtk:
+	icon:
+		Filename: uibits/classic-remaster/allies/mgtk.png
+
+large-production-e2:
+	icon:
+		Filename: uibits/classic-remaster/soviets/e2.png
+
+large-production-flakt:
+	icon:
+		Filename: uibits/classic-remaster/soviets/flakt.png
+
+large-production-shk:
+	icon:
+		Filename: uibits/classic-remaster/soviets/shk.png
+
+large-production-terror:
+	icon:
+		Filename: uibits/classic-remaster/soviets/terror.png
+
+large-production-deso:
+	icon:
+		Filename: uibits/classic-remaster/soviets/deso.png
+
+large-production-ivan:
+	icon:
+		Filename: uibits/classic-remaster/soviets/ivan.png
+
+large-production-civan:
+	icon:
+		Filename: uibits/classic-remaster/soviets/civan.png
+
+large-production-yuri:
+	icon:
+		Filename: uibits/classic-remaster/soviets/yuri.png
+
+large-production-yuripr:
+	icon:
+		Filename: uibits/classic-remaster/soviets/yuripr.png
+
+large-production-sapc:
+	icon:
+		Filename: uibits/classic-remaster/soviets/sapc.png
+
+large-production-sub:
+	icon:
+		Filename: uibits/classic-remaster/soviets/sub.png
+
+large-production-hyd:
+	icon:
+		Filename: uibits/classic-remaster/soviets/hyd.png
+
+large-production-sqd:
+	icon:
+		Filename: uibits/classic-remaster/soviets/sqd.png
+
+large-production-dred:
+	icon:
+		Filename: uibits/classic-remaster/soviets/dred.png
+
+large-production-nacnst:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nacnst.png
+
+large-production-napowr:
+	icon:
+		Filename: uibits/classic-remaster/soviets/napowr.png
+
+large-production-nahand:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nahand.png
+
+large-production-narefn:
+	icon:
+		Filename: uibits/classic-remaster/soviets/narefn.png
+
+large-production-naradr:
+	icon:
+		Filename: uibits/classic-remaster/soviets/naradr.png
+
+large-production-naweap:
+	icon:
+		Filename: uibits/classic-remaster/soviets/naweap.png
+
+large-production-nayard:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nayard.png
+
+large-production-nadept:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nadept.png
+
+large-production-nanrct:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nanrct.png
+
+large-production-natech:
+	icon:
+		Filename: uibits/classic-remaster/soviets/natech.png
+
+large-production-naclon:
+	icon:
+		Filename: uibits/classic-remaster/soviets/naclon.png
+
+large-production-napsis:
+	icon:
+		Filename: uibits/classic-remaster/soviets/napsis.png
+
+large-production-nairon:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nairon.png
+
+large-production-namisl:
+	icon:
+		Filename: uibits/classic-remaster/soviets/namisl.png
+
+large-production-nawall:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nawall.png
+
+large-production-naflak:
+	icon:
+		Filename: uibits/classic-remaster/soviets/naflak.png
+
+large-production-tesla:
+	icon:
+		Filename: uibits/classic-remaster/soviets/tesla.png
+
+large-production-nalasr:
+	icon:
+		Filename: uibits/classic-remaster/soviets/nalasr.png
+
+large-production-smcv:
+	icon:
+		Filename: uibits/classic-remaster/soviets/smcv.png
+
+large-production-harv:
+	icon:
+		Filename: uibits/classic-remaster/soviets/harv.png
+
+large-production-dron:
+	icon:
+		Filename: uibits/classic-remaster/soviets/dron.png
+
+large-production-htk:
+	icon:
+		Filename: uibits/classic-remaster/soviets/htk.png
+
+large-production-htnk:
+	icon:
+		Filename: uibits/classic-remaster/soviets/htnk.png
+
+large-production-apoc:
+	icon:
+		Filename: uibits/classic-remaster/soviets/apoc.png
+
+large-production-ttnk:
+	icon:
+		Filename: uibits/classic-remaster/soviets/ttnk.png
+
+large-production-dtruck:
+	icon:
+		Filename: uibits/classic-remaster/soviets/dtruck.png
+
+large-production-v3:
+	icon:
+		Filename: uibits/classic-remaster/soviets/v3.png
+
+large-production-init:
+	icon:
+		Filename: uibits/classic-remaster/yuri/init.png
+
+large-production-brute:
+	icon:
+		Filename: uibits/classic-remaster/yuri/brute.png
+
+large-production-virus:
+	icon:
+		Filename: uibits/classic-remaster/yuri/virus.png
+
+large-production-yurix:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yurix.png
+
+large-production-yhvr:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yhvr.png
+
+large-production-bsub:
+	icon:
+		Filename: uibits/classic-remaster/yuri/bsub.png
+
+large-production-yacnst:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yacnst.png
+
+large-production-yapowr:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yapowr.png
+
+large-production-yabrck:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yabrck.png
+
+large-production-yarefn:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yarefn.png
+
+large-production-yaweap:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yaweap.png
+
+large-production-yadome:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yadome.png
+
+large-production-yawall:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yawall.png
+
+large-production-yaggun:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yaggun.png
+
+large-production-yatech:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yatech.png
+
+large-production-yagrnd:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yagrnd.png
+
+large-production-yadept:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yadept.png
+
+large-production-yayard:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yayard.png
+
+large-production-yapsyt:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yapsyt.png
+
+large-production-natbnk:
+	icon:
+		Filename: uibits/classic-remaster/yuri/natbnk.png
+
+large-production-yagntc:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yagntc.png
+
+large-production-yappet:
+	icon:
+		Filename: uibits/classic-remaster/yuri/yappet.png
+
+large-production-pcv:
+	icon:
+		Filename: uibits/classic-remaster/yuri/pcv.png
+
+large-production-smin:
+	icon:
+		Filename: uibits/classic-remaster/yuri/smin.png
+
+large-production-ltnk:
+	icon:
+		Filename: uibits/classic-remaster/yuri/ltnk.png
+
+large-production-ytnk:
+	icon:
+		Filename: uibits/classic-remaster/yuri/ytnk.png
+
+large-production-caos:
+	icon:
+		Filename: uibits/classic-remaster/yuri/caos.png
+
+large-production-tele:
+	icon:
+		Filename: uibits/classic-remaster/yuri/tele.png
+
+large-production-mind:
+	icon:
+		Filename: uibits/classic-remaster/yuri/mind.png
+
+large-production-disk:
+	icon:
+		Filename: uibits/classic-remaster/yuri/disk.png
+
+large-production-schp:
+	icon:
+		Filename: uibits/production-cameos-soviet-hd-v2/schp-wide.png
+
+large-production-naindp:
+	icon:
+		Filename: uibits/production-cameos-soviet-hd-v2/naindp-wide.png

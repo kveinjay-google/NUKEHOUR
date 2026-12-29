@@ -1,0 +1,49 @@
+service-depot-trial:
+	icon:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/service-depot-trial-cameo.png
+		Offset: 0,0
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/shop214-0.shp
+		Offset: 0,-39,1
+		ZRamp: 1
+		ZOffset: -32
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 150
+	damaged-idle:
+		Start: 48
+		Length: 24
+		Tick: 150
+	repair:
+		Start: 24
+		Length: 24
+		Tick: 100
+	damaged-repair:
+		Start: 72
+		Length: 24
+		Tick: 100
+	make:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/shop214-1.shp
+		Start: 0
+		Length: 53
+		Tick: 40
+		ShadowStart: 53
+	ground-shadow:
+		Start: 96
+		Length: 1
+		Tick: 120
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-39,1
+		ZOffset: -512
+	critical-idle:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/shop214-2.shp
+		Start: 0
+		Length: 24
+		Tick: 150
+	critical-repair:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/shop214-2.shp
+		Start: 24
+		Length: 24
+		Tick: 100

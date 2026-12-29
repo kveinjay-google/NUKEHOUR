@@ -27,7 +27,7 @@ namespace OpenRA.Mods.Common.Traits.Render
 		public override object Create(ActorInitializer init) { return new WithMuzzleOverlay(init.Self, this); }
 	}
 
-	sealed class WithMuzzleOverlay : ConditionalTrait<WithMuzzleOverlayInfo>, INotifyAttack, IRender, ITick
+	sealed class WithMuzzleOverlay : ConditionalTrait<WithMuzzleOverlayInfo>, INotifyAttack, IRender, ITick, IScreenBoundsContributor
 	{
 		readonly Dictionary<Barrel, bool> visible = new();
 		readonly Dictionary<Barrel, AnimationWithOffset> anims = new();
@@ -114,5 +114,7 @@ namespace OpenRA.Mods.Common.Traits.Render
 			foreach (var a in anims.Values)
 				a.Animation.Tick();
 		}
+
+		bool IScreenBoundsContributor.TryAddBounds(Actor self, WorldRenderer wr, ref ScreenBoundsAccumulator bounds) => true;
 	}
 }

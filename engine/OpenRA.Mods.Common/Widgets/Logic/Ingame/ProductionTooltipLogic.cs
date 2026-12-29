@@ -18,6 +18,31 @@ using OpenRA.Widgets;
 
 namespace OpenRA.Mods.Common.Widgets.Logic
 {
+	// UI-only throttling: simulation admission always reads a fresh snapshot.
+	public sealed class PopulationTooltipStatusCache
+	{
+		readonly Func<ActorInfo, Player, string> getStatus;
+		ActorInfo actor;
+		Player player;
+		long refreshedAt;
+		string text;
+
+		public PopulationTooltipStatusCache(Func<ActorInfo, Player, string> getStatus) { this.getStatus = getStatus; }
+
+		public string Get(ActorInfo currentActor, Player currentPlayer, long now)
+		{
+			if (text == null || actor != currentActor || player != currentPlayer || now < refreshedAt || now - refreshedAt >= 250)
+			{
+				actor = currentActor;
+				player = currentPlayer;
+				refreshedAt = now;
+				text = getStatus(currentActor, currentPlayer);
+			}
+
+			return text;
+		}
+	}
+
 	public class ProductionTooltipLogic : ChromeLogic
 	{
 		[FluentReference("prerequisites")]
@@ -51,6 +76,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var formatBuildTime = new CachedTransform<int, string>(time => WidgetUtils.FormatTime(time, world.Timestep));
 
 			ActorInfo lastActor = null;
+			var lastCost = 0;
+			var lastPopulation = "";
+			var populationCache = new PopulationTooltipStatusCache((actor, owner) =>
+				world.WorldActor.TraitOrDefault<PopulationLimits>()?.Status(owner, actor) ?? "");
 			var lastHotkey = Hotkey.Invalid;
 			var lastPowerState = pm?.PowerState ?? PowerState.Normal;
 			var descLabelY = descLabel.Bounds.Y;
@@ -64,16 +93,12 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				if (actor == null)
 					return;
 
+				var population = populationCache.Get(actor, player, Game.RunTime);
 				var hotkey = tooltipIcon.Hotkey?.GetValue() ?? Hotkey.Invalid;
-				if (actor == lastActor && hotkey == lastHotkey && (pm == null || pm.PowerState == lastPowerState))
-					return;
-
-				var tooltip = actor.TraitInfos<TooltipInfo>().FirstOrDefault(info => info.EnabledByDefault);
-				var name = tooltip != null ? FluentProvider.GetMessage(tooltip.Name) : actor.Name;
-				var buildable = actor.TraitInfo<BuildableInfo>();
-
 				var cost = 0;
-				if (tooltipIcon.ProductionQueue != null)
+				if (tooltipIcon.Action != null)
+					cost = tooltipIcon.Action.Cost;
+				else if (tooltipIcon.ProductionQueue != null)
 					cost = tooltipIcon.ProductionQueue.GetProductionCost(actor);
 				else
 				{
@@ -81,6 +106,13 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 					if (valued != null)
 						cost = valued.Cost;
 				}
+
+				if (actor == lastActor && cost == lastCost && population == lastPopulation && hotkey == lastHotkey && (pm == null || pm.PowerState == lastPowerState))
+					return;
+
+				var tooltip = actor.TraitInfos<TooltipInfo>().FirstOrDefault(info => info.EnabledByDefault);
+				var name = tooltip != null ? FluentProvider.GetMessage(tooltip.Name) : actor.Name;
+				var buildable = actor.TraitInfo<BuildableInfo>();
 
 				nameLabel.GetText = () => name;
 
@@ -130,7 +162,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 					powerSize = font.Measure(powerText);
 				}
 
-				var buildTime = tooltipIcon.ProductionQueue?.GetBuildTime(actor, buildable) ?? 0;
+				var buildTime = tooltipIcon.Action != null ? 0 : tooltipIcon.ProductionQueue?.GetBuildTime(actor, buildable) ?? 0;
 				var timeModifier = pm != null && pm.PowerState != PowerState.Normal ? tooltipIcon.ProductionQueue.Info.LowPowerModifier : 100;
 
 				var timeText = formatBuildTime.Update(buildTime * timeModifier / 100);
@@ -147,6 +179,8 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				var costSize = font.Measure(costText);
 
 				var desc = string.IsNullOrEmpty(buildable.Description) ? "" : FluentProvider.GetMessage(buildable.Description);
+				if (population.Length > 0)
+					desc += "\n" + population;
 				descLabel.GetText = () => desc;
 				var descSize = descFont.Measure(desc);
 				descLabel.Bounds.Width = descSize.X;
@@ -167,7 +201,9 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 				widget.Bounds.Height = Math.Max(leftHeight, rightHeight);
 
+				lastPopulation = population;
 				lastActor = actor;
+				lastCost = cost;
 				lastHotkey = hotkey;
 				if (pm != null)
 					lastPowerState = pm.PowerState;

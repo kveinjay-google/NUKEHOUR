@@ -84,7 +84,7 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new SmudgeLayer(init.Self, this); }
 	}
 
-	public class SmudgeLayer : IRenderOverlay, IWorldLoaded, ITickRender, INotifyActorDisposing
+	public class SmudgeLayer : IRenderOverlay, IWorldLoaded, ITickRender, INotifyActorDisposing, IGameSaveSnapshotPresentation
 	{
 		struct Smudge
 		{
@@ -116,7 +116,7 @@ namespace OpenRA.Mods.Common.Traits
 				smudges.Add(t, sequences.GetSequence(Info.Sequence, t));
 		}
 
-		public void WorldLoaded(World w, WorldRenderer wr)
+		void InitializeRenderLayer(World w, WorldRenderer wr)
 		{
 			var sprites = smudges.Values.SelectMany(v => Exts.MakeArray(v.Length, x => v.GetSprite(x))).ToList();
 			var sheet = sprites[0].Sheet;
@@ -128,7 +128,12 @@ namespace OpenRA.Mods.Common.Traits
 					+ "Try using different smudge types for smudges that use different blend modes.");
 
 			paletteReference = wr.Palette(Info.Palette);
-			render = new TerrainSpriteLayer(w, wr, emptySprite, blendMode, w.Type != WorldType.Editor);
+			render = new TerrainSpriteLayer(w, wr, emptySprite, blendMode, w.Type != WorldType.Editor, sparse: true);
+		}
+
+		public void WorldLoaded(World w, WorldRenderer wr)
+		{
+			InitializeRenderLayer(w, wr);
 
 			// Add map smudges
 			foreach (var kv in Info.InitialSmudges)
@@ -148,6 +153,15 @@ namespace OpenRA.Mods.Common.Traits
 				tiles.Add(kv.Key, smudge);
 				render.Update(kv.Key, seq, paletteReference, s.Depth);
 			}
+		}
+
+		GameSaveSnapshotPresentationStage IGameSaveSnapshotPresentation.SnapshotPresentationStage => GameSaveSnapshotPresentationStage.RenderLayers;
+		void IGameSaveSnapshotPresentation.RestoreSnapshotPresentation(World world, WorldRenderer renderer)
+		{
+			disposed = false;
+			InitializeRenderLayer(world, renderer);
+			foreach (var pair in tiles)
+				render.Update(pair.Key, pair.Value.Sequence, paletteReference, pair.Value.Depth);
 		}
 
 		public void AddSmudge(CPos loc)
@@ -170,7 +184,8 @@ namespace OpenRA.Mods.Common.Traits
 			}
 
 			// A null Sequence indicates a deleted smudge.
-			if ((!dirty.ContainsKey(loc) || dirty[loc].Sequence == null) && !tiles.ContainsKey(loc))
+			var hasPending = dirty.TryGetValue(loc, out var pending);
+			if (hasPending ? pending.Sequence == null : !tiles.ContainsKey(loc))
 			{
 				// No smudge; create a new one
 				var st = smudges.Keys.Random(Game.CosmeticRandom);
@@ -180,7 +195,7 @@ namespace OpenRA.Mods.Common.Traits
 			{
 				// Existing smudge; make it deeper
 				// A null Sequence indicates a deleted smudge.
-				var tile = dirty.TryGetValue(loc, out var d) && d.Sequence != null ? d : tiles[loc];
+				var tile = hasPending ? pending : tiles[loc];
 				var maxDepth = smudges[tile.Type].Length;
 				if (tile.Depth < maxDepth - 1)
 					tile.Depth++;
@@ -199,6 +214,14 @@ namespace OpenRA.Mods.Common.Traits
 			// Setting Sequence to null to indicate a deleted smudge.
 			tile.Sequence = null;
 			dirty[loc] = tile;
+		}
+
+		public void ClearSmudges()
+		{
+			// Pending additions must be removed too, including those hidden by fog.
+			dirty.Clear();
+			foreach (var cell in tiles.Keys)
+				dirty.Add(cell, default);
 		}
 
 		void ITickRender.TickRender(WorldRenderer wr, Actor self)
@@ -239,7 +262,7 @@ namespace OpenRA.Mods.Common.Traits
 			if (disposed)
 				return;
 
-			render.Dispose();
+			render?.Dispose();
 			disposed = true;
 		}
 	}

@@ -1,0 +1,25 @@
+^BaseWorld:
+	PaletteFromFile@pitch:
+		Name: wallpitch
+		Filename: ra2|bits/eastasia-pack/jointdeploy/pitch.pal
+		ShadowIndex: 1
+
+	PlayerColorPalette@pitch:
+		BasePalette: wallpitch
+		BaseName: wall-owner
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+
+cn-nawall:
+	Inherits: nawall
+	Buildable:
+		Prerequisites: cn-nahand, ~eastasia.china, ~techlevel.low
+		Description: eastasia-wall-desc
+	Tooltip:
+		Name: eastasia-wall-name
+	RenderSprites:
+		Image: cn-wall-pitch
+		FactionImages:
+			china: cn-wall-pitch
+		PlayerPalette: wall-owner
+
+	WallRise:

@@ -1,0 +1,483 @@
+^Infantry:
+	GrantConditionOnDamageState@PLA_INJURED:
+		Condition: pla-injured
+		ValidDamageStates: Light, Medium, Heavy, Critical
+	Targetable@PLA_MEDICAL:
+		TargetTypes: PLAHeal
+		RequiresCondition: pla-injured
+
+^PLASpecialist:
+	Inherits: ^Infantry
+	Inherits@PARACHUTE: ^Parachutable
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Infantry
+		Prerequisites: ~cn-nahand
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Voiced:
+		VoiceSet: ConscriptVoice
+	AttackFrontal:
+		Voice: Attack
+	Armament:
+		LocalOffset: 465,-68,1126
+		MuzzleSequence: muzzle
+	WithMuzzleOverlay:
+	RenderSprites:
+		PlayerPalette: pla-infantry
+
+cn-engineer:
+	RenderSprites:
+		Image: pla-engineer
+		PlayerPalette: pla-infantry
+	Buildable:
+		Icon: eas-pla-engineer-icon
+
+pla-machinegun:
+	Inherits: ^PLASpecialist
+	Tooltip:
+		Name: eastasia-pla-machinegun-name
+	Buildable:
+		Icon: eas-pla-machinegun-icon
+		BuildPaletteOrder: 50
+		Description: eastasia-pla-machinegun-desc
+	Valued:
+		Cost: 250
+	Health:
+		HP: 150
+	Mobile:
+		Speed: 52
+	RenderSprites:
+		Image: pla-machinegun
+	Armament:
+		Weapon: PLAHeavyMG
+
+pla-antitank:
+	Inherits: ^PLASpecialist
+	Tooltip:
+		Name: eastasia-pla-antitank-name
+	Buildable:
+		Icon: eas-pla-antitank-icon
+		BuildPaletteOrder: 51
+		Description: eastasia-pla-antitank-desc
+	Valued:
+		Cost: 400
+	Health:
+		HP: 135
+	Mobile:
+		Speed: 52
+	RenderSprites:
+		Image: pla-antitank
+		PlayerPalette: pla-antitank-missile
+	Armament:
+		LocalOffset: 465,-68,1500
+		Weapon: PLAPortableAT
+		FireDelay: 2
+		-MuzzleSequence:
+	-WithMuzzleOverlay:
+	AttackFrontal:
+		FacingTolerance: 32
+	AutoTargetPriority@DEFAULT:
+		ValidTargets: Vehicle
+	AutoTargetPriority@ATTACKANYTHING:
+		ValidTargets: Vehicle
+	TakeCover:
+		ProneOffset: 0,0,0
+	WithDeathAnimation@normal:
+		DeathSequencePalette: pla-antitank-missile
+
+pla-airdefense:
+	Inherits: ^PLASpecialist
+	Tooltip:
+		Name: eastasia-pla-airdefense-name
+	Buildable:
+		Icon: eas-pla-airdefense-icon
+		BuildPaletteOrder: 52
+		Description: eastasia-pla-airdefense-desc
+	Valued:
+		Cost: 350
+	Health:
+		HP: 125
+	Mobile:
+		Speed: 55
+	RenderSprites:
+		Image: pla-airdefense
+		PlayerPalette: pla-airdefense-missile
+	Armament:
+		LocalOffset: 465,-68,2200
+		Weapon: PLAPortableSAM
+		FireDelay: 2
+		-MuzzleSequence:
+	-WithMuzzleOverlay:
+	AttackFrontal:
+		FacingTolerance: 32
+	AutoTargetPriority@DEFAULT:
+		ValidTargets: Air
+	AutoTargetPriority@ATTACKANYTHING:
+		ValidTargets: Air
+	TakeCover:
+		ProneOffset: 0,0,-400
+	WithDeathAnimation@normal:
+		DeathSequencePalette: pla-airdefense-missile
+
+pla-medic:
+	Inherits: ^PLASpecialist
+	Tooltip:
+		Name: eastasia-pla-medic-name
+	Buildable:
+		Icon: eas-pla-medic-icon
+		BuildPaletteOrder: 53
+		Description: eastasia-pla-medic-desc
+	Valued:
+		Cost: 300
+	Health:
+		HP: 120
+	Mobile:
+		Speed: 62
+	RenderSprites:
+		Image: pla-medic
+	Armament:
+		Weapon: PLAFieldHeal
+		TargetRelationships: Ally
+		ForceTargetRelationships: Ally
+	-AutoTargetPriority@DEFAULT:
+	-AutoTargetPriority@ATTACKANYTHING:
+	AutoTargetPriority@MEDICAL:
+		ValidTargets: PLAHeal
+		ValidRelationships: Ally
+	-WithMuzzleOverlay:
+
+pla-sniper:
+	Inherits: ^PLASpecialist
+	Tooltip:
+		Name: eastasia-pla-sniper-name
+	Buildable:
+		Prerequisites: ~cn-nahand, cn-naradr
+		Icon: eas-pla-sniper-icon
+		BuildPaletteOrder: 54
+		Description: eastasia-pla-sniper-desc
+	Valued:
+		Cost: 600
+	Health:
+		HP: 125
+	Mobile:
+		Speed: 55
+	RenderSprites:
+		Image: pla-sniper
+	Armament:
+		Weapon: PLASniper
+
+pla-specialforces:
+	Inherits: ^PLASpecialist
+	Tooltip:
+		Name: eastasia-pla-specialforces-name
+	Buildable:
+		Prerequisites: ~cn-nahand, cn-natech
+		Icon: eas-pla-specialforces-icon
+		BuildPaletteOrder: 55
+		Description: eastasia-pla-specialforces-desc
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 220
+	Mobile:
+		Speed: 68
+	RenderSprites:
+		Image: pla-specialforces
+	Armament:
+		Weapon: M1CarbineE
+
+
+pla-arc:
+	Inherits: shk
+	Tooltip:
+		Name: eastasia-pla-arc-name
+	Buildable:
+		Prerequisites: ~cn-nahand, cn-naradr
+		Icon: eas-pla-arc-icon
+		BuildPaletteOrder: 56
+		Description: eastasia-pla-arc-desc
+	RenderSprites:
+		Image: pla-arc
+		PlayerPalette: pla-arc
+	WithDeathAnimation@normal:
+		DeathSequencePalette: pla-arc
+	Armament@primary:
+		LocalOffset: 465,-68,1500
+	Armament@elite:
+		LocalOffset: 465,-68,1500
+	Armament@charge:
+		LocalOffset: 465,-68,1500
+
+pla-zone:
+	Inherits: deso
+	Tooltip:
+		Name: eastasia-pla-zone-name
+	Buildable:
+		Icon: eas-pla-zone-icon
+		BuildPaletteOrder: 57
+		Description: eastasia-pla-zone-desc
+		Prerequisites: cn-naradr, ~cn-nahand
+	RenderSprites:
+		Image: pla-zone
+		PlayerPalette: pla-zone
+	AttackFrontal:
+		FacingTolerance: 0
+	WithDeathAnimation@normal:
+		DeathSequencePalette: pla-zone
+	Armament@primary:
+		LocalOffset: 465,-68,1500
+	Armament@elite:
+		LocalOffset: 465,-68,1500
+
+pla-sapper:
+	Inherits: ivan
+	Tooltip:
+		Name: eastasia-pla-sapper-name
+	Buildable:
+		Icon: eas-pla-sapper-icon
+		BuildPaletteOrder: 58
+		Description: eastasia-pla-sapper-desc
+		Prerequisites: cn-naradr, ~cn-nahand
+	RenderSprites:
+		Image: pla-sapper
+		PlayerPalette: pla-sapper
+	AttackFrontal:
+		FacingTolerance: 0
+	WithDeathAnimation@normal:
+		DeathSequencePalette: pla-sapper
+
+pla-controller:
+	Inherits: yuri
+	Tooltip:
+		Name: eastasia-pla-controller-name
+	Buildable:
+		Icon: eas-pla-controller-icon
+		BuildPaletteOrder: 59
+		Description: eastasia-pla-controller-desc
+		Prerequisites: cn-natech, ~cn-nahand
+	RenderSprites:
+		Image: pla-controller
+		PlayerPalette: pla-controller
+	AttackFrontal:
+		FacingTolerance: 0
+	WithDeathAnimation@normal:
+		DeathSequencePalette: pla-controller
+
+pla-breacher:
+	Inherits: terror
+	Tooltip:
+		Name: eastasia-pla-breacher-name
+	Buildable:
+		Icon: eas-pla-breacher-icon
+		BuildPaletteOrder: 60
+		Description: eastasia-pla-breacher-desc
+		Prerequisites: ~cn-nahand, cn-natech
+	RenderSprites:
+		Image: pla-breacher
+		PlayerPalette: pla-breacher
+	-Targetable@PLA_MEDICAL:
+	-GrantConditionOnDamageState@PLA_INJURED:
+	AttackFrontal:
+		FacingTolerance: 0
+	-WithDeathAnimation@effect:
+	-SpawnActorOnDeath@flames:
+	-SpawnActorOnDeath@brute:
+	-SpawnVirusCloudOnDeath:
+	WithDeathAnimation@normal:
+		DeathSequencePalette: pla-breacher
+		DeathTypes:
+			ExplosionDeath: 1
+			BulletDeath: 2
+			RadiationDeath: 1
+			PsychicDeath: 1
+			ElectroDeath: 1
+			MutationDeath: 1
+			FlameDeath: 1
+	-ChangesHealth@HOSPITAL:
+	-Repairable:
+	-GrantConditionOnPrerequisite@HOSPITAL:
+
+pla-pathfinder:
+	Inherits: boris
+	Tooltip:
+		Name: eastasia-pla-pathfinder-name
+	Buildable:
+		Icon: eas-pla-pathfinder-icon
+		BuildPaletteOrder: 61
+		Description: eastasia-pla-pathfinder-desc
+		Prerequisites: ~cn-nahand, cn-natech
+	RenderSprites:
+		Image: pla-pathfinder
+		PlayerPalette: pla-pathfinder
+	WithDeathAnimation@normal:
+		DeathSequencePalette: pla-pathfinder
+	Armament@primary:
+		LocalOffset: 465,-68,1126
+	Armament@elite:
+		LocalOffset: 465,-68,1126
+	Armament@airstrike:
+		LocalOffset: 465,-68,1126
+
+
+^BaseWorld:
+	Locomotor@CAVALRY:
+		Name: cavalry
+		Crushes: crate
+		SharesCell: false
+		TerrainSpeeds:
+			Clear: 100
+			Rough: 85
+			Rail: 90
+			Road: 100
+			Bridge: 100
+			DirtRoad: 100
+			Ore: 80
+			Gems: 70
+	PaletteFromFile@cavalry-death:
+		Name: cavalry-death
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-cavalry-death.pal
+		ShadowIndex: 1
+	PlayerColorPalette@cavalry-death:
+		BasePalette: cavalry-death
+		BaseName: cavalry-death
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@cavalry2d:
+		Name: cavalry2d
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-cavalry-2d.pal
+		ShadowIndex: 1
+	PlayerColorPalette@cavalry2d:
+		BasePalette: cavalry2d
+		BaseName: cavalry2d
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@pla-zone:
+		Name: pla-zone
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-zone.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-zone:
+		BasePalette: pla-zone
+		BaseName: pla-zone
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+	PaletteFromFile@pla-sapper:
+		Name: pla-sapper
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-sapper.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-sapper:
+		BasePalette: pla-sapper
+		BaseName: pla-sapper
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+	PaletteFromFile@pla-controller:
+		Name: pla-controller
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-controller.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-controller:
+		BasePalette: pla-controller
+		BaseName: pla-controller
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+	PaletteFromFile@pla-breacher:
+		Name: pla-breacher-base
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-breacher.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-breacher:
+		BasePalette: pla-breacher-base
+		BaseName: pla-breacher
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+	PaletteFromFile@pla-pathfinder:
+		Name: pla-pathfinder-base
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-pathfinder.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-pathfinder:
+		BasePalette: pla-pathfinder-base
+		BaseName: pla-pathfinder
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+pla-cavalry:
+	Inherits: ^Infantry
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Tooltip:
+		Name: eastasia-pla-cavalry-name
+	Buildable:
+		Queue: Infantry
+		Prerequisites: ~cn-nahand
+		BuildPaletteOrder: 59
+		Icon: eas-pla-cavalry-icon
+		Description: eastasia-pla-cavalry-desc
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Valued:
+		Cost: 450
+	Health:
+		HP: 220
+	Mobile:
+		Locomotor: cavalry
+		Speed: 95
+		TurnSpeed: 24
+	HitShape:
+		Type: Circle
+			Radius: 280
+	Selectable:
+		Bounds: 1300, 2100, 0, -750
+	-TakeCover:
+	-Passenger:
+	-EdibleByLeap:
+	-WithDeathAnimation@normal:
+	-WithDeathAnimation@effect:
+	WithFacingDeathEffect:
+		Image: pla-cavalry
+		Sequence: fall
+		PlayerPalette: cavalry-death
+	-SpawnActorOnDeath@flames:
+	-SpawnActorOnDeath@brute:
+	RenderSprites:
+		Image: pla-cavalry
+		PlayerPalette: cavalry2d
+	WithInfantryBody:
+		-IdleSequences:
+		DefaultAttackSequence: slash
+		AttackSequences:
+			saber: slash
+			grenade: throw
+		RequiresCondition: !cavalry-charge
+	WithInfantryBody@charge:
+		StandSequences: stand
+		MoveSequence: charge
+		DefaultAttackSequence: slash
+		AttackSequences:
+			saber: slash
+			grenade: throw
+		RequiresCondition: cavalry-charge
+	AttackFrontal:
+		Armaments: saber, grenade
+		FacingTolerance: 32
+		Voice: Attack
+	Armament@saber:
+		Name: saber
+		Weapon: CavalrySaber
+		FireDelay: 5
+		RequiresCondition: !cavalry-charge
+	Armament@charge:
+		Name: saber
+		Weapon: CavalryChargeSaber
+		FireDelay: 5
+		RequiresCondition: cavalry-charge
+	Armament@grenade:
+		Name: grenade
+		Weapon: CavalryGrenade
+		FireDelay: 5
+		LocalOffset: 330, -220, 1900
+	GrantChargedConditionOnToggle:
+		ActivatedCondition: cavalry-charge
+		ChargeDuration: 400
+		ConditionDuration: 100
+		CancelsCurrentActivity: False
+		CanCancelCondition: False
+		Voice: Move
+	SpeedMultiplier@charge:
+		RequiresCondition: cavalry-charge
+		Modifier: 145
+	Voiced:
+		VoiceSet: ConscriptVoice

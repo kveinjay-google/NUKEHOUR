@@ -107,6 +107,13 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		Func<bool> InitPanel(Widget panel)
 		{
+			if (Platform.IsIOS && panel.GetOrNull("MOUSE_SETTINGS") == null)
+			{
+				var button = new ButtonWidget(modData) { Id = "MOUSE_SETTINGS", Font = "IosBold" };
+				button.GetText = () => FluentProvider.GetMessage("button-mouse-settings");
+				button.OnClick = () => Game.OpenMouseSettings();
+				panel.AddChild(button);
+			}
 			hotkeyList = panel.Get<ScrollPanelWidget>("HOTKEY_LIST");
 			hotkeyList.Layout = new GridLayout(hotkeyList);
 			headerTemplate = hotkeyList.Get("HEADER");

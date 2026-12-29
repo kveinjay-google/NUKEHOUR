@@ -1,0 +1,44 @@
+# Merge after the shared rules. Only the country filters change; inherited
+# unit lists, rewards, ownership resets and production conditions stay intact.
+
+# Both yards override the sell lists on ^Building to include an engineer.
+^Building:
+	SpawnActorsOnSell@allies:
+		Factions: america, germany, england, france, korea, india, turkey
+	SpawnActorsOnSell@soviets:
+		Factions: cuba, libya, iraq, russia, vietnam, mongolia
+
+gacnst:
+	SpawnActorsOnSell@allies:
+		Factions: america, germany, england, france, korea, india, turkey
+	SpawnActorsOnSell@soviets:
+		Factions: cuba, libya, iraq, russia, vietnam, mongolia
+
+nacnst:
+	SpawnActorsOnSell@allies:
+		Factions: america, germany, england, france, korea, india, turkey
+	SpawnActorsOnSell@soviets:
+		Factions: cuba, libya, iraq, russia, vietnam, mongolia
+
+# Korea retains its own aircraft branch.
+gaairc:
+	ProvidesPrerequisite@harrier:
+		Factions: america, germany, england, france, india, turkey
+
+caairp:
+	ProvidesPrerequisite@Allies:
+		Factions: america, germany, england, france, korea, india, turkey
+	ProvidesPrerequisite@Soviets:
+		Factions: cuba, libya, iraq, russia, vietnam, mongolia
+
+crate:
+	Ra2UnitCrateAction@allied:
+		ValidFactions: america, germany, england, france, korea, india, turkey
+	Ra2UnitCrateAction@soviets:
+		ValidFactions: cuba, libya, iraq, russia, vietnam, mongolia
+
+dog:
+	RenderSprites:
+		FactionImages:
+			vietnam: dog
+			mongolia: dog

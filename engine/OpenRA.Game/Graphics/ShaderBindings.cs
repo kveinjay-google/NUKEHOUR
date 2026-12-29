@@ -42,9 +42,11 @@ namespace OpenRA.Graphics
 	public abstract class ShaderBindings : IShaderBindings
 	{
 		public string VertexShaderName { get; }
-		public string VertexShaderCode { get; }
+		string vertexShaderCode;
+		public string VertexShaderCode => vertexShaderCode ??= GetShaderCode(VertexShaderName + ".vert");
 		public string FragmentShaderName { get; }
-		public string FragmentShaderCode { get; }
+		string fragmentShaderCode;
+		public string FragmentShaderCode => fragmentShaderCode ??= GetShaderCode(FragmentShaderName + ".frag");
 		public int Stride { get; }
 
 		public abstract ShaderVertexAttribute[] Attributes { get; }
@@ -56,9 +58,7 @@ namespace OpenRA.Graphics
 		{
 			Stride = Attributes.Sum(a => a.Components * 4);
 			VertexShaderName = vertexName;
-			VertexShaderCode = GetShaderCode(VertexShaderName + ".vert");
 			FragmentShaderName = fragmentName;
-			FragmentShaderCode = GetShaderCode(FragmentShaderName + ".frag");
 		}
 
 		public static string GetShaderCode(string filename)

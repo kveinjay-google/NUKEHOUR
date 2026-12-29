@@ -84,8 +84,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (bi.AllowInvalidPlacement)
 				return true;
 
+			if (!world.Map.Contains(cell))
+				return false;
+
+			var foundationHeight = world.Map.Height[cell];
 			var resourceLayer = world.WorldActor.TraitOrDefault<IResourceLayer>();
-			return bi.Tiles(cell).All(t => world.Map.Contains(t) &&
+			return bi.Tiles(cell).All(t => world.Map.Contains(t) && world.Map.Height[t] == foundationHeight &&
 				(bi.AllowPlacementOnResources || resourceLayer == null || resourceLayer.GetResource(t).Type == null) &&
 					world.IsCellBuildable(t, ai, bi, toIgnore));
 		}

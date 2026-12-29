@@ -1,0 +1,91 @@
+jp-gapowr:
+	Buildable:
+		Icon: arch-gapowr-portrait
+jp-gapile:
+	Buildable:
+		Icon: arch-gapile-portrait
+		Description: island-note-gapile
+jp-garefn:
+	Buildable:
+		Icon: arch-garefn-portrait
+		Description: island-note-garefn
+jp-gaweap:
+	Buildable:
+		Icon: arch-gaweap-portrait
+jp-gayard:
+	Buildable:
+		Icon: arch-gayard-portrait
+jp-gaairc:
+	Buildable:
+		Icon: arch-gaairc-portrait
+jp-gadept:
+	Buildable:
+		Icon: arch-gadept-portrait
+		Description: island-note-gadept
+jp-gatech:
+	Buildable:
+		Icon: arch-gatech-portrait
+jp-gaweat:
+	Buildable:
+		Icon: arch-gaweat-portrait
+jp-amcv:
+	Buildable:
+		Icon: arch-amcv-portrait
+		Description: island-note-amcv
+jp-cmin:
+	Buildable:
+		Icon: arch-cmin-portrait
+		Description: island-note-cmin
+jp-lcrf:
+	Buildable:
+		Icon: arch-lcrf-portrait
+		Description: island-note-lcrf
+jp-e1:
+	Buildable:
+		Icon: arch-e1-portrait
+jp-ggi:
+	Buildable:
+		Icon: arch-ggi-portrait
+jp-engineer:
+	Buildable:
+		Icon: arch-engineer-portrait
+jp-dog:
+	Buildable:
+		Icon: arch-dog-portrait
+jp-mtnk:
+	Buildable:
+		Icon: arch-mtnk-portrait
+jp-sref:
+	Buildable:
+		Icon: arch-sref-portrait
+jp-tnkd:
+	Buildable:
+		Icon: arch-tnkd-portrait
+jp-fv:
+	Buildable:
+		Icon: arch-fv-portrait
+jp-beag:
+	Buildable:
+		Icon: arch-beag-portrait
+		Description: island-note-beag
+jp-shad:
+	Buildable:
+		Icon: arch-shad-portrait
+jp-dest:
+	Buildable:
+		Icon: arch-dest-portrait
+jp-aegis:
+	Buildable:
+		Icon: arch-aegis-portrait
+jp-carrier:
+	Buildable:
+		Icon: arch-carrier-portrait
+jp-gapill:
+	Buildable:
+		Icon: arch-gapill-portrait
+jp-nasam:
+	Buildable:
+		Icon: arch-nasam-portrait
+jp-gtgcan:
+	Buildable:
+		Icon: arch-gtgcan-portrait

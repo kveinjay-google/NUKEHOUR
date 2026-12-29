@@ -14,9 +14,11 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using OpenRA.FileSystem;
 using OpenRA.Graphics;
 using OpenRA.Network;
+using OpenRA.Saves;
 using OpenRA.Video;
 using OpenRA.Widgets;
 using FS = OpenRA.FileSystem.FileSystem;
@@ -37,8 +39,11 @@ namespace OpenRA
 		public readonly IVideoLoader[] VideoLoaders;
 		public readonly HotkeyManager Hotkeys;
 		public readonly IFileSystemLoader FileSystemLoader;
+		public readonly IRuntimeMapOverlay RuntimeMapOverlay;
+		public string UserContentStorageVersion => RuntimeMapOverlayIdentity.StorageVersion(Manifest.Metadata.Version, RuntimeMapOverlay?.Fingerprint);
 		public readonly RuntimeProfileIdentity RuntimeProfile;
-		public readonly RuntimeContractIdentity RuntimeContract;
+		readonly Lazy<RuntimeContractIdentity> runtimeContract;
+		public RuntimeContractIdentity RuntimeContract => runtimeContract.Value;
 		public NetworkCompatibilityContext NetworkCompatibility => new(
 			Game.EngineVersion ?? "Unknown",
 			Manifest.Id,
@@ -55,12 +60,14 @@ namespace OpenRA
 
 		readonly Lazy<IReadOnlyDictionary<string, ITerrainInfo>> defaultTerrainInfo;
 		public IReadOnlyDictionary<string, ITerrainInfo> DefaultTerrainInfo => defaultTerrainInfo.Value;
+		internal readonly Dictionary<string, string> TerrainSourceDefinitions = new(StringComparer.Ordinal);
 
 		public ModData(
 			Manifest mod,
 			InstalledMods mods,
 			bool useLoadScreen = false,
-			bool dedicatedServer = false)
+			bool dedicatedServer = false,
+			bool initializePresentation = true)
 		{
 			Languages = Array.Empty<string>();
 
@@ -76,27 +83,42 @@ namespace OpenRA
 			ModFiles.TrimExcess();
 			Manifest.LoadCustomData(ObjectCreator);
 
+			if (Manifest.Contains<RuntimeMapOverlayConfiguration>())
+			{
+				var overlay = Manifest.Get<RuntimeMapOverlayConfiguration>();
+				RuntimeMapOverlay = ObjectCreator.CreateObject<IRuntimeMapOverlay>(overlay.Type);
+				try { RuntimeMapOverlay.Initialize(this, Platform.ResolvePath(overlay.Directory)); }
+				catch (Exception e) { RuntimeMapOverlay.ReportFailure(e); Log.Write("debug", "Imported Mod disabled: " + e); }
+			}
+
 			var runtimeProfile = RuntimeProfileIdentity.CreateCurrent(Manifest);
 			RuntimeProfile = dedicatedServer ? runtimeProfile.AsDedicatedServer() : runtimeProfile;
-			var runtimeContractConfiguration = Manifest.Contains<RuntimeContractConfiguration>()
-				? Manifest.Get<RuntimeContractConfiguration>() : new RuntimeContractConfiguration();
-			var resourceCapability = string.IsNullOrEmpty(runtimeContractConfiguration.ResourceCapability)
-				? $"{Manifest.Id}-required-v1" : runtimeContractConfiguration.ResourceCapability;
-			var resourceFingerprint = RuntimeResourceFingerprint.CreateForRuntime(
-				runtimeContractConfiguration,
-				resource => ModFiles.TryOpen(resource, out var stream) ? stream : null,
-				dedicatedServer);
-			RuntimeContract = RuntimeContractIdentity.Create(new RuntimeContractInputs(
-				Game.EngineVersion ?? "Unknown",
-				Server.ProtocolVersion.Orders,
-				Manifest.Id,
-				Manifest.Metadata.CompatibilityOrVersion,
-				resourceCapability,
-				resourceFingerprint));
+			// The content installer must be reachable before user-owned resources
+			// exist. Validate the exact same strict contract on first network use.
+			runtimeContract = new Lazy<RuntimeContractIdentity>(() =>
+			{
+				var runtimeContractConfiguration = Manifest.Contains<RuntimeContractConfiguration>()
+					? Manifest.Get<RuntimeContractConfiguration>() : new RuntimeContractConfiguration();
+				var resourceCapability = string.IsNullOrEmpty(runtimeContractConfiguration.ResourceCapability)
+					? $"{Manifest.Id}-required-v1" : runtimeContractConfiguration.ResourceCapability;
+				var resourceFingerprint = RuntimeResourceFingerprint.CreateForRuntime(
+					runtimeContractConfiguration,
+					resource => ModFiles.TryOpen(resource, out var stream) ? stream : null,
+					dedicatedServer);
+				resourceFingerprint = RuntimeMapOverlayIdentity.Combine(resourceFingerprint, RuntimeMapOverlay?.Fingerprint);
+				return RuntimeContractIdentity.Create(new RuntimeContractInputs(
+					Game.EngineVersion ?? "Unknown",
+					Server.ProtocolVersion.Orders,
+					Manifest.Id,
+					Manifest.Metadata.CompatibilityOrVersion,
+					resourceCapability,
+					resourceFingerprint));
+			});
 
-			FluentProvider.Initialize(this, DefaultFileSystem);
+			if (initializePresentation)
+				FluentProvider.Initialize(this, DefaultFileSystem);
 
-			if (useLoadScreen)
+			if (useLoadScreen && initializePresentation)
 			{
 				LoadScreen = ObjectCreator.CreateObject<ILoadScreen>(Manifest.LoadScreen.Value);
 				LoadScreen.Init(this, Manifest.LoadScreen.ToDictionary(my => my.Value));
@@ -136,8 +158,11 @@ namespace OpenRA
 
 				foreach (var file in Manifest.TileSets)
 				{
-					var t = TerrainLoader.ParseTerrain(DefaultFileSystem, file);
+					using var reader = new StreamReader(DefaultFileSystem.Open(file));
+					var source = reader.ReadToEnd();
+					var t = TerrainLoader.ParseTerrain(new SavedWorldRules.TerrainFileSystem(source), SavedWorldRules.TerrainFileSystem.Filename);
 					items.Add(t.Id, t);
+					TerrainSourceDefinitions.Add(t.Id, source);
 				}
 
 				return (IReadOnlyDictionary<string, ITerrainInfo>)new ReadOnlyDictionary<string, ITerrainInfo>(items);
@@ -147,7 +172,20 @@ namespace OpenRA
 		}
 
 		// HACK: Only update the loading screen if we're in the main thread.
-		readonly int initialThreadId;
+		int initialThreadId;
+		// Only unpublished candidates without presentation may cross the preparation boundary.
+		internal void DetachRoomRuntime()
+		{
+			if (!IsOnMainThread || LoadScreen != null || ReferenceEquals(this, Game.ModData))
+				throw new InvalidOperationException("Only an unpublished room candidate may be detached");
+			Volatile.Write(ref initialThreadId, 0);
+		}
+
+		internal void AdoptRoomRuntime()
+		{
+			if (Game.ModData?.IsOnMainThread != true || Interlocked.CompareExchange(ref initialThreadId, Environment.CurrentManagedThreadId, 0) != 0)
+				throw new InvalidOperationException("A detached room candidate may be adopted once by the game thread");
+		}
 		internal void HandleLoadingProgress()
 		{
 #if IOS
@@ -160,7 +198,7 @@ namespace OpenRA
 				LoadScreen.Display();
 		}
 
-		internal bool IsOnMainThread => Environment.CurrentManagedThreadId == initialThreadId;
+		internal bool IsOnMainThread => Environment.CurrentManagedThreadId == Volatile.Read(ref initialThreadId);
 
 		public void InitializeLoaders(IReadOnlyFileSystem fileSystem)
 		{
@@ -175,9 +213,13 @@ namespace OpenRA
 			CursorProvider = new CursorProvider(this);
 		}
 
+		internal FluentProvider.Snapshot RoomFluent;
+		internal bool RoomRuntimeReleased;
+		public string RoomDefaultFaction { get; internal set; }
+
 		public IEnumerable<string> Languages { get; }
 
-		public Map PrepareMap(string uid)
+		public Map PrepareMap(string uid, SavedWorldRules savedRules = null)
 		{
 			LoadScreen?.Display();
 
@@ -186,18 +228,32 @@ namespace OpenRA
 
 			Map map;
 			using (new Support.PerfTimer("Map"))
-				map = new Map(this, MapCache[uid].Package);
+				map = new Map(this, MapCache[uid].Package, deferShellSprites: Platform.IsIOS, savedRules: savedRules);
 
-			// Reinitialize all our assets
-			InitializeLoaders(map);
-			map.Sequences.LoadSprites();
+			try
+			{
+				// Reinitialize all our assets
+				InitializeLoaders(map);
+				map.Sequences.LoadSprites();
+				if (Platform.IsIOS)
+				{
+					var sheets = map.Sequences.SpriteCache.SheetBuilders;
+					IosLoadStageJournal.Record("sprites-ready",
+						$"indexed={sheets[SheetType.Indexed].AllSheets.Count()} bgra={sheets[SheetType.BGRA].AllSheets.Count()}");
+				}
 
-			// Load music with map assets mounted
-			using (new Support.PerfTimer("Map.Music"))
-				foreach (var entry in map.Rules.Music)
-					entry.Value.Load(map);
+				// Load music with map assets mounted
+				using (new Support.PerfTimer("Map.Music"))
+					foreach (var entry in map.Rules.Music)
+						entry.Value.Load(map);
 
-			return map;
+				return map;
+			}
+			catch
+			{
+				map.Dispose();
+				throw;
+			}
 		}
 
 		public List<MiniYamlNode>[] GetRulesYaml()

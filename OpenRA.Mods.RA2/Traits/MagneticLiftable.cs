@@ -38,7 +38,7 @@ namespace OpenRA.Mods.RA2.Traits
 		public override object Create(ActorInitializer init) { return new MagneticLiftable(init, this); }
 	}
 
-	public class MagneticLiftable : ITick, INotifyKilled, INotifyRemovedFromWorld
+	public class MagneticLiftable : ITick, INotifyKilled, INotifyRemovedFromWorld, IAttackDisabled
 	{
 		readonly MagneticLiftableInfo info;
 		readonly Mobile mobile;
@@ -48,6 +48,8 @@ namespace OpenRA.Mods.RA2.Traits
 		int token = Actor.InvalidConditionToken;
 
 		public bool IsLifted => token != Actor.InvalidConditionToken;
+
+		bool IAttackDisabled.AttackDisabled => IsLifted;
 
 		public MagneticLiftable(ActorInitializer init, MagneticLiftableInfo info)
 		{

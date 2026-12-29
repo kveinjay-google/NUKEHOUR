@@ -1,0 +1,982 @@
+# Optional faithful restorations in user-owned Content/ra2 storage.
+
+restored-hd-production-shad:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/shad.png
+
+restored-hd-production-zep:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/zep.png
+
+restored-hd-production-orca:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/orca.png
+
+restored-hd-production-beag:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/beag.png
+
+restored-hd-production-engineer:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/engineer.png
+
+restored-hd-production-dog:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/dog.png
+
+restored-hd-production-e1:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/e1.png
+
+restored-hd-production-snipe:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/snipe.png
+
+restored-hd-production-spy:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/spy.png
+
+restored-hd-production-ghost:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/ghost.png
+
+restored-hd-production-ccomand:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/ccomand.png
+
+restored-hd-production-ptroop:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/ptroop.png
+
+restored-hd-production-tany:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/tany.png
+
+restored-hd-production-jumpjet:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/jumpjet.png
+
+restored-hd-production-cleg:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/cleg.png
+
+restored-hd-production-lcrf:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/lcrf.png
+
+restored-hd-production-dest:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/dest.png
+
+restored-hd-production-aegis:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/aegis.png
+
+restored-hd-production-dlph:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/dlph.png
+
+restored-hd-production-carrier:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/carrier.png
+
+restored-hd-production-gacnst:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/gacnst.png
+
+restored-hd-production-gapowr:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/gapowr.png
+
+restored-hd-production-gapile:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/gapile.png
+
+restored-hd-production-garefn:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/garefn.png
+
+restored-hd-production-gaairc:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/gaairc.png
+
+restored-hd-production-amradr:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/amradr.png
+
+restored-hd-production-gaweap:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/gaweap.png
+
+restored-hd-production-gayard:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/gayard.png
+
+restored-hd-production-gadept:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/gadept.png
+
+restored-hd-production-gatech:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/gatech.png
+
+restored-hd-production-gawall:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/gawall.png
+
+restored-hd-production-gapill:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/gapill.png
+
+restored-hd-production-nasam:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/nasam.png
+
+restored-hd-production-gtgcan:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/gtgcan.png
+
+restored-hd-production-gaorep:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/gaorep.png
+
+restored-hd-production-gaspysat:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/gaspysat.png
+
+restored-hd-production-gagap:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/gagap.png
+
+restored-hd-production-gaweat:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/gaweat.png
+
+restored-hd-production-gacsph:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/gacsph.png
+
+restored-hd-production-atesla:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/atesla.png
+
+restored-hd-production-amcv:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/amcv.png
+
+restored-hd-production-cmin:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/cmin.png
+
+restored-hd-production-mtnk:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/mtnk.png
+
+restored-hd-production-tnkd:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/tnkd.png
+
+restored-hd-production-fv:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/fv.png
+
+restored-hd-production-sref:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/sref.png
+
+restored-hd-production-mgtk:
+	icon:
+		Filename: content|uibits/production-cameos-hd/allies/mgtk.png
+
+restored-hd-production-e2:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/e2.png
+
+restored-hd-production-flakt:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/flakt.png
+
+restored-hd-production-shk:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/shk.png
+
+restored-hd-production-terror:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/terror.png
+
+restored-hd-production-deso:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/deso.png
+
+restored-hd-production-ivan:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/ivan.png
+
+restored-hd-production-civan:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/civan.png
+
+restored-hd-production-yuri:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/yuri.png
+
+restored-hd-production-yuripr:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/yuripr.png
+
+restored-hd-production-sapc:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/sapc.png
+
+restored-hd-production-sub:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/sub.png
+
+restored-hd-production-hyd:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/hyd.png
+
+restored-hd-production-sqd:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/sqd.png
+
+restored-hd-production-dred:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/dred.png
+
+restored-hd-production-nacnst:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/nacnst.png
+
+restored-hd-production-napowr:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/napowr.png
+
+restored-hd-production-nahand:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/nahand.png
+
+restored-hd-production-narefn:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/narefn.png
+
+restored-hd-production-naradr:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/naradr.png
+
+restored-hd-production-naweap:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/naweap.png
+
+restored-hd-production-nayard:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/nayard.png
+
+restored-hd-production-nadept:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/nadept.png
+
+restored-hd-production-nanrct:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/nanrct.png
+
+restored-hd-production-natech:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/natech.png
+
+restored-hd-production-naclon:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/naclon.png
+
+restored-hd-production-napsis:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/napsis.png
+
+restored-hd-production-nairon:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/nairon.png
+
+restored-hd-production-namisl:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/namisl.png
+
+restored-hd-production-nawall:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/nawall.png
+
+restored-hd-production-naflak:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/naflak.png
+
+restored-hd-production-tesla:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/tesla.png
+
+restored-hd-production-nalasr:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/nalasr.png
+
+restored-hd-production-smcv:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/smcv.png
+
+restored-hd-production-harv:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/harv.png
+
+restored-hd-production-dron:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/dron.png
+
+restored-hd-production-htk:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/htk.png
+
+restored-hd-production-htnk:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/htnk.png
+
+restored-hd-production-apoc:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/apoc.png
+
+restored-hd-production-ttnk:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/ttnk.png
+
+restored-hd-production-dtruck:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/dtruck.png
+
+restored-hd-production-v3:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/v3.png
+
+restored-hd-production-init:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/init.png
+
+restored-hd-production-brute:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/brute.png
+
+restored-hd-production-virus:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/virus.png
+
+restored-hd-production-yurix:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/yurix.png
+
+restored-hd-production-yhvr:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/yhvr.png
+
+restored-hd-production-bsub:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/bsub.png
+
+restored-hd-production-yacnst:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/yacnst.png
+
+restored-hd-production-yapowr:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/yapowr.png
+
+restored-hd-production-yabrck:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/yabrck.png
+
+restored-hd-production-yarefn:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/yarefn.png
+
+restored-hd-production-yaweap:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/yaweap.png
+
+restored-hd-production-yadome:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/yadome.png
+
+restored-hd-production-yawall:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/yawall.png
+
+restored-hd-production-yaggun:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/yaggun.png
+
+restored-hd-production-yatech:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/yatech.png
+
+restored-hd-production-yagrnd:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/yagrnd.png
+
+restored-hd-production-yadept:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/yadept.png
+
+restored-hd-production-yayard:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/yayard.png
+
+restored-hd-production-yapsyt:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/yapsyt.png
+
+restored-hd-production-natbnk:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/natbnk.png
+
+restored-hd-production-yagntc:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/yagntc.png
+
+restored-hd-production-yappet:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/yappet.png
+
+restored-hd-production-pcv:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/pcv.png
+
+restored-hd-production-smin:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/smin.png
+
+restored-hd-production-ltnk:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/ltnk.png
+
+restored-hd-production-ytnk:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/ytnk.png
+
+restored-hd-production-caos:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/caos.png
+
+restored-hd-production-tele:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/tele.png
+
+restored-hd-production-mind:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/mind.png
+
+restored-hd-production-disk:
+	icon:
+		Filename: content|uibits/production-cameos-hd/yuri/disk.png
+
+hd-support-amradr-americanparatroopers:
+	icon:
+		Filename: content|uibits/production-cameos-hd/support/gaairc.paratroopers.png
+
+hd-support-caairp-alliedparatroopers:
+	icon:
+		Filename: content|uibits/production-cameos-hd/support/cairf.paradrop.allies.png
+
+hd-support-caairp-sovietparatroopers:
+	icon:
+		Filename: content|uibits/production-cameos-hd/support/cairf.paradrop.soviets.png
+
+restored-wide-production-shad:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/shad.png
+
+restored-wide-production-zep:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/zep.png
+
+restored-wide-production-orca:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/orca.png
+
+restored-wide-production-beag:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/beag.png
+
+restored-wide-production-engineer:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/engineer.png
+
+restored-wide-production-dog:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/dog.png
+
+restored-wide-production-e1:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/e1.png
+
+restored-wide-production-snipe:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/snipe.png
+
+restored-wide-production-spy:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/spy.png
+
+restored-wide-production-ghost:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/ghost.png
+
+restored-wide-production-ccomand:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/ccomand.png
+
+restored-wide-production-ptroop:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/ptroop.png
+
+restored-wide-production-tany:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/tany.png
+
+restored-wide-production-jumpjet:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/jumpjet.png
+
+restored-wide-production-cleg:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/cleg.png
+
+restored-wide-production-lcrf:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/lcrf.png
+
+restored-wide-production-dest:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/dest.png
+
+restored-wide-production-aegis:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/aegis.png
+
+restored-wide-production-dlph:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/dlph.png
+
+restored-wide-production-carrier:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/carrier.png
+
+restored-wide-production-gacnst:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/gacnst.png
+
+restored-wide-production-gapowr:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/gapowr.png
+
+restored-wide-production-gapile:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/gapile.png
+
+restored-wide-production-garefn:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/garefn.png
+
+restored-wide-production-gaairc:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/gaairc.png
+
+restored-wide-production-amradr:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/amradr.png
+
+restored-wide-production-gaweap:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/gaweap.png
+
+restored-wide-production-gayard:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/gayard.png
+
+restored-wide-production-gadept:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/gadept.png
+
+restored-wide-production-gatech:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/gatech.png
+
+restored-wide-production-gawall:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/gawall.png
+
+restored-wide-production-gapill:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/gapill.png
+
+restored-wide-production-nasam:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/nasam.png
+
+restored-wide-production-gtgcan:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/gtgcan.png
+
+restored-wide-production-gaorep:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/gaorep.png
+
+restored-wide-production-gaspysat:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/gaspysat.png
+
+restored-wide-production-gagap:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/gagap.png
+
+restored-wide-production-gaweat:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/gaweat.png
+
+restored-wide-production-gacsph:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/gacsph.png
+
+restored-wide-production-atesla:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/atesla.png
+
+restored-wide-production-amcv:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/amcv.png
+
+restored-wide-production-cmin:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/cmin.png
+
+restored-wide-production-mtnk:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/mtnk.png
+
+restored-wide-production-tnkd:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/tnkd.png
+
+restored-wide-production-fv:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/fv.png
+
+restored-wide-production-sref:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/sref.png
+
+restored-wide-production-mgtk:
+	icon:
+		Filename: content|uibits/production-cameos-wide/allies/mgtk.png
+
+restored-wide-production-e2:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/e2.png
+
+restored-wide-production-flakt:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/flakt.png
+
+restored-wide-production-shk:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/shk.png
+
+restored-wide-production-terror:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/terror.png
+
+restored-wide-production-deso:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/deso.png
+
+restored-wide-production-ivan:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/ivan.png
+
+restored-wide-production-civan:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/civan.png
+
+restored-wide-production-yuri:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/yuri.png
+
+restored-wide-production-yuripr:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/yuripr.png
+
+restored-wide-production-sapc:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/sapc.png
+
+restored-wide-production-sub:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/sub.png
+
+restored-wide-production-hyd:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/hyd.png
+
+restored-wide-production-sqd:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/sqd.png
+
+restored-wide-production-dred:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/dred.png
+
+restored-wide-production-nacnst:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/nacnst.png
+
+restored-wide-production-napowr:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/napowr.png
+
+restored-wide-production-nahand:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/nahand.png
+
+restored-wide-production-narefn:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/narefn.png
+
+restored-wide-production-naradr:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/naradr.png
+
+restored-wide-production-naweap:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/naweap.png
+
+restored-wide-production-nayard:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/nayard.png
+
+restored-wide-production-nadept:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/nadept.png
+
+restored-wide-production-nanrct:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/nanrct.png
+
+restored-wide-production-natech:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/natech.png
+
+restored-wide-production-naclon:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/naclon.png
+
+restored-wide-production-napsis:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/napsis.png
+
+restored-wide-production-nairon:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/nairon.png
+
+restored-wide-production-namisl:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/namisl.png
+
+restored-wide-production-nawall:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/nawall.png
+
+restored-wide-production-naflak:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/naflak.png
+
+restored-wide-production-tesla:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/tesla.png
+
+restored-wide-production-nalasr:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/nalasr.png
+
+restored-wide-production-smcv:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/smcv.png
+
+restored-wide-production-harv:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/harv.png
+
+restored-wide-production-dron:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/dron.png
+
+restored-wide-production-htk:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/htk.png
+
+restored-wide-production-htnk:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/htnk.png
+
+restored-wide-production-apoc:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/apoc.png
+
+restored-wide-production-ttnk:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/ttnk.png
+
+restored-wide-production-dtruck:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/dtruck.png
+
+restored-wide-production-v3:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/v3.png
+
+restored-wide-production-init:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/init.png
+
+restored-wide-production-brute:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/brute.png
+
+restored-wide-production-virus:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/virus.png
+
+restored-wide-production-yurix:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/yurix.png
+
+restored-wide-production-yhvr:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/yhvr.png
+
+restored-wide-production-bsub:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/bsub.png
+
+restored-wide-production-yacnst:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/yacnst.png
+
+restored-wide-production-yapowr:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/yapowr.png
+
+restored-wide-production-yabrck:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/yabrck.png
+
+restored-wide-production-yarefn:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/yarefn.png
+
+restored-wide-production-yaweap:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/yaweap.png
+
+restored-wide-production-yadome:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/yadome.png
+
+restored-wide-production-yawall:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/yawall.png
+
+restored-wide-production-yaggun:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/yaggun.png
+
+restored-wide-production-yatech:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/yatech.png
+
+restored-wide-production-yagrnd:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/yagrnd.png
+
+restored-wide-production-yadept:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/yadept.png
+
+restored-wide-production-yayard:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/yayard.png
+
+restored-wide-production-yapsyt:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/yapsyt.png
+
+restored-wide-production-natbnk:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/natbnk.png
+
+restored-wide-production-yagntc:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/yagntc.png
+
+restored-wide-production-yappet:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/yappet.png
+
+restored-wide-production-pcv:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/pcv.png
+
+restored-wide-production-smin:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/smin.png
+
+restored-wide-production-ltnk:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/ltnk.png
+
+restored-wide-production-ytnk:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/ytnk.png
+
+restored-wide-production-caos:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/caos.png
+
+restored-wide-production-tele:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/tele.png
+
+restored-wide-production-mind:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/mind.png
+
+restored-wide-production-disk:
+	icon:
+		Filename: content|uibits/production-cameos-wide/yuri/disk.png
+
+
+restored-hd-production-schp:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/schp.png
+
+restored-wide-production-schp:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/schp.png
+
+restored-hd-production-naindp:
+	icon:
+		Filename: content|uibits/production-cameos-hd/soviets/naindp.png
+
+restored-wide-production-naindp:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/naindp.png
+
+restored-large-production-schp:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/schp.png
+
+restored-large-production-naindp:
+	icon:
+		Filename: content|uibits/production-cameos-wide/soviets/naindp.png

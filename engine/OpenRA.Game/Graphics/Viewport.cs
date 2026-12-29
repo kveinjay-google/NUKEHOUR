@@ -45,7 +45,8 @@ namespace OpenRA.Graphics
 		readonly GraphicSettings graphicSettings;
 
 		// Map bounds (world-px)
-		readonly Rectangle mapBounds;
+		Rectangle mapBounds;
+		Rectangle lastMapBounds;
 		readonly Size tileSize;
 
 		// Viewport geometry (world-px)
@@ -55,8 +56,12 @@ namespace OpenRA.Graphics
 
 		public Rectangle Rectangle => new(TopLeft, new Size(viewportSize.X, viewportSize.Y));
 		public int2 TopLeft => CenterLocation - viewportSize / 2;
-		public int2 BottomRight => CenterLocation + viewportSize / 2;
+		public int2 BottomRight => TopLeft + viewportSize;
 		int2 viewportSize;
+		int obscuredLeft;
+		int obscuredRight;
+		int obscuredViewLeft;
+		int obscuredViewRight;
 		ProjectedCellRegion cells;
 		bool cellsDirty = true;
 
@@ -64,6 +69,7 @@ namespace OpenRA.Graphics
 		bool allCellsDirty = true;
 
 		WorldViewport lastViewportDistance;
+		Size lastNativeResolution;
 
 		float zoom = 1f;
 		bool unlockMinZoom;
@@ -76,11 +82,106 @@ namespace OpenRA.Graphics
 
 			private set
 			{
-				zoom = value;
+				zoom = ConstrainToMap ? Math.Max(value, MapFitZoom(mapBounds, Game.Renderer.NativeResolution)) : value;
 				viewportSize = (1f / zoom * new float2(Game.Renderer.NativeResolution)).ToInt2();
+				CenterLocation = ClampCenter(CenterLocation);
 				cellsDirty = true;
 				allCellsDirty = true;
 			}
+		}
+
+		bool ConstrainToMap => worldRenderer.World.Type == WorldType.Regular;
+
+		// Rectangle.Right/Bottom are exclusive; account for the asymmetric half
+		// of odd viewport sizes so not even one outside pixel can scroll into view.
+		public static int2 ClampCenterToMap(int2 center, Rectangle bounds, int2 size)
+		{
+			int ClampAxis(int value, int start, int length, int extent) => extent >= length
+				? start + length / 2
+				: value.Clamp(start + extent / 2, start + length - (extent - extent / 2));
+			return new int2(ClampAxis(center.X, bounds.Left, bounds.Width, size.X),
+				ClampAxis(center.Y, bounds.Top, bounds.Height, size.Y));
+		}
+
+		public static Rectangle ExpandScrollBounds(Rectangle playable, Rectangle terrain, int2 margin)
+		{
+			var x = Math.Clamp(margin.X, 0, terrain.Width);
+			var y = Math.Clamp(margin.Y, 0, terrain.Height);
+			return Rectangle.FromLTRB(Math.Max(terrain.Left, playable.Left - x),
+				Math.Max(terrain.Top, playable.Top - y), Math.Min(terrain.Right, playable.Right + x),
+				Math.Min(terrain.Bottom, playable.Bottom + y));
+		}
+
+		Rectangle ScrollBounds(Map map, int2 topLeft, int2 bottomRight)
+		{
+			var playable = Rectangle.FromLTRB(topLeft.X, topLeft.Y, bottomRight.X, bottomRight.Y);
+			var grid = map.Grid;
+			var terrain = new Rectangle(grid.TileSize.Width, grid.TileSize.Height,
+				Math.Max(1, (map.MapSize.X - 2) * grid.TileSize.Width),
+				Math.Max(1, map.MapSize.Y * grid.TileSize.Height /
+					(grid.Type == MapGridType.RectangularIsometric ? 2 : 1) - 2 * grid.TileSize.Height));
+			// Maps without a surrounding terrain buffer keep their original limits.
+			terrain = Rectangle.Union(terrain, playable);
+			var expanded = ExpandScrollBounds(playable, terrain, viewportSizes.MapEdgeScrollMargin);
+			if (grid.Type == MapGridType.RectangularIsometric)
+			{
+				// Raised terrain is projected upward. Allocation dimensions alone
+				// overestimate the bottom buffer and expose its diamond-shaped ends.
+				var bottom = TerrainCoverageBottom(map.Height, grid.TileSize.Height, expanded, grid.TileSize.Width);
+				expanded = Rectangle.FromLTRB(expanded.Left, expanded.Top, expanded.Right,
+					Math.Max(playable.Bottom, Math.Min(expanded.Bottom, bottom)));
+			}
+
+			return expanded;
+		}
+
+		public static int TerrainCoverageBottom(CellLayer<byte> heights, int tileHeight, Rectangle bounds, int tileWidth)
+		{
+			var bottom = int.MaxValue;
+			var firstColumn = Math.Clamp(bounds.Left / tileWidth - 1, 0, heights.Size.Width - 1);
+			var lastColumn = Math.Clamp(bounds.Right / tileWidth, firstColumn, heights.Size.Width - 1);
+			for (var u = firstColumn; u <= lastColumn; u++)
+			{
+				var columnBottom = int.MinValue;
+				for (var v = 0; v < heights.Size.Height; v++)
+					columnBottom = Math.Max(columnBottom, (v - heights[new MPos(u, v)]) * tileHeight / 2);
+				// Use the upper tips of the final diamonds, so every horizontal
+				// position is backed by terrain, including between staggered rows.
+				bottom = Math.Min(bottom, columnBottom);
+			}
+
+			return bottom;
+		}
+
+		public static float MapFitZoom(Rectangle bounds, Size resolution) =>
+			Math.Max((float)resolution.Width / Math.Max(1, bounds.Width),
+				(float)resolution.Height / Math.Max(1, bounds.Height));
+
+		// Only the unobscured battlefield must remain within the map. The world
+		// underneath the opaque sidebar may extend beyond it.
+		int2 VisibleCenterOffset => new int2(obscuredLeft, 0) +
+			new int2(Math.Max(1, viewportSize.X - obscuredLeft - obscuredRight), viewportSize.Y) / 2 - viewportSize / 2;
+
+		int2 ClampCenter(int2 center) => ConstrainToMap
+			? ClampCenterToMap(center + VisibleCenterOffset, mapBounds,
+				new int2(Math.Max(1, viewportSize.X - obscuredLeft - obscuredRight), viewportSize.Y)) - VisibleCenterOffset
+			: center.Clamp(mapBounds);
+
+		public void SetObscuredHorizontalMargins(int left, int right)
+		{
+			obscuredViewLeft = left;
+			obscuredViewRight = right;
+			var scale = WorldToViewScale.X;
+			var newLeft = Math.Clamp((int)Math.Ceiling(Math.Max(0, left) / scale), 0, Math.Max(0, viewportSize.X - 1));
+			var newRight = Math.Clamp((int)Math.Ceiling(Math.Max(0, right) / scale), 0, Math.Max(0, viewportSize.X - newLeft - 1));
+			if (newLeft == obscuredLeft && newRight == obscuredRight)
+				return;
+
+			var previousOffset = VisibleCenterOffset;
+			obscuredLeft = newLeft;
+			obscuredRight = newRight;
+			CenterLocation = ClampCenter(CenterLocation + previousOffset - VisibleCenterOffset);
+			cellsDirty = allCellsDirty = true;
 		}
 
 		public float MinZoom { get; private set; } = 1f;
@@ -97,7 +198,7 @@ namespace OpenRA.Graphics
 			var oldCenter = worldRenderer.Viewport.ViewToWorldPx(center);
 			AdjustZoom(dz);
 			var newCenter = worldRenderer.Viewport.ViewToWorldPx(center);
-			CenterLocation += oldCenter - newCenter;
+			CenterLocation = ClampCenter(CenterLocation + oldCenter - newCenter);
 		}
 
 		public void ToggleZoom()
@@ -122,13 +223,15 @@ namespace OpenRA.Graphics
 		public ScrollDirection GetBlockedDirections()
 		{
 			var ret = ScrollDirection.None;
-			if (CenterLocation.Y <= mapBounds.Top)
+			var minimum = ClampCenter(new int2(int.MinValue, int.MinValue));
+			var maximum = ClampCenter(new int2(int.MaxValue, int.MaxValue));
+			if (CenterLocation.Y <= minimum.Y)
 				ret |= ScrollDirection.Up;
-			if (CenterLocation.X <= mapBounds.Left)
+			if (CenterLocation.X <= minimum.X)
 				ret |= ScrollDirection.Left;
-			if (CenterLocation.Y >= mapBounds.Bottom)
+			if (CenterLocation.Y >= maximum.Y)
 				ret |= ScrollDirection.Down;
-			if (CenterLocation.X >= mapBounds.Right)
+			if (CenterLocation.X >= maximum.X)
 				ret |= ScrollDirection.Right;
 
 			return ret;
@@ -157,67 +260,54 @@ namespace OpenRA.Graphics
 			{
 				var tl = wr.ScreenPxPosition(map.ProjectedTopLeft);
 				var br = wr.ScreenPxPosition(map.ProjectedBottomRight);
-				mapBounds = Rectangle.FromLTRB(tl.X, tl.Y, br.X, br.Y);
+				mapBounds = ScrollBounds(map, tl, br);
 				CenterLocation = (tl + br) / 2;
 			}
 
+			lastMapBounds = map.Bounds;
 			tileSize = grid.TileSize;
 
 			UpdateViewportZooms();
 		}
 
-		public void Tick()
+		public void RefreshMapBounds()
 		{
-			if (lastViewportDistance != graphicSettings.ViewportDistance)
-				UpdateViewportZooms();
+			var map = worldRenderer.World.Map;
+			if (worldRenderer.World.Type == WorldType.Editor || lastMapBounds == map.Bounds)
+				return;
+			lastMapBounds = map.Bounds;
+			var tl = worldRenderer.ScreenPxPosition(map.ProjectedTopLeft);
+			var br = worldRenderer.ScreenPxPosition(map.ProjectedBottomRight);
+			mapBounds = ScrollBounds(map, tl, br);
+			UpdateViewportZooms(false);
+			cellsDirty = allCellsDirty = true;
 		}
 
-		static float CalculateMinimumZoom(float minHeight, float maxHeight)
+		public void Tick()
 		{
-			var h = Game.Renderer.NativeResolution.Height;
-
-			// Check the easy case: the native resolution is within the maximum limit
-			// Also catches the case where the user may force a resolution smaller than the minimum window size
-			if (h <= maxHeight)
-				return 1;
-
-			// Find a clean fraction that brings us within the desired range to reduce aliasing
-			var step = 1f;
-			while (true)
-			{
-				var testZoom = 1f;
-				while (true)
-				{
-					var nextZoom = testZoom + step;
-					if (h < minHeight * nextZoom)
-						break;
-
-					testZoom = nextZoom;
-				}
-
-				if (h < maxHeight * testZoom)
-					return testZoom;
-
-				step /= 2;
-			}
+			RefreshMapBounds();
+			if (lastViewportDistance != graphicSettings.ViewportDistance)
+				UpdateViewportZooms();
+			else if (lastNativeResolution != Game.Renderer.NativeResolution)
+				UpdateViewportZooms(false);
 		}
 
 		void UpdateViewportZooms(bool resetCurrentZoom = true)
 		{
 			lastViewportDistance = graphicSettings.ViewportDistance;
+			lastNativeResolution = Game.Renderer.NativeResolution;
 
 			var vd = graphicSettings.ViewportDistance;
-			if (viewportSizes.AllowNativeZoom && vd == WorldViewport.Native)
-				MinZoom = viewportSizes.DefaultScale;
-			else
-			{
-				var range = viewportSizes.GetSizeRange(vd);
-				MinZoom = CalculateMinimumZoom(range.X, range.Y) * viewportSizes.DefaultScale;
-			}
+			var defaultZoom = viewportSizes.GetMinimumZoom(vd, Game.Renderer.NativeResolution.Height);
+			MinZoom = viewportSizes.GetManualMinimumZoom(vd, Game.Renderer.NativeResolution.Height,
+				OperatingSystem.IsIOS() || OperatingSystem.IsAndroid());
 
-			MaxZoom = Math.Min(
-				MinZoom * viewportSizes.MaxZoomScale,
-				Game.Renderer.NativeResolution.Height * viewportSizes.DefaultScale / viewportSizes.MaxZoomWindowHeight);
+			if (ConstrainToMap)
+				MinZoom = Math.Max(MinZoom, MapFitZoom(mapBounds, Game.Renderer.NativeResolution));
+
+			MaxZoom = viewportSizes.GetMaximumZoom(
+				vd, defaultZoom, Game.Renderer.NativeResolution.Height);
+			MaxZoom = Math.Max(MinZoom, MaxZoom);
 
 			if (unlockMinZoom)
 			{
@@ -226,14 +316,12 @@ namespace OpenRA.Graphics
 				// We need to improve our viewport scroll handling to center the map as we zoom out
 				// before this will work well enough to enable
 				unlockedMinZoom = MinZoom * unlockedMinZoomScale;
+				if (ConstrainToMap)
+					unlockedMinZoom = Math.Max(unlockedMinZoom, MapFitZoom(mapBounds, Game.Renderer.NativeResolution));
 			}
 
-			if (resetCurrentZoom)
-				Zoom = MinZoom;
-			else
-				Zoom = Zoom.Clamp(MinZoom, MaxZoom);
-
 			var minZoom = unlockMinZoom ? unlockedMinZoom : MinZoom;
+			Zoom = resetCurrentZoom ? defaultZoom.Clamp(minZoom, MaxZoom) : Zoom.Clamp(minZoom, MaxZoom);
 			var maxSize = 1f / minZoom * new float2(Game.Renderer.NativeResolution);
 			Game.Renderer.SetMaximumViewportSize(new Size((int)maxSize.X, (int)maxSize.Y));
 
@@ -308,9 +396,19 @@ namespace OpenRA.Graphics
 					yield return new MPos(u, v);
 		}
 
-		public int2 ViewToWorldPx(int2 view) { return (graphicSettings.UIScale / Zoom * view.ToFloat2()).ToInt2() + TopLeft; }
-		public int2 WorldToViewPx(int2 world) { return (Zoom / graphicSettings.UIScale * (world - TopLeft).ToFloat2()).ToInt2(); }
-		public int2 WorldToViewPx(in float3 world) { return (Zoom / graphicSettings.UIScale * (world - TopLeft).XY).ToInt2(); }
+		float2 WorldToViewScale => OperatingSystem.IsIOS() ?
+			new float2(Game.Renderer.WorldCompositeSize) / new float2(Math.Max(1, viewportSize.X), Math.Max(1, viewportSize.Y)) :
+			new float2(Zoom / graphicSettings.UIScale, Zoom / graphicSettings.UIScale);
+
+		public int2 ViewToWorldPx(int2 view)
+		{
+			var offset = OperatingSystem.IsIOS() ? view.ToFloat2() / WorldToViewScale :
+				graphicSettings.UIScale / Zoom * view.ToFloat2();
+			return offset.ToInt2() + TopLeft;
+		}
+
+		public int2 WorldToViewPx(int2 world) => (WorldToViewScale * (world - TopLeft).ToFloat2()).ToInt2();
+		public int2 WorldToViewPx(in float3 world) => (WorldToViewScale * (world - TopLeft).XY).ToInt2();
 
 		public void Center(IEnumerable<Actor> actors)
 		{
@@ -325,9 +423,25 @@ namespace OpenRA.Graphics
 
 		public void Center(WPos pos)
 		{
-			CenterLocation = worldRenderer.ScreenPxPosition(pos).Clamp(mapBounds);
+			CenterLocation = ClampCenter(worldRenderer.ScreenPxPosition(pos) - VisibleCenterOffset);
 			cellsDirty = true;
 			allCellsDirty = true;
+		}
+
+		public void RestoreSavedView(int2 center, float? savedZoom = null)
+		{
+			if (savedZoom.HasValue)
+			{
+				if (!float.IsFinite(savedZoom.Value) || savedZoom.Value <= 0)
+					throw new ArgumentOutOfRangeException(nameof(savedZoom));
+
+				Zoom = savedZoom.Value.Clamp(unlockMinZoom ? unlockedMinZoom : MinZoom, MaxZoom);
+				SetObscuredHorizontalMargins(obscuredViewLeft, obscuredViewRight);
+			}
+
+			// Saved centers already include the sidebar offset. Avoid applying it a second time.
+			CenterLocation = ClampCenter(center);
+			cellsDirty = allCellsDirty = true;
 		}
 
 		public void Scroll(float2 delta, bool ignoreBorders)
@@ -337,13 +451,20 @@ namespace OpenRA.Graphics
 			cellsDirty = true;
 			allCellsDirty = true;
 
-			if (!ignoreBorders)
-				CenterLocation = CenterLocation.Clamp(mapBounds);
+			if (ConstrainToMap || !ignoreBorders)
+				CenterLocation = ClampCenter(CenterLocation);
 		}
+
+		public bool RenderMapEdgeScenery => viewportSizes.MapEdgeScrollMargin.X > 0 || viewportSizes.MapEdgeScrollMargin.Y > 0;
 
 		// Rectangle (in viewport coords) that contains things to be drawn
 		public Rectangle GetScissorBounds(bool insideBounds)
 		{
+			// Camera and render clipping must use the same scenery extent.
+			if (insideBounds && RenderMapEdgeScenery)
+				return Rectangle.FromLTRB(mapBounds.Left - TopLeft.X, mapBounds.Top - TopLeft.Y,
+					mapBounds.Right - TopLeft.X, mapBounds.Bottom - TopLeft.Y);
+
 			// Visible rectangle in world coordinates (expanded to the corners of the cells)
 			var bounds = insideBounds ? VisibleCellsInsideBounds : AllVisibleCells;
 			var map = worldRenderer.World.Map;

@@ -20,6 +20,7 @@ namespace OpenRA.Mods.Common.Activities
 {
 	public class FlyAttack : Activity, IActivityNotifyStanceChanged
 	{
+		readonly IAircraftAttackCoordinator[] coordinators;
 		readonly Aircraft aircraft;
 		readonly AttackAircraft attackAircraft;
 		readonly Rearmable rearmable;
@@ -39,6 +40,8 @@ namespace OpenRA.Mods.Common.Activities
 
 		public FlyAttack(Actor self, AttackSource source, in Target target, bool forceAttack, Color? targetLineColor)
 		{
+			coordinators = self.TraitsImplementing<IAircraftAttackCoordinator>().ToArray();
+			ChildHasPriority = coordinators.Length == 0;
 			this.source = source;
 			this.target = target;
 			this.forceAttack = forceAttack;
@@ -80,12 +83,15 @@ namespace OpenRA.Mods.Common.Activities
 				Cancel(self);
 
 			if (IsCanceling)
-				return true;
+				return coordinators.Length == 0 || TickChild(self);
 
 			// Check that AttackFollow hasn't cancelled the target by modifying attack.Target
 			// Having both this and AttackFollow modify that field is a horrible hack.
 			if (hasTicked && attackAircraft.RequestedTarget.Type == TargetType.Invalid)
-				return true;
+			{
+				ChildActivity?.Cancel(self);
+				return coordinators.Length == 0 || TickChild(self);
+			}
 
 			if (attackAircraft.IsTraitPaused)
 				return false;
@@ -93,6 +99,21 @@ namespace OpenRA.Mods.Common.Activities
 			target = target.Recalculate(self.Owner, out var targetIsHiddenActor);
 			attackAircraft.SetRequestedTarget(target, forceAttack);
 			hasTicked = true;
+
+			if (coordinators.Length != 0)
+			{
+				var wait = !targetIsHiddenActor && target.IsValidFor(self)
+					&& coordinators.Any(c => c.ShouldWaitForAttack(self, target));
+				if (wait)
+				{
+					ChildActivity?.Cancel(self);
+					TickChild(self);
+					return false;
+				}
+
+				if (!TickChild(self))
+					return false;
+			}
 
 			if (!targetIsHiddenActor && target.Type == TargetType.Actor)
 			{
@@ -137,7 +158,10 @@ namespace OpenRA.Mods.Common.Activities
 			}
 
 			var pos = self.CenterPosition;
-			var checkTarget = useLastVisibleTarget ? lastVisibleTarget : target;
+			// Center-targeting weapons must approach the center, not a footprint edge.
+			var centerTargeted = attackAircraft.HasAnyValidWeapons(target, true);
+			var checkTarget = useLastVisibleTarget ? lastVisibleTarget :
+				centerTargeted ? Target.FromPos(target.CenterPosition) : target;
 
 			var minimumRange = attackAircraft.Info.AttackType == AirAttackType.Strafe ? WDist.Zero : attackAircraft.GetMinimumRangeVersusTarget(target);
 
@@ -150,8 +174,9 @@ namespace OpenRA.Mods.Common.Activities
 			QueueChild(new TakeOff(self));
 
 			// Move into range of the target.
-			if (!checkTarget.IsInRange(pos, lastVisibleMaximumRange) || checkTarget.IsInRange(pos, minimumRange))
-				QueueChild(aircraft.MoveWithinRange(target, minimumRange, lastVisibleMaximumRange, checkTarget.CenterPosition, Color.Red));
+			if (!checkTarget.IsInRange(pos, lastVisibleMaximumRange)
+				|| (minimumRange.Length > 0 && checkTarget.IsInRange(pos, minimumRange)))
+				QueueChild(aircraft.MoveWithinRange(centerTargeted ? checkTarget : target, minimumRange, lastVisibleMaximumRange, checkTarget.CenterPosition, Color.Red));
 
 			// We've reached the assumed position but it is not there - give up
 			else if (useLastVisibleTarget)

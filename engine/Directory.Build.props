@@ -9,12 +9,19 @@
     <DebugSymbols>true</DebugSymbols>
     <EngineRootPath Condition="'$(EngineRootPath)' == ''">..</EngineRootPath>
     <OutputPath>$(EngineRootPath)/bin</OutputPath>
+    <OutputPath Condition="'$(NukeHourEngineOutputPath)' != ''">$(NukeHourEngineOutputPath)</OutputPath>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <ExternalConsole>false</ExternalConsole>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <Nullable>disable</Nullable>
     <Product>OpenRA</Product>
     <Copyright>Copyright (c) The OpenRA Developers and Contributors</Copyright>
+  </PropertyGroup>
+
+  <!-- Keep shared snapshot IL stable when the native app uses a newer SDK. -->
+  <PropertyGroup Condition="'$(NukeHourSharedCompilerPath)' != ''">
+    <CscToolPath>$(NukeHourSharedCompilerPath)</CscToolPath>
+    <CscToolExe>csc</CscToolExe>
   </PropertyGroup>
 
   <PropertyGroup>

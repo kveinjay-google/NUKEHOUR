@@ -120,6 +120,8 @@ namespace OpenRA.Network
 		public string ServerEndpoint { get; set; }
 		public int ServerPort { get; set; }
 		public string ServerName { get; set; }
+		public string RoomDescription { get; set; } = "";
+		public string InputMode { get; set; } = "any";
 		public string Region { get; set; }
 		public string Status { get; set; }
 		public string Map { get; set; }
@@ -133,6 +135,7 @@ namespace OpenRA.Network
 		public int HandshakeSchemaVersion { get; set; }
 		public int OrdersVersion { get; set; }
 		public string RuntimeCapability { get; set; }
+		public int MapTransferVersion { get; set; }
 		public string Trust { get; set; }
 		public DateTime CreatedAt { get; set; }
 		public DateTime LastHeartbeatAt { get; set; }
@@ -140,6 +143,8 @@ namespace OpenRA.Network
 		public string Endpoint => IPAddress.TryParse(ServerEndpoint, out var address) &&
 			address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6
 			? $"[{ServerEndpoint}]:{ServerPort}" : $"{ServerEndpoint}:{ServerPort}";
+		public bool GuestAdmissionOpen { get; init; }
+
 		public bool IsJoinable => Ready && Status == "WAITING" && Players < MaxPlayers;
 		public string DisplaySummary => $"{ServerName} · {Map} · {Players}/{MaxPlayers} · {Region} · {Status}";
 
@@ -165,6 +170,9 @@ namespace OpenRA.Network
 			if (ServerPort < 1 || ServerPort > IPEndPoint.MaxPort)
 				throw new InvalidDataException("Invalid Online room port.");
 			VisibleText(ServerName, nameof(ServerName), 64);
+			if (RoomDescription != null && (RoomDescription.Length > 1000 ||
+				RoomDescription.Any(c => char.IsControl(c) && c != '\n' && c != '\r' && c != '\t')))
+				throw new InvalidDataException("Invalid Online room description.");
 			if (!RegionPattern.IsMatch(Region ?? "") || Region.Length > 32)
 				throw new InvalidDataException("Invalid Online room region.");
 			if (Status is not ("WAITING" or "IN_GAME"))

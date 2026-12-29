@@ -1,34 +1,353 @@
-ProductionTypeBuilding: E
+# Retail RA2 manual pp. 30–31 / local retail Keyboard.ini.
+# UNKNOWN deliberately leaves OpenRA extensions unbound; saved custom bindings still win.
+ProductionTypeBuilding: Q
 	Description: hotkey-description-productiontypebuilding
 	Types: Production
 	Contexts: player
 
-ProductionTypeDefense: R
+ProductionTypeDefense: W
 	Description: hotkey-description-productiontypedefense
 	Types: Production
 	Contexts: player
 
-ProductionTypeInfantry: T
+ProductionTypeInfantry: E
 	Description: hotkey-description-productiontypeinfantry
 	Types: Production
 	Contexts: player
 
-ProductionTypeVehicle: Y
+ProductionTypeVehicle: R
 	Description: hotkey-description-productiontypevehicle
 	Types: Production
 	Contexts: player
 
-ProductionTypeAircraft: U
+ProductionTypeAircraft: UNKNOWN
 	Description: hotkey-description-productiontypeaircraft
 	Types: Production
 	Contexts: player
 
-ProductionTypeNaval: I
+ProductionTypeNaval: UNKNOWN
 	Description: hotkey-description-productiontypenaval
 	Types: Production
 	Contexts: player
 
-AutoRepair: X
+AutoRepair: UNKNOWN
 	Description: hotkey-description-autorepair
+	Types: World
+	Contexts: player
+
+Deploy: D
+
+Guard: G
+
+Scatter: X
+
+Stop: S
+
+SelectUnitsByType: T
+
+SelectAllUnits: P
+
+Repair: K
+
+Sell: L
+
+OpenGeneralChat: Return
+
+OpenTeamChat: BACKSPACE
+
+AttackMove: UNKNOWN
+
+CycleHarvesters: UNKNOWN
+
+ToggleMute: UNKNOWN
+
+CycleStatusBars: UNKNOWN
+
+TogglePlayerStanceColor: UNKNOWN
+
+CycleProductionBuildings: UNKNOWN
+
+SelectProductionBuilding: UNKNOWN
+
+ToSelection: KP_5
+
+TakeScreenshot: C Ctrl
+
+StanceAttackAnything: UNKNOWN
+
+StanceDefend: UNKNOWN
+
+StanceReturnFire: UNKNOWN
+
+StanceHoldFire: UNKNOWN
+
+MapJumpToTopEdge: UNKNOWN
+
+MapJumpToBottomEdge: UNKNOWN
+
+MapJumpToLeftEdge: UNKNOWN
+
+MapJumpToRightEdge: UNKNOWN
+
+Production01: UNKNOWN
+
+Production02: UNKNOWN
+
+Production03: UNKNOWN
+
+Production04: UNKNOWN
+
+Production05: UNKNOWN
+
+Production06: UNKNOWN
+
+Production07: UNKNOWN
+
+Production08: UNKNOWN
+
+Production09: UNKNOWN
+
+Production10: UNKNOWN
+
+Production11: UNKNOWN
+
+Production12: UNKNOWN
+
+Production13: UNKNOWN
+
+Production14: UNKNOWN
+
+Production15: UNKNOWN
+
+Production16: UNKNOWN
+
+Production17: UNKNOWN
+
+Production18: UNKNOWN
+
+Production19: UNKNOWN
+
+Production20: UNKNOWN
+
+Production21: UNKNOWN
+
+Production22: UNKNOWN
+
+Production23: UNKNOWN
+
+Production24: UNKNOWN
+
+MapBookmarkSave01: F1 Ctrl
+
+MapBookmarkRestore01: F1
+
+MapBookmarkSave02: F2 Ctrl
+
+MapBookmarkRestore02: F2
+
+MapBookmarkSave03: F3 Ctrl
+
+MapBookmarkRestore03: F3
+
+MapBookmarkSave04: F4 Ctrl
+
+MapBookmarkRestore04: F4
+
+ControlGroupCreate01: NUMBER_1 Ctrl
+	Platform:
+		OSX: NUMBER_1 Ctrl
+
+ControlGroupAddTo01: UNKNOWN
+	Platform:
+		OSX: UNKNOWN
+
+ControlGroupCreate02: NUMBER_2 Ctrl
+	Platform:
+		OSX: NUMBER_2 Ctrl
+
+ControlGroupAddTo02: UNKNOWN
+	Platform:
+		OSX: UNKNOWN
+
+ControlGroupCreate03: NUMBER_3 Ctrl
+	Platform:
+		OSX: NUMBER_3 Ctrl
+
+ControlGroupAddTo03: UNKNOWN
+	Platform:
+		OSX: UNKNOWN
+
+ControlGroupCreate04: NUMBER_4 Ctrl
+	Platform:
+		OSX: NUMBER_4 Ctrl
+
+ControlGroupAddTo04: UNKNOWN
+	Platform:
+		OSX: UNKNOWN
+
+ControlGroupCreate05: NUMBER_5 Ctrl
+	Platform:
+		OSX: NUMBER_5 Ctrl
+
+ControlGroupAddTo05: UNKNOWN
+	Platform:
+		OSX: UNKNOWN
+
+ControlGroupCreate06: NUMBER_6 Ctrl
+	Platform:
+		OSX: NUMBER_6 Ctrl
+
+ControlGroupAddTo06: UNKNOWN
+	Platform:
+		OSX: UNKNOWN
+
+ControlGroupCreate07: NUMBER_7 Ctrl
+	Platform:
+		OSX: NUMBER_7 Ctrl
+
+ControlGroupAddTo07: UNKNOWN
+	Platform:
+		OSX: UNKNOWN
+
+ControlGroupCreate08: NUMBER_8 Ctrl
+	Platform:
+		OSX: NUMBER_8 Ctrl
+
+ControlGroupAddTo08: UNKNOWN
+	Platform:
+		OSX: UNKNOWN
+
+ControlGroupCreate09: NUMBER_9 Ctrl
+	Platform:
+		OSX: NUMBER_9 Ctrl
+
+ControlGroupAddTo09: UNKNOWN
+	Platform:
+		OSX: UNKNOWN
+
+ControlGroupCreate10: NUMBER_0 Ctrl
+	Platform:
+		OSX: NUMBER_0 Ctrl
+
+ControlGroupAddTo10: UNKNOWN
+	Platform:
+		OSX: UNKNOWN
+
+# Original keyboard commands; shared by desktop and hardware keyboards.
+
+RetailFollow: F
+	Description: hotkey-description-retailfollow
+	Types: World
+	Contexts: player
+
+RetailPrevious: M
+	Description: hotkey-description-retailprevious
+	Types: World
+	Contexts: player
+
+RetailNext: N
+	Description: hotkey-description-retailnext
+	Types: World
+	Contexts: player
+
+RetailHealth: U
+	Description: hotkey-description-retailhealth
+	Types: World
+	Contexts: player
+
+RetailVeterancy: Y
+	Description: hotkey-description-retailveterancy
+	Types: World
+	Contexts: player
+
+RetailWaypoints: Z
+	Description: hotkey-description-retailwaypoints
+	Types: World
+	Contexts: player
+
+PlaceBeacon: B
+
+RetailDelete: DELETE
+	Description: hotkey-description-retaildelete
+	Types: World
+	Contexts: player
+
+RetailAlliance: A
+	Description: hotkey-description-retailalliance
+	Types: World
+	Contexts: player
+
+RetailDiplomacy: TAB
+	Description: hotkey-description-retaildiplomacy
+	Types: World
+	Contexts: player
+
+RetailCheer: C
+	Description: hotkey-description-retailcheer
+	Types: World
+	Contexts: player
+
+RetailAllChat: BACKSLASH
+	Description: hotkey-description-retailallchat
+	Types: World
+	Contexts: player
+
+RetailSidebarUp: HOME
+	Description: hotkey-description-retailsidebarup
+	Types: World
+	Contexts: player
+
+RetailSidebarDown: END
+	Description: hotkey-description-retailsidebardown
+	Types: World
+	Contexts: player
+
+RetailSidebarPageUp: PAGEUP
+	Description: hotkey-description-retailsidebarpageup
+	Types: World
+	Contexts: player
+
+RetailSidebarPageDown: PAGEDOWN
+	Description: hotkey-description-retailsidebarpagedown
+	Types: World
+	Contexts: player
+
+RetailTaunt1: F5
+	Description: hotkey-description-retailtaunt1
+	Types: World
+	Contexts: player
+
+RetailTaunt2: F6
+	Description: hotkey-description-retailtaunt2
+	Types: World
+	Contexts: player
+
+RetailTaunt3: F7
+	Description: hotkey-description-retailtaunt3
+	Types: World
+	Contexts: player
+
+RetailTaunt4: F8
+	Description: hotkey-description-retailtaunt4
+	Types: World
+	Contexts: player
+
+RetailTaunt5: F9
+	Description: hotkey-description-retailtaunt5
+	Types: World
+	Contexts: player
+
+RetailTaunt6: F10
+	Description: hotkey-description-retailtaunt6
+	Types: World
+	Contexts: player
+
+RetailTaunt7: F11
+	Description: hotkey-description-retailtaunt7
+	Types: World
+	Contexts: player
+
+RetailTaunt8: F12
+	Description: hotkey-description-retailtaunt8
 	Types: World
 	Contexts: player

@@ -1,0 +1,42 @@
+# Independent map images for the six additional units. Small portraits are registered separately.
+
+jp-hauler:
+	harvest:
+		Filename: oregath.shp
+		Length: 15
+		Facings: 8
+
+jp-ambulance:
+	Inherits@MC: ^MindControllable
+
+jp-tender:
+	Inherits@MC: ^MindControllable
+
+jp-tankette:
+	Inherits@MC: ^MindControllable
+	Inherits@Muzzle: ^WithMachineGunMuzzle
+
+jp-cutter:
+	Inherits@MC: ^MindControllable
+	Inherits@Muzzle: ^WithFlakMuzzle
+
+jp-courier:
+	Inherits@MC: ^MindControllable
+
+jp-robo:
+	Inherits@Muzzle: ^WithCannonMuzzle
+
+jp-mgtk:
+	Inherits@MC: ^MindControllable
+	muzzle:
+		Filename: vtmuzzle.shp
+		Length: *
+	idle:
+		Filename: null.shp
+
+jp-bfrt:
+	Inherits@Muzzle: ^WithCannonMuzzle
+	Inherits@MC: ^MindControllable
+
+jp-scout:
+	Inherits@MC: ^MindControllable

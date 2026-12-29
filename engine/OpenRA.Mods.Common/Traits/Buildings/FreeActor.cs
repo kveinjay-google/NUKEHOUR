@@ -53,9 +53,11 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new FreeActor(init, this); }
 	}
 
-	public class FreeActor : ConditionalTrait<FreeActorInfo>
+	public class FreeActor : ConditionalTrait<FreeActorInfo>, ITick
 	{
 		protected bool allowSpawn;
+		bool pendingSpawn;
+		bool spawnScheduled;
 
 		public FreeActor(ActorInitializer init, FreeActorInfo info)
 			: base(info)
@@ -69,9 +71,28 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			allowSpawn = Info.AllowRespawn;
+			pendingSpawn = true;
+			TrySpawn(self);
+		}
 
+		void ITick.Tick(Actor self)
+		{
+			if (pendingSpawn && !spawnScheduled && !IsTraitDisabled)
+				TrySpawn(self);
+		}
+
+		void TrySpawn(Actor self)
+		{
+			spawnScheduled = true;
 			self.World.AddFrameEndTask(w =>
 			{
+				spawnScheduled = false;
+				if (self.IsDead || self.WillDispose || IsTraitDisabled)
+					return;
+				if (!PopulationLimits.CanSpawn(w, self.Owner, Info.Actor))
+					return;
+
+				pendingSpawn = false;
 				w.CreateActor(Info.Actor, new TypeDictionary
 				{
 					new ParentActorInit(self),

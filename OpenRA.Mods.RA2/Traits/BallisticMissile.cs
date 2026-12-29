@@ -16,6 +16,7 @@ using OpenRA.Mods.Common;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Mods.RA2.Activities;
 using OpenRA.Primitives;
+using OpenRA.Saves;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.RA2.Traits
@@ -187,7 +188,7 @@ namespace OpenRA.Mods.RA2.Traits
 
 		void INotifyCreated.Created(Actor self)
 		{
-			speedModifiers = self.TraitsImplementing<ISpeedModifier>().ToArray().Select(sm => sm.GetSpeedModifier());
+			speedModifiers = SnapshotQuery.Select(self.TraitsImplementing<ISpeedModifier>().ToArray(), sm => sm.GetSpeedModifier());
 		}
 
 		void INotifyAddedToWorld.AddedToWorld(Actor self)

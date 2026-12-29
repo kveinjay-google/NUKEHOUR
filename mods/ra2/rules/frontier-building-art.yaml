@@ -1,0 +1,61 @@
+^BaseWorld:
+	PaletteFromFile@vn-relay:
+		Name: vn-relay-metal
+		Filename: uibits/frontiers/buildings/vn-relay.pal
+		ShadowIndex: 1
+	PlayerColorPalette@vn-relay:
+		BasePalette: vn-relay-metal
+		BaseName: vn-relay-team
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@in-solar:
+		Name: in-solar-metal
+		Filename: uibits/frontiers/buildings/in-solar.pal
+		ShadowIndex: 1
+	PlayerColorPalette@in-solar:
+		BasePalette: in-solar-metal
+		BaseName: in-solar-team
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@mn-clinic:
+		Name: mn-clinic-metal
+		Filename: uibits/frontiers/buildings/mn-clinic.pal
+		ShadowIndex: 1
+	PlayerColorPalette@mn-clinic:
+		BasePalette: mn-clinic-metal
+		BaseName: mn-clinic-team
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@tr-works:
+		Name: tr-works-metal
+		Filename: uibits/frontiers/buildings/tr-works.pal
+		ShadowIndex: 1
+	PlayerColorPalette@tr-works:
+		BasePalette: tr-works-metal
+		BaseName: tr-works-team
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+vn-relay:
+	RenderSprites:
+		Image: vn-relay
+		PlayerPalette: vn-relay-team
+	WithSpriteBody:
+		PauseOnCondition: !working
+
+in-solar:
+	RenderSprites:
+		Image: in-solar
+		PlayerPalette: in-solar-team
+	WithSpriteBody:
+		PauseOnCondition: !working
+
+mn-clinic:
+	RenderSprites:
+		Image: mn-clinic
+		PlayerPalette: mn-clinic-team
+	WithSpriteBody:
+		PauseOnCondition: !working
+
+tr-works:
+	RenderSprites:
+		Image: tr-works
+		PlayerPalette: tr-works-team
+	WithSpriteBody:
+		PauseOnCondition: !working

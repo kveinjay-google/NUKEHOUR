@@ -21,6 +21,7 @@ namespace OpenRA
 	public enum MouseScrollType { Disabled, Standard, Inverted, Joystick }
 	public enum StatusBarsType { Standard, DamageShow, AlwaysShow }
 	public enum TargetLinesType { Disabled, Manual, Automatic }
+	public enum IosProductionPaletteMode { Automatic, LargeSingleColumn, DoubleColumn, CompactThreeColumns }
 
 	[Flags]
 	public enum MPGameFilters
@@ -41,10 +42,13 @@ namespace OpenRA
 		Transients = 2
 	}
 
-	public enum WorldViewport { Native, Close, Medium, Far }
+	public enum WorldViewport { Native, Close, Medium, Far, Extended }
 
 	public class ServerSettings
 	{
+		public bool EnableReconnection = false;
+		public int ReconnectionGraceSeconds = 30;
+		public bool ReconnectionAITakeover = true;
 		[Desc("Sets the server name.")]
 		public string Name = "";
 
@@ -65,6 +69,7 @@ namespace OpenRA
 
 		[Desc("HTTPS NUKE HOUR Lobby base URL. Empty disables Online registration.")]
 		public string OnlineLobbyUrl = "";
+		public string RoomDescription = "";
 
 		[Desc("Stable deployment identity used to update one Online room.")]
 		public string OnlineLobbyServerId = "";
@@ -80,6 +85,36 @@ namespace OpenRA
 
 		[Desc("Seconds between NUKE HOUR Lobby heartbeats.")]
 		public int OnlineLobbyHeartbeatSeconds = 15;
+
+		[Desc("Build identities allowed to open this official waiting room to guests. Empty retains legacy admission.")]
+		public string[] OnlineLobbyDeluxeBuilds = Array.Empty<string>();
+
+		[Desc("Run this dedicated server as an official ranked assignment worker.")]
+		public bool RankedServerEnabled = false;
+
+		[Desc("HTTPS NUKE HOUR ranked coordinator base URL.")]
+		public string RankedLobbyUrl = "";
+
+		[Desc("Stable deployment identity used by the ranked coordinator.")]
+		public string RankedServerId = "";
+
+		[Desc("Public numeric IPv4 or IPv6 endpoint assigned to ranked clients.")]
+		public string RankedPublicEndpoint = "";
+
+		[Desc("Public ranked game port. Zero uses ListenPort.")]
+		public int RankedPublicPort = 0;
+
+		[Desc("Ranked deployment region such as asia-east or us-west.")]
+		public string RankedRegion = "";
+
+		[Desc("Seconds between idle assignment polls.")]
+		public int RankedPollSeconds = 2;
+
+		[Desc("Encrypted pending ranked settlement file, relative to the support directory.")]
+		public string RankedResultSpoolFile = "ranked/pending-result.bin";
+
+		[Desc("Reports the game to the master server list.")]
+		public bool AdvertiseOnline = true;
 
 		[Desc("Locks the game with a password.")]
 		public string Password = "";
@@ -105,8 +140,23 @@ namespace OpenRA
 		[Desc("For dedicated servers only, if non-empty, always reject players with these user IDs from joining.")]
 		public int[] ProfileIDBlacklist = Array.Empty<int>();
 
+		[Desc("For dedicated servers only, if non-empty, only allow locally verified client-key fingerprints.")]
+		public string[] ClientKeyWhitelist = Array.Empty<string>();
+
+		[Desc("For dedicated servers only, locally verified client-key fingerprints that are always rejected.")]
+		public string[] ClientKeyBlacklist = Array.Empty<string>();
+
+		[Desc("For dedicated servers only, require a locally verified client-key proof.")]
+		public bool RequireVerifiedClientKey = false;
+
+		[Desc("Filesystem path for the dedicated server local control socket. Empty disables local control.")]
+		public string ControlSocket = "";
+
 		[Desc("For dedicated servers only, controls whether a game can be started with just one human player in the lobby.")]
 		public bool EnableSingleplayer = false;
+
+		[Desc("Query map information from the Resource Center if they are not available locally.")]
+		public bool QueryMapRepository = true;
 
 		[Desc("Enable client-side report generation to help debug desync errors.")]
 		public bool EnableSyncReports = false;
@@ -167,6 +217,18 @@ namespace OpenRA
 		[Desc("Number of samples to average over when calculating tick and render times.")]
 		public int Samples = 25;
 
+		[Desc("Check whether a newer version is available online.")]
+		public bool CheckVersion = false;
+
+		[Desc("Allow the collection of anonymous data such as Operating System, .NET runtime, OpenGL version and language settings.")]
+		public bool SendSystemInformation = false;
+
+		[Desc("Version of sysinfo that the player last opted in or out of.")]
+		public int SystemInformationVersionPrompt = 0;
+
+		[Desc("Sysinfo anonymous user identifier.")]
+		public string UUID = Guid.NewGuid().ToString();
+
 		[Desc("Enable hidden developer settings in the Advanced settings tab.")]
 		public bool DisplayDeveloperSettings = false;
 
@@ -210,7 +272,11 @@ namespace OpenRA
 		public int2 WindowedSize = new(1024, 768);
 
 		public bool CursorDouble = false;
-		public WorldViewport ViewportDistance = WorldViewport.Medium;
+
+		[Desc("Draw the translucent fog overlay over explored cells that are outside the current field of view.")]
+		public bool ShowFogOverlay = true;
+
+		public WorldViewport ViewportDistance = WorldViewport.Extended;
 		public float UIScale = 1;
 
 		[Desc("Add a frame rate limiter.")]
@@ -218,6 +284,9 @@ namespace OpenRA
 
 		[Desc("At which frames per second to cap the framerate.")]
 		public int MaxFramerate = 60;
+
+		[Desc("Minimum divisor for the world render buffer. UI remains at native resolution.")]
+		public int WorldDownscaleFactor = 1;
 
 		[Desc("Set a frame rate limit of 1 render frame per game simulation frame (overrides CapFramerate/MaxFramerate).")]
 		public bool CapFramerateToGameFps = false;
@@ -238,8 +307,15 @@ namespace OpenRA
 			"Automatic: Use the first supported profile.")]
 		public GLProfile GLProfile = GLProfile.Automatic;
 
+		[Desc("Preferred graphics backend. Automatic follows the accepted device policy.")]
+		public GraphicsBackend GraphicsBackend = GraphicsBackend.Automatic;
+
 		public int BatchSize = 8192;
 		public int SheetSize = 2048;
+
+		[Desc("Mobile memory profile. Applies on next game startup. Automatic selects low mode for " +
+			"iOS devices with at most 4 GiB RAM and Android devices with at most 2 GiB RAM or a system low-RAM hint.")]
+		public IosMemoryMode IosMemoryMode = IosMemoryMode.Automatic;
 	}
 
 	public class SoundSettings
@@ -269,17 +345,53 @@ namespace OpenRA
 		public Color[] CustomColors = Array.Empty<Color>();
 	}
 
+	public enum MenuThemeMode { SovietMetal, TacticalRounded }
+
+	public enum InterfaceStyleMode { Legacy, Classic, ClassicHD, ModernHD }
+
 	public class GameSettings
 	{
+		[Desc("Save local command replays for new games. Disabled by default; not screen video recording.")]
+		public bool RecordReplays = false;
+		[Desc("Unlock the three Hollywood heroes for newly created local skirmishes.")]
+		public bool UnlockSkirmishHeroes = false;
+		public bool ShouldRecordReplay(bool connectionAllowsRecording) => RecordReplays && connectionAllowsRecording;
+
+		public string[] FavoriteMaps = Array.Empty<string>();
+		public string[] LobbyPreferences = Array.Empty<string>();
+
+		public string[] AiCustomProfiles = Array.Empty<string>();
+		public string AiDefaultProfile = "normal";
+
 		public string Platform = "Default";
+
+		[Desc("Menu appearance, independent of production cameo quality.")]
+		public MenuThemeMode MenuTheme = MenuThemeMode.SovietMetal;
+		public int MenuThemeDefaultRevision;
 
 		[Desc("Language preference for in-game text: System, zh-CN, or en.")]
 		public string Language = LanguageSelectionPolicy.SystemPreference;
 
+		[Desc("Use the high-definition production and support-power interface artwork.")]
+		public bool UseHighDefinitionUI = true;
+
+		[Desc("Interface artwork: Classic, ClassicHD, or ModernHD. Legacy migrates the old HD preference.")]
+		public InterfaceStyleMode InterfaceStyle = InterfaceStyleMode.ClassicHD;
+
+		public InterfaceStyleMode EffectiveInterfaceStyle => InterfaceStyle switch
+		{
+			InterfaceStyleMode.Legacy => UseHighDefinitionUI ? InterfaceStyleMode.ClassicHD : InterfaceStyleMode.Classic,
+			InterfaceStyleMode.ModernHD => InterfaceStyleMode.ClassicHD,
+			_ => InterfaceStyle,
+		};
+
+		[Desc("Stable mission identifiers completed by this local player.")]
+		public string[] CompletedCampaignMissions = Array.Empty<string>();
+
 		[Desc("Open a specific panel instead of the main menu on startup (skirmish, multiplayer, load, settings, replays, missions, editor, assetbrowser, credits, music, content). Cleared after use.")]
 		public string LaunchInto = "";
 
-		public bool ViewportEdgeScroll = false;
+		public bool ViewportEdgeScroll = true;
 		public int ViewportEdgeScrollMargin = 5;
 
 		public bool LockMouseWindow = false;
@@ -287,12 +399,33 @@ namespace OpenRA
 		public MouseButtonPreference MouseButtonPreference = new();
 		public float ViewportEdgeScrollStep = 30f;
 		public float UIScrollSpeed = 50f;
+		public float TouchPanSpeed = 1f;
+		public float TouchJoystickSpeed = 1f;
+		public string IosTouchPositions = "";
+		public bool TouchJoystickInvertX = false;
+		public bool TouchJoystickInvertY = false;
+		public bool TouchPanInvertX = false;
+		public bool TouchPanInvertY = false;
+		public bool ShowTouchTrails = false;
+		public bool QuickbarIconsOnly = false;
 		public float ZoomSpeed = 0.04f;
 		public int SelectionDeadzone = 24;
 		public int MouseScrollDeadzone = 8;
 		public int IosVirtualJoystickSize = 128;
+		public bool LeftHandedMode = false;
+
+		[Desc("Mobile production palette layout: Automatic, LargeSingleColumn, DoubleColumn, or CompactThreeColumns.")]
+		public IosProductionPaletteMode IosProductionPaletteMode = IosProductionPaletteMode.Automatic;
+
+		[Desc("Replace the iOS production scroll arrows with Cancel buttons; swipe vertically to scroll.")]
+		public bool IosProductionCancelButtons = true;
 
 		public bool UseClassicMouseStyle = false;
+		public int ExternalMouseMode = 0; // 0 automatic, 1 touch, 2 mouse
+		public int ExternalMouseLeft = 1;
+		public int ExternalMouseRight = 3;
+		public int ExternalMouseMiddle = 2;
+		public bool ExternalMouseInvertWheel = false;
 		public bool UseAlternateScrollButton = false;
 
 		public bool HideReplayChat = false;
@@ -306,7 +439,18 @@ namespace OpenRA
 		[Desc("Filename of the authentication profile to use.")]
 		public string AuthProfile = "player.oraid";
 
+		[Desc("Enable the opt-in NUKE HOUR ranked account and matchmaking interface.")]
+		public bool EnableRanked = false;
+
+		[Desc("HTTPS NUKE HOUR Ranked Lobby base URL. Empty keeps ranked unavailable.")]
+		public string RankedLobbyUrl = "";
+
+		[Desc("Preferred official ranked matchmaking region.")]
+		public string RankedRegion = "us-west";
+
 		public Modifiers ZoomModifier = Modifiers.None;
+
+		public bool FetchNews = false;
 
 		[Desc("Version of introduction prompt that the player last viewed.")]
 		public int IntroductionPromptVersion = 0;
@@ -377,6 +521,13 @@ namespace OpenRA
 						foreach (var node in keysNode.Value.Nodes)
 							if (node.Key != null)
 								Keys[node.Key] = FieldLoader.GetValue<Hotkey>(node.Key, node.Value.Value);
+				}
+
+				// Restore the established default once; later explicit theme selections persist.
+				if (Game.MenuThemeDefaultRevision < 1)
+				{
+					Game.MenuTheme = MenuThemeMode.SovietMetal;
+					Game.MenuThemeDefaultRevision = 1;
 				}
 
 				// Override with commandline args

@@ -57,14 +57,59 @@ AlligatorBite:
 		Spread: 213
 		Damage: 30
 		DamageTypes: BulletDeath
+		Versus:
+			None: 200
+			Flak: 100
+			Plate: 100
+			Light: 1
+			Medium: 1
+			Heavy: 1
+			Wood: 1
+			Steel: 1
+			Concrete: 1
+			Drone: 1
+			Rocket: 100
+	Burst: 1
 
 BearBite:
 	Inherits: AlligatorBite
 	Report: gbeaatta.wav, gbeaattb.wav
+	ReloadDelay: 30
+	Burst: 1
+	Warhead@1Dam:
+		Damage: 30
+		Versus:
+			None: 200
+			Flak: 100
+			Plate: 100
+			Light: 1
+			Medium: 1
+			Heavy: 1
+			Wood: 1
+			Steel: 1
+			Concrete: 1
+			Drone: 1
+			Rocket: 100
 
 ChimpBite:
 	Inherits: AlligatorBite
 	Report: gchiatta.wav, gchiattb.wav, gchiattc.wav
+	ReloadDelay: 30
+	Burst: 1
+	Warhead@1Dam:
+		Damage: 30
+		Versus:
+			None: 200
+			Flak: 100
+			Plate: 100
+			Light: 1
+			Medium: 1
+			Heavy: 1
+			Wood: 1
+			Steel: 1
+			Concrete: 1
+			Drone: 1
+			Rocket: 100
 
 SquidPunch:
 	Inherits: AlligatorBite
@@ -83,54 +128,85 @@ Punch:
 	Report: ibruatta.wav, ibruattb.wav, ibruattc.wav, ibruattd.wav, ibruatte.wav, ibruattf.wav
 	Projectile: InstantHit
 	Warhead@1Dam: SpreadDamage
-		Damage: 125
+		Damage: 100
 		ValidTargets: Ground
 		Versus:
 			None: 100
 			Flak: 100
-			Plate: 80
+			Plate: 100
 			Light: 0
 			Medium: 0
 			Heavy: 0
-			Wood: 25
+			Wood: 30
 			Steel: 30
-			Concrete: 15
+			Concrete: 20
 			Drone: 200
 			Rocket: 100
 		DamageTypes: BulletDeath
+	Burst: 1
 
 PunchE:
 	Inherits: Punch
-	Burst: 2
+	Burst: 1
 	BurstDelays: 10
+	ReloadDelay: 60
+	Warhead@1Dam:
+		Damage: 100
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 0
+			Medium: 0
+			Heavy: 0
+			Wood: 30
+			Steel: 30
+			Concrete: 20
+			Drone: 200
+			Rocket: 100
 
 Smash:
 	ReloadDelay: 60
 	Range: 1c496
-	ValidTargets: Vehicle
+	ValidTargets: Vehicle, Structure
 	Report: ibruatta.wav, ibruattb.wav, ibruattc.wav, ibruattd.wav, ibruatte.wav, ibruattf.wav
 	Projectile: InstantHit
 	Warhead@1Dam: SpreadDamage
 		Damage: 100
-		ValidTargets: Vehicle
+		ValidTargets: Vehicle, Structure
 		Versus:
 			None: 0
 			Flak: 0
 			Plate: 0
 			Light: 100
-			Medium: 100
-			Heavy: 75
+			Medium: 20
+			Heavy: 100
 			Wood: 0
 			Steel: 0
 			Concrete: 0
 			Drone: 0
 			Rocket: 0
 		DamageTypes: BulletDeath
+	Burst: 1
 
 SmashE:
 	Inherits: Smash
 	Warhead@1Dam: SpreadDamage
-		Damage: 150
+		Damage: 100
+		Versus:
+			None: 0
+			Flak: 0
+			Plate: 0
+			Light: 100
+			Medium: 20
+			Heavy: 100
+			Wood: 0
+			Steel: 0
+			Concrete: 0
+			Drone: 0
+			Rocket: 0
+	ReloadDelay: 60
+	Burst: 1
 
 Shovel:
 	Inherits: AlligatorBite
@@ -138,17 +214,19 @@ Shovel:
 	Range: 1c512
 	Report: isl1atta.wav
 	Warhead@1Dam: SpreadDamage
-		Damage: 15
+		DamageTypes: Prone70Percent, BulletDeath
+		Damage: 30
 		ValidTargets: Ground
 		Versus:
 			None: 100
-			Flak: 100
+			Flak: 80
 			Plate: 80
 			Light: 50
-			Medium: 10
-			Heavy: 10
-			Wood: 55
-			Steel: 10
-			Concrete: 45
+			Medium: 25
+			Heavy: 25
+			Wood: 75
+			Steel: 50
+			Concrete: 25
 			Drone: 100
 			Rocket: 100
+	Burst: 1

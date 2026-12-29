@@ -1,0 +1,578 @@
+# Original articulated infantry; native state contract is explicit.
+eas-china-rifle:
+	Inherits: e2
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/infantry/china-rifle.shp
+		Offset: 0, -17
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 56
+		Length: 6
+		Facings: 8
+		Tick: 80
+	prone-stand:
+		Start: 104
+		Length: 1
+		Facings: 8
+		Tick: 100
+		-Frames:
+	prone-run:
+		Start: 112
+		Length: 6
+		Facings: 8
+		Tick: 100
+	prone-shoot:
+		Start: 160
+		Length: 6
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 208
+		Length: 2
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 224
+		Length: 2
+		Facings: 8
+		Tick: 100
+	deployed:
+		Start: 240
+		Length: 1
+		Facings: 8
+		Tick: 100
+	deploy:
+		Start: 248
+		Length: 2
+		Facings: 8
+		Tick: 100
+	undeploy:
+		Start: 264
+		Length: 2
+		Facings: 8
+		Tick: 100
+	shoot-deployed:
+		Start: 280
+		Length: 6
+		Facings: 8
+		Tick: 80
+	idle1:
+		Start: 328
+		Length: 6
+		Facings: 8
+		Tick: 100
+	idle2:
+		Start: 376
+		Length: 6
+		Facings: 8
+		Tick: 100
+	cheer:
+		Start: 424
+		Length: 6
+		Facings: 8
+		Tick: 100
+	die1:
+		Start: 472
+		Length: 8
+		Facings: 8
+		Tick: 100
+	die2:
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 100
+	paradrop:
+		Start: 600
+		Length: 1
+		Facings: 8
+		Tick: 100
+eas-china-rocket:
+	Inherits: flakt
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/infantry/china-rocket.shp
+		Offset: 0, -17
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 56
+		Length: 6
+		Facings: 8
+		Tick: 80
+	prone-stand:
+		Start: 104
+		Length: 1
+		Facings: 8
+		Tick: 100
+		-Frames:
+	prone-run:
+		Start: 112
+		Length: 6
+		Facings: 8
+		Tick: 100
+	prone-shoot:
+		Start: 160
+		Length: 6
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 208
+		Length: 2
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 224
+		Length: 2
+		Facings: 8
+		Tick: 100
+	deployed:
+		Start: 240
+		Length: 1
+		Facings: 8
+		Tick: 100
+	deploy:
+		Start: 248
+		Length: 2
+		Facings: 8
+		Tick: 100
+	undeploy:
+		Start: 264
+		Length: 2
+		Facings: 8
+		Tick: 100
+	shoot-deployed:
+		Start: 280
+		Length: 6
+		Facings: 8
+		Tick: 80
+	idle1:
+		Start: 328
+		Length: 6
+		Facings: 8
+		Tick: 100
+	idle2:
+		Start: 376
+		Length: 6
+		Facings: 8
+		Tick: 100
+	cheer:
+		Start: 424
+		Length: 6
+		Facings: 8
+		Tick: 100
+	die1:
+		Start: 472
+		Length: 8
+		Facings: 8
+		Tick: 100
+	die2:
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 100
+	paradrop:
+		Start: 600
+		Length: 1
+		Facings: 8
+		Tick: 100
+eas-china-engineer:
+	Inherits: engineer
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/infantry/china-engineer.shp
+		Offset: 0, -17
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 56
+		Length: 6
+		Facings: 8
+		Tick: 80
+	prone-stand:
+		Start: 104
+		Length: 1
+		Facings: 8
+		Tick: 100
+		-Frames:
+	prone-run:
+		Start: 112
+		Length: 6
+		Facings: 8
+		Tick: 100
+	prone-shoot:
+		Start: 160
+		Length: 6
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 208
+		Length: 2
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 224
+		Length: 2
+		Facings: 8
+		Tick: 100
+	deployed:
+		Start: 240
+		Length: 1
+		Facings: 8
+		Tick: 100
+	deploy:
+		Start: 248
+		Length: 2
+		Facings: 8
+		Tick: 100
+	undeploy:
+		Start: 264
+		Length: 2
+		Facings: 8
+		Tick: 100
+	shoot-deployed:
+		Start: 280
+		Length: 6
+		Facings: 8
+		Tick: 80
+	idle1:
+		Start: 328
+		Length: 6
+		Facings: 8
+		Tick: 100
+	idle2:
+		Start: 376
+		Length: 6
+		Facings: 8
+		Tick: 100
+	cheer:
+		Start: 424
+		Length: 6
+		Facings: 8
+		Tick: 100
+	die1:
+		Start: 472
+		Length: 8
+		Facings: 8
+		Tick: 100
+	die2:
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 100
+	paradrop:
+		Start: 600
+		Length: 1
+		Facings: 8
+		Tick: 100
+eas-japan-rifle:
+	Inherits: e1
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/infantry/japan-rifle.shp
+		Offset: 0, -17
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 56
+		Length: 6
+		Facings: 8
+		Tick: 80
+	prone-stand:
+		Start: 104
+		Length: 1
+		Facings: 8
+		Tick: 100
+		-Frames:
+	prone-run:
+		Start: 112
+		Length: 6
+		Facings: 8
+		Tick: 100
+	prone-shoot:
+		Start: 160
+		Length: 6
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 208
+		Length: 2
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 224
+		Length: 2
+		Facings: 8
+		Tick: 100
+	deployed:
+		Start: 240
+		Length: 1
+		Facings: 8
+		Tick: 100
+	deploy:
+		Start: 248
+		Length: 2
+		Facings: 8
+		Tick: 100
+	undeploy:
+		Start: 264
+		Length: 2
+		Facings: 8
+		Tick: 100
+		-Frames:
+	shoot-deployed:
+		Start: 280
+		Length: 6
+		Facings: 8
+		Tick: 80
+	idle1:
+		Start: 328
+		Length: 6
+		Facings: 8
+		Tick: 100
+	idle2:
+		Start: 376
+		Length: 6
+		Facings: 8
+		Tick: 100
+	cheer:
+		Start: 424
+		Length: 6
+		Facings: 8
+		Tick: 100
+	die1:
+		Start: 472
+		Length: 8
+		Facings: 8
+		Tick: 100
+	die2:
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 100
+	paradrop:
+		Start: 600
+		Length: 1
+		Facings: 8
+		Tick: 100
+eas-japan-rocket:
+	Inherits: ggi
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/infantry/japan-rocket.shp
+		Offset: 0, -17
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 56
+		Length: 6
+		Facings: 8
+		Tick: 80
+	prone-stand:
+		Start: 104
+		Length: 1
+		Facings: 8
+		Tick: 100
+		-Frames:
+	prone-run:
+		Start: 112
+		Length: 6
+		Facings: 8
+		Tick: 100
+	prone-shoot:
+		Start: 160
+		Length: 6
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 208
+		Length: 2
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 224
+		Length: 2
+		Facings: 8
+		Tick: 100
+	deployed:
+		Start: 240
+		Length: 1
+		Facings: 8
+		Tick: 100
+	deploy:
+		Start: 248
+		Length: 2
+		Facings: 8
+		Tick: 100
+	undeploy:
+		Start: 264
+		Length: 2
+		Facings: 8
+		Tick: 100
+	shoot-deployed:
+		Start: 280
+		Length: 6
+		Facings: 8
+		Tick: 80
+	idle1:
+		Start: 328
+		Length: 6
+		Facings: 8
+		Tick: 100
+	idle2:
+		Start: 376
+		Length: 6
+		Facings: 8
+		Tick: 100
+	cheer:
+		Start: 424
+		Length: 6
+		Facings: 8
+		Tick: 100
+	die1:
+		Start: 472
+		Length: 8
+		Facings: 8
+		Tick: 100
+	die2:
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 100
+	paradrop:
+		Start: 600
+		Length: 1
+		Facings: 8
+		Tick: 100
+eas-japan-engineer:
+	Inherits: engineer
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/infantry/japan-engineer.shp
+		Offset: 0, -17
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 56
+		Length: 6
+		Facings: 8
+		Tick: 80
+	prone-stand:
+		Start: 104
+		Length: 1
+		Facings: 8
+		Tick: 100
+		-Frames:
+	prone-run:
+		Start: 112
+		Length: 6
+		Facings: 8
+		Tick: 100
+	prone-shoot:
+		Start: 160
+		Length: 6
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 208
+		Length: 2
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 224
+		Length: 2
+		Facings: 8
+		Tick: 100
+	deployed:
+		Start: 240
+		Length: 1
+		Facings: 8
+		Tick: 100
+	deploy:
+		Start: 248
+		Length: 2
+		Facings: 8
+		Tick: 100
+	undeploy:
+		Start: 264
+		Length: 2
+		Facings: 8
+		Tick: 100
+	shoot-deployed:
+		Start: 280
+		Length: 6
+		Facings: 8
+		Tick: 80
+	idle1:
+		Start: 328
+		Length: 6
+		Facings: 8
+		Tick: 100
+	idle2:
+		Start: 376
+		Length: 6
+		Facings: 8
+		Tick: 100
+	cheer:
+		Start: 424
+		Length: 6
+		Facings: 8
+		Tick: 100
+	die1:
+		Start: 472
+		Length: 8
+		Facings: 8
+		Tick: 100
+	die2:
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 100
+	paradrop:
+		Start: 600
+		Length: 1
+		Facings: 8
+		Tick: 100

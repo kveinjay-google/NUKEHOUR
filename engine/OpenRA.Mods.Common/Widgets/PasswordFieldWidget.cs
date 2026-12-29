@@ -16,6 +16,7 @@ namespace OpenRA.Mods.Common.Widgets
 	public class PasswordFieldWidget : TextFieldWidget
 	{
 		public PasswordFieldWidget() { }
+		public PasswordFieldWidget(TextFieldWidget widget) : base(widget) { }
 		protected PasswordFieldWidget(PasswordFieldWidget widget)
 			: base(widget) { }
 

@@ -12,6 +12,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Graphics;
+using OpenRA.Mods.Common.Graphics;
 using OpenRA.Mods.Common.Orders;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Primitives;
@@ -32,8 +33,37 @@ namespace OpenRA.Mods.Cnc.Traits
 		[Desc("Ticks until returning after teleportation.")]
 		public readonly int Duration = 750;
 
+		public readonly string SourcePower = null;
+
 		[PaletteReference]
 		public readonly string TargetOverlayPalette = TileSet.TerrainPaletteInternalName;
+
+		[Desc("Render the source and destination footprints as resolution-independent outlines instead of filled sprites.")]
+		public readonly bool UseFootprintOutline = false;
+
+		[Desc("Optional looping targeting effect, replacing the cell grid.")]
+		public readonly string TargetAnimationImage = null;
+
+		[SequenceReference(nameof(TargetAnimationImage), allowNullImage: true)]
+		public readonly string TargetAnimationSequence = "idle";
+
+		[Desc("Outline color used while selecting the source area.")]
+		public readonly Color SourceFootprintColor = Color.FromArgb(224, Color.Cyan);
+
+		[Desc("Outline color used for valid destination cells.")]
+		public readonly Color ValidFootprintColor = Color.FromArgb(224, Color.LimeGreen);
+
+		[Desc("Outline color used for invalid destination cells.")]
+		public readonly Color InvalidFootprintColor = Color.FromArgb(224, Color.Red);
+
+		[Desc("Width of the colored footprint outline in screen pixels.")]
+		public readonly int FootprintOutlineWidth = 2;
+
+		[Desc("Contrast line rendered behind footprint outlines.")]
+		public readonly Color FootprintOutlineContrastColor = Color.FromArgb(96, Color.Black);
+
+		[Desc("Width of the footprint contrast line in screen pixels.")]
+		public readonly int FootprintOutlineContrastWidth = 4;
 
 		public readonly string FootprintImage = "overlay";
 
@@ -65,6 +95,39 @@ namespace OpenRA.Mods.Cnc.Traits
 
 	sealed class ChronoshiftPower : SupportPower
 	{
+		const uint SelectSource = 1;
+
+		public override SupportPowerInstance CreateInstance(string key, SupportPowerManager manager)
+		{
+			return new ChronoshiftInstance(key, manager, (ChronoshiftPowerInfo)Info);
+		}
+
+		sealed class ChronoshiftInstance : SupportPowerInstance
+		{
+			public CPos? Source { get; private set; }
+
+			public ChronoshiftInstance(string key, SupportPowerManager manager, ChronoshiftPowerInfo info)
+				: base(key, info, manager) { }
+
+			public override void Activate(Order order)
+			{
+				if (order.ExtraData != SelectSource)
+				{
+					base.Activate(order);
+					return;
+				}
+
+				if (Info is ChronoshiftPowerInfo { SourcePower: null } && Ready &&
+					Instances.Any(p => !p.IsTraitPaused && !p.IsTraitDisabled) &&
+					order.Target.Type == TargetType.Terrain)
+				{
+					var cell = Manager.Self.World.Map.CellContaining(order.Target.CenterPosition);
+					if (Manager.Self.World.Map.Contains(cell) && Manager.Self.Owner.Shroud.IsExplored(cell))
+						Source = cell;
+				}
+			}
+		}
+
 		readonly char[] footprint;
 		readonly CVec dimensions;
 
@@ -77,7 +140,21 @@ namespace OpenRA.Mods.Cnc.Traits
 
 		public override void SelectTarget(Actor self, string order, SupportPowerManager manager)
 		{
-			self.World.OrderGenerator = new SelectChronoshiftTarget(Self.World, order, manager, this);
+			var info = (ChronoshiftPowerInfo)Info;
+			if (info.SourcePower == null)
+				self.World.OrderGenerator = new SelectChronoshiftTarget(Self.World, order, manager, this);
+			else if (FindSourcePower(manager, info.SourcePower)?.Source is { } source)
+				self.World.OrderGenerator = new SelectDestination(Self.World, order, manager, this, source);
+			else
+				base.SelectTarget(self, order, manager);
+		}
+
+		static ChronoshiftInstance FindSourcePower(SupportPowerManager manager, string orderName)
+		{
+			return manager.Powers.Values.OfType<ChronoshiftInstance>()
+				.Where(power => power.Source.HasValue && power.Info?.OrderName == orderName)
+				.OrderBy(power => power.Key, System.StringComparer.Ordinal)
+				.FirstOrDefault();
 		}
 
 		public override void Activate(Actor self, Order order, SupportPowerManager manager)
@@ -86,8 +163,19 @@ namespace OpenRA.Mods.Cnc.Traits
 			PlayLaunchSounds();
 
 			var info = (ChronoshiftPowerInfo)Info;
-			var targetDelta = self.World.Map.CellContaining(order.Target.CenterPosition) - order.ExtraLocation;
-			foreach (var target in UnitsInRange(order.ExtraLocation))
+			var source = order.ExtraLocation;
+			if (info.SourcePower != null)
+			{
+				var sourcePower = FindSourcePower(manager, info.SourcePower);
+				if (sourcePower?.Source is not { } selectedSource)
+					return;
+
+				source = selectedSource;
+				sourcePower.ResetTimer();
+			}
+
+			var targetDelta = self.World.Map.CellContaining(order.Target.CenterPosition) - source;
+			foreach (var target in UnitsInRange(source))
 			{
 				var cs = target.TraitsImplementing<Chronoshiftable>()
 					.FirstEnabledConditionalTraitOrDefault();
@@ -140,12 +228,43 @@ namespace OpenRA.Mods.Cnc.Traits
 			return true;
 		}
 
+		static Animation CreateTargetAnimation(World world, ChronoshiftPowerInfo info)
+		{
+			if (string.IsNullOrEmpty(info.TargetAnimationImage))
+				return null;
+			var animation = new Animation(world, info.TargetAnimationImage);
+			animation.PlayRepeating(info.TargetAnimationSequence);
+			return animation;
+		}
+
+		static IEnumerable<IRenderable> RenderCellOutlines(
+			WorldRenderer wr, IEnumerable<CPos> cells, Color color, ChronoshiftPowerInfo info)
+		{
+			var map = wr.World.Map;
+			foreach (var cell in cells)
+			{
+				if (!map.Contains(cell))
+					continue;
+
+				var ramp = map.Grid.Ramps[map.Ramp[cell]];
+				var pos = map.CenterOfCell(cell) - new WVec(0, 0, ramp.CenterHeightOffset);
+				var vertices = ramp.Corners.Select(corner => pos + corner).ToArray();
+				if (info.FootprintOutlineContrastWidth > 0)
+					yield return new PolygonAnnotationRenderable(
+						vertices, pos, info.FootprintOutlineContrastWidth, info.FootprintOutlineContrastColor);
+
+				if (info.FootprintOutlineWidth > 0)
+					yield return new PolygonAnnotationRenderable(vertices, pos, info.FootprintOutlineWidth, color);
+			}
+		}
+
 		sealed class SelectChronoshiftTarget : OrderGenerator
 		{
 			readonly ChronoshiftPower power;
 			readonly char[] footprint;
 			readonly CVec dimensions;
 			readonly Sprite tile;
+			readonly Animation targetAnimation;
 			readonly float alpha;
 			readonly SupportPowerManager manager;
 			readonly string order;
@@ -161,24 +280,34 @@ namespace OpenRA.Mods.Cnc.Traits
 				this.power = power;
 
 				var info = (ChronoshiftPowerInfo)power.Info;
-				var s = world.Map.Sequences.GetSequence(info.FootprintImage, info.SourceFootprintSequence);
+				targetAnimation = CreateTargetAnimation(world, info);
 				footprint = info.Footprint.Where(c => !char.IsWhiteSpace(c)).ToArray();
 				dimensions = info.Dimensions;
-				tile = s.GetSprite(0);
-				alpha = s.GetAlpha(0);
+				if (targetAnimation == null && !info.UseFootprintOutline)
+				{
+					var s = world.Map.Sequences.GetSequence(info.FootprintImage, info.SourceFootprintSequence);
+					tile = s.GetSprite(0);
+					alpha = s.GetAlpha(0);
+				}
 			}
 
 			protected override IEnumerable<Order> OrderInner(World world, CPos cell, int2 worldPixel, MouseInput mi)
 			{
 				world.CancelInputMode();
-				if (mi.Button == MouseButton.Left)
-					world.OrderGenerator = new SelectDestination(world, order, manager, power, cell);
+				if (mi.Button != MouseButton.Left || !world.Map.Contains(cell) || !manager.Self.Owner.Shroud.IsExplored(cell))
+					yield break;
 
-				yield break;
+				world.OrderGenerator = new SelectDestination(world, order, manager, power, cell);
+				yield return new Order(order, manager.Self, Target.FromCell(world, cell), false)
+				{
+					ExtraData = SelectSource,
+					SuppressVisualFeedback = true,
+				};
 			}
 
 			protected override void Tick(World world)
 			{
+				targetAnimation?.Tick();
 				// Cancel the OG if we can't use the power
 				if (!manager.Powers.TryGetValue(order, out var p) || !p.Active || !p.Ready)
 					world.CancelInputMode();
@@ -206,8 +335,24 @@ namespace OpenRA.Mods.Cnc.Traits
 			protected override IEnumerable<IRenderable> Render(WorldRenderer wr, World world)
 			{
 				var xy = wr.Viewport.ViewToWorld(Viewport.LastMousePos);
-				var tiles = power.CellsMatching(xy, footprint, dimensions);
-				var palette = wr.Palette(((ChronoshiftPowerInfo)power.Info).TargetOverlayPalette);
+				var tiles = power.CellsMatching(xy, footprint, dimensions).ToArray();
+				var info = (ChronoshiftPowerInfo)power.Info;
+				if (targetAnimation != null)
+				{
+					foreach (var r in targetAnimation.Render(world.Map.CenterOfCell(xy), WVec.Zero, 2047,
+						wr.Palette(info.TargetOverlayPalette)))
+						yield return r;
+					yield break;
+				}
+				if (info.UseFootprintOutline)
+				{
+					foreach (var r in RenderCellOutlines(wr, tiles, info.SourceFootprintColor, info))
+						yield return r;
+
+					yield break;
+				}
+
+				var palette = wr.Palette(info.TargetOverlayPalette);
 				foreach (var t in tiles)
 					yield return new SpriteRenderable(
 						tile, wr.World.Map.CenterOfCell(t), WVec.Zero, -511, palette, 1f, alpha, float3.Ones, TintModifiers.IgnoreWorldTint, true);
@@ -226,6 +371,7 @@ namespace OpenRA.Mods.Cnc.Traits
 			readonly char[] footprint;
 			readonly CVec dimensions;
 			readonly Sprite validTile, invalidTile, sourceTile;
+			readonly Animation targetAnimation;
 			readonly float validAlpha, invalidAlpha, sourceAlpha;
 			readonly SupportPowerManager manager;
 			readonly string order;
@@ -238,31 +384,35 @@ namespace OpenRA.Mods.Cnc.Traits
 				this.sourceLocation = sourceLocation;
 
 				var info = (ChronoshiftPowerInfo)power.Info;
+				targetAnimation = CreateTargetAnimation(world, info);
 				footprint = info.Footprint.Where(c => !char.IsWhiteSpace(c)).ToArray();
 				dimensions = info.Dimensions;
 
-				var sequences = world.Map.Sequences;
-				var tilesetValid = info.ValidFootprintSequence + "-" + world.Map.Tileset.ToLowerInvariant();
-				if (sequences.HasSequence(info.FootprintImage, tilesetValid))
+				if (targetAnimation == null && !info.UseFootprintOutline)
 				{
-					var validSequence = sequences.GetSequence(info.FootprintImage, tilesetValid);
-					validTile = validSequence.GetSprite(0);
-					validAlpha = validSequence.GetAlpha(0);
-				}
-				else
-				{
-					var validSequence = sequences.GetSequence(info.FootprintImage, info.ValidFootprintSequence);
-					validTile = validSequence.GetSprite(0);
-					validAlpha = validSequence.GetAlpha(0);
-				}
+					var sequences = world.Map.Sequences;
+					var tilesetValid = info.ValidFootprintSequence + "-" + world.Map.Tileset.ToLowerInvariant();
+					if (sequences.HasSequence(info.FootprintImage, tilesetValid))
+					{
+						var validSequence = sequences.GetSequence(info.FootprintImage, tilesetValid);
+						validTile = validSequence.GetSprite(0);
+						validAlpha = validSequence.GetAlpha(0);
+					}
+					else
+					{
+						var validSequence = sequences.GetSequence(info.FootprintImage, info.ValidFootprintSequence);
+						validTile = validSequence.GetSprite(0);
+						validAlpha = validSequence.GetAlpha(0);
+					}
 
-				var invalidSequence = sequences.GetSequence(info.FootprintImage, info.InvalidFootprintSequence);
-				invalidTile = invalidSequence.GetSprite(0);
-				invalidAlpha = invalidSequence.GetAlpha(0);
+					var invalidSequence = sequences.GetSequence(info.FootprintImage, info.InvalidFootprintSequence);
+					invalidTile = invalidSequence.GetSprite(0);
+					invalidAlpha = invalidSequence.GetAlpha(0);
 
-				var sourceSequence = sequences.GetSequence(info.FootprintImage, info.SourceFootprintSequence);
-				sourceTile = sourceSequence.GetSprite(0);
-				sourceAlpha = sourceSequence.GetAlpha(0);
+					var sourceSequence = sequences.GetSequence(info.FootprintImage, info.SourceFootprintSequence);
+					sourceTile = sourceSequence.GetSprite(0);
+					sourceAlpha = sourceSequence.GetAlpha(0);
+				}
 			}
 
 			protected override IEnumerable<Order> OrderInner(World world, CPos cell, int2 worldPixel, MouseInput mi)
@@ -288,12 +438,13 @@ namespace OpenRA.Mods.Cnc.Traits
 					yield return new Order(order, manager.Self, Target.FromCell(manager.Self.World, xy), false)
 					{
 						ExtraLocation = sourceLocation,
-						SuppressVisualFeedback = true
-					};
+							SuppressVisualFeedback = true
+						};
 			}
 
 			protected override void Tick(World world)
 			{
+				targetAnimation?.Tick();
 				// Cancel the OG if we can't use the power
 				if (!manager.Powers.TryGetValue(order, out var p) || !p.Active || !p.Ready)
 					world.CancelInputMode();
@@ -302,17 +453,42 @@ namespace OpenRA.Mods.Cnc.Traits
 			protected override IEnumerable<IRenderable> RenderAboveShroud(WorldRenderer wr, World world)
 			{
 				var xy = wr.Viewport.ViewToWorld(Viewport.LastMousePos);
-				var palette = wr.Palette(power.Info.IconPalette);
+				var info = (ChronoshiftPowerInfo)power.Info;
+				if (targetAnimation != null)
+				{
+					if (manager.Self.Owner.Shroud.IsExplored(xy))
+						foreach (var r in targetAnimation.Render(world.Map.CenterOfCell(xy), WVec.Zero, 2047,
+							wr.Palette(info.TargetOverlayPalette)))
+							yield return r;
+					yield break;
+				}
 
 				// Destination tiles
 				var delta = xy - sourceLocation;
-				foreach (var t in power.CellsMatching(sourceLocation, footprint, dimensions))
+				var destinationTiles = power.CellsMatching(sourceLocation, footprint, dimensions)
+					.Select(t => t + delta).ToArray();
+				if (info.UseFootprintOutline)
 				{
-					var isValid = manager.Self.Owner.Shroud.IsExplored(t + delta);
-					var tile = isValid ? validTile : invalidTile;
-					var alpha = isValid ? validAlpha : invalidAlpha;
-					yield return new SpriteRenderable(
-						tile, wr.World.Map.CenterOfCell(t + delta), WVec.Zero, -511, palette, 1f, alpha, float3.Ones, TintModifiers.IgnoreWorldTint, true);
+					foreach (var t in destinationTiles)
+					{
+						var color = manager.Self.Owner.Shroud.IsExplored(t) ?
+							info.ValidFootprintColor : info.InvalidFootprintColor;
+						foreach (var r in RenderCellOutlines(wr, new[] { t }, color, info))
+							yield return r;
+					}
+				}
+				else
+				{
+					var palette = wr.Palette(info.TargetOverlayPalette);
+					foreach (var t in destinationTiles)
+					{
+						var isValid = manager.Self.Owner.Shroud.IsExplored(t);
+						var overlayTile = isValid ? validTile : invalidTile;
+						var alpha = isValid ? validAlpha : invalidAlpha;
+						yield return new SpriteRenderable(
+							overlayTile, wr.World.Map.CenterOfCell(t), WVec.Zero, -511, palette, 1f, alpha,
+							float3.Ones, TintModifiers.IgnoreWorldTint, true);
+					}
 				}
 
 				// Unit previews
@@ -323,10 +499,21 @@ namespace OpenRA.Mods.Cnc.Traits
 						var targetCell = unit.Location + (xy - sourceLocation);
 						var canEnter = manager.Self.Owner.Shroud.IsExplored(targetCell) &&
 							unit.Trait<Chronoshiftable>().CanChronoshiftTo(unit, targetCell);
-						var tile = canEnter ? validTile : invalidTile;
-						var alpha = canEnter ? validAlpha : invalidAlpha;
-						yield return new SpriteRenderable(
-							tile, wr.World.Map.CenterOfCell(targetCell), WVec.Zero, -511, palette, 1f, alpha, float3.Ones, TintModifiers.IgnoreWorldTint, true);
+						if (info.UseFootprintOutline)
+						{
+							var color = canEnter ? info.ValidFootprintColor : info.InvalidFootprintColor;
+							foreach (var r in RenderCellOutlines(wr, new[] { targetCell }, color, info))
+								yield return r;
+						}
+						else
+						{
+							var palette = wr.Palette(info.TargetOverlayPalette);
+							var overlayTile = canEnter ? validTile : invalidTile;
+							var alpha = canEnter ? validAlpha : invalidAlpha;
+							yield return new SpriteRenderable(
+								overlayTile, wr.World.Map.CenterOfCell(targetCell), WVec.Zero, -511, palette, 1f, alpha,
+								float3.Ones, TintModifiers.IgnoreWorldTint, true);
+						}
 					}
 
 					var offset = world.Map.CenterOfCell(xy) - world.Map.CenterOfCell(sourceLocation);
@@ -352,10 +539,27 @@ namespace OpenRA.Mods.Cnc.Traits
 
 			protected override IEnumerable<IRenderable> Render(WorldRenderer wr, World world)
 			{
-				var palette = wr.Palette(power.Info.IconPalette);
+				var info = (ChronoshiftPowerInfo)power.Info;
+				var sourceTiles = power.CellsMatching(sourceLocation, footprint, dimensions).ToArray();
+				if (targetAnimation != null)
+				{
+					foreach (var r in targetAnimation.Render(world.Map.CenterOfCell(sourceLocation), WVec.Zero, 2047,
+						wr.Palette(info.TargetOverlayPalette)))
+						yield return r;
+					yield break;
+				}
+				if (info.UseFootprintOutline)
+				{
+					foreach (var r in RenderCellOutlines(wr, sourceTiles, info.SourceFootprintColor, info))
+						yield return r;
+
+					yield break;
+				}
+
+				var palette = wr.Palette(info.TargetOverlayPalette);
 
 				// Source tiles
-				foreach (var t in power.CellsMatching(sourceLocation, footprint, dimensions))
+				foreach (var t in sourceTiles)
 					yield return new SpriteRenderable(
 						sourceTile, wr.World.Map.CenterOfCell(t), WVec.Zero, -511, palette, 1f, sourceAlpha, float3.Ones, TintModifiers.IgnoreWorldTint, true);
 			}

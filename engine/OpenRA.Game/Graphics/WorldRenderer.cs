@@ -42,38 +42,49 @@ namespace OpenRA.Graphics
 
 		readonly List<IFinalizedRenderable> preparedRenderables = new();
 		readonly List<IFinalizedRenderable> preparedOverlayRenderables = new();
+		readonly StableTypeBuckets<IFinalizedRenderable> overlayBuckets = new();
+		static readonly Func<IFinalizedRenderable, Type> OverlayType = renderable => renderable.GetType();
 		readonly List<IFinalizedRenderable> preparedAnnotationRenderables = new();
 
 		readonly List<IRenderable> renderablesBuffer = new();
+		readonly StableSortBuffer<IRenderable> sortedRenderables = new();
 		readonly IRenderer[] renderers;
 		readonly IRenderPostProcessPass[] postProcessPasses;
 
 		internal WorldRenderer(ModData modData, World world)
 		{
 			World = world;
-			TileSize = World.Map.Grid.TileSize;
-			TileScale = World.Map.Grid.TileScale;
-			Viewport = new Viewport(this, world.Map);
+			try
+			{
+				TileSize = World.Map.Grid.TileSize;
+				TileScale = World.Map.Grid.TileScale;
+				Viewport = new Viewport(this, world.Map);
 
-			createPaletteReference = CreatePaletteReference;
+				createPaletteReference = CreatePaletteReference;
 
-			var mapGrid = modData.Manifest.Get<MapGrid>();
-			enableDepthBuffer = mapGrid.EnableDepthBuffer;
+				var mapGrid = modData.Manifest.Get<MapGrid>();
+				enableDepthBuffer = mapGrid.EnableDepthBuffer;
 
-			foreach (var pal in world.TraitDict.ActorsWithTrait<ILoadsPalettes>())
-				pal.Trait.LoadPalettes(this);
+				foreach (var pal in world.TraitDict.ActorsWithTrait<ILoadsPalettes>())
+					pal.Trait.LoadPalettes(this);
 
-			Player.SetupRelationshipColors(world.Players, world.LocalPlayer, this, true);
+				Player.SetupRelationshipColors(world.Players, world.LocalPlayer, this, true);
 
-			palette.Initialize();
+				palette.Initialize();
 
-			TerrainLighting = world.WorldActor.TraitOrDefault<ITerrainLighting>();
-			renderers = world.WorldActor.TraitsImplementing<IRenderer>().ToArray();
-			terrainRenderer = world.WorldActor.TraitOrDefault<IRenderTerrain>();
+				TerrainLighting = world.WorldActor.TraitOrDefault<ITerrainLighting>();
+				renderers = world.WorldActor.TraitsImplementing<IRenderer>().ToArray();
+				terrainRenderer = world.WorldActor.TraitOrDefault<IRenderTerrain>();
 
-			debugVis = Exts.Lazy(() => world.WorldActor.TraitOrDefault<DebugVisualizations>());
+				debugVis = Exts.Lazy(() => world.WorldActor.TraitOrDefault<DebugVisualizations>());
 
-			postProcessPasses = world.WorldActor.TraitsImplementing<IRenderPostProcessPass>().ToArray();
+				postProcessPasses = world.WorldActor.TraitsImplementing<IRenderPostProcessPass>().ToArray();
+			}
+			catch
+			{
+				palette.Dispose();
+				throw;
+			}
 		}
 
 		public void BeginFrame()
@@ -157,15 +168,23 @@ namespace OpenRA.Graphics
 			foreach (var e in World.ScreenMap.RenderableEffectsInBox(Viewport.TopLeft, Viewport.BottomRight))
 				renderablesBuffer.AddRange(e.Render(this));
 
-			// Renderables must be ordered using a stable sorting algorithm to avoid flickering artefacts
-			foreach (var renderable in renderablesBuffer.OrderBy(RenderableZPositionComparisonKey))
+			// Renderables must be ordered using a stable sorting algorithm to avoid flickering artefacts.
+			try
 			{
-				using (PerformanceCategoryProfiler.Global.Measure("Renderable Prepare", renderable.GetType()))
-					preparedRenderables.Add(renderable.PrepareRender(this));
+				sortedRenderables.Sort(renderablesBuffer, RenderableZPositionComparisonKey);
+				for (var i = 0; i < sortedRenderables.Count; i++)
+				{
+					var renderable = sortedRenderables[i];
+					using (PerformanceCategoryProfiler.Global.Measure("Renderable Prepare", renderable.GetType()))
+						preparedRenderables.Add(renderable.PrepareRender(this));
+				}
 			}
-
-			// PERF: Reuse collection to avoid allocations.
-			renderablesBuffer.Clear();
+			finally
+			{
+				// Retain capacity, but release references even when preparation fails.
+				sortedRenderables.Clear();
+				renderablesBuffer.Clear();
+			}
 		}
 
 		// PERF: Avoid LINQ.
@@ -216,6 +235,12 @@ namespace OpenRA.Graphics
 			{
 				if (!actor.IsInWorld || actor.Disposed || (trait.SpatiallyPartitionable && !onScreenActors.Contains(actor)))
 					return;
+
+				if (trait is IAnnotationOnlyRender { CanRenderAnnotationsOnly: true } immediate)
+				{
+					immediate.PrepareAnnotations(actor, this, preparedAnnotationRenderables);
+					return;
+				}
 
 				foreach (var renderAnnotation in trait.RenderAnnotations(actor, this))
 					preparedAnnotationRenderables.Add(renderAnnotation.PrepareRender(this));
@@ -272,6 +297,7 @@ namespace OpenRA.Graphics
 
 		public void Draw()
 		{
+			using var networkTiming = MultiplayerTiming.Measure(MultiplayerMetric.WorldDraw, frame: World.WorldTick);
 			if (World.WorldActor.Disposed)
 				return;
 
@@ -318,11 +344,19 @@ namespace OpenRA.Graphics
 
 			Game.Renderer.DisableScissor();
 
-			// HACK: Keep old grouping behaviour
-			var groupedOverlayRenderables = preparedOverlayRenderables.GroupBy(prs => prs.GetType());
-			foreach (var g in groupedOverlayRenderables)
-				foreach (var r in g)
-					r.Render(this);
+			// Preserve the original first-seen type grouping and within-type order.
+			// Always drop frame references, including when a renderer throws.
+			try
+			{
+				var groups = overlayBuckets.Build(preparedOverlayRenderables, OverlayType);
+				for (var i = 0; i < groups.Count; i++)
+					for (var j = 0; j < groups[i].Count; j++)
+						groups[i][j].Render(this);
+			}
+			finally
+			{
+				overlayBuckets.Clear();
+			}
 
 			ApplyPostProcessing(PostProcessPassType.AfterShroud);
 
@@ -466,9 +500,14 @@ namespace OpenRA.Graphics
 			// but the WorldRenderer lifetime matches the disposal
 			// behavior we want for the world, and the root object setup
 			// is so horrible that doing it properly would be a giant mess.
-			World.Dispose();
-
-			palette.Dispose();
+			try
+			{
+				World.Dispose();
+			}
+			finally
+			{
+				palette.Dispose();
+			}
 		}
 	}
 }

@@ -33,6 +33,8 @@ namespace OpenRA.Mods.Common.Widgets
 		public Color ContrastColorLight = ChromeMetrics.Get<Color>("TextContrastColorLight");
 		public int ContrastRadius = ChromeMetrics.Get<int>("TextContrastRadius");
 		public bool WordWrap = false;
+		public bool AlignIndividualLines = false;
+		public bool CenterVerticallyOnGlyphs = false;
 		public Func<string> GetText;
 		public Func<Color> GetColor;
 		public Func<Color> GetContrastColorDark;
@@ -62,6 +64,8 @@ namespace OpenRA.Mods.Common.Widgets
 			ContrastRadius = other.ContrastRadius;
 			Shadow = other.Shadow;
 			WordWrap = other.WordWrap;
+			AlignIndividualLines = other.AlignIndividualLines;
+			CenterVerticallyOnGlyphs = other.CenterVerticallyOnGlyphs;
 			GetText = other.GetText;
 			GetColor = other.GetColor;
 			GetContrastColorDark = other.GetContrastColorDark;
@@ -99,10 +103,34 @@ namespace OpenRA.Mods.Common.Widgets
 				position += new int2(0, -offset);
 
 			if (VAlign == TextVAlign.Middle)
-				position += new int2(0, (Bounds.Height - textSize.Y - offset) / 2);
+			{
+				if (CenterVerticallyOnGlyphs)
+				{
+					var glyphs = font.MeasureGlyphBounds(text);
+					position += new int2(0, (Bounds.Height - glyphs.Height) / 2 - glyphs.Top);
+				}
+				else
+					position += new int2(0, (Bounds.Height - textSize.Y - offset) / 2);
+			}
 
 			if (VAlign == TextVAlign.Bottom)
 				position += new int2(0, Bounds.Height - textSize.Y);
+
+			// Opt in for status captions whose marker and caption share a label.
+			// Preserve the historical block alignment for all existing labels.
+			if (AlignIndividualLines && text.Contains('\n'))
+			{
+				var lineHeight = font.Measure("M").Y;
+				foreach (var line in text.Split('\n'))
+				{
+					var lineWidth = font.Measure(line).X;
+					var x = Align == TextAlign.Center ? (Bounds.Width - lineWidth) / 2 :
+						Align == TextAlign.Right ? Bounds.Width - lineWidth : 0;
+					DrawInner(line, font, GetColor(), position + new int2(x, 0));
+					position += new int2(0, lineHeight);
+				}
+				return;
+			}
 
 			if (Align == TextAlign.Center)
 				position += new int2((Bounds.Width - textSize.X) / 2, 0);

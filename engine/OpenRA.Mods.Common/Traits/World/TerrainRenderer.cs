@@ -59,12 +59,14 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new TerrainRenderer(init.World); }
 	}
 
-	public sealed class TerrainRenderer : IRenderTerrain, IWorldLoaded, INotifyActorDisposing, ITiledTerrainRenderer
+	public sealed class TerrainRenderer : IRenderTerrain, IWorldLoaded, INotifyActorDisposing, ITiledTerrainRenderer,
+		IGameSaveSnapshotPresentation, IGameSaveSnapshotHostResource
 	{
 		readonly Map map;
 		TerrainSpriteLayer spriteLayer;
 		readonly DefaultTerrain terrainInfo;
-		readonly DefaultTileCache tileCache;
+		DefaultTileCache tileCache;
+		readonly CellLayer<Sprite> renderedTiles;
 		WorldRenderer worldRenderer;
 		bool disposed;
 
@@ -76,6 +78,7 @@ namespace OpenRA.Mods.Common.Traits
 				throw new InvalidDataException("TerrainRenderer can only be used with the DefaultTerrain parser");
 
 			tileCache = new DefaultTileCache(terrainInfo);
+			renderedTiles = new CellLayer<Sprite>(map);
 		}
 
 		void IWorldLoaded.WorldLoaded(World world, WorldRenderer wr)
@@ -85,20 +88,45 @@ namespace OpenRA.Mods.Common.Traits
 			foreach (var cell in map.AllCells)
 				UpdateCell(cell);
 
+			BindMapChanges();
+		}
+
+		GameSaveSnapshotPresentationStage IGameSaveSnapshotPresentation.SnapshotPresentationStage => GameSaveSnapshotPresentationStage.RenderLayers;
+		void IGameSaveSnapshotPresentation.RestoreSnapshotPresentation(World world, WorldRenderer renderer)
+		{
+			worldRenderer = renderer;
+			disposed = false;
+			spriteLayer = new TerrainSpriteLayer(world, renderer, tileCache.MissingTile, BlendMode.Alpha, world.Type != WorldType.Editor);
+			foreach (var cell in map.AllCells)
+				DrawTerrainSprite(cell, renderedTiles[cell]);
+
+			BindMapChanges();
+		}
+
+		void BindMapChanges()
+		{
+			map.Tiles.CellEntryChanged -= UpdateCell;
+			map.Height.CellEntryChanged -= UpdateCell;
 			map.Tiles.CellEntryChanged += UpdateCell;
 			map.Height.CellEntryChanged += UpdateCell;
 		}
 
-		public void UpdateCell(CPos cell)
+		void DrawTerrainSprite(CPos cell, Sprite sprite)
 		{
 			var tile = map.Tiles[cell];
 			var palette = terrainInfo.Palette;
 			if (terrainInfo.Templates.TryGetValue(tile.Type, out var template))
 				palette = ((DefaultTerrainTemplateInfo)template).Palette ?? palette;
 
-			var sprite = tileCache.TileSprite(tile);
 			var paletteReference = worldRenderer.Palette(palette);
 			spriteLayer.Update(cell, sprite, paletteReference);
+		}
+
+		public void UpdateCell(CPos cell)
+		{
+			var sprite = tileCache.TileSprite(map.Tiles[cell]);
+			renderedTiles[cell] = sprite;
+			DrawTerrainSprite(cell, sprite);
 		}
 
 		void IRenderTerrain.RenderTerrain(WorldRenderer wr, Viewport viewport)
@@ -109,7 +137,24 @@ namespace OpenRA.Mods.Common.Traits
 				r.Render(wr);
 		}
 
-		void INotifyActorDisposing.Disposing(Actor self)
+		void IGameSaveSnapshotHostResource.ValidateSnapshotHostResource(object restoredTrait)
+		{
+			if (disposed || worldRenderer != null || spriteLayer != null || tileCache == null ||
+				restoredTrait is not TerrainRenderer restored || !ReferenceEquals(tileCache, restored.tileCache))
+				throw new InvalidDataException("The restored terrain must retain the fresh host tile cache.");
+		}
+
+		void IGameSaveSnapshotHostResource.TransferSnapshotHostResource(object restoredTrait)
+		{
+			// The restored trait already references this cache through the resource binding table.
+			// Relinquish it before disposing the discarded fresh trait.
+			tileCache = null;
+			DisposeResources();
+		}
+
+		void INotifyActorDisposing.Disposing(Actor self) { DisposeResources(); }
+
+		void DisposeResources()
 		{
 			if (disposed)
 				return;
@@ -117,9 +162,9 @@ namespace OpenRA.Mods.Common.Traits
 			map.Tiles.CellEntryChanged -= UpdateCell;
 			map.Height.CellEntryChanged -= UpdateCell;
 
-			spriteLayer.Dispose();
+			spriteLayer?.Dispose();
 
-			tileCache.Dispose();
+			tileCache?.Dispose();
 			disposed = true;
 		}
 

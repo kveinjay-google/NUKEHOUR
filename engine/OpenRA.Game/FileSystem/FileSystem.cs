@@ -26,7 +26,13 @@ namespace OpenRA.FileSystem
 		bool IsExternalFile(string filename);
 	}
 
-	public class FileSystem : IReadOnlyFileSystem
+	// Optional format-aware fallback; ordinary resource lookup is unchanged.
+	public interface IResourceFallbackFileSystem : IReadOnlyFileSystem
+	{
+		IEnumerable<IReadOnlyPackage> GetPackagesContainingInPriorityOrder(string filename);
+	}
+
+	public class FileSystem : IResourceFallbackFileSystem
 	{
 		public IEnumerable<IReadOnlyPackage> MountedPackages => mountedPackages.Keys;
 		readonly Dictionary<IReadOnlyPackage, int> mountedPackages = new();
@@ -190,6 +196,19 @@ namespace OpenRA.FileSystem
 				packages.TrimExcess();
 		}
 
+		// Format-aware consumers (music) may recover from a broken imported
+		// override. Keep normal file resolution unchanged and explicit mounts pinned.
+		public IEnumerable<IReadOnlyPackage> GetPackagesContainingInPriorityOrder(string filename)
+		{
+			if (filename.Contains('|'))
+				yield break;
+
+			var seen = new HashSet<IReadOnlyPackage>();
+			foreach (var package in fileIndex[filename].AsEnumerable().Reverse().Concat(mountedPackages.Keys.Reverse()))
+				if (seen.Add(package) && package.Contains(filename))
+					yield return package;
+		}
+
 		Stream GetFromCache(string filename)
 		{
 			var package = fileIndex[filename]
@@ -257,12 +276,15 @@ namespace OpenRA.FileSystem
 		public bool Exists(string filename)
 		{
 			var explicitSplit = filename.IndexOf('|');
-			if (explicitSplit > 0 &&
-				explicitMounts.TryGetValue(filename[..explicitSplit], out var explicitPackage) &&
-				explicitPackage.Contains(filename[(explicitSplit + 1)..]))
-				return true;
+			if (explicitSplit > 0)
+				return explicitMounts.TryGetValue(filename[..explicitSplit], out var explicitPackage) &&
+					explicitPackage.Contains(filename[(explicitSplit + 1)..]);
 
-			return fileIndex.ContainsKey(filename);
+			// A failed lookup also inserts an empty fileIndex entry. The cache key
+			// alone is not evidence that an asset exists. Match TryOpen's package
+			// lookup, including packages that cannot enumerate every filename.
+			return (fileIndex.TryGetValue(filename, out var packages) && packages.Any(package => package.Contains(filename))) ||
+				mountedPackages.Keys.Any(package => package.Contains(filename));
 		}
 
 		/// <summary>

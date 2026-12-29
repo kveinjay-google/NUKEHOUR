@@ -1,0 +1,372 @@
+RetailMapTRexInfBite:
+	ReloadDelay: 30
+	Range: 1c512
+	ValidTargets: Ground
+	Projectile: InstantHit
+	Warhead@1Dam: SpreadDamage
+		Damage: 200
+		Range: 0, 512
+		Falloff: 100, 50
+		ValidTargets: Ground
+		DamageTypes: BulletDeath
+		Versus:
+			None: 100
+			Flak: 90
+			Plate: 80
+			Light: 0
+			Medium: 0
+			Heavy: 0
+			Wood: 0
+			Steel: 0
+			Concrete: 0
+			Drone: 0
+			Rocket: 0
+
+RetailMapTRexBite:
+	ReloadDelay: 30
+	Range: 1c512
+	ValidTargets: Ground
+	Projectile: InstantHit
+	Warhead@1Dam: SpreadDamage
+		Damage: 200
+		Range: 0, 512
+		Falloff: 100, 50
+		ValidTargets: Ground
+		DamageTypes: BulletDeath
+		Versus:
+			None: 0
+			Flak: 0
+			Plate: 0
+			Light: 60
+			Medium: 40
+			Heavy: 40
+			Wood: 50
+			Steel: 40
+			Concrete: 25
+			Drone: 80
+			Rocket: 100
+
+RetailMapMummypunch:
+	ReloadDelay: 60
+	Range: 1c410
+	ValidTargets: Ground
+	Projectile: InstantHit
+	Warhead@1Dam: TargetDamage
+		Damage: 100
+		ValidTargets: Ground
+		DamageTypes: BulletDeath
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 0
+			Medium: 0
+			Heavy: 0
+			Wood: 30
+			Steel: 30
+			Concrete: 20
+			Drone: 200
+			Rocket: 100
+
+RetailMapMummysmash:
+	ReloadDelay: 60
+	Range: 1c102
+	ValidTargets: Ground
+	Projectile: InstantHit
+	Warhead@1Dam: TargetDamage
+		Damage: 100
+		ValidTargets: Ground
+		DamageTypes: BulletDeath
+		Versus:
+			None: 0
+			Flak: 0
+			Plate: 0
+			Light: 100
+			Medium: 20
+			Heavy: 100
+			Wood: 0
+			Steel: 0
+			Concrete: 0
+			Drone: 0
+			Rocket: 0
+
+RetailMapChimpBite:
+	ReloadDelay: 30
+	Range: 1c512
+	ValidTargets: Ground
+	Projectile: InstantHit
+	Warhead@1Dam: TargetDamage
+		Damage: 30
+		ValidTargets: Ground
+		DamageTypes: BulletDeath
+		Versus:
+			None: 200
+			Flak: 100
+			Plate: 100
+			Light: 1
+			Medium: 1
+			Heavy: 1
+			Wood: 1
+			Steel: 1
+			Concrete: 1
+			Drone: 1
+			Rocket: 100
+
+
+RetailMapSTALGUN:
+	ReloadDelay: 10
+	Range: 6c0
+	Report: islyat1a.wav, islyat1b.wav
+	ValidTargets: Ground
+	Projectile: InstantHit
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Damage: 125
+		ValidTargets: Ground
+		DamageTypes: BulletDeath
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 0
+			Medium: 0
+			Heavy: 0
+			Wood: 0
+			Steel: 0
+			Concrete: 0
+			Drone: 100
+			Rocket: 100
+	Warhead@Impact: CreateEffect
+		Explosions: piff
+		ValidTargets: Ground, Water
+
+RetailMapSTALGREN:
+	ReloadDelay: 10
+	Range: 6c0
+	Report: islyat2a.wav
+	ValidTargets: Ground
+	Projectile: Bullet
+		Speed: 682
+		LaunchAngle: 62
+		Image: 120mm
+		Shadow: true
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Damage: 10000
+		ValidTargets: Ground
+		DamageTypes: BulletDeath
+		Versus:
+			None: 0
+			Flak: 0
+			Plate: 0
+			Light: 0
+			Medium: 0
+			Heavy: 0
+			Wood: 100
+			Steel: 100
+			Concrete: 100
+			Drone: 0
+			Rocket: 0
+	Warhead@Impact: CreateEffect
+		Explosions: terrorist_explosion
+		ValidTargets: Ground, Water
+
+RetailMapCLINTGUN:
+	ReloadDelay: 10
+	Range: 6c0
+	Report: icliatta.wav, icliattb.wav, icliattc.wav
+	ValidTargets: Ground
+	Projectile: InstantHit
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Damage: 125
+		ValidTargets: Ground
+		DamageTypes: BulletDeath
+		Versus:
+			None: 200
+			Flak: 100
+			Plate: 100
+			Light: 1
+			Medium: 1
+			Heavy: 1
+			Wood: 1
+			Steel: 1
+			Concrete: 1
+			Drone: 1
+			Rocket: 100
+	Warhead@Impact: CreateEffect
+		Explosions: piff
+		ValidTargets: Ground, Water
+
+RetailMapLunarlaser:
+	ReloadDelay: 20
+	Range: 7c0
+	ValidTargets: Ground, Air
+	Projectile: LaserZap
+		Width: 35
+		UsePlayerColor: true
+		Duration: 15
+	Warhead@Damage: SpreadDamage
+		Damage: 25
+		ValidTargets: Ground, Air
+		DamageTypes: BulletDeath
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 75
+			Medium: 50
+			Heavy: 50
+			Wood: 100
+			Steel: 100
+			Concrete: 100
+			Drone: 100
+			Rocket: 100
+
+RetailMapTERMIGUN:
+	ReloadDelay: 5
+	Range: 6c0
+	Report: iarnatta.wav, iarnattb.wav
+	ValidTargets: Ground
+	TargetActorCenter: true
+	Projectile: InstantHit
+		Blockable: true
+	Warhead@Damage: TargetDamage
+		Damage: 125
+		ValidTargets: Ground
+		DamageTypes: BulletDeath
+		Versus:
+			None: 200
+			Flak: 100
+			Plate: 100
+			Light: 1
+			Medium: 1
+			Heavy: 1
+			Wood: 1
+			Steel: 1
+			Concrete: 1
+			Drone: 1
+			Rocket: 100
+	Warhead@Impact: CreateEffect
+		Explosions: piff
+		ValidTargets: Ground, Water
+
+RetailMapBlackHawkCannon:
+	Inherits: BlackHawkCannon
+	ReloadDelay: 40
+	Range: 6c0
+	Warhead@1Dam: SpreadDamage
+		Damage: 35
+		Versus:
+			Plate: 80
+
+RetailMapBlackHawkCannonE:
+	Inherits: RetailMapBlackHawkCannon
+	ReloadDelay: 40
+	Range: 6c0
+	Warhead@1Dam: SpreadDamage
+		Damage: 40
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 60
+			Medium: 40
+			Heavy: 40
+			Wood: 75
+			Steel: 50
+			Concrete: 25
+			Drone: 100
+			Rocket: 100
+
+RetailMap160mm:
+	Inherits: 155mm
+	ReloadDelay: 100
+	Range: 12c0
+	Report: vchoat2a.wav
+	Burst: 1
+	Projectile: Bullet
+		Image: 120mm
+		LaunchAngle: 128
+		Speed: 256
+	Warhead@1Dam: SpreadDamage
+		Damage: 90
+		Spread: 1024
+		Falloff: 100, 25, 0
+		Range: 0, 1024, 1025
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+		Versus:
+			None: 100
+			Flak: 80
+			Plate: 60
+			Light: 80
+			Medium: 50
+			Heavy: 50
+			Wood: 100
+			Steel: 100
+			Concrete: 60
+			Drone: 100
+			Rocket: 100
+	Warhead@2Eff: CreateEffect
+		Explosions: tiny_grey_explosion, small_grey_explosion, small_explosion, medium_grey_explosion, large_grey_explosion, medium_explosion, large_explosion
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav, gexp15a.wav, gexp14a.wav, gexp14b.wav, gexp14c.wav, gexp14d.wav
+
+RetailMap160mmE:
+	Inherits: 155mm
+	ReloadDelay: 100
+	Range: 12c0
+	Report: vchoat2a.wav
+	Burst: 2
+	Projectile: Bullet
+		Image: 120mm
+		LaunchAngle: 128
+		Speed: 256
+	Warhead@1Dam: SpreadDamage
+		Damage: 90
+		Spread: 1024
+		Falloff: 100, 25, 0
+		Range: 0, 1024, 1025
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+		Versus:
+			None: 100
+			Flak: 80
+			Plate: 60
+			Light: 80
+			Medium: 50
+			Heavy: 50
+			Wood: 100
+			Steel: 100
+			Concrete: 60
+			Drone: 100
+			Rocket: 100
+
+	Warhead@2Eff: CreateEffect
+		Explosions: tiny_grey_explosion, small_grey_explosion, small_explosion, medium_grey_explosion, large_grey_explosion, medium_explosion, large_explosion
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav, gexp15a.wav, gexp14a.wav, gexp14b.wav, gexp14c.wav, gexp14d.wav
+HowitzerGun:
+	Inherits: ^LargeBullet
+	ReloadDelay: 100
+	Range: 12c0
+	MinRange: 2c0
+	ValidTargets: Ground
+	Report: vapoat1a.wav
+	Projectile: Bullet
+		Speed: 682
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Damage: 75
+		Range: 0, 512
+		Falloff: 100, 50
+		ValidTargets: Ground
+		Versus:
+			None: 100
+			Flak: 90
+			Plate: 80
+			Light: 60
+			Medium: 40
+			Heavy: 40
+			Wood: 50
+			Steel: 40
+			Concrete: 25
+			Drone: 80
+			Rocket: 100

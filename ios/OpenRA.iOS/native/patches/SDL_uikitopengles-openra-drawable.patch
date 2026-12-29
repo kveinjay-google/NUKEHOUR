@@ -1,0 +1,80 @@
+--- SDL_uikitopengles.m.orig
++++ SDL_uikitopengles.m
+@@ -52,6 +52,38 @@
+
+ @end
+
++/* OpenRA renders through SDL's UIKit-owned EAGL drawable but needs the real
++ * framebuffer and backing dimensions after UIWindowScene layout. Keep these
++ * small exports in the reproducible patch set instead of relying on an
++ * undocumented prebuilt-library modification. */
++extern unsigned int OpenRA_MetalDrawableFramebuffer(UIView *view, int width, int height, unsigned int fallback);
++extern void OpenRA_MetalDestroy(UIView *view);
++unsigned int OpenRA_SDL_GetDrawableFramebuffer(void)
++{
++    @autoreleasepool {
++        /* Query the EAGL context that is actually current on this thread.
++         * SDL's TLS current-context pointer can briefly refer to a different
++         * context while UIKit restores the drawable for CADisplayLink. */
++        SDLEAGLContext *context = (SDLEAGLContext *)[EAGLContext currentContext];
++        return context ? OpenRA_MetalDrawableFramebuffer(context.sdlView,
++            context.sdlView.backingWidth, context.sdlView.backingHeight,
++            context.sdlView.drawableFramebuffer) : 0;
++    }
++}
++
++void OpenRA_SDL_GetDrawableSize(int *width, int *height)
++{
++    @autoreleasepool {
++        SDLEAGLContext *context = (SDLEAGLContext *)[EAGLContext currentContext];
++        if (width) {
++            *width = context ? context.sdlView.backingWidth : 0;
++        }
++        if (height) {
++            *height = context ? context.sdlView.backingHeight : 0;
++        }
++    }
++}
++
+ void *UIKit_GL_GetProcAddress(_THIS, const char *proc)
+ {
+     /* Look through all SO's for the proc symbol.  Here's why:
+@@ -74,6 +106,7 @@
+
+         if (eaglcontext) {
+             [eaglcontext.sdlView setSDLWindow:window];
++            glBindFramebuffer(GL_FRAMEBUFFER, eaglcontext.sdlView.drawableFramebuffer);
+         }
+     }
+
+@@ -119,6 +152,7 @@
+         SDL_UIKit_UpdateBatteryMonitoring();
+ #endif
+
++        glBindRenderbuffer(GL_RENDERBUFFER, context.sdlView.drawableRenderbuffer);
+         [context.sdlView swapBuffers];
+
+         /* You need to pump events in order for the OS to make changes visible.
+@@ -165,6 +199,13 @@
+              * backing dimensions of the OpenGL view will match the pixel
+              * dimensions of the screen rather than the dimensions in points. */
+             scale = data.uiwindow.screen.nativeScale;
++
++            /* A 3x OpenGL ES drawable makes a ProMotion phone render more
++             * than twice the pixels of a 2x Retina backing store. Keep the UI
++             * Retina-sharp while leaving enough frame budget for 80-120 Hz. */
++            if (data.uiwindow.screen.maximumFramesPerSecond > 60 && scale > 2.0) {
++                scale = 2.0;
++            }
+         }
+
+         context = [[SDLEAGLContext alloc] initWithAPI:api sharegroup:sharegroup];
+@@ -208,6 +249,8 @@
+ void UIKit_GL_DeleteContext(_THIS, SDL_GLContext context)
+ {
+     @autoreleasepool {
++        SDLEAGLContext *eaglcontext = (__bridge SDLEAGLContext *)context;
++        OpenRA_MetalDestroy(eaglcontext.sdlView);
+         /* The context was retained in SDL_GL_CreateContext, so we release it
+          * here. The context's view will be detached from its window when the
+          * context is deallocated. */

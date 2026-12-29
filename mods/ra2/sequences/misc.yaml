@@ -3,6 +3,7 @@ overlay:
 		Filename: place.shp
 		Offset: 0, -15, 1
 		ZRamp: 1
+	build-valid:
 	build-valid-temperate:
 	build-valid-snow:
 	build-valid-urban:
@@ -56,6 +57,10 @@ rallypoint:
 		ZOffset: -2047
 
 beacon:
+	drop-zone:
+		Filename: beacon.shp
+		Length: 10
+		Tick: 17
 	idle:
 		Filename: pbeacon.shp
 		Length: 20
@@ -859,17 +864,25 @@ icon:
 	gps:
 		Filename: asaticon.shp
 	invuln:
-		Filename: ircricon.shp
+		Filename: uibits/superweapons-v1/iron.png
 	chrono:
-		Filename: chroicon.shp
+		Filename: uibits/superweapons-v1/chrono.png
 	abomb:
-		Filename: nukeicon.shp
+		Filename: uibits/superweapons-v1/nuke.png
+	psychic-reveal:
+		Filename: uibits/superweapons-v1/psychic-reveal.png
+	spyplane:
+		Filename: spypicon.shp
 	paradrop:
 		Filename: paraicon.shp
 	airborne:
 		Filename: aparicon.shp
 	lightningstorm:
-		Filename: bolticon.shp
+		Filename: uibits/superweapons-v1/lightning.png
+	genetic:
+		Filename: uibits/superweapons-v1/genetic.png
+	psychic:
+		Filename: uibits/superweapons-v1/psychic.png
 
 atomic:
 	up:
@@ -883,6 +896,56 @@ bombcurs:
 		Filename: bombcurs.shp
 		Length: *
 		Tick: 300
+
+palet01:
+	Inherits: ^Rock
+	idle:
+		Filename: palet01.shp
+
+palet02:
+	Inherits: ^Rock
+	idle:
+		Filename: palet02.shp
+
+palet03:
+	Inherits: ^Rock
+	idle:
+		Filename: palet03.shp
+
+palet04:
+	Inherits: ^Rock
+	idle:
+		Filename: palet04.shp
+
+lunrk1:
+	Inherits: ^Rock
+	idle:
+		Filename: lunrk1.lun
+
+lunrk2:
+	Inherits: ^Rock
+	idle:
+		Filename: lunrk2.lun
+
+lunrk3:
+	Inherits: ^Rock
+	idle:
+		Filename: lunrk3.lun
+
+lunrk4:
+	Inherits: ^Rock
+	idle:
+		Filename: lunrk4.lun
+
+lunrk5:
+	Inherits: ^Rock
+	idle:
+		Filename: lunrk5.lun
+
+lunrk6:
+	Inherits: ^Rock
+	idle:
+		Filename: lunrk6.lun
 
 trock01:
 	Inherits: ^Rock
@@ -982,3 +1045,62 @@ flameguy:
 		Start: 44
 		Facings: 1
 		Length: 104
+
+# Read original artwork from the user's imported Yuri's Revenge data.
+viruscloud:
+	idle:
+		Filename: conqmd|txgasg.shp
+		Length: 20
+		Tick: 160
+	fade:
+		Filename: conqmd|txgasg.shp
+		Length: 20
+		Tick: 160
+		Alpha: 0.5
+	death:
+		Filename: conqmd|virusd.shp
+		Length: *
+		Tick: 40
+
+equipment-crate-purchase:
+	icon:
+		Filename: ra2|uibits/equipment-crate-cameo.png
+
+hd-production-equipment-crate-purchase:
+	icon:
+		Filename: uibits/equipment-crate-cameo.png
+
+wide-production-equipment-crate-purchase:
+	icon:
+		Filename: uibits/equipment-crate-cameo.png
+
+large-production-equipment-crate-purchase:
+	icon:
+		Filename: uibits/equipment-crate-cameo.png
+
+retail-chemical-cloud:
+	idle:
+		Filename: wccloud1.shp
+		Length: *
+
+retail-veins:
+	veins:
+		Length: 61
+		Offset: 0, -15
+		TilesetFilenames:
+			TEMPERATE: veins.tem
+			SNOW: veins.sno
+			URBAN: veins.urb
+			NEWURBAN: veins.ubn
+			DESERT: veins.des
+			LUNAR: veins.lun
+	veinhole:
+		Length: 12
+		Offset: 0, -45
+		TilesetFilenames:
+			TEMPERATE: veinhole.tem
+			SNOW: veinhole.sno
+			URBAN: veinhole.urb
+			NEWURBAN: veinhole.ubn
+			DESERT: veinhole.des
+			LUNAR: veinhole.lun

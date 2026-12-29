@@ -1,0 +1,832 @@
+{
+  "schema": 1,
+  "origin": "Reference-guided AI generation; exported directly from recorded generated images. No retail source pixels composited during export.",
+  "actors": [
+    {
+      "actor": "shad",
+      "file": "uibits/classic-remaster/allies/shad.png",
+      "sha256": "34e598cd8d3e8982b8cb2c256f0d16dcf3e6706803fdede0ad18066674c570a1",
+      "generated_source": "generated_images/exec-d2b23427-b805-472a-9791-cc68c0eb131f.png",
+      "generated_sha256": "d1d6a9a6becf856779802a8e44315e997f6b70d1443437b69636afcf99821cc4"
+    },
+    {
+      "actor": "zep",
+      "file": "uibits/classic-remaster/soviets/zep.png",
+      "sha256": "74f32b47ca01b48d457e0508a0fa80d82721bf81627c065b662b92bde1885367",
+      "generated_source": "generated_images/exec-1c53d97e-11c9-4f66-9c04-f70cbec2c480.png",
+      "generated_sha256": "3e685aa3d739a7958df7fcb0abe447649b637f15e508474d4063302eef41211e"
+    },
+    {
+      "actor": "orca",
+      "file": "uibits/classic-remaster/allies/orca.png",
+      "sha256": "38f405b1f32d5ba2d7728da1595a1c973e00218f0d7bd4776dd68518c14fa2f3",
+      "generated_source": "generated_images/exec-5bf567f4-8fc9-42ff-b219-633a7aaa58aa.png",
+      "generated_sha256": "006e8418de22533d989be046bf04ff7705b3be55bcb1a13b0d2a5ca905de339f"
+    },
+    {
+      "actor": "beag",
+      "file": "uibits/classic-remaster/allies/beag.png",
+      "sha256": "1ca23d11dd8876ab41058e78f76bbacd2187c9873a40d04b213620d1a8d7f5dc",
+      "generated_source": "generated_images/exec-4631de31-0ff2-41ef-abff-d7b27dfaf5d4.png",
+      "generated_sha256": "bfd0feb3b5f677369678a3f3574f169834ddfb6a9f204c923a48531367632610"
+    },
+    {
+      "actor": "engineer",
+      "file": "uibits/classic-remaster/allies/engineer.png",
+      "sha256": "c2b1923270f3599fc372fb8723fe024e3de7a31619b67fd3ac8ceefbd2f71d70",
+      "generated_source": "generated_images/exec-d22f805a-c3c9-433c-a5bc-ab71235fa7a5.png",
+      "generated_sha256": "fe93aa66858f0f644dfe7682bcdb60c6f9fd254e98ba3504aaaf840b4273cf3c"
+    },
+    {
+      "actor": "dog",
+      "file": "uibits/classic-remaster/allies/dog.png",
+      "sha256": "fb966a08da01f606e0d89bac36a2f8270f8f7e18a5144f8e1ad777585ae5dbf8",
+      "generated_source": "generated_images/exec-8926530b-6767-410d-9135-745e8710fc88.png",
+      "generated_sha256": "d48aa323bf982240cfdff75cc005cd4d7381f347d29097156b1ab1a2298d1ee5"
+    },
+    {
+      "actor": "e1",
+      "file": "uibits/classic-remaster/allies/e1.png",
+      "sha256": "eed6ed3f849c8d5050a2e62342603d78c03aa097f0466bb45a8084a879baca4d",
+      "generated_source": "generated_images/exec-38cc4713-ec21-404b-81e0-15bf67d4d732.png",
+      "generated_sha256": "b70164ff97fad98221299ffd7cdc705445243b2cdc5bf60e462a05ef5d617737"
+    },
+    {
+      "actor": "snipe",
+      "file": "uibits/classic-remaster/allies/snipe.png",
+      "sha256": "30dd9a21e366abbc8f2a617fbd0d18e3d8b48090e8d4400ff27b4fe2d8ebba83",
+      "generated_source": "generated_images/exec-5c6e93df-3009-44ef-8786-4f560091a22a.png",
+      "generated_sha256": "8749806fa57f6bc532447fc7d480bf06938ebe47ca8cf076f411ada30f85499b"
+    },
+    {
+      "actor": "spy",
+      "file": "uibits/classic-remaster/allies/spy.png",
+      "sha256": "e707fe1e9d8ff21e4f3ca47b99e0b77db4cb7a480676a8c112312e7d4c4d03bf",
+      "generated_source": "generated_images/exec-58b96d99-8b74-4519-bc33-693dbea19dbe.png",
+      "generated_sha256": "e62de45b93eb8ec4a52d84040cef04c16ccde98c101a45e5b57fb538319e26ee"
+    },
+    {
+      "actor": "ghost",
+      "file": "uibits/classic-remaster/allies/ghost.png",
+      "sha256": "885751a0e7378a82accaaea7c0aa204aee7b6284537d2478182a43539a14c199",
+      "generated_source": "generated_images/exec-d7e0b761-c586-4a5a-891f-05327b3ef4f2.png",
+      "generated_sha256": "b9422ac856a2ad2ecf2c730d7c5e75f2d7979b7a7c1b2208c794e7bb9880b41c"
+    },
+    {
+      "actor": "ccomand",
+      "file": "uibits/classic-remaster/allies/ccomand.png",
+      "sha256": "c13cd71265f5f9ab4f5ee0d38f8a3ff33667071e93c0650b133ce9f934590e62",
+      "generated_source": "generated_images/exec-44a51fce-837a-4ceb-a847-c9ddf134c220.png",
+      "generated_sha256": "bab42558860a78e14e79e5c71c0e5612500c2e539802d31ce29208d32cbb0618"
+    },
+    {
+      "actor": "ptroop",
+      "file": "uibits/classic-remaster/allies/ptroop.png",
+      "sha256": "e82af1739a852f10b1b7e52eedf53046855359fd9286ef821d195fe82bd153a0",
+      "generated_source": "generated_images/exec-0ed64953-f105-4ca6-9a38-494a89675915.png",
+      "generated_sha256": "e7b9bb7de9a634c373ceb8f87189dd6ec14309fbe2b84e03c306986fc226dc28"
+    },
+    {
+      "actor": "tany",
+      "file": "uibits/classic-remaster/allies/tany.png",
+      "sha256": "bc3cb9a652b83509e8e668ac6e8a2e4c4ede6553521ef69c878d9b807524ec3f",
+      "generated_source": "generated_images/exec-3032a4aa-ace5-4303-97c2-243957db76c0.png",
+      "generated_sha256": "e87d3cdf9b9e58aa9f8afe749916017cc3e8b018c74f34c4ce77b68ddbc8b9a6"
+    },
+    {
+      "actor": "jumpjet",
+      "file": "uibits/classic-remaster/allies/jumpjet.png",
+      "sha256": "aa0a8e8cdd27f032b3fdb31a877162f3919ae11f5dddecd854ea9aef32eddd9b",
+      "generated_source": "generated_images/exec-87f14ec9-55a9-444c-88d3-0bddd839ce71.png",
+      "generated_sha256": "84b83264aba270b2d525fd1af41b7141d69cc67c4b94b8b43d8694146dc548da"
+    },
+    {
+      "actor": "cleg",
+      "file": "uibits/classic-remaster/allies/cleg.png",
+      "sha256": "bee0fd25959a5fc968bfb86afc82c393d9568df3bf1a80d0a3f1975ee789624c",
+      "generated_source": "generated_images/exec-deee96c1-48a2-491a-9071-9534906ee4a6.png",
+      "generated_sha256": "6993b55a31a3e4707033c19b06dc2d1e2bbd85b8923e5e75f064c537365d0fb3"
+    },
+    {
+      "actor": "lcrf",
+      "file": "uibits/classic-remaster/allies/lcrf.png",
+      "sha256": "f64d2401c03f403b166a13c817450da5e8a8fccfe9e446849335b29b63801a45",
+      "generated_source": "generated_images/exec-204093e2-bcb7-4d4d-840e-ac7df2ed048b.png",
+      "generated_sha256": "787319fa674ed433a93ec7a1160da703bd4ad7afd171c2495e44805050e4f3be"
+    },
+    {
+      "actor": "dest",
+      "file": "uibits/classic-remaster/allies/dest.png",
+      "sha256": "312d05c3aec32a4c5f22741ef8e749e1e45dd79ebabcabc82613bca794d95f45",
+      "generated_source": "generated_images/exec-d3421048-db50-4865-8173-1821eb9a62d9.png",
+      "generated_sha256": "8cb4eaf1022ed3ba7e0b135709ae699aca729aa7b28fbb7b7098edfdd3078808"
+    },
+    {
+      "actor": "aegis",
+      "file": "uibits/classic-remaster/allies/aegis.png",
+      "sha256": "73f3bc25ec27c40c65ddbbef9bc375a0bd8f9b59ecef0d8871f0574e79ea8b9c",
+      "generated_source": "generated_images/exec-2e472bb4-8c5d-4240-9383-6c8953201692.png",
+      "generated_sha256": "cda6046b4778cd3e085c3a73e3d2d175423ad4dab132023cde661f55dd1f4677"
+    },
+    {
+      "actor": "dlph",
+      "file": "uibits/classic-remaster/allies/dlph.png",
+      "sha256": "acb0162e3f9e7faf76404acb9ba570a4571a1b5b571ca01c60814d37877cf0a3",
+      "generated_source": "generated_images/exec-880222e1-8d02-43db-bcdf-115e329fbd48.png",
+      "generated_sha256": "88d885f39a27f3791f88b5b851d29f114ce1b669503f7b7c24f3ee44d6d8f915"
+    },
+    {
+      "actor": "carrier",
+      "file": "uibits/classic-remaster/allies/carrier.png",
+      "sha256": "2c92e72fa469dc9dfcc27b8800bb4a29c3be22b68eba3d2d06473fc069de2b24",
+      "generated_source": "generated_images/exec-f171b631-6746-46d3-a31d-6a0413b38147.png",
+      "generated_sha256": "229a7be62c4bee9d44e8f35390242a304b8d8b669e6b4e291a2570062a427efc"
+    },
+    {
+      "actor": "gacnst",
+      "file": "uibits/classic-remaster/allies/gacnst.png",
+      "sha256": "cbb7b02a2ef3a938d42d89c981c1caa2d4a71de44327bf7b01972dcdeaf31893",
+      "generated_source": "generated_images/exec-8a8871f0-1964-4651-80c5-a445767ddc15.png",
+      "generated_sha256": "a37d97ae925818a60dfe16362f354b26f0228e26e634d1a975c0c2014b454aed"
+    },
+    {
+      "actor": "gapowr",
+      "file": "uibits/classic-remaster/allies/gapowr.png",
+      "sha256": "90434b9a6d6fb18c887618f0cc9bd7d1d41d50dfe3208e884a853bba8848bc95",
+      "generated_source": "generated_images/exec-f6815d61-fb0d-4b93-8dd6-ee7a04d93f8d.png",
+      "generated_sha256": "617c600522881935e3c8e928ea05fd79d7e53a6a25906db49399fd6186a260ee"
+    },
+    {
+      "actor": "gapile",
+      "file": "uibits/classic-remaster/allies/gapile.png",
+      "sha256": "11b1f2756a9e9c05845604fb48cc1d7f593034b439483e6c29e61d13d4624636",
+      "generated_source": "artsrc/production-cameos-repairs/2026-10-11-gapile-classic/wide-generated.png",
+      "generated_sha256": "c5317c602aba0634ddf25aa62e12cf535f1fb01a1f062f6f04ab12066985e7b8"
+    },
+    {
+      "actor": "garefn",
+      "file": "uibits/classic-remaster/allies/garefn.png",
+      "sha256": "c0e0759b3bc122b7c45b881e7e2d41a4dfc0a80f2abdf81b8455a9b766bdf9ab",
+      "generated_source": "generated_images/exec-b1da8665-cfc9-4d52-9832-fda9ff2d9ecb.png",
+      "generated_sha256": "14ce503347f440da0e69fc02e1dbc355069765abef3495695ac259e12811d24c"
+    },
+    {
+      "actor": "gaairc",
+      "file": "uibits/classic-remaster/allies/gaairc.png",
+      "sha256": "00bdac61fec3c4c3b71f06d5ffe7e64ccc03c173eba14da4ee71fa07b7a500d2",
+      "generated_source": "generated_images/exec-5c151a49-3573-48d2-8faf-8d385a159d6e.png",
+      "generated_sha256": "009676dec4b32363dde5187b7aecc86394e15464da8e55076512f5946dcc3880"
+    },
+    {
+      "actor": "amradr",
+      "file": "uibits/classic-remaster/allies/amradr.png",
+      "sha256": "c212ec43f847dd6747d9c2ae0cbc21eeb0a5db25ad125c44472699078d17a256",
+      "generated_source": "generated_images/exec-4e18f4b0-9e34-4f74-8002-09ea0de3071d.png",
+      "generated_sha256": "c9a5b9d1ef94cc2aaa12323b4c016e63ac80ac42f68f086a02cf5d966ca275e9"
+    },
+    {
+      "actor": "gaweap",
+      "file": "uibits/classic-remaster/allies/gaweap.png",
+      "sha256": "50b8a7d9855176cf37c5c693ad603feb17bc1bdf7cee82e64916a1fdbf3c84fc",
+      "generated_source": "generated_images/exec-347b727f-4644-4122-bb0a-793ce00dbaa0.png",
+      "generated_sha256": "280a01269446cad6c2cae23fa2626db8e7f262bfc236987bb2edea40025e26f3"
+    },
+    {
+      "actor": "gayard",
+      "file": "uibits/classic-remaster/allies/gayard.png",
+      "sha256": "4471439f7783e173a5cadf81e16490272d41068e0b2b2eb8823b1a634cb1de4e",
+      "generated_source": "generated_images/exec-d79b357e-444b-44e9-82c0-68fee285ff13.png",
+      "generated_sha256": "60b09161b45bdfdc0a0094c7a38610c5df02138c31bea1424145784965f56bff"
+    },
+    {
+      "actor": "gadept",
+      "file": "uibits/classic-remaster/allies/gadept.png",
+      "sha256": "ec5171be0b2b2ae37e2258b3f87c7aba3008c72f8615c59e4d47310de9869708",
+      "generated_source": "generated_images/exec-52800f44-1629-4d6c-8de7-afffb517718e.png",
+      "generated_sha256": "582d14bcc269aabaab7a14c93a3427ca0de7e628703b788ed9343b7cb0ddb351"
+    },
+    {
+      "actor": "gatech",
+      "file": "uibits/classic-remaster/allies/gatech.png",
+      "sha256": "5ddf362f65a70c6211460e26eedd0b9dd57dc083e2575fb8c2061a48236767a6",
+      "generated_source": "generated_images/exec-07be461b-6557-4d99-88f1-1fad62aa3ed7.png",
+      "generated_sha256": "5e3307ed42dbc489308ba0860283e634a86de1279d62de8f7d26beee217cb116"
+    },
+    {
+      "actor": "gawall",
+      "file": "uibits/classic-remaster/allies/gawall.png",
+      "sha256": "c81e2f9b95173face12aa7513c5c8dbbf08991269e3f72aa294db1324cc1598c",
+      "generated_source": "generated_images/exec-e26a9341-cf0a-4615-863e-82800bc17d25.png",
+      "generated_sha256": "7b1116401dc7e4df784771ba236a6fb53b10c78d99c4d2f715dd1c8e32f1d316"
+    },
+    {
+      "actor": "gapill",
+      "file": "uibits/classic-remaster/allies/gapill.png",
+      "sha256": "d5100a18b5b1144c467ce483297b4bda43f128e8d5808081ae6b46d1ad2249a6",
+      "generated_source": "generated_images/exec-f0550723-f075-4edb-90b0-feef037f27b2.png",
+      "generated_sha256": "a52881804cfb9d1f3233cd49d6600f5e27b7cc4b9dd655d816ad9957f3cf8d76"
+    },
+    {
+      "actor": "nasam",
+      "file": "uibits/classic-remaster/allies/nasam.png",
+      "sha256": "db320baa502f40940f5022fad35086700ec49118aa57f936e896a7925267dcd9",
+      "generated_source": "generated_images/exec-be7c5fa4-db00-45f4-8845-cdb36abe733e.png",
+      "generated_sha256": "88ebee4db2133f7902d6ce1443180eac6054c8d3cd303078f78cd710d68cc1e0"
+    },
+    {
+      "actor": "gtgcan",
+      "file": "uibits/classic-remaster/allies/gtgcan.png",
+      "sha256": "85546500725a801c05fbc6a74d68e795775e7404d701a48f646f6c6fa60f381f",
+      "generated_source": "generated_images/exec-ddfefe08-3fc2-4a75-96c1-f08412325fb3.png",
+      "generated_sha256": "38fbb4cda5c82e1b4ff30190b99bda61f49e12a6327c77fc42840cc2975d86fe"
+    },
+    {
+      "actor": "gaorep",
+      "file": "uibits/classic-remaster/allies/gaorep.png",
+      "sha256": "8fb11461515a2e914a57ff931cdac134b68b4b102e65d13f730bf28f255b7829",
+      "generated_source": "generated_images/exec-24db806e-9d81-4808-8d68-450a62c94ff8.png",
+      "generated_sha256": "e990b9102282e282979962226fcc8498ac80c38f8e22eda0d625370101af2fab"
+    },
+    {
+      "actor": "gaspysat",
+      "file": "uibits/classic-remaster/allies/gaspysat.png",
+      "sha256": "6da441783e0365cc9ea9dfc09cb719470b4212ad136c0f7139fe6e8b4b1faf46",
+      "generated_source": "generated_images/exec-543b26eb-6e24-40fb-8644-daf7f091d0de.png",
+      "generated_sha256": "3123793c90552e37d4ff7aea603b079e1a425dda7478cf3ad188e107f11190d8"
+    },
+    {
+      "actor": "gagap",
+      "file": "uibits/classic-remaster/allies/gagap.png",
+      "sha256": "ada12835b83efa48e67ddf0a23b8c201005c3c8f9ec7579303556a68ad82d216",
+      "generated_source": "generated_images/exec-abe0c708-e032-40af-8d3a-e641f6137e67.png",
+      "generated_sha256": "723a2e2454c6db140086bccde7403cd3fbf5ba9442b40d263e62b45496c9b183"
+    },
+    {
+      "actor": "gaweat",
+      "file": "uibits/classic-remaster/allies/gaweat.png",
+      "sha256": "05967bf6094c3e15720080140e5390a6c1c6481d3c00bc68cafc72efd8d25320",
+      "generated_source": "generated_images/exec-18815761-560a-411f-8ecc-18e909d683dd.png",
+      "generated_sha256": "882c1b1e9dc33a37a8a8cf529e19fa911779d2488bf0c835757f457c862dd7b3"
+    },
+    {
+      "actor": "gacsph",
+      "file": "uibits/classic-remaster/allies/gacsph.png",
+      "sha256": "e603c65069103144f85c10e5435b837cc5d5ae18209bbf8d28c261d48718abd3",
+      "generated_source": "generated_images/exec-5702f0eb-bf1d-4dfa-88bf-c7b599f71e7f.png",
+      "generated_sha256": "21dd924a0cdefa7192e605b96d9a1ed641618f57659befa43302066be0df309a"
+    },
+    {
+      "actor": "atesla",
+      "file": "uibits/classic-remaster/allies/atesla.png",
+      "sha256": "1759c2d09ae1dd68acbf4c7a3162987cda36b08f69df65d510bec6e15b5628d6",
+      "generated_source": "generated_images/exec-bdf6c49c-dcf7-43a0-97c7-f0641b7fb1dc.png",
+      "generated_sha256": "9890dff118f164939e0780372c850e16e7a41fe8751adedcccd31149c7257112"
+    },
+    {
+      "actor": "amcv",
+      "file": "uibits/classic-remaster/allies/amcv.png",
+      "sha256": "0e99f5049b6071147dcb56133dc25676117c67cdc78d9542233f8f61541c6686",
+      "generated_source": "generated_images/exec-6d5f00ce-d408-4bae-aa2b-b15c4d4f6206.png",
+      "generated_sha256": "68aacda673c8fc74404c800d9a5d7c618c80a97178fa27da560981a5891584da"
+    },
+    {
+      "actor": "cmin",
+      "file": "uibits/classic-remaster/allies/cmin.png",
+      "sha256": "219ee6a121805bf809984cf9c3f5bf08bce29a6b218ff73754bbd9f9043ac80f",
+      "generated_source": "generated_images/exec-d260c796-b09c-44ce-b350-aacf0919f1e7.png",
+      "generated_sha256": "2b73a07605ae47f8af573604b1e9effd0dd4dd52ebe639ef2b2f00ea84e42dc6"
+    },
+    {
+      "actor": "mtnk",
+      "file": "uibits/classic-remaster/allies/mtnk.png",
+      "sha256": "1d0974a159bd5ec7bc937ce4bf90297e7e8ab28d7c4802a26692642184b231a0",
+      "generated_source": "generated_images/exec-21aa6cad-15ab-4618-90d0-d399595bae6b.png",
+      "generated_sha256": "2d183a00f3836752c9a0e74d6a0fd3eeefa291792bd4bf1b191c0fe11544c507"
+    },
+    {
+      "actor": "tnkd",
+      "file": "uibits/classic-remaster/allies/tnkd.png",
+      "sha256": "4764c8d585c69151268c07a4bde354bc44ff40c90f56bba3e873f18fe56ee3f3",
+      "generated_source": "generated_images/exec-1bd0159b-8177-436d-8ad8-b27df40a6422.png",
+      "generated_sha256": "54193b1f815feac19cdf2e97eef0b3205593ad3d69caf7785bb9389fbd2c5f02"
+    },
+    {
+      "actor": "fv",
+      "file": "uibits/classic-remaster/allies/fv.png",
+      "sha256": "1dc8aa017b5f7bb0749d5e5895d92d868bf8ffd52cd0c631e5d5d066a73573f4",
+      "generated_source": "generated_images/exec-70fe0e7a-4748-409a-a9e1-1b91d1829d4b.png",
+      "generated_sha256": "33a6cf0f90024539448c8063305339ae9e04ac754125a9921c36df36a86eea7e"
+    },
+    {
+      "actor": "sref",
+      "file": "uibits/classic-remaster/allies/sref.png",
+      "sha256": "6beb767c57da5530ace8a0e50a285272019a87905dd576491ad77923b98246dc",
+      "generated_source": "generated_images/exec-2f3f0add-8864-4021-9643-9b81128e81de.png",
+      "generated_sha256": "cc7ccf7332614480ebf20971a43fc8d3c85acac9886e86d42ab56dc6e2dc0377"
+    },
+    {
+      "actor": "mgtk",
+      "file": "uibits/classic-remaster/allies/mgtk.png",
+      "sha256": "ab7979622e7956598ba7abe5d3a482021340062adb0dd57099d808dbfe79d0b9",
+      "generated_source": "generated_images/exec-4eba5570-647a-4c91-bf39-e0e764e884cf.png",
+      "generated_sha256": "ac82bce04213b081689e6dcd8095ced9eb38f96d73dc30ff73ec41aceb7445eb"
+    },
+    {
+      "actor": "e2",
+      "file": "uibits/classic-remaster/soviets/e2.png",
+      "sha256": "9dc42cc30f3e5b295f7b0d8aaf4bb164adf0deed01352989780e33b3b47ae5d5",
+      "generated_source": "generated_images/exec-f7e01908-8523-45df-bcd5-7b96745a656a.png",
+      "generated_sha256": "19efe334c2719572722285de14108ba8c63c30092c8af00e4dd447d63140602f"
+    },
+    {
+      "actor": "flakt",
+      "file": "uibits/classic-remaster/soviets/flakt.png",
+      "sha256": "abaf2a33c5079f05f7f8372580a00884a020c86bf0349c9a9bfe7765f759f44f",
+      "generated_source": "generated_images/exec-f551b4b5-5f87-4fee-b784-12c65688125d.png",
+      "generated_sha256": "72439c5b129d932d7024dbd0a8add2cbc43cd0fb39fadb709d82f8ba8291325b"
+    },
+    {
+      "actor": "shk",
+      "file": "uibits/classic-remaster/soviets/shk.png",
+      "sha256": "ef9b248936fcff2bc67a139fabf84c3e2509db3d411406a4ec47c5709b201ba0",
+      "generated_source": "generated_images/exec-14f74308-62cd-4760-8fb2-ca85dcfbefde.png",
+      "generated_sha256": "e6fd8ec69826a645bf00e4d8484d893c9ea7f4a17e34a6c3d2b34cd0a1faf5ee"
+    },
+    {
+      "actor": "terror",
+      "file": "uibits/classic-remaster/soviets/terror.png",
+      "sha256": "e9efffd965aa9cac3ad3c51d2a90a876d15e89fa3405f5453e67956209c87530",
+      "generated_source": "generated_images/exec-f6835822-b4b8-4e5a-81f1-84a22ce3698c.png",
+      "generated_sha256": "f4f33c1fdfa776f7c14ada17fd10dc1f9a6400fc09b0b8293bdab24d7a413bca"
+    },
+    {
+      "actor": "deso",
+      "file": "uibits/classic-remaster/soviets/deso.png",
+      "sha256": "6c41f5f9cf51feff11ed199a71247cbce6b298910b9f5dcf9921205030f0dacd",
+      "generated_source": "generated_images/exec-981b3b0e-8d58-4dcd-b481-eed899600b38.png",
+      "generated_sha256": "b63cd578ab2b093b33946227f761cadfb08964ff09f142b1478fa1aa7bfaa608"
+    },
+    {
+      "actor": "ivan",
+      "file": "uibits/classic-remaster/soviets/ivan.png",
+      "sha256": "48741e088720f9b0c9fa333cefedc771c5f7d05b3fc784811a7a33cc6405970d",
+      "generated_source": "generated_images/exec-344070e7-ca0b-4b27-9451-55ac5d61d715.png",
+      "generated_sha256": "112b27313a1217bded550ee16dec8dfecdb03195ab7a684fa42a42e53c1e22ff"
+    },
+    {
+      "actor": "civan",
+      "file": "uibits/classic-remaster/soviets/civan.png",
+      "sha256": "ff42a283459e43f97cf3fa864c975817957bf4c905c3d28e174066f15f59de91",
+      "generated_source": "generated_images/exec-f8c468f6-d909-445e-babb-196238beb47c.png",
+      "generated_sha256": "d384771a90b2228300a47c28e97eea785eddb659c6f068f586a416dbfac6455e"
+    },
+    {
+      "actor": "yuri",
+      "file": "uibits/classic-remaster/soviets/yuri.png",
+      "sha256": "13ebf6f85fc9b60b818236ba0574dd56a738ea0c4fbff5732901f108efb1eaa3",
+      "generated_source": "generated_images/exec-1ae5b720-9e1a-42fd-9ecf-38f6dfc34dcf.png",
+      "generated_sha256": "49194c3c71b37c96424c95411331c4c22389f7a4606326308e3eb6cdcc52dd52"
+    },
+    {
+      "actor": "yuripr",
+      "file": "uibits/classic-remaster/soviets/yuripr.png",
+      "sha256": "1be90a4833b85b917f8b7d15f96d805582e66341e4cc44c951bd3f9f797c1efe",
+      "generated_source": "generated_images/exec-12396277-d156-4cd1-87b5-144ba16ee129.png",
+      "generated_sha256": "20e450dcea1d840bef65a309948ac9e6fd3289fea0f47f85d9d869c648aef24a"
+    },
+    {
+      "actor": "sapc",
+      "file": "uibits/classic-remaster/soviets/sapc.png",
+      "sha256": "b737564b4b923ffb35cbd2d61a4bdb7b4c9a06002fe3efefe1b639367d991194",
+      "generated_source": "generated_images/exec-443b15a9-9ebe-49a5-bd5c-975e7a65821a.png",
+      "generated_sha256": "3e3f1a2e99fec95abc73cec98d0e4cd9453e458c11b70c0e6755457df0e2342d"
+    },
+    {
+      "actor": "sub",
+      "file": "uibits/classic-remaster/soviets/sub.png",
+      "sha256": "8797c6b460a7a51c7b512dec6a41af54bad2a562246431954270266b75b90f23",
+      "generated_source": "generated_images/exec-07a53874-1d14-4484-be06-3664b62fc292.png",
+      "generated_sha256": "94e008ebaeb6f3cf5c5737db4e74c3c543e32d11929a84a66ef7db40623c2826"
+    },
+    {
+      "actor": "hyd",
+      "file": "uibits/classic-remaster/soviets/hyd.png",
+      "sha256": "ff657893ccf95dfbdea9eecc3e47b5bdec484fbf3b7423a1a0c1846b70f560a8",
+      "generated_source": "generated_images/exec-016df858-c014-46d6-9710-48b870b9cda0.png",
+      "generated_sha256": "87e03290631003948301fc627cc4228a1f6e6576952bee5f413eab5472431559"
+    },
+    {
+      "actor": "sqd",
+      "file": "uibits/classic-remaster/soviets/sqd.png",
+      "sha256": "e9c711f5d37eae666906546c733e13f9a4d5ce87d5f70d53cc27f501d87e2862",
+      "generated_source": "generated_images/exec-ad15e38d-5dcf-4245-babf-707b3c87d536.png",
+      "generated_sha256": "c6755dc50b8735f50679ff85b5917a5f0dc4f75ebf9efd6c7eb14f0bffa20e46"
+    },
+    {
+      "actor": "dred",
+      "file": "uibits/classic-remaster/soviets/dred.png",
+      "sha256": "8d0ea0c44200a8eeb6195a5b48b5a6e9be9842705bcd300f275de5def20fb233",
+      "generated_source": "generated_images/exec-bceb71bf-4144-4877-8a8d-33e15f57816f.png",
+      "generated_sha256": "a54670a3e7776d71b6c06dd422c5c13d509277cfad7c73e23d2fcaa74e15cfeb"
+    },
+    {
+      "actor": "nacnst",
+      "file": "uibits/classic-remaster/soviets/nacnst.png",
+      "sha256": "4bf16ec7bb0ee6030b6b7964a008c3ad350c7ce61c5d6df52d00589b595de730",
+      "generated_source": "generated_images/exec-04409b30-7a39-47b4-8c88-de9a52b83d25.png",
+      "generated_sha256": "75a91388a65f790e4bab80e9a4df1abd488b4ab0c175809dde3261e7e1b60edd"
+    },
+    {
+      "actor": "napowr",
+      "file": "uibits/classic-remaster/soviets/napowr.png",
+      "sha256": "2ba89c6159e5fe06203a1d843b565477a7952fc525e7d913dc8c3c69b8807915",
+      "generated_source": "generated_images/exec-ed406d18-6040-4933-8232-fd9886f904fe.png",
+      "generated_sha256": "07a5444e582fd3c1d649ad68f65edfd1f756905b70f1e7bcdc559fb8c6ac494b"
+    },
+    {
+      "actor": "nahand",
+      "file": "uibits/classic-remaster/soviets/nahand.png",
+      "sha256": "d149b3bbfb7923c18b534902e512f128710a9b7bd7f1c922ff65966a5f916726",
+      "generated_source": "generated_images/exec-232fc8f9-1634-495c-a501-229808c62881.png",
+      "generated_sha256": "29e454b64eba702d790959b2eba335d1cb65eb5d40bc629ecdf8bd940b648f47"
+    },
+    {
+      "actor": "narefn",
+      "file": "uibits/classic-remaster/soviets/narefn.png",
+      "sha256": "0044be11104f05ba3da37be7dbd76804fa2de90c776c7d20da81e45a22e0b5de",
+      "generated_source": "generated_images/exec-9e1f6384-32fd-4cdc-b6c2-3ce98847f05c.png",
+      "generated_sha256": "0315ec7dd2e37305eeda7e6072386e1b45d1455ab19df3bf79349b0b38b60db1"
+    },
+    {
+      "actor": "naradr",
+      "file": "uibits/classic-remaster/soviets/naradr.png",
+      "sha256": "00bd0059419bafa412fd3c85ccfc9a5c50bbd0d75f905abcc97c3c79ea220361",
+      "generated_source": "generated_images/exec-fe7aaf15-6435-48f8-a476-573251ad8c30.png",
+      "generated_sha256": "94e4dfc408afe37c2c71d95578a23a538476faa6d39315aa7150999c8a725f73"
+    },
+    {
+      "actor": "naweap",
+      "file": "uibits/classic-remaster/soviets/naweap.png",
+      "sha256": "5d9b0054c9a0e8a4567aba7806bd606f5c8791c91507decdc0b0d692d9178904",
+      "generated_source": "generated_images/exec-6c9596cf-504e-4f33-ab66-9244ee70c229.png",
+      "generated_sha256": "a04d25af15f3b8642f8eea82f5e60690c33c632231b48ea197b4cb986658d0fd"
+    },
+    {
+      "actor": "nayard",
+      "file": "uibits/classic-remaster/soviets/nayard.png",
+      "sha256": "c6cdcfa9b4d84f106c1ba0c86ff8a617260c91927848c97c0f43cb52099bb3b6",
+      "generated_source": "generated_images/exec-3034cdff-151f-4477-bcb7-75148ada47bd.png",
+      "generated_sha256": "83d3b9fb60445557854a3d073f98c109f702ea45a78f047fa3318bf888524e50"
+    },
+    {
+      "actor": "nadept",
+      "file": "uibits/classic-remaster/soviets/nadept.png",
+      "sha256": "260d69fbe55834c5412cd4cce3d22a0f111888001e00409518d380ac67996fb8",
+      "generated_source": "generated_images/exec-06fa02a6-6e60-4278-a9d3-5d279aa9107f.png",
+      "generated_sha256": "ad68f5877459eb7e34faeeacba338313f1969262fa3dcc20ddef5696a2994879"
+    },
+    {
+      "actor": "nanrct",
+      "file": "uibits/classic-remaster/soviets/nanrct.png",
+      "sha256": "89bac286b93cc584070570b142c5520ca8957d539c283fd7f7e02ba9b61f90b5",
+      "generated_source": "generated_images/exec-0f94758b-084a-48de-9acb-4293fb9e8727.png",
+      "generated_sha256": "8724d21b0d0c7b91d1335220bf69bdb112b847cb54080a095ae05659417b3b29"
+    },
+    {
+      "actor": "natech",
+      "file": "uibits/classic-remaster/soviets/natech.png",
+      "sha256": "e332f436186caf8af20eb43b9c544606cbade805d336f7d758cbfb6448319911",
+      "generated_source": "generated_images/exec-9c2d0968-2dc7-438c-9da5-7fea14b44a37.png",
+      "generated_sha256": "73bd52819b618e0a12db794735f5460cc56d283319bb0a9b2627073ca57c9a62"
+    },
+    {
+      "actor": "naclon",
+      "file": "uibits/classic-remaster/soviets/naclon.png",
+      "sha256": "da7593e068f5aef12e67b4133491da5a75caf4447a7671af5b7522128c1de5f0",
+      "generated_source": "generated_images/exec-363d4c6b-0984-4c15-86c3-013539c4c9e5.png",
+      "generated_sha256": "f345c5ff862f8b7b14384219bda6d63d45224b8715a2264736b38d07ba360f6f"
+    },
+    {
+      "actor": "napsis",
+      "file": "uibits/classic-remaster/soviets/napsis.png",
+      "sha256": "2b64eb7f7cac4a38368eb59a772410b593fd8391c4474fc10752dad2467271dd",
+      "generated_source": "generated_images/exec-15d685f0-e307-4afa-82b8-299d49bc54fe.png",
+      "generated_sha256": "2d5a0d0c9aef6e8235302c55b27a65e20dbc8c722bed7065bbcbc506d0e49297"
+    },
+    {
+      "actor": "nairon",
+      "file": "uibits/classic-remaster/soviets/nairon.png",
+      "sha256": "b674c7375d8642222ea8ec4e6f5f8e8e51363d13a3eaf3038ef25616faf0f765",
+      "generated_source": "generated_images/exec-3e15958f-3a2b-4afd-beff-56cf5593d45f.png",
+      "generated_sha256": "ba64bea78392559a711046a2b2e58380e55226e7d7ec6b37178a48a47a24dc25"
+    },
+    {
+      "actor": "namisl",
+      "file": "uibits/classic-remaster/soviets/namisl.png",
+      "sha256": "107c2b8e20859fdcb17a73ab232d413671988d175249a9cb92b2ea65b8ac9fd2",
+      "generated_source": "generated_images/exec-562b1b24-3f0c-4bc0-8b33-e3b0d9657b68.png",
+      "generated_sha256": "6a7a0a1d0402ccf32f42cac88880fb7e73fb5668f5cdb8bb76c91403a3f88b38"
+    },
+    {
+      "actor": "nawall",
+      "file": "uibits/classic-remaster/soviets/nawall.png",
+      "sha256": "6bcdcc30b7dd7e5604b807c8ad461853657fc1ffe747e6c086dd0c2e8509acb5",
+      "generated_source": "generated_images/exec-16df394a-c4a1-46fe-9f3e-435d6f5f75f1.png",
+      "generated_sha256": "312dfe503a7d49ab4f98e33084cb4dc70224cb3247393374f6a71d3d2e0f314b"
+    },
+    {
+      "actor": "naflak",
+      "file": "uibits/classic-remaster/soviets/naflak.png",
+      "sha256": "d9cd6f48c72f91368bd0c632d1604d5470abd485ba42a7e0f72460617e93e531",
+      "generated_source": "generated_images/exec-be59e064-9c02-4508-8b93-9edeb2fe6ab8.png",
+      "generated_sha256": "1147fd344edd456bb4f9d2554671487839222766291facc3829cb065a5f19990"
+    },
+    {
+      "actor": "tesla",
+      "file": "uibits/classic-remaster/soviets/tesla.png",
+      "sha256": "6261a478311645d80bb2b88444dead6490e3cd6d23b00dc933ffe69bddb5b2da",
+      "generated_source": "generated_images/exec-54154837-3502-4c73-9ee6-3c537ff6e94b.png",
+      "generated_sha256": "ac8e7f0514c11240d8128aa35ac9323995f49a399e5e56f20069a241363fb159"
+    },
+    {
+      "actor": "nalasr",
+      "file": "uibits/classic-remaster/soviets/nalasr.png",
+      "sha256": "8d423b160edc5b1a812e6342c3b53233d4f597d4171c3414c18c22e59b898bce",
+      "generated_source": "generated_images/exec-5625b3bf-fd4c-40a6-ae48-b18e6c97fb54.png",
+      "generated_sha256": "3369ba991fcbc567e574baff2f0a2e3187e23261a264ddcfedfc271c00792043"
+    },
+    {
+      "actor": "smcv",
+      "file": "uibits/classic-remaster/soviets/smcv.png",
+      "sha256": "94ee22d5329712bcdab4d76dbb2da628d8f0869c69b9241b484f9d7c5f248e61",
+      "generated_source": "generated_images/exec-06e714cc-8135-486d-bb1a-4c5d4d77204f.png",
+      "generated_sha256": "7f5ed67cd3b731dff5d5246ae37592cf008827d726205b130ffb10310998c71a"
+    },
+    {
+      "actor": "harv",
+      "file": "uibits/classic-remaster/soviets/harv.png",
+      "sha256": "5e869225ccc1ef2ccb7caea8afdb6e473f99bed5e3c83ec102f5cdb852bd9f48",
+      "generated_source": "generated_images/exec-e93fd6db-9e27-4545-b7cd-041036961337.png",
+      "generated_sha256": "a0cdab9506cbfc8bfb9fec1a4817c4de8979eb538d2a4b8c9248b06b0e10a5c0"
+    },
+    {
+      "actor": "dron",
+      "file": "uibits/classic-remaster/soviets/dron.png",
+      "sha256": "79b1bffed9adbf02f97da4e640e1975866f0085b314d91f28c1526f66d449c19",
+      "generated_source": "generated_images/exec-e5ae666e-686d-46da-90ac-9fde5710855e.png",
+      "generated_sha256": "660cdd9f6e555249d40d9996e58be8ee7b3e0489abdcf1714226eb971942c2f6"
+    },
+    {
+      "actor": "htk",
+      "file": "uibits/classic-remaster/soviets/htk.png",
+      "sha256": "bd5374b64b5b6e2c776e996b8125160e0fe448f00c4a142cab769cfeeae22d6c",
+      "generated_source": "generated_images/exec-687baca1-52e0-4895-9122-47a8f37c9dac.png",
+      "generated_sha256": "32f89c2962cdce6f7fde5d4b70e83d6c6ad6b0fda57679095001e0fa58316fcb"
+    },
+    {
+      "actor": "htnk",
+      "file": "uibits/classic-remaster/soviets/htnk.png",
+      "sha256": "d793ba8763924e7c64fbe995df71ccb070e062c65f77420542d1ca3cec1125c6",
+      "generated_source": "generated_images/exec-7f9686da-288a-4eff-a9f9-2436401898b5.png",
+      "generated_sha256": "b860a949847bdf38cdd6902a1e991e54fc41a972cb02a0f85e7be72ded43af7c"
+    },
+    {
+      "actor": "apoc",
+      "file": "uibits/classic-remaster/soviets/apoc.png",
+      "sha256": "4fcde9bd4e6af83f2035b716715ee55942a4d315587aae9ee6d98096159f2a6a",
+      "generated_source": "generated_images/exec-302e0c85-567f-4532-a58d-ae2d323eb024.png",
+      "generated_sha256": "72ad8133e810560ede7df3965d30878424757d3452e54c6e79a3018c2d9e3464"
+    },
+    {
+      "actor": "ttnk",
+      "file": "uibits/classic-remaster/soviets/ttnk.png",
+      "sha256": "542efb5b06e54e607187bf00fb22dccc80b60240ca758184bde8f5f58b948950",
+      "generated_source": "generated_images/exec-e63cbd03-1a21-4a2d-bee7-8d2c880b55cf.png",
+      "generated_sha256": "3b8607223fcb197ca9fbe597b6a9d0514812a15a3265f6d9ee32878062064a2e"
+    },
+    {
+      "actor": "dtruck",
+      "file": "uibits/classic-remaster/soviets/dtruck.png",
+      "sha256": "2fba75cc51e7823e085a3190b934fdae6f321be2a0aabb7df8168b75739d5fc2",
+      "generated_source": "generated_images/exec-3448df4b-f6ca-4f2c-8a49-8fdb7e642e62.png",
+      "generated_sha256": "d867bb0d86ebd7cc21d37f4e80e9b6f21013d865e6a1a5ebfa52309ac8594072"
+    },
+    {
+      "actor": "v3",
+      "file": "uibits/classic-remaster/soviets/v3.png",
+      "sha256": "3ecbda2c6ae8effa2693842de0c0f728a63f1cb98384bcf3b5f759cd878a4b32",
+      "generated_source": "generated_images/exec-f57bace0-6637-4b1d-bbc3-66be477687ba.png",
+      "generated_sha256": "844600f6d370cca924cb11894f6aa7fb3d21b76ee73d9dbca00c0740f8b1e1dd"
+    },
+    {
+      "actor": "init",
+      "file": "uibits/classic-remaster/yuri/init.png",
+      "sha256": "c679bcc5a3aeba760499a59645017ba2917584ea2794b90cf0a2f0b2e5f16e64",
+      "generated_source": "generated_images/exec-b910e23f-a88e-4c84-b35f-eb5fce429c78.png",
+      "generated_sha256": "52ae9d8bd7080ccc27a0b90c20caac494a09fa001cb8f6b6066499b5885a791a"
+    },
+    {
+      "actor": "brute",
+      "file": "uibits/classic-remaster/yuri/brute.png",
+      "sha256": "f2ebd22c4bfa1ecfb6f6cbd7f324f82d51d7fa02e5a97b45a21913d4425dac58",
+      "generated_source": "generated_images/exec-e0b2debc-8246-44ba-ac3c-1b8c067a4881.png",
+      "generated_sha256": "acf4656346e0d401672ea6f7395c7f0896d18c5253df531a6121972d60ab71da"
+    },
+    {
+      "actor": "virus",
+      "file": "uibits/classic-remaster/yuri/virus.png",
+      "sha256": "0e4cf7e255eca0c6bdbd044d3a3cbc51289aec36c6820be9d45aa72fde025132",
+      "generated_source": "generated_images/exec-5c9e376e-c82f-4c07-9737-8dae4fa03465.png",
+      "generated_sha256": "9e9587c5b48bec5eed9797bebfee746acd8ccadb12bb44209b7e9af3ab98172b"
+    },
+    {
+      "actor": "yurix",
+      "file": "uibits/classic-remaster/yuri/yurix.png",
+      "sha256": "95f6f5e5e5d876c2aafad9674ad145db50871e98c5d74ec0890d472d201114a9",
+      "generated_source": "generated_images/exec-cca41479-3048-4919-9998-cc93400b17a5.png",
+      "generated_sha256": "991957af16bf06b8afce9aa68a5404a798b7ed2b59d27f6c0b613940b7d45505"
+    },
+    {
+      "actor": "yhvr",
+      "file": "uibits/classic-remaster/yuri/yhvr.png",
+      "sha256": "2f14f468ca0241bf09d84456975c95ff393df4584fab985c578d10dbf353e9f4",
+      "generated_source": "generated_images/exec-4332b3d5-b99f-48e3-bcdd-b41b578daea0.png",
+      "generated_sha256": "7a09f7ff520025876f7c334ac58578bbfb9e629f52172bb45e3d7161adb251ac"
+    },
+    {
+      "actor": "bsub",
+      "file": "uibits/classic-remaster/yuri/bsub.png",
+      "sha256": "9fe7f45c8e4732fcf88be434dbd171c1a43d900372c4de64e704048984308228",
+      "generated_source": "generated_images/exec-62cd67eb-c880-4c52-98ff-4d80d185c0b9.png",
+      "generated_sha256": "80f0f23c198f0dd1a0f7eabe0cd0d85615be71ab87c906fe9bba11272ab419f4"
+    },
+    {
+      "actor": "yacnst",
+      "file": "uibits/classic-remaster/yuri/yacnst.png",
+      "sha256": "25bb5f06f76872577d750e33ed9228de90da01d6ad8d4ddc7ce495940e474efb",
+      "generated_source": "generated_images/exec-c2258d43-bd28-4580-a81f-9662f668e3c3.png",
+      "generated_sha256": "a8b56a29a839fee9921fb9b8e8c971e27732fd9cf1da2bf0d279999a16d1b1e2"
+    },
+    {
+      "actor": "yapowr",
+      "file": "uibits/classic-remaster/yuri/yapowr.png",
+      "sha256": "4eed81aa9b17e9ba64c88061a71c4ef6703fe37fdd153ac1e21b5a201fc6c34d",
+      "generated_source": "generated_images/exec-b0028b97-2725-4ba3-ace3-61844e7667a6.png",
+      "generated_sha256": "dcc46305ff7f845fb4682a32d7e3cecad1c1890293aaa2121f2ae05d207a7a9c"
+    },
+    {
+      "actor": "yabrck",
+      "file": "uibits/classic-remaster/yuri/yabrck.png",
+      "sha256": "3d73a40df4189ae29abb2be3080ef671c7e74692f70c526a323efb6b2ff6c9cc",
+      "generated_source": "generated_images/exec-957e9f8f-90f0-48e6-bb5d-d422ab8126db.png",
+      "generated_sha256": "efef34a74e36fef97745b5f940333d393a24124ede104c163f9669f4188e8a04"
+    },
+    {
+      "actor": "yarefn",
+      "file": "uibits/classic-remaster/yuri/yarefn.png",
+      "sha256": "bc7f0426b66ad7a7496aad0977aa6383cba85150b2370fbc916de658ddb8abeb",
+      "generated_source": "generated_images/exec-9392c3a2-af23-4ec6-ade1-6481c8dd7627.png",
+      "generated_sha256": "081b66ed6d20d4300c6c4ff37c58cbae585302b63194266a32ddf005ad2f2892"
+    },
+    {
+      "actor": "yaweap",
+      "file": "uibits/classic-remaster/yuri/yaweap.png",
+      "sha256": "90250aeb746bfb958272fe932ea380380279eb4b7a3987dfa19e4810a4b00fff",
+      "generated_source": "generated_images/exec-9d9dda12-df5f-45c1-b271-683ae7b0e3bc.png",
+      "generated_sha256": "1414fc7f5e9e628589ba21cc7ee1fda64543b634132260803ff294b299e673b9"
+    },
+    {
+      "actor": "yadome",
+      "file": "uibits/classic-remaster/yuri/yadome.png",
+      "sha256": "674f49c38e938bb755075c1db6efb05aee124594b65c5a80259eaccbc8594c99",
+      "generated_source": "generated_images/exec-95dd0c3f-2fca-4abb-8238-3075635a6b9e.png",
+      "generated_sha256": "fe18b25c0f349accfc797acf0745f1df368274c502422dc72eabe3eda951cf47"
+    },
+    {
+      "actor": "yawall",
+      "file": "uibits/classic-remaster/yuri/yawall.png",
+      "sha256": "83dd15a5c5b278165e5bb489ef507e8236625d60f6dbc332c3c13d15fe96bf46",
+      "generated_source": "generated_images/exec-0010d7d4-20af-4294-952a-4cd899b0f6f1.png",
+      "generated_sha256": "a146195e3a8aa68a5771cd8cfaeafa82d5cf57f547fe7acdb4dd4f83ef8b4a66"
+    },
+    {
+      "actor": "yaggun",
+      "file": "uibits/classic-remaster/yuri/yaggun.png",
+      "sha256": "fb77bf5e24d402e3adddff8a7471fc341c5c8c5cc24a09451686606a4522af1c",
+      "generated_source": "generated_images/exec-9ac87143-1aee-43ed-9ae5-90f7300d4915.png",
+      "generated_sha256": "60aa130a2e6611ee8fcfe4885bf0ee5bc88d7ad4df3c8902a44bf1e8cb06021d"
+    },
+    {
+      "actor": "yatech",
+      "file": "uibits/classic-remaster/yuri/yatech.png",
+      "sha256": "0662f220da2869e523194b5487dfc68f50c432c9df319e193dc0be1c4280f236",
+      "generated_source": "generated_images/exec-fe653335-9c01-4e28-bc89-7bc4f61e90e8.png",
+      "generated_sha256": "907b7b0cf2b2020322c26538663763641759200b492673d18115b1821e4de395"
+    },
+    {
+      "actor": "yagrnd",
+      "file": "uibits/classic-remaster/yuri/yagrnd.png",
+      "sha256": "14941081b90ee5ec935e3e328dec4dc784e4a9ef9280bf60449cb81cfb534c53",
+      "generated_source": "generated_images/exec-e764b4b1-7e2f-4242-91ed-d1930d4493c7.png",
+      "generated_sha256": "d671a8a14cd752d21eaa1dcca8bfd7574087d4476c52bfe483695b8eaa90d06b"
+    },
+    {
+      "actor": "yadept",
+      "file": "uibits/classic-remaster/yuri/yadept.png",
+      "sha256": "81f6cf1ef52e143cbdae46410a7753d6b4803cf7ce60db820a41316420fb23be",
+      "generated_source": "generated_images/exec-a43b0e75-db69-4741-a6b2-e2372ec83338.png",
+      "generated_sha256": "be2c77e418c68a060dfee4e2f47e56bc84f923f7ed339c5bce1e8e3de793a3dc"
+    },
+    {
+      "actor": "yayard",
+      "file": "uibits/classic-remaster/yuri/yayard.png",
+      "sha256": "33402110d0056410bfd9871c3730a9fb718e9ab416daca3ccbf974dc26b724e2",
+      "generated_source": "generated_images/exec-e87c33f9-e3f6-41e5-a356-e34058ef928c.png",
+      "generated_sha256": "89c9c8b4c50ab86a397169c1700b25b31bca932794e5d9c9f83cd56cf0841387"
+    },
+    {
+      "actor": "yapsyt",
+      "file": "uibits/classic-remaster/yuri/yapsyt.png",
+      "sha256": "f4eb28a72b56c32cfe3ee312eee8d0ea876bd1cf8e0c6c6e2d45a1a27cf5696f",
+      "generated_source": "generated_images/exec-b78331b0-4885-4dff-965b-eaa2e4c28203.png",
+      "generated_sha256": "a79f39d1d6e271d7e96b2c0d6a6ae77eed78eb74575807ebbaad135c1192ab1e"
+    },
+    {
+      "actor": "natbnk",
+      "file": "uibits/classic-remaster/yuri/natbnk.png",
+      "sha256": "c479ae9fccba22b905a72a2a4176f8542f223a6127f973180178de53c32c45b9",
+      "generated_source": "generated_images/exec-2ba50742-8e94-4434-bffc-bfa203e8a154.png",
+      "generated_sha256": "baded6453a0ef28e84d09c049d71c0ba7d55c5eeddbc251ddb9e3f76481f58d8"
+    },
+    {
+      "actor": "yagntc",
+      "file": "uibits/classic-remaster/yuri/yagntc.png",
+      "sha256": "04d50d4460f9513d9f48517e924a178af6c818df1b056de707f43f6dba8c904b",
+      "generated_source": "generated_images/exec-2f2c34a6-1baa-4bc9-9266-8b9f4102111e.png",
+      "generated_sha256": "27478685e90585b2cf11637a7ef281c3037834cf4ed550c4dace36d64eac423c"
+    },
+    {
+      "actor": "yappet",
+      "file": "uibits/classic-remaster/yuri/yappet.png",
+      "sha256": "c965fce873cd8f769a9dfac29add484de1f63a1c40146a629090c10be8389c30",
+      "generated_source": "generated_images/exec-b1198f41-49c4-40e6-aa99-bb34821c6cbf.png",
+      "generated_sha256": "e592c8bde49a8405bb198815c817c5ba8172ea1ac1b8e67dc1f1621e0cfa39c6"
+    },
+    {
+      "actor": "pcv",
+      "file": "uibits/classic-remaster/yuri/pcv.png",
+      "sha256": "f6ee02eadd09da81a75579d33645b390e6215b0a793307f69b9ef4d8439b2f46",
+      "generated_source": "generated_images/exec-60aaffcc-5c6b-43f5-9faf-d2150a833844.png",
+      "generated_sha256": "699f448d81ff10cdd8fe1e43cfdee5752b02fc852f45738110483980046ea59b"
+    },
+    {
+      "actor": "smin",
+      "file": "uibits/classic-remaster/yuri/smin.png",
+      "sha256": "5956f201e2adfae17382e115d535ee8b83be0c2e1b55df958097bbf645c1e829",
+      "generated_source": "generated_images/exec-c0323933-6c49-4ffb-bf4c-4d917b0e4b5c.png",
+      "generated_sha256": "e7dea2a65ba199347bdfeddd92fd372c94855fd0550d8be2adf3d24b87a6bc05"
+    },
+    {
+      "actor": "ltnk",
+      "file": "uibits/classic-remaster/yuri/ltnk.png",
+      "sha256": "da052b1b403002a35d98c5418948dc0c941fa528c3477620b9a06ccdbb1c9c4e",
+      "generated_source": "generated_images/exec-474b43b6-d15b-4982-aa0a-015be8bafa83.png",
+      "generated_sha256": "3e0f9d599cdc361723dc7b7c352fe6dc6ede19931f2a5afb1f27f28463b5dc70"
+    },
+    {
+      "actor": "ytnk",
+      "file": "uibits/classic-remaster/yuri/ytnk.png",
+      "sha256": "da8f8776e270fb793b0136555f989ee594953783f723f0d5441740bf5bb07c9e",
+      "generated_source": "generated_images/exec-2f42bdc3-f33e-490f-aec2-c9f40738abda.png",
+      "generated_sha256": "58fe44ba0bf082641804e91216ff5d744a3fa558c15511edbfa1ae50c6cbe229"
+    },
+    {
+      "actor": "caos",
+      "file": "uibits/classic-remaster/yuri/caos.png",
+      "sha256": "9fb4828081fdee206e761cfba0a272141297f8ca70d9bda0554b09f2aa5aefa8",
+      "generated_source": "generated_images/exec-1e009105-f079-4d0d-b3f2-18b23b00ddf6.png",
+      "generated_sha256": "66a9a18c908fa9ba0350d67876096c64cc5cc25008b7d21e38e7fdc1cdb62cab"
+    },
+    {
+      "actor": "tele",
+      "file": "uibits/classic-remaster/yuri/tele.png",
+      "sha256": "e8fda87a09f950e814b0c3a7d716306912c2638543fa38763979c4c6a2f34bb4",
+      "generated_source": "generated_images/exec-783b32af-35f5-4369-b612-6d4a87e03ed9.png",
+      "generated_sha256": "9f9a6c1138aa273deffcc8c5c5bafafd2b49acf5499e6643d58c59dae59c217c"
+    },
+    {
+      "actor": "mind",
+      "file": "uibits/classic-remaster/yuri/mind.png",
+      "sha256": "8d39e00a2cf3888503955c07b03d28a2e9686c55515ed3f5d65fbe2eae2f5136",
+      "generated_source": "generated_images/exec-a315c255-5efc-4557-bcb1-e40f667b67e5.png",
+      "generated_sha256": "79307549c96d9562919fd360bf03ffefdfac575bc614dc18315325083514ec0b"
+    },
+    {
+      "actor": "disk",
+      "file": "uibits/classic-remaster/yuri/disk.png",
+      "sha256": "8d9d74ed7ff233369a757280f40fe6f48f15786bc4e535d2ec8af6ef3f771c3a",
+      "generated_source": "generated_images/exec-b7f2970a-f906-4ba8-81b1-568a48b4d8cb.png",
+      "generated_sha256": "091d396f9d9644bb8029bdd20518189f3dcfd444da2d7c9565353b455ec6f629"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+PLAUSVTargeting:
+	Inherits: DemoTruckTargeting
+	Range: 1c0
+	ValidTargets: Water
+	Warhead@1Dam:
+		ValidTargets: Water
+
+PLAUSVExplosion:
+	Inherits: TerrorBomb
+	Warhead@1Dam:
+		ValidTargets: Water
+	Warhead@2Eff:
+		ValidTargets: Water
+
+PLA055SAM:
+	Inherits: Medusa
+	Range: 11c0
+	ReloadDelay: 45
+	Projectile: Missile
+		MinimumLaunchAngle: 255
+		MaximumLaunchAngle: 255
+		RangeLimit: 15c0
+	Warhead@1Dam:
+		Damage: 90
+
+PLA055SurfaceMissile:
+	Inherits: Maverick
+	Range: 10c0
+	ReloadDelay: 90
+	Burst: 2
+	BurstDelays: 8
+	ValidTargets: Ground, Water
+	InvalidTargets: Underwater
+	Projectile: Missile
+		MinimumLaunchAngle: 255
+		MaximumLaunchAngle: 255
+	Warhead@1Dam:
+		Damage: 140
+		ValidTargets: Ground, Water
+		InvalidTargets: Underwater
+
+PLA055Gun:
+	Inherits: 155mm
+	Range: 7c0
+	ReloadDelay: 65
+	Warhead@1Dam:
+		Damage: 65
+
+PLA056Gun:
+	Inherits: 155mm
+	Range: 6c0
+	ReloadDelay: 50
+	InvalidTargets: Underwater
+	Warhead@1Dam:
+		Damage: 40
+		InvalidTargets: Underwater
+PLA056Torpedo:
+	Inherits: SubTorpedo
+	Range: 6c0
+	ReloadDelay: 100
+	ValidTargets: Underwater
+	Projectile: Missile
+		RangeLimit: 8c0
+	Warhead@1Dam:
+		Damage: 90
+		ValidTargets: Underwater
+
+PLA054Gun:
+	Inherits: 155mm
+	Range: 6c0
+	ReloadDelay: 50
+	InvalidTargets: Underwater
+	Warhead@1Dam:
+		Damage: 40
+		InvalidTargets: Underwater
+PLA054Torpedo:
+	Inherits: SubTorpedo
+	Range: 6c0
+	ReloadDelay: 100
+	ValidTargets: Underwater
+	Projectile: Missile
+		RangeLimit: 8c0
+	Warhead@1Dam:
+		Damage: 90
+		ValidTargets: Underwater
+
+PLA054SAM:
+	Inherits: Medusa
+	Range: 8c0
+	ReloadDelay: 50
+	ValidTargets: Air
+	Projectile: Missile
+		MinimumLaunchAngle: 255
+		MaximumLaunchAngle: 255
+		RangeLimit: 12c0
+	Warhead@1Dam:
+		Damage: 70
+		ValidTargets: Air
+
+PLA052DSAM:
+	Inherits: PLA054SAM
+	Range: 10c0

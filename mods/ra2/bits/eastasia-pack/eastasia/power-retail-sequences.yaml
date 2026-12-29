@@ -1,0 +1,28 @@
+pla-power-retail:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-power-retail.shp
+		Offset: 0, -48, 48
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 100
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 100
+	make:
+		Start: 48
+		Length: 32
+		Tick: 80
+	build:
+		Start: 0
+	damaged-build:
+		Start: 24
+	offline:
+		Start: 80
+	damaged-offline:
+		Start: 81
+	icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-power-retail-icon.png
+		Offset: 0, 0

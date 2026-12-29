@@ -14,6 +14,30 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common.Traits
 {
+	public interface IResourceSeedRateModifier
+	{
+		int ResourceRate(string resourceType);
+	}
+
+	public static class ResourceSeedClock
+	{
+		// Hundredths of a tick retain fractional bonuses without floating point or random timing.
+		public static bool Advance(ref int remaining, int interval, int percent)
+		{
+			var period = System.Math.Clamp(interval, 1, int.MaxValue / 100) * 100;
+			if (remaining == 0)
+			{
+				remaining = period;
+				return true;
+			}
+			remaining -= System.Math.Clamp(percent, 1, System.Math.Min(period, 400));
+			if (remaining > 0)
+				return false;
+			remaining += period;
+			return true;
+		}
+	}
+
 	[Desc("Lets the actor spread resources around it in a circle.")]
 	sealed class SeedsResourceInfo : ConditionalTraitInfo
 	{
@@ -24,30 +48,30 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new SeedsResource(init.Self, this); }
 	}
 
-	sealed class SeedsResource : ConditionalTrait<SeedsResourceInfo>, ITick, ISeedableResource
+	sealed class SeedsResource : ConditionalTrait<SeedsResourceInfo>, ITick, ISeedableResource, ISync
 	{
 		readonly SeedsResourceInfo info;
 		readonly IResourceLayer resourceLayer;
+		readonly IResourceSeedRateModifier rateModifier;
 
 		public SeedsResource(Actor self, SeedsResourceInfo info)
 			: base(info)
 		{
 			this.info = info;
 			resourceLayer = self.World.WorldActor.Trait<IResourceLayer>();
+			rateModifier = self.World.WorldActor.TraitOrDefault<IResourceSeedRateModifier>();
 		}
 
-		int ticks;
+		[Sync] int ticks;
 
 		void ITick.Tick(Actor self)
 		{
 			if (IsTraitDisabled)
 				return;
 
-			if (--ticks <= 0)
-			{
+			var rate = rateModifier?.ResourceRate(info.ResourceType) ?? 100;
+			if (rate > 0 && ResourceSeedClock.Advance(ref ticks, info.Interval, rate))
 				Seed(self);
-				ticks = info.Interval;
-			}
 		}
 
 		public void Seed(Actor self)

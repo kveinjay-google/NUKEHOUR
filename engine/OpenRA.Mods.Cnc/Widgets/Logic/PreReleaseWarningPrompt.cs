@@ -19,12 +19,12 @@ namespace OpenRA.Mods.Cnc.Widgets.Logic
 		static bool promptAccepted;
 
 		[ObjectCreator.UseCtor]
-		public PreReleaseWarningPrompt(Widget widget, World world, ModData modData)
+		public PreReleaseWarningPrompt(Widget widget, World world)
 		{
-			if (!promptAccepted && modData.Manifest.Metadata.Version != "{DEV_VERSION}")
+			if (!promptAccepted)
 				widget.Get<ButtonWidget>("CONTINUE_BUTTON").OnClick = () => ShowMainMenu(world);
 			else
-				ShowMainMenu(world);
+				Game.RunAfterTick(() => ShowMainMenu(world));
 		}
 
 		static void ShowMainMenu(World world)

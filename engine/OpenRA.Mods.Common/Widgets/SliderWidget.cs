@@ -23,17 +23,26 @@ namespace OpenRA.Mods.Common.Widgets
 		public event Action<float> OnChange = _ => { };
 		public int Ticks = 0;
 		public int TrackHeight = 5;
+		public int ThumbWidth;
+		public int ThumbHeight;
 		public string Thumb = "slider-thumb";
 		public string Track = "slider-track";
+		public string FillTrack;
+		public int FillInset;
+		public bool DirectTouch;
+		public string TouchBackground = "button";
 		public float MinimumValue = 0;
 		public float MaximumValue = 1;
 		public float Value = 0;
 		public Func<float> GetValue;
 		public bool UseTouchStepControls = false;
+		public bool ShowMultiplier;
 		public float TouchStep = 0.1f;
 		public string TouchFont;
 
 		protected bool isMoving = false;
+		int grabOffset;
+		int lastDragX;
 		TouchStepperSegment? touchPressedSegment;
 		readonly TouchScrollHandoff touchScrollHandoff = new();
 
@@ -51,9 +60,18 @@ namespace OpenRA.Mods.Common.Widgets
 			MaximumValue = other.MaximumValue;
 			Value = other.Value;
 			TrackHeight = other.TrackHeight;
+			ThumbWidth = other.ThumbWidth;
+			ThumbHeight = other.ThumbHeight;
+			Thumb = other.Thumb;
+			Track = other.Track;
+			FillTrack = other.FillTrack;
+			FillInset = other.FillInset;
+			DirectTouch = other.DirectTouch;
+			TouchBackground = other.TouchBackground;
 			GetValue = other.GetValue;
 			UseTouchStepControls = other.UseTouchStepControls;
 			TouchStep = other.TouchStep;
+			ShowMultiplier = other.ShowMultiplier;
 			TouchFont = other.TouchFont;
 		}
 
@@ -67,6 +85,9 @@ namespace OpenRA.Mods.Common.Widgets
 
 		public override bool HandleMouseInput(MouseInput mi)
 		{
+			if (DirectTouch && isMoving && (mi.Event == MouseInputEvent.Cancel || IsDisabled()))
+				return YieldMouseFocus(mi);
+
 			if (mi.Button != MouseButton.Left) return false;
 			if (IsDisabled()) return false;
 			if (UseTouchStepControls)
@@ -110,6 +131,9 @@ namespace OpenRA.Mods.Common.Widgets
 				return true;
 			}
 
+			if (DirectTouch)
+				return HandleDirectTouch(mi);
+
 			if (mi.Event == MouseInputEvent.Down && !TakeMouseFocus(mi)) return false;
 			if (!HasMouseFocus) return false;
 
@@ -134,6 +158,39 @@ namespace OpenRA.Mods.Common.Widgets
 			}
 
 			return ThumbRect.Contains(mi.Location);
+		}
+
+		bool HandleDirectTouch(MouseInput mi)
+		{
+			var x = mi.Location.X - RenderBounds.Left;
+			if (mi.Event == MouseInputEvent.Down)
+			{
+				if (!TakeMouseFocus(mi))
+					return false;
+
+				isMoving = true;
+				lastDragX = x;
+				// A wide thumb must stay under the finger without jumping on contact.
+				var thumb = ThumbRect;
+				var grabbed = mi.Location.X >= thumb.Left && mi.Location.X < thumb.Right;
+				grabOffset = grabbed ? x - PxFromValue(Value) : 0;
+				if (!grabbed)
+					UpdateValue(ValueFromPx(x));
+				return true;
+			}
+
+			if (!isMoving || !HasMouseFocus || mi.Event is not (MouseInputEvent.Move or MouseInputEvent.Up))
+				return false;
+
+			if (x != lastDragX)
+			{
+				lastDragX = x;
+				UpdateValue(ValueFromPx(x - grabOffset));
+			}
+
+			if (mi.Event == MouseInputEvent.Up)
+				YieldMouseFocus(mi);
+			return true;
 		}
 
 		public override bool YieldMouseFocus(MouseInput mi)
@@ -162,10 +219,10 @@ namespace OpenRA.Mods.Common.Widgets
 			{
 				var thumbPos = PxFromValue(Value);
 				var rb = RenderBounds;
-				var width = rb.Height;
-				var height = rb.Height;
+				var width = ThumbWidth > 0 ? Math.Min(ThumbWidth, rb.Width) : rb.Height;
+				var height = ThumbHeight > 0 ? Math.Min(ThumbHeight, rb.Height) : rb.Height;
 				var origin = (int)(rb.X + thumbPos - width / 2f);
-				return new Rectangle(origin, rb.Y, width, height);
+				return new Rectangle(origin, rb.Y + (rb.Height - height) / 2, width, height);
 			}
 		}
 
@@ -187,12 +244,13 @@ namespace OpenRA.Mods.Common.Widgets
 					var bounds = TouchPolicy.StepperSegmentBounds(touchBounds, segment);
 					var hover = Ui.MouseOverWidget == this && bounds.Contains(Viewport.LastMousePos);
 					var pressed = HasMouseFocus && touchPressedSegment == segment && hover;
-					ButtonWidget.DrawBackground("button", bounds, disabled, pressed, hover, false);
+					ButtonWidget.DrawBackground(TouchBackground, bounds, disabled, pressed, hover, false);
 
 					var text = segment switch
 					{
 						TouchStepperSegment.Decrement => "−",
 						TouchStepperSegment.Increment => "+",
+						_ when ShowMultiplier => GetValue().ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "×",
 						_ => TouchPolicy.FormatStepperValue(GetValue(), MinimumValue, MaximumValue)
 					};
 					var textSize = font.Measure(text);
@@ -224,9 +282,27 @@ namespace OpenRA.Mods.Common.Widgets
 
 			// Track
 			WidgetUtils.DrawPanel(Track, trackRect);
+			if (!string.IsNullOrEmpty(FillTrack))
+			{
+				var inset = Math.Clamp(FillInset, 0, Math.Max(0, (Math.Min(trackRect.Height, trackRect.Width) - 1) / 2));
+				var start = trackRect.X + inset;
+				var fillWidth = Math.Clamp(tr.X + tr.Width / 2 - start, 0, Math.Max(0, trackRect.Width - 2 * inset));
+				if (fillWidth > 0)
+					WidgetUtils.DrawPanel(FillTrack, new Rectangle(start, trackRect.Y + inset, fillWidth, trackRect.Height - 2 * inset));
+			}
 
 			// Thumb
 			var thumbHover = Ui.MouseOverWidget == this && tr.Contains(Viewport.LastMousePos);
+			if (DirectTouch && Thumb == "soviet-console-primary" && !IsDisabled())
+			{
+				var knob = ChromeProvider.TryGetImage("ios-touch-joystick-soviets", isMoving || thumbHover ? "thumb-active" : "thumb");
+				if (knob != null && knob != ChromeProvider.MissingArtSprite)
+				{
+					WidgetUtils.DrawSprite(knob, new int2(tr.X, tr.Y), new int2(tr.Width, tr.Height));
+					return;
+				}
+			}
+
 			ButtonWidget.DrawBackground(Thumb, tr, IsDisabled(), isMoving, thumbHover, false);
 		}
 	}

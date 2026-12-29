@@ -303,6 +303,20 @@ namespace OpenRA.Mods.RA2.Traits
 
 	public static class ImpactEffectsRuntimeScreenshotEvidence
 	{
+		// WorldToViewPx returns logical coordinates. SaveScreenshot reads the
+		// drawable, so keep both the crop and its evidence in physical pixels.
+		public static ImpactEffectsRuntimeDecodedScreenshot Decode(byte[] bytes,
+			Size view, Size surface, int2 center, int cropSize)
+		{
+			if (view.Width <= 0 || view.Height <= 0 || surface.Width <= 0 || surface.Height <= 0 ||
+				center.X < 0 || center.Y < 0 || center.X >= view.Width || center.Y >= view.Height)
+				throw new InvalidDataException("Screenshot target is outside the visible viewport.");
+
+			var pixel = new int2((int)((long)center.X * surface.Width / view.Width),
+				(int)((long)center.Y * surface.Height / view.Height));
+			return Decode(bytes, surface.Width, surface.Height, pixel, cropSize);
+		}
+
 		public static ImpactEffectsRuntimeDecodedScreenshot Decode(byte[] bytes,
 			int expectedWidth, int expectedHeight, int2 center, int cropSize)
 		{
@@ -355,6 +369,7 @@ namespace OpenRA.Mods.RA2.Traits
 			ImpactEffectsRuntimeDecodedScreenshot post)
 		{
 			if (baseline == null || post == null || baseline.PixelStride != post.PixelStride ||
+				baseline.Width != post.Width || baseline.Height != post.Height ||
 				baseline.CropBounds.Size != post.CropBounds.Size ||
 				baseline.CropData.Length != post.CropData.Length)
 				throw new InvalidDataException("Screenshot crops are not comparable.");
@@ -1959,9 +1974,8 @@ namespace OpenRA.Mods.RA2.Traits
 			{
 				length = new FileInfo(path).Length;
 				var bytes = File.ReadAllBytes(path);
-				var resolution = Game.Renderer.Resolution;
 				candidate = ImpactEffectsRuntimeScreenshotEvidence.Decode(bytes,
-					resolution.Width, resolution.Height, cropCenter, ScreenshotCropSize);
+					Game.Renderer.Resolution, Game.Renderer.OutputSize, cropCenter, ScreenshotCropSize);
 				screenshotDecodeDetail = string.Empty;
 			}
 			catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)

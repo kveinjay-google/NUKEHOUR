@@ -1,0 +1,82 @@
+arch-factory:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/arch/factory.shp
+		Offset: 27,-63,63
+		DepthSprite: ra2|bits/eastasia-pack/arch/factory.shp
+		DepthSpriteFrame: 274
+	idle:
+		Start: 0
+		Length: 56
+		Tick: 80
+	damaged-idle:
+		Start: 56
+		Length: 56
+		Tick: 80
+	critical-idle:
+		Start: 56
+		Length: 56
+		Tick: 80
+	build:
+		Start: 0
+		Length: 56
+		Tick: 80
+	damaged-build:
+		Start: 56
+		Length: 56
+		Tick: 80
+	critical-build:
+		Start: 56
+		Length: 56
+		Tick: 80
+	return-home:
+		Start: 0
+		Length: 56
+		Tick: 80
+	damaged-return-home:
+		Start: 56
+		Length: 56
+		Tick: 80
+	critical-return-home:
+		Start: 56
+		Length: 56
+		Tick: 80
+	ground-shadow:
+		Start: 137
+		Length: 56
+		Tick: 80
+		ZRamp: 1
+		DepthSprite:
+		Offset: 27,-63,1
+		ZOffset: -512
+	damaged-ground-shadow:
+		Start: 193
+		Length: 56
+		Tick: 80
+		ZRamp: 1
+		DepthSprite:
+		Offset: 27,-63,1
+		ZOffset: -512
+	critical-ground-shadow:
+		Start: 193
+		Length: 56
+		Tick: 80
+		ZRamp: 1
+		DepthSprite:
+		Offset: 27,-63,1
+		ZOffset: -512
+	make:
+		Start: 112
+		Length: 25
+		Tick: 80
+	make-shadow:
+		Start: 249
+		Length: 25
+		Tick: 80
+		ZRamp: 1
+		DepthSprite:
+		Offset: 27,-63,1
+		ZOffset: -512
+	icon:
+		Filename: gwepicon.shp
+		DepthSprite:
+		Offset: 0,0

@@ -24,6 +24,7 @@ namespace OpenRA.Mods.Common.Activities
 		Actor dockHostActor;
 		IDockHost dockHost;
 		readonly INotifyDockClientMoving[] notifyDockClientMoving;
+		readonly IDockClientMove[] customMoves;
 		readonly Color? dockLineColor;
 		readonly MoveCooldownHelper moveCooldownHelper;
 		readonly bool forceEnter;
@@ -41,6 +42,7 @@ namespace OpenRA.Mods.Common.Activities
 			this.ignoreOccupancy = ignoreOccupancy;
 			this.dockLineColor = dockLineColor;
 			notifyDockClientMoving = self.TraitsImplementing<INotifyDockClientMoving>().ToArray();
+			customMoves = self.TraitsImplementing<IDockClientMove>().ToArray();
 			moveCooldownHelper = new MoveCooldownHelper(self.World, self.Trait<IMove>() as Mobile) { RetryIfDestinationBlocked = true };
 		}
 
@@ -80,9 +82,13 @@ namespace OpenRA.Mods.Common.Activities
 			}
 
 			// Find the nearest DockHost if not explicitly ordered to a specific dock.
-			if (dockHost == null || !dockHost.IsEnabledAndInWorld)
+			if (dockHost == null || !dockHost.IsEnabledAndInWorld ||
+				!dockClient.CanDockAt(dockHostActor, dockHost, forceEnter, ignoreOccupancy: true))
 			{
-				var host = dockClient.ClosestDock(null);
+				dockClient.UnreserveHost();
+				dockHost = null;
+				dockHostActor = null;
+				var host = dockClient.ClosestDock(null, forceEnter: forceEnter, ignoreOccupancy: ignoreOccupancy);
 				if (host.HasValue)
 				{
 					dockHost = host.Value.Trait;
@@ -102,6 +108,16 @@ namespace OpenRA.Mods.Common.Activities
 
 			if (dockClient.ReserveHost(dockHostActor, dockHost))
 			{
+				if (self.Location != self.World.Map.CellContaining(dockHost.DockPosition))
+				{
+					var customMove = customMoves.FirstOrDefault(move => move.CanMoveToDock(self, dockHostActor, dockHost));
+					if (customMove != null)
+					{
+						QueueChild(customMove.MoveToDock(self, dockHostActor, dockHost));
+						return false;
+					}
+				}
+
 				if (dockHost.QueueMoveActivity(this, dockHostActor, self, dockClient, moveCooldownHelper))
 				{
 					foreach (var ndcm in notifyDockClientMoving)

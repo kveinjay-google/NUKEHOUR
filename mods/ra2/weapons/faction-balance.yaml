@@ -1,0 +1,121 @@
+# Game armor percentages. The two-charge bomber trades anti-unit output for siege damage.
+PLAH6Missile:
+	Warhead@1Dam: SpreadDamage
+		Damage: 300
+		Versus:
+			None: 25
+			Flak: 25
+			Plate: 25
+			Light: 50
+			Medium: 55
+			Heavy: 60
+			Wood: 160
+			Steel: 150
+			Concrete: 140
+
+PLAJ16Strike:
+	Warhead@1Dam: SpreadDamage
+		Damage: 220
+		Versus:
+			None: 50
+			Flak: 50
+			Plate: 50
+			Light: 115
+			Medium: 125
+			Heavy: 130
+			Wood: 85
+			Steel: 80
+			Concrete: 70
+
+IslandStrike:
+	Inherits: Maverick2
+	Warhead@1Dam: SpreadDamage
+		Damage: 195
+		Versus:
+			Light: 120
+			Medium: 115
+			Heavy: 100
+			Wood: 95
+			Steel: 90
+			Concrete: 80
+
+PLAGJ2Strike:
+	Warhead@1Dam: SpreadDamage
+		Damage: 95
+		Versus:
+			Light: 135
+			Medium: 100
+			Heavy: 65
+			Wood: 55
+			Steel: 50
+			Concrete: 35
+
+PLAJ20AirMissile:
+	Warhead@1Dam: SpreadDamage
+		Damage: 135
+
+FleetAirPatrol:
+	Inherits: PLAJ20AirMissile
+	Warhead@1Dam: SpreadDamage
+		Damage: 108
+
+PLAJ10CAirMissile:
+	Warhead@1Dam: SpreadDamage
+		Damage: 82
+
+PLZ05Shell:
+	Warhead@1Dam: SpreadDamage
+		Damage: 135
+		Versus:
+			Light: 80
+			Medium: 65
+			Heavy: 50
+			Wood: 145
+			Steel: 130
+			Concrete: 120
+
+PLA054Gun:
+	Warhead@1Dam: SpreadDamage
+		Damage: 48
+
+FleetGuardGun:
+	Inherits: PLA054Gun
+	Warhead@1Dam: SpreadDamage
+		Damage: 58
+
+PLA055Gun:
+	Warhead@1Dam: SpreadDamage
+		Damage: 78
+
+PLA054Torpedo:
+	Warhead@1Dam: SpreadDamage
+		Damage: 112
+
+PLA052DSAM:
+	Warhead@1Dam: SpreadDamage
+		Damage: 84
+
+PLA055SAM:
+	Warhead@1Dam: SpreadDamage
+		Damage: 106
+
+# Clear ore and gems only at the impact cell of ground-damaging weapons.
+PLAHandGrenade:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+PLARailGround:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+# Specialized weapons must not inherit their parent's ground-only effect.
+CavalryGrenade:
+	-Warhead@ResourceClear:
+
+PLAUSVExplosion:
+	-Warhead@ResourceClear:
+
+PLAPortableAT:
+	-Warhead@ResourceClear:

@@ -32,7 +32,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		public override void Tick()
 		{
-			if (!Platform.IsIOS)
+			if (!Platform.IsIOS && widget.Id != "SAVE_RENAME_PROMPT" && !(widget is ConfirmationPromptWidget savePrompt && savePrompt.SaveArchiveStyle))
 				return;
 
 			var resolution = Game.Renderer.Resolution;
@@ -43,11 +43,11 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		public static void Relayout(Widget widget)
 		{
-			if (!Platform.IsIOS)
+			if (!Platform.IsIOS && widget.Id != "SAVE_RENAME_PROMPT" && !(widget is ConfirmationPromptWidget savePrompt && savePrompt.SaveArchiveStyle))
 				return;
 
 			var snapshot = IosScreenMetrics.SnapshotFor(Game.Renderer.Resolution);
-			if (widget.Id == "TEXT_INPUT_PROMPT")
+			if (widget.Id is "TEXT_INPUT_PROMPT" or "SAVE_RENAME_PROMPT")
 				LayoutTextInput(widget, snapshot);
 			else
 				LayoutButtonPrompt(widget, snapshot);
@@ -55,7 +55,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		void ApplyLayout()
 		{
-			if (!Platform.IsIOS)
+			if (!Platform.IsIOS && widget.Id != "SAVE_RENAME_PROMPT" && !(widget is ConfirmationPromptWidget savePrompt && savePrompt.SaveArchiveStyle))
 				return;
 
 			Relayout(widget);
@@ -66,6 +66,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		static void LayoutButtonPrompt(Widget prompt, IosScreenSnapshot snapshot)
 		{
+			var title = prompt.Get<LabelWidget>("PROMPT_TITLE");
 			var promptLabels = prompt.Children
 				.OfType<LabelWidget>()
 				.Where(label => label.Id == "PROMPT_TEXT")
@@ -73,18 +74,19 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var contentLabels = promptLabels.Length > 1 ? promptLabels.Skip(1).ToArray() : promptLabels;
 			var buttons = ActiveButtons(prompt);
 			var layout = IosTouchDialogLayout.CreateConfirmation(
-				snapshot, Math.Max(1, contentLabels.Length), Math.Max(1, buttons.Count), false);
+				snapshot, Math.Max(1, contentLabels.Length), Math.Max(1, buttons.Count), false,
+				title.IsVisible(), prompt is ConfirmationPromptWidget);
 
 			prompt.Bounds = Bounds(layout.Panel);
-			var title = prompt.Get<LabelWidget>("PROMPT_TITLE");
 			title.Bounds = Bounds(layout.Title);
-			title.Font = Font("IosTitle", "Bold");
+			FitLabel(title, "IosTitle", "SettingsTitle", "SettingsBold", "Bold", "Regular");
 
 			for (var i = 0; i < contentLabels.Length; i++)
 			{
 				contentLabels[i].Bounds = Bounds(layout.PromptLineBounds(i));
 				contentLabels[i].Font = Font("IosRegular", "Regular");
 				contentLabels[i].WordWrap = true;
+				FitLabel(contentLabels[i], "IosRegular", "SettingsRegular", "Regular", "Small");
 			}
 
 			for (var i = 0; i < buttons.Count; i++)
@@ -101,12 +103,16 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				prompt.Get<ButtonWidget>("ACCEPT_BUTTON"),
 				prompt.Get<ButtonWidget>("CANCEL_BUTTON")
 			};
-			var layout = IosTouchDialogLayout.CreateConfirmation(snapshot, 1, buttons.Count, true);
+			var renameSave = prompt.Id == "SAVE_RENAME_PROMPT";
+			if (renameSave && prompt.Parent is ReplayArchiveModalWidget overlay)
+				overlay.Bounds = new WidgetBounds(-overlay.Parent.RenderOrigin.X, -overlay.Parent.RenderOrigin.Y,
+					Game.Renderer.Resolution.Width, Game.Renderer.Resolution.Height);
+			var layout = IosTouchDialogLayout.CreateConfirmation(snapshot, 1, buttons.Count, true, compactFrame: renameSave);
 
 			prompt.Bounds = Bounds(layout.Panel);
 			var title = prompt.Get<LabelWidget>("PROMPT_TITLE");
 			title.Bounds = Bounds(layout.Title);
-			title.Font = Font("IosTitle", "Bold");
+			FitLabel(title, "IosTitle", "SettingsTitle", "SettingsBold", "Bold", "Regular");
 
 			var promptText = prompt.Get<LabelWidget>("PROMPT_TEXT");
 			promptText.Bounds = Bounds(layout.PromptText);
@@ -127,14 +133,30 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		static List<ButtonWidget> ActiveButtons(Widget prompt)
 		{
 			var ids = prompt.Id == "THREEBUTTON_PROMPT"
-				? new[] { "CONFIRM_BUTTON", "OTHER_BUTTON", "CANCEL_BUTTON" }
-				: new[] { "CONFIRM_BUTTON", "CANCEL_BUTTON" };
+				? new[] { "CANCEL_BUTTON", "OTHER_BUTTON", "CONFIRM_BUTTON" }
+				: new[] { "CANCEL_BUTTON", "CONFIRM_BUTTON" };
 			var candidates = ids
 				.Select(prompt.GetOrNull<ButtonWidget>)
 				.Where(button => button != null)
 				.ToList();
 			var visible = candidates.Where(button => button.IsVisible()).ToList();
 			return visible.Count > 0 ? visible : candidates;
+		}
+
+		static void FitLabel(LabelWidget label, params string[] fonts)
+		{
+			label.WordWrap = true;
+			foreach (var name in fonts)
+			{
+				if (!Game.Renderer.Fonts.TryGetValue(name, out var font))
+					continue;
+
+				label.Font = name;
+				var text = WidgetUtils.WrapText(label.GetText() ?? "", Math.Max(1, label.Bounds.Width), font);
+				var measured = font.Measure(text);
+				if (measured.X <= label.Bounds.Width && measured.Y <= label.Bounds.Height)
+					return;
+			}
 		}
 
 		static string Font(string iosFont, string fallback) =>

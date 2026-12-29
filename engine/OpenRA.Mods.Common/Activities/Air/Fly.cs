@@ -137,12 +137,12 @@ namespace OpenRA.Mods.Common.Activities
 				// TODO: Remove this after fixing all activities to work properly with arbitrary starting altitudes.
 				var landWhenIdle = aircraft.Info.IdleBehavior == IdleBehaviorType.Land;
 				var skipHeightAdjustment = landWhenIdle && self.CurrentActivity.IsCanceling && self.CurrentActivity.NextActivity == null;
-				if (aircraft.Info.CanHover && !skipHeightAdjustment && dat != aircraft.Info.CruiseAltitude)
+				if (aircraft.Info.CanHover && !skipHeightAdjustment && dat != aircraft.CruiseAltitude)
 				{
 					if (isLanded)
 						QueueChild(new TakeOff(self));
 					else
-						VerticalTakeOffOrLandTick(self, aircraft, aircraft.Facing, aircraft.Info.CruiseAltitude);
+						VerticalTakeOffOrLandTick(self, aircraft, aircraft.Facing, aircraft.CruiseAltitude);
 
 					return false;
 				}
@@ -195,9 +195,9 @@ namespace OpenRA.Mods.Common.Activities
 			if (insideMinRange)
 			{
 				if (isSlider)
-					FlyTick(self, aircraft, desiredFacing, aircraft.Info.CruiseAltitude, -move);
+					FlyTick(self, aircraft, desiredFacing, aircraft.CruiseAltitude, -move);
 				else
-					FlyTick(self, aircraft, desiredFacing + new WAngle(512), aircraft.Info.CruiseAltitude, move);
+					FlyTick(self, aircraft, desiredFacing + new WAngle(512), aircraft.CruiseAltitude, move);
 
 				return false;
 			}
@@ -225,9 +225,9 @@ namespace OpenRA.Mods.Common.Activities
 					}
 
 					// Move to CruiseAltitude, if not already there
-					if (dat != aircraft.Info.CruiseAltitude)
+					if (dat != aircraft.CruiseAltitude)
 					{
-						VerticalTakeOffOrLandTick(self, aircraft, aircraft.Facing, aircraft.Info.CruiseAltitude);
+						VerticalTakeOffOrLandTick(self, aircraft, aircraft.Facing, aircraft.CruiseAltitude);
 						return false;
 					}
 				}
@@ -256,7 +256,7 @@ namespace OpenRA.Mods.Common.Activities
 			}
 
 			previousPositions.Add(self.CenterPosition);
-			FlyTick(self, aircraft, desiredFacing, aircraft.Info.CruiseAltitude, WVec.Zero);
+			FlyTick(self, aircraft, desiredFacing, aircraft.CruiseAltitude, WVec.Zero);
 
 			return false;
 		}

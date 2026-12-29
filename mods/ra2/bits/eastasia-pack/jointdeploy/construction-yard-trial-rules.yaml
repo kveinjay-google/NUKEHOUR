@@ -1,0 +1,25 @@
+^BaseWorld:
+	PaletteFromFile@construction-yard-trial:
+		Name: construction-yard-trial
+		Filename: ra2|bits/eastasia-pack/jointdeploy/yard-metal.pal
+		ShadowIndex: 1
+	PlayerColorPalette@construction-yard-trial:
+		BasePalette: construction-yard-trial
+		BaseName: construction-yard-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+
+cn-nacnst:
+	RenderSprites:
+		Image: construction-yard-operating
+		FactionImages:
+			china: construction-yard-operating
+		PlayerPalette: construction-yard-player
+	-WithSpriteBody:
+	WithScanMakeBody:
+	WithSynchronizedSpriteBody@trial-shadow:
+		Name: trial-shadow
+		SequenceMap:
+			make: make-shadow
+		ForceToGround: True
+		Sequence: ground-shadow
+		Palette: construction-yard-trial

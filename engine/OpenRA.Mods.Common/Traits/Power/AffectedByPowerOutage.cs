@@ -56,7 +56,7 @@ namespace OpenRA.Mods.Common.Traits
 
 		public void UpdateStatus(Actor self)
 		{
-			if (!IsTraitDisabled && playerPower.PowerOutageRemainingTicks > 0)
+			if (!IsTraitDisabled && playerPower.HasPowerOutage)
 				Grant(self);
 			else
 				Revoke(self);

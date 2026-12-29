@@ -24,6 +24,9 @@ namespace OpenRA.Mods.Common.Traits
 		[Desc("The amount of cash the owner receives.")]
 		public readonly int Payload = 500;
 
+		[Desc("Cap the refund of buildable actors at their configured base cost (ignores production discounts).")]
+		public readonly bool CapToActorValue = false;
+
 		[Desc("The amount of experience the donating player receives.")]
 		public readonly int PlayerExperience = 0;
 
@@ -78,11 +81,36 @@ namespace OpenRA.Mods.Common.Traits
 
 		public void ResolveOrder(Actor self, Order order)
 		{
-			if (order.OrderString != "DeliverCash")
+			if (order.OrderString != "DeliverCash" || order.Target.Type != TargetType.Actor || !CanDeliverTo(self, order.Target.Actor))
 				return;
 
-			self.QueueActivity(order.Queued, new DonateCash(self, order.Target, info.Payload, info.PlayerExperience, info.TargetLineColor));
+			self.QueueActivity(order.Queued, new DonateCash(self, order.Target, DeliveryValue(self), info.PlayerExperience, info.TargetLineColor));
 			self.ShowTargetLines();
+		}
+
+		public int DeliveryValue(Actor self)
+		{
+			var payload = Math.Max(0, info.Payload);
+			if (!info.CapToActorValue || !self.Info.HasTraitInfo<BuildableInfo>())
+				return payload;
+
+			var valued = self.Info.TraitInfoOrDefault<ValuedInfo>();
+			return valued == null ? payload : Math.Min(payload, Math.Max(0, valued.Cost));
+		}
+
+		public bool CanDeliverTo(Actor self, Actor target)
+		{
+			if (self.IsDead || self.WillDispose || !self.IsInWorld || target == null ||
+				target.IsDead || target.WillDispose || !target.IsInWorld)
+				return false;
+
+			var receiver = target.TraitOrDefault<AcceptsDeliveredCash>();
+			if (receiver == null || receiver.IsTraitDisabled)
+				return false;
+
+			var targetInfo = receiver.Info;
+			return targetInfo.ValidRelationships.HasRelationship(target.Owner.RelationshipWith(self.Owner)) &&
+				(targetInfo.ValidTypes.Count == 0 || (!string.IsNullOrEmpty(info.Type) && targetInfo.ValidTypes.Contains(info.Type)));
 		}
 
 		void INotifyCashTransfer.OnAcceptingCash(Actor self, Actor donor) { }
@@ -100,15 +128,7 @@ namespace OpenRA.Mods.Common.Traits
 
 			public override bool CanTargetActor(Actor self, Actor target, TargetModifiers modifiers, ref string cursor)
 			{
-				var targetInfo = target.Info.TraitInfoOrDefault<AcceptsDeliveredCashInfo>();
-				if (targetInfo == null || !targetInfo.ValidRelationships.HasRelationship(target.Owner.RelationshipWith(self.Owner)))
-					return false;
-
-				if (targetInfo.ValidTypes.Count == 0)
-					return true;
-
-				var type = self.Info.TraitInfo<DeliversCashInfo>().Type;
-				return !string.IsNullOrEmpty(type) && targetInfo.ValidTypes.Contains(type);
+				return self.Trait<DeliversCash>().CanDeliverTo(self, target);
 			}
 
 			public override bool CanTargetFrozenActor(Actor self, FrozenActor target, TargetModifiers modifiers, ref string cursor)

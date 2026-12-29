@@ -1,9 +1,40 @@
 FlakGuyGun:
 	Inherits: ^Flak
+	ReloadDelay: 20
+	Burst: 1
+	Warhead@1Dam:
+		Damage: 20
+		Versus:
+			None: 150
+			Flak: 125
+			Plate: 100
+			Light: 60
+			Medium: 10
+			Heavy: 10
+			Wood: 30
+			Steel: 20
+			Concrete: 10
+			Drone: 100
+			Rocket: 100
 
 FlakGuyGunE:
 	Inherits: FlakGuyGun
 	Burst: 2
+	ReloadDelay: 20
+	Warhead@1Dam:
+		Damage: 20
+		Versus:
+			None: 150
+			Flak: 125
+			Plate: 100
+			Light: 60
+			Medium: 10
+			Heavy: 10
+			Wood: 30
+			Steel: 20
+			Concrete: 10
+			Drone: 100
+			Rocket: 100
 
 CRFlakGuyGun:
 	Inherits: FlakGuyGun
@@ -11,11 +42,40 @@ CRFlakGuyGun:
 	Range: 7c0
 	Warhead@1Dam: SpreadDamage
 		Damage: 30
+		Versus:
+			None: 150
+			Flak: 125
+			Plate: 100
+			Light: 60
+			Medium: 10
+			Heavy: 10
+			Wood: 30
+			Steel: 20
+			Concrete: 10
+			Drone: 100
+			Rocket: 100
+	Burst: 1
 
 FlakGuyAAGun:
 	Inherits: ^AAFlak
 	Range: 8c0
 	ValidTargets: Air
+	ReloadDelay: 25
+	Burst: 1
+	Warhead@1Dam:
+		Damage: 20
+		Versus:
+			None: 150
+			Flak: 100
+			Plate: 50
+			Light: 80
+			Medium: 80
+			Heavy: 20
+			Wood: 0
+			Steel: 0
+			Concrete: 0
+			Drone: 100
+			Rocket: 100
 
 FlakGuyAAGunE:
 	Inherits: FlakGuyAAGun
@@ -23,12 +83,39 @@ FlakGuyAAGunE:
 	ValidTargets: Air
 	Warhead@1Dam: SpreadDamage
 		Damage: 8
+		Versus:
+			None: 150
+			Flak: 100
+			Plate: 50
+			Light: 80
+			Medium: 80
+			Heavy: 20
+			Wood: 0
+			Steel: 0
+			Concrete: 0
+			Drone: 100
+			Rocket: 100
+	ReloadDelay: 25
 
 FlakTrackGun:
 	Inherits: ^Flak
 	ValidTargets: Ground, Water
 	Warhead@1Dam: SpreadDamage
 		Damage: 25
+		Versus:
+			None: 150
+			Flak: 125
+			Plate: 100
+			Light: 60
+			Medium: 10
+			Heavy: 10
+			Wood: 30
+			Steel: 20
+			Concrete: 10
+			Drone: 100
+			Rocket: 100
+	ReloadDelay: 25
+	Burst: 1
 
 FlakTrackAAGun:
 	Inherits: ^AAFlak
@@ -39,6 +126,17 @@ FlakTrackAAGun:
 		Versus:
 			Flak: 80
 			Light: 100
+			None: 150
+			Plate: 50
+			Medium: 100
+			Heavy: 20
+			Wood: 0
+			Steel: 0
+			Concrete: 0
+			Drone: 100
+			Rocket: 100
+	ReloadDelay: 25
+	Burst: 1
 
 FlakWeapon:
 	Inherits: FlakTrackAAGun
@@ -47,3 +145,16 @@ FlakWeapon:
 	Report: bflaatta.wav, bflaattb.wav, bflaattc.wav, bflaattd.wav
 	Warhead@1Dam: SpreadDamage
 		Damage: 40
+		Versus:
+			None: 150
+			Flak: 80
+			Plate: 50
+			Light: 100
+			Medium: 100
+			Heavy: 20
+			Wood: 0
+			Steel: 0
+			Concrete: 0
+			Drone: 100
+			Rocket: 100
+	Burst: 1

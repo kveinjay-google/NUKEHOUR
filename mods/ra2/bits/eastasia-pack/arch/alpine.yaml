@@ -1,0 +1,98 @@
+arch-alpine:
+	Inherits: ggi
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/arch/alpine.shp
+		Offset: 0, -15, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 12
+		Facings: 8
+		Tick: 40
+	idle1:
+		Start: 104
+		Length: 12
+		Facings: 8
+		Tick: 120
+	idle2:
+		Start: 200
+		Length: 12
+		Facings: 8
+		Tick: 120
+	prone-stand:
+		Start: 296
+		Length: 1
+		Facings: 8
+		Tick: 100
+		-Frames:
+	prone-run:
+		Start: 304
+		Length: 6
+		Facings: 8
+		Tick: 100
+	liedown:
+		Start: 352
+		Length: 3
+		Facings: 8
+		Tick: 90
+	standup:
+		Start: 376
+		Length: 3
+		Facings: 8
+		Tick: 90
+	cheer:
+		Start: 400
+		Length: 8
+		Facings: 8
+		Tick: 120
+	die1:
+		Start: 464
+		Length: 8
+		Facings: 8
+		Tick: 95
+	die2:
+		Start: 528
+		Length: 8
+		Facings: 8
+		Tick: 95
+	paradrop:
+		Start: 592
+		Length: 1
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 600
+		Length: 6
+		Facings: 8
+		Tick: 80
+	prone-shoot:
+		Start: 648
+		Length: 6
+		Facings: 8
+		Tick: 80
+	deploy:
+		Start: 696
+		Length: 8
+		Facings: 8
+		Tick: 85
+	undeploy:
+		Start: 760
+		Length: 8
+		Facings: 8
+		Tick: 85
+	deployed:
+		Start: 824
+		Length: 1
+		Facings: 8
+		Tick: 100
+	shoot-deployed:
+		Start: 832
+		Length: 6
+		Facings: 8
+		Tick: 80
+	eas-jp-ggi-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/jp-ggi-cameo.png

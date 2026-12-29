@@ -24,7 +24,7 @@ namespace OpenRA.Mods.Common.Traits.Render
 		public readonly bool ShowSelectionBox = true;
 	}
 
-	public abstract class SelectionDecorationsBase : ISelectionDecorations, IRenderAnnotations, INotifyCreated
+	public abstract class SelectionDecorationsBase : ISelectionDecorations, IRenderAnnotations, INotifyCreated, IAnnotationOnlyRender
 	{
 		IDecoration[] decorations;
 		IDecoration[] selectedDecorations;
@@ -124,6 +124,37 @@ namespace OpenRA.Mods.Common.Traits.Render
 			foreach (var r in renderDecorations)
 				foreach (var rr in r.RenderDecoration(self, wr, this))
 					yield return rr;
+		}
+
+		// Subclasses can reimplement either render interface. Only the two stock
+		// implementations are known to leave the world sprite pass empty.
+		bool IAnnotationOnlyRender.CanRenderAnnotationsOnly =>
+			GetType() == typeof(SelectionDecorations) || GetType() == typeof(IsometricSelectionDecorations);
+
+		void IAnnotationOnlyRender.PrepareAnnotations(Actor self, WorldRenderer wr, List<IFinalizedRenderable> destination)
+		{
+			if (self.World.FogObscures(self))
+				return;
+
+			// Only bypass the outer iterator when neither bars nor a selection box
+			// can be requested. Other callers still get the deferred selection state.
+			var globalBars = self.World.Type == WorldType.Regular &&
+				(Game.Settings.Game.StatusBars != StatusBarsType.Standard || Game.GetModifierKeys().HasModifier(Modifiers.Alt));
+			var selection = self.World.Selection;
+			if (globalBars || selection.Contains(self) || selection.RolloverContains(self))
+			{
+				foreach (var item in DrawDecorations(self, wr))
+					destination.Add(item.PrepareRender(wr));
+				return;
+			}
+
+			if (wr.Viewport.Zoom < wr.Viewport.MinZoom)
+				return;
+
+			// Unselected actors can still have live decorations such as ranks.
+			foreach (var decoration in decorations)
+				foreach (var item in decoration.RenderDecoration(self, wr, this))
+					destination.Add(item.PrepareRender(wr));
 		}
 
 		IEnumerable<IRenderable> ISelectionDecorations.RenderSelectionAnnotations(Actor self, WorldRenderer worldRenderer, Color color)

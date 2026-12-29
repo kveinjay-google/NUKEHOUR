@@ -45,10 +45,10 @@ namespace OpenRA.Mods.Common.Traits
 	{
 		readonly IHealth health;
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashTicks))]
 		int ticks;
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashDamageTicks))]
 		int damageTicks;
 
 		public ChangesHealth(Actor self, ChangesHealthInfo info)
@@ -86,5 +86,8 @@ namespace OpenRA.Mods.Common.Traits
 			if (e.Damage.Value > 0)
 				damageTicks = Info.DamageCooldown;
 		}
+
+		static int HashTicks(object trait) => ((ChangesHealth)trait).ticks;
+		static int HashDamageTicks(object trait) => ((ChangesHealth)trait).damageTicks;
 	}
 }

@@ -16,6 +16,14 @@ using OpenRA.Widgets;
 
 namespace OpenRA.Mods.Common.Widgets
 {
+	public interface IIosViewportControlsObstacle
+	{
+		Rectangle ViewportObstacleBounds { get; }
+
+		// Null defers positioning until the command bar has measured this viewport.
+		Rectangle? ViewportObstacleFor(IosScreenSnapshot snapshot) => ViewportObstacleBounds;
+	}
+
 	public sealed class IosViewportActionLabelLayout
 	{
 		public Rectangle Bounds { get; }
@@ -98,7 +106,23 @@ namespace OpenRA.Mods.Common.Widgets
 
 		public static IosViewportControlsLayout Create(
 			IosScreenSnapshot snapshot, int requestedJoystickPoints, Rectangle bottomObstacle)
+			=> Create(snapshot, requestedJoystickPoints, bottomObstacle, false);
+
+		public static IosViewportControlsLayout Create(
+			IosScreenSnapshot snapshot, int requestedJoystickPoints, Rectangle bottomObstacle, bool leftHanded)
 		{
+			if (!TryCreate(snapshot, requestedJoystickPoints, bottomObstacle, leftHanded, out var layout))
+				throw new InvalidOperationException(
+					"The iOS viewport controls cannot clear the bottom obstacle within the inset Safe Area.");
+
+			return layout;
+		}
+
+		public static bool TryCreate(IosScreenSnapshot snapshot, int requestedJoystickPoints,
+			Rectangle bottomObstacle, bool leftHanded, out IosViewportControlsLayout layout)
+		{
+			layout = null;
+			bottomObstacle = HandedControlsLayout.Reflect(bottomObstacle, snapshot.SafeBounds, leftHanded);
 			var normalized = NormalizeJoystickPoints(requestedJoystickPoints);
 			var joystickDiameter = snapshot.LogicalPoints(normalized);
 			var thumbDiameter = snapshot.LogicalPoints(normalized * 0.42);
@@ -106,6 +130,10 @@ namespace OpenRA.Mods.Common.Widgets
 			var buttonDiameter = snapshot.LogicalPoints(56);
 			var margin = snapshot.LogicalPoints(12);
 			var obstacleGap = snapshot.LogicalPoints(8);
+			var safe = snapshot.SafeBounds;
+			var insetSafe = Inset(safe, margin);
+			if (insetSafe.Width < joystickDiameter || insetSafe.Height < joystickDiameter)
+				return false;
 
 			var ringRadius = snapshot.LogicalPoints(normalized / 2.0 + 48);
 			var offsets = new int2[ActionAngles.Length];
@@ -117,7 +145,6 @@ namespace OpenRA.Mods.Common.Widgets
 			var joystickAfterCenter = joystickDiameter - joystickBeforeCenter;
 			var buttonBeforeCenter = buttonDiameter / 2;
 
-			var safe = snapshot.SafeBounds;
 			var centerX = safe.Left + margin + joystickBeforeCenter;
 			var centerY = safe.Bottom - margin - joystickAfterCenter;
 
@@ -135,44 +162,43 @@ namespace OpenRA.Mods.Common.Widgets
 					buttonDiameter);
 
 			var expandedObstacle = Expand(bottomObstacle, obstacleGap);
-			var shift = RequiredUpwardShift(joystickBounds, expandedObstacle);
-			foreach (var action in actions)
-				shift = Math.Max(shift, RequiredUpwardShift(action, expandedObstacle));
-
-			var insetSafe = Inset(safe, margin);
-			var maximumShift = joystickBounds.Top - insetSafe.Top;
-			foreach (var action in actions)
-				maximumShift = Math.Min(maximumShift, action.Top - insetSafe.Top);
-
-			if (shift > maximumShift)
-				throw new InvalidOperationException(
-					"The iOS viewport controls cannot clear the bottom obstacle within the inset Safe Area.");
-
-			if (shift > 0)
+			// Clearing the top of the ring can move the stick into a floating obstacle.
+			// Each pass permanently clears at least one of the four rectangles.
+			for (var pass = 0; pass < actions.Length + 1; pass++)
 			{
+				var shift = RequiredUpwardShift(joystickBounds, expandedObstacle);
+				foreach (var action in actions)
+					shift = Math.Max(shift, RequiredUpwardShift(action, expandedObstacle));
+
+				if (shift == 0)
+					break;
+
 				joystickBounds = TranslateUp(joystickBounds, shift);
 				for (var i = 0; i < actions.Length; i++)
 					actions[i] = TranslateUp(actions[i], shift);
 			}
 
 			if (!insetSafe.Contains(joystickBounds) || joystickBounds.IntersectsWith(expandedObstacle))
-				throw new InvalidOperationException(
-					"The iOS viewport joystick does not fit within the inset Safe Area.");
+				return false;
 
 			foreach (var action in actions)
 			{
 				if (!insetSafe.Contains(action) || action.IntersectsWith(expandedObstacle))
-					throw new InvalidOperationException(
-						"An iOS viewport action does not fit within the inset Safe Area.");
+					return false;
 			}
+
+			joystickBounds = HandedControlsLayout.Reflect(joystickBounds, safe, leftHanded);
+			for (var i = 0; i < actions.Length; i++)
+				actions[i] = HandedControlsLayout.Reflect(actions[i], safe, leftHanded);
 
 			var actionsBounds = actions[0];
 			for (var i = 1; i < actions.Length; i++)
 				actionsBounds = Rectangle.Union(actionsBounds, actions[i]);
 
-			return new IosViewportControlsLayout(
+			layout = new IosViewportControlsLayout(
 				normalized, joystickBounds, actions, actionsBounds,
 				thumbDiameter, movementRadius, ringRadius, buttonDiameter, margin);
+			return true;
 		}
 
 		static Rectangle Expand(Rectangle bounds, int amount) => bounds.IsEmpty
@@ -230,8 +256,19 @@ namespace OpenRA.Mods.Common.Widgets
 			}
 
 			if (!found)
-				throw new InvalidOperationException(
-					"The iOS viewport action ring cannot preserve the minimum interaction gap.");
+			{
+				// Fractional display scales can make the nominal radius and the rounded
+				// interaction gap incompatible. Keep the angle and move outward instead
+				// of terminating the game over decorative ring geometry. The square's
+				// circumradius plus the joystick radius bounds every interaction edge;
+				// two extra pixels cover integer rounding in both coordinates.
+				var safeRadius = Math.Max(radius,
+					joystickDiameter / 2.0 + minimumGap +
+					Math.Ceiling(buttonDiameter / 2.0) * Math.Sqrt(2) + 2);
+				return new int2(
+					(int)Math.Round(safeRadius * Math.Cos(radians), MidpointRounding.AwayFromZero),
+					(int)Math.Round(safeRadius * Math.Sin(radians), MidpointRounding.AwayFromZero));
+			}
 
 			return best;
 		}

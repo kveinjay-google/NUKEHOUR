@@ -52,6 +52,9 @@ namespace OpenRA.Mods.Common.Traits
 	{
 		public CPos GetRandomBaseCenter()
 		{
+			if (world.ScriptedBaseCenter(player) is { } center)
+				return center;
+
 			var randomConstructionYard = constructionYards.Actors
 				.RandomOrDefault(world.LocalRandom);
 
@@ -102,6 +105,9 @@ namespace OpenRA.Mods.Common.Traits
 
 		void IBotTick.BotTick(IBot bot)
 		{
+			if (!world.AllowsAutonomousBaseBuilding(player))
+				return;
+
 			if (firstTick)
 			{
 				DeployMcvs(bot, false);

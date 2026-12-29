@@ -56,7 +56,30 @@ namespace OpenRA
 			return combined.ToArray();
 		}
 
-		public static void Initialize(ModData modData, IReadOnlyFileSystem fileSystem)
+		public sealed class Snapshot
+		{
+			internal FluentBundle ModBundle, MapBundle;
+			internal string Language;
+		}
+
+		public static Snapshot Capture()
+		{
+			lock (SyncObject) return new Snapshot { ModBundle = modFluentBundle, MapBundle = mapFluentBundle, Language = currentLanguage };
+		}
+
+		public static void Restore(Snapshot snapshot)
+		{
+			if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
+			lock (SyncObject)
+			{ modFluentBundle = snapshot.ModBundle; mapFluentBundle = snapshot.MapBundle; currentLanguage = snapshot.Language; }
+		}
+
+		public static void Initialize(ModData modData, IReadOnlyFileSystem fileSystem) => Restore(Prepare(modData, fileSystem));
+
+		// Builds translations without publishing any global state.
+		public static Snapshot Prepare(ModData modData, IReadOnlyFileSystem fileSystem) => Prepare(modData.Manifest.FluentMessages, fileSystem);
+
+		public static Snapshot Prepare(string[] messages, IReadOnlyFileSystem fileSystem)
 		{
 			lock (InitializeSyncObject)
 			{
@@ -64,7 +87,7 @@ namespace OpenRA
 					Game.Settings?.Game?.Language,
 					Game.Settings?.SystemLanguageTag);
 				var culture = resolvedLanguage;
-				var paths = WithLanguageOverrides(modData.Manifest.FluentMessages, resolvedLanguage, fileSystem);
+				var paths = WithLanguageOverrides(messages, resolvedLanguage, fileSystem);
 				var nextModFluentBundle = new FluentBundle(culture, paths, fileSystem);
 				FluentBundle nextMapFluentBundle = null;
 				if (fileSystem is Map map && map.FluentMessageDefinitions != null)
@@ -87,12 +110,7 @@ namespace OpenRA
 					nextMapFluentBundle = new FluentBundle(culture, files, fileSystem, text);
 				}
 
-				lock (SyncObject)
-				{
-					modFluentBundle = nextModFluentBundle;
-					mapFluentBundle = nextMapFluentBundle;
-					currentLanguage = resolvedLanguage;
-				}
+				return new Snapshot { ModBundle = nextModFluentBundle, MapBundle = nextMapFluentBundle, Language = resolvedLanguage };
 			}
 		}
 

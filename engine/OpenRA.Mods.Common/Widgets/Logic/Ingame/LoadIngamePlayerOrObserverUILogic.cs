@@ -9,7 +9,10 @@
  */
 #endregion
 
+using System;
+using System.Linq;
 using OpenRA.Mods.Common.Scripting;
+using OpenRA.Network;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Widgets;
 
@@ -18,6 +21,9 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 	public class LoadIngamePlayerOrObserverUILogic : ChromeLogic
 	{
 		bool loadingObserverWidgets = false;
+
+		public static bool ShouldSwitchToObserver(bool isMission, WinState state) =>
+			!isMission && state != WinState.Undefined;
 
 		[ObjectCreator.UseCtor]
 		public LoadIngamePlayerOrObserverUILogic(Widget widget, World world)
@@ -34,11 +40,14 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				var playerWidgets = Game.LoadWidget(world, "PLAYER_WIDGETS", playerRoot, new WidgetArgs());
 				var sidebarTicker = playerWidgets.Get<LogicTickerWidget>("SIDEBAR_TICKER");
 				var objectives = world.LocalPlayer.PlayerActor.Info.TraitInfoOrDefault<MissionObjectivesInfo>();
+				var isMission = world.Map.Visibility.HasFlag(MapVisibility.MissionSelector) ||
+					world.WorldActor.Info.HasTraitInfo<MissionDataInfo>();
 
 				sidebarTicker.OnTick = () =>
 				{
-					// Switch to observer mode after win/loss
-					if (world.LocalPlayer.WinState != WinState.Undefined && !loadingObserverWidgets)
+					// Campaign results retain the faction HUD behind retry/exit controls.
+					// Only normal matches switch to the generic observer interface.
+					if (ShouldSwitchToObserver(isMission, world.LocalPlayer.WinState) && !loadingObserverWidgets)
 					{
 						loadingObserverWidgets = true;
 						Game.RunAfterDelay(objectives?.GameOverDelay ?? 0, () =>
@@ -61,16 +70,49 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				Ui.CloseWindow();
 				menuRoot.RemoveChildren();
 
-				if (world.LocalPlayer != null)
+				var missionData = world.WorldActor.Info.TraitInfoOrDefault<MissionDataInfo>();
+				var scriptContext = world.WorldActor.TraitOrDefault<LuaScript>();
+				var scriptFailed = scriptContext != null && scriptContext.FatalErrorOccurred;
+				var won = world.LocalPlayer?.WinState == WinState.Won;
+				var singlePlayer = !world.LobbyInfo.GlobalSettings.Dedicated && world.LobbyInfo.NonBotClients.Count() == 1;
+				var nextMap = singlePlayer && !world.IsReplay && won && !scriptFailed
+					? CampaignProgress.FindMapSuccessor(missionData?.MissionId, world.Map.Uid, Game.ModData.MapCache)
+					: null;
+
+				if (nextMap != null)
 				{
-					var scriptContext = world.WorldActor.TraitOrDefault<LuaScript>();
-					var missionData = world.WorldActor.Info.TraitInfoOrDefault<MissionDataInfo>();
-					if (missionData != null && !(scriptContext != null && scriptContext.FatalErrorOccurred))
+					var orders = world.LobbyInfo.GlobalSettings.LobbyOptions
+						.Select(option => Order.Command($"option {option.Key} {option.Value.Value}")).ToList();
+					orders.Add(Order.Command($"state {Session.ClientState.Ready}"));
+					var startVideo = Game.ModData.MapCache[nextMap].WorldActorInfo.TraitInfoOrDefault<MissionDataInfo>()?.StartVideo;
+					Action start = () => Game.RunAfterDelay(0, () =>
 					{
-						var video = world.LocalPlayer.WinState == WinState.Won ? missionData.WinVideo : missionData.LossVideo;
-						if (!string.IsNullOrEmpty(video))
-							Media.PlayFMVFullscreen(world, video, () => { });
-					}
+						if (!Game.IsCurrentWorld(world))
+							return;
+
+						Game.Disconnect();
+						Ui.ResetAll();
+						Game.CreateAndStartLocalServer(nextMap, orders);
+					});
+					Action playIntro = () =>
+					{
+						if (!string.IsNullOrEmpty(startVideo) && Game.ModData.DefaultFileSystem.Exists(startVideo))
+							Media.PlayFMVFullscreen(world, startVideo, start);
+						else
+							start();
+					};
+					if (!string.IsNullOrEmpty(missionData.WinVideo))
+						Media.PlayFMVFullscreen(world, missionData.WinVideo, playIntro);
+					else
+						playIntro();
+					return;
+				}
+
+				if (world.LocalPlayer != null && missionData != null && !scriptFailed)
+				{
+					var video = won ? missionData.WinVideo : missionData.LossVideo;
+					if (!string.IsNullOrEmpty(video))
+						Media.PlayFMVFullscreen(world, video, () => { });
 				}
 
 				var optionsButton = playerRoot.GetOrNull<MenuButtonWidget>("OPTIONS_BUTTON");

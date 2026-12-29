@@ -86,7 +86,8 @@ namespace OpenRA.Platforms.Default
 		public void SetData(byte[] colors, int width, int height)
 		{
 			VerifyThreadAffinity();
-			if (!Exts.IsPowerOf2(width) || !Exts.IsPowerOf2(height))
+			if (!SupportsSpriteDimensions(width, height,
+				OperatingSystem.IsIOS() && OpenGL.Profile == GLProfile.Embedded))
 				throw new InvalidDataException($"Non-power-of-two array {width}x{height}");
 
 			Size = new Size(width, height);
@@ -96,6 +97,10 @@ namespace OpenRA.Platforms.Default
 					SetData(new IntPtr(ptr), width, height);
 			}
 		}
+
+		internal static bool SupportsSpriteDimensions(int width, int height, bool iosGles3) =>
+			width > 0 && height > 0 &&
+			(iosGles3 || (Exts.IsPowerOf2(width) && Exts.IsPowerOf2(height)));
 
 		public void SetFloatData(float[] data, int width, int height)
 		{

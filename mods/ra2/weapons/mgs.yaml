@@ -4,27 +4,99 @@ M1Carbine:
 	Report: iconatta.wav, iconattb.wav, iconattc.wav, iconattd.wav, iconatte.wav
 	Warhead@1Dam: SpreadDamage
 		Damage: 15
+		Versus:
+			None: 100
+			Flak: 80
+			Plate: 80
+			Light: 50
+			Medium: 25
+			Heavy: 25
+			Wood: 75
+			Steel: 50
+			Concrete: 25
+			Drone: 100
+			Rocket: 100
+	Burst: 1
 
 M1CarbineE:
 	Inherits: M1Carbine
-	ReloadDelay: 20
+	ReloadDelay: 25
 	Range: 5c0
 	Warhead@1Dam: SpreadDamage
 		Damage: 20
+		Versus:
+			None: 100
+			Flak: 80
+			Plate: 80
+			Light: 50
+			Medium: 25
+			Heavy: 25
+			Wood: 75
+			Steel: 50
+			Concrete: 25
+			Drone: 100
+			Rocket: 100
+	Burst: 1
 
 M60:
 	Inherits: ^MG
+	ReloadDelay: 20
+	Burst: 1
+	Warhead@1Dam:
+		Damage: 15
+		Versus:
+			None: 100
+			Flak: 80
+			Plate: 80
+			Light: 50
+			Medium: 25
+			Heavy: 25
+			Wood: 75
+			Steel: 50
+			Concrete: 25
+			Drone: 100
+			Rocket: 100
 
 M60E:
 	Inherits: M60
 	Warhead@1Dam: SpreadDamage
 		Damage: 25
+		Versus:
+			None: 100
+			Flak: 80
+			Plate: 80
+			Light: 50
+			Medium: 25
+			Heavy: 25
+			Wood: 75
+			Steel: 50
+			Concrete: 25
+			Drone: 100
+			Rocket: 100
+	ReloadDelay: 20
+	Burst: 1
 
 CRM60:
 	Inherits: M60
 	ReloadDelay: 15
 	Range: 6c0
 	Report: vifvat2a.wav, vifvat2b.wav, vifvat2c.wav
+	Burst: 1
+	Warhead@1Dam:
+		DamageTypes: Prone80Percent, TriggerProne, BulletDeath
+		Damage: 25
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 60
+			Medium: 40
+			Heavy: 40
+			Wood: 75
+			Steel: 50
+			Concrete: 25
+			Drone: 100
+			Rocket: 100
 
 para:
 	Inherits: ^MG
@@ -32,19 +104,42 @@ para:
 	ReloadDelay: 15
 	Report: igiat2a.wav, igiat2b.wav, igiat2c.wav, igiat2d.wav, igiat2c.wav, igiat2d.wav
 	Warhead@1Dam: SpreadDamage
-		Damage: 15
+		Damage: 25
 		Versus:
 			Flak: 100
 			Light: 60
 			Medium: 40
 			Heavy: 40
-		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
+			None: 100
+			Plate: 100
+			Wood: 75
+			Steel: 50
+			Concrete: 25
+			Drone: 100
+			Rocket: 100
+		DamageTypes: Prone80Percent, TriggerProne, BulletDeath
+	Burst: 1
 
 paraE:
 	Inherits: para
 	Range: 7c0
 	Warhead@1Dam: SpreadDamage
+		DamageTypes: Prone80Percent, TriggerProne, BulletDeath
 		Damage: 25
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 60
+			Medium: 40
+			Heavy: 40
+			Wood: 75
+			Steel: 50
+			Concrete: 25
+			Drone: 100
+			Rocket: 100
+	ReloadDelay: 15
+	Burst: 1
 
 MP5:
 	Inherits: ^MG
@@ -57,37 +152,91 @@ MP5:
 			None: 200
 			Flak: 100
 			Plate: 100
-			Light: 0
-			Medium: 0
-			Heavy: 0
-			Wood: 0
-			Steel: 0
-			Concrete: 0
-			Drone: 0
+			Light: 1
+			Medium: 1
+			Heavy: 1
+			Wood: 1
+			Steel: 1
+			Concrete: 1
+			Drone: 1
 			Rocket: 100
 		DamageTypes: BulletDeath
 	Warhead@2Eff: CreateEffect
 		Explosions: piff
+	Burst: 1
 
 MP5E:
 	Inherits: MP5
+	ReloadDelay: 10
+	Burst: 1
+	Warhead@1Dam:
+		Damage: 125
+		Versus:
+			None: 200
+			Flak: 100
+			Plate: 100
+			Light: 1
+			Medium: 1
+			Heavy: 1
+			Wood: 1
+			Steel: 1
+			Concrete: 1
+			Drone: 1
+			Rocket: 100
 
 DoublePistols:
 	Inherits: MP5
+	ValidTargets: Infantry
 	Report: itanatta.wav, itanattb.wav
+
+TanyaDoublePistols:
+	Inherits: DoublePistols
+	Range: 7c0
 
 DoublePistolsE:
 	Inherits: DoublePistols
 	Range: 8c0
+	ReloadDelay: 10
+	Burst: 1
+	Warhead@1Dam:
+		Damage: 125
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 0
+			Medium: 0
+			Heavy: 0
+			Wood: 1
+			Steel: 1
+			Concrete: 1
+			Drone: 1
+			Rocket: 100
 
 CRMP5:
 	Inherits: DoublePistols
-	ReloadDelay: 20
+	ValidTargets: Ground, Water
+	ReloadDelay: 10
+	Burst: 1
+	Warhead@1Dam:
+		Damage: 125
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 2
+			Medium: 2
+			Heavy: 2
+			Wood: 2
+			Steel: 2
+			Concrete: 2
+			Drone: 100
+			Rocket: 100
 
 awp:
 	Inherits: DoublePistols
 	ValidTargets: Infantry
-	ReloadDelay: 100
+	ReloadDelay: 150
 	Range: 14c0
 	Report: isniatta.wav
 	Projectile: Bullet
@@ -96,18 +245,49 @@ awp:
 		Spread: 42
 		Damage: 125
 		DamageTypes: BulletDeath
+		Versus:
+			None: 200
+			Flak: 100
+			Plate: 100
+			Light: 1
+			Medium: 1
+			Heavy: 1
+			Wood: 1
+			Steel: 1
+			Concrete: 1
+			Drone: 1
+			Rocket: 100
+	Burst: 1
 
 AWPE:
 	Inherits: awp
 	ReloadDelay: 60
+	Burst: 1
+	Warhead@1Dam:
+		Damage: 125
+		Versus:
+			None: 200
+			Flak: 100
+			Plate: 100
+			Light: 1
+			Medium: 1
+			Heavy: 1
+			Wood: 1
+			Steel: 1
+			Concrete: 1
+			Drone: 1
+			Rocket: 100
 
 20mm:
 	Inherits: ^MG
 	Range: 5c0
-	MinRange: 0c001
+	TargetActorCenter: true
+	MinRange: 0c0
 	Report: irocatta.wav
 	ValidTargets: Ground, Water, Air
-	Warhead@1Dam: SpreadDamage
+	Warhead@1Dam: TargetDamage
+		Spread: 0
+		DamageTypes: Prone80Percent, TriggerProne, BulletDeath
 		Damage: 25
 		ValidTargets: Ground, Water, Air
 		Versus:
@@ -115,13 +295,38 @@ AWPE:
 			Light: 60
 			Medium: 40
 			Heavy: 40
+			None: 100
+			Plate: 100
+			Wood: 75
+			Steel: 50
+			Concrete: 25
+			Drone: 100
+			Rocket: 100
 	Warhead@2Eff: CreateEffect
 		Explosions: piff
 		ValidTargets: Ground, Water, Air
+	ReloadDelay: 30
+	Burst: 1
 
 20mme:
 	Inherits: 20mm
-	Burst: 2
+	Burst: 1
+	ReloadDelay: 5
+	Warhead@1Dam:
+		DamageTypes: Prone80Percent, TriggerProne, BulletDeath
+		Damage: 25
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 60
+			Medium: 40
+			Heavy: 40
+			Wood: 75
+			Steel: 50
+			Concrete: 25
+			Drone: 100
+			Rocket: 100
 
 vulcan:
 	Inherits: ^MG
@@ -130,10 +335,39 @@ vulcan:
 	Report: bsenatta.wav, bsenattb.wav, bsenattc.wav, bsenattd.wav
 	Warhead@1Dam: SpreadDamage
 		Damage: 50
+		Versus:
+			None: 100
+			Flak: 80
+			Plate: 80
+			Light: 50
+			Medium: 25
+			Heavy: 25
+			Wood: 75
+			Steel: 50
+			Concrete: 25
+			Drone: 100
+			Rocket: 100
+	Burst: 1
 
 vulcan2:
 	Inherits: vulcan
 	Report: bpilatta.wav, bpilattb.wav, bpilattc.wav, bpilattd.wav, bpilattc.wav
+	ReloadDelay: 26
+	Burst: 1
+	Warhead@1Dam:
+		Damage: 50
+		Versus:
+			None: 100
+			Flak: 80
+			Plate: 80
+			Light: 50
+			Medium: 25
+			Heavy: 25
+			Wood: 75
+			Steel: 50
+			Concrete: 25
+			Drone: 100
+			Rocket: 100
 
 BlackHawkCannon:
 	Inherits: ^MG
@@ -141,4 +375,164 @@ BlackHawkCannon:
 	Range: 6c0
 	Report: vblhatta.wav, vblhattb.wav
 	Warhead@1Dam: SpreadDamage
+		Damage: 35
+		Versus:
+			None: 100
+			Flak: 80
+			Plate: 80
+			Light: 50
+			Medium: 25
+			Heavy: 25
+			Wood: 75
+			Steel: 50
+			Concrete: 25
+			Drone: 100
+			Rocket: 100
+	Burst: 1
+
+AKM:
+	Inherits: ^MG
+	ReloadDelay: 20
+	Range: 7c0
+	Report: iboratta.wav, iborattb.wav
+	InvalidTargets: Bridge, Wall, Fence, Tree
+	Warhead@1Dam: SpreadDamage
+		InvalidTargets: Bridge, Wall, Fence, Tree
+		Damage: 65
+		Versus:
+			None: 200
+			Flak: 200
+			Plate: 100
+			Light: 50
+			Medium: 50
+			Heavy: 50
+			Wood: 1
+			Steel: 1
+			Concrete: 1
+			Drone: 100
+			Rocket: 100
+		DamageTypes: Prone70Percent, TriggerProne, BulletDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: piff
+	Burst: 1
+
+AKME:
+	Inherits: AKM
+	Range: 9c0
+	Warhead@1Dam: SpreadDamage
+		Damage: 90
+		Versus:
+			None: 200
+			Flak: 200
+			Plate: 100
+			Light: 50
+			Medium: 50
+			Heavy: 50
+			Wood: 1
+			Steel: 1
+			Concrete: 1
+			Drone: 100
+			Rocket: 100
+	Warhead@2Eff: CreateEffect
+		Explosions: piffpiff
+
+# Guardian GI keeps the retail M60 damage without changing the existing GI balance.
+	ReloadDelay: 20
+	Burst: 1
+GuardianM60:
+	Inherits: M60
+	ReloadDelay: 16
+	Warhead@1Dam: SpreadDamage
+		Damage: 15
+		Versus:
+			Plate: 80
+
+GuardianM60E:
+	Inherits: GuardianM60
+	Warhead@1Dam: SpreadDamage
 		Damage: 25
+
+# Retail OccupantAnim/OccupiedAttack presentation; preserve existing combat balance.
+UCM1Carbine:
+	Inherits: M1Carbine
+	Report: baocatta.wav, baocattb.wav, baocattc.wav
+	ReloadDelay: 20
+	Burst: 1
+	Warhead@1Dam:
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
+		Damage: 20
+		Versus:
+			None: 100
+			Flak: 80
+			Plate: 80
+			Light: 50
+			Medium: 25
+			Heavy: 25
+			Wood: 75
+			Steel: 30
+			Concrete: 20
+			Drone: 100
+			Rocket: 100
+
+UCEliteM1Carbine:
+	Inherits: M1CarbineE
+	Report: baocatta.wav, baocattb.wav, baocattc.wav
+	ReloadDelay: 20
+	Burst: 1
+	Warhead@1Dam:
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
+		Damage: 30
+		Versus:
+			None: 100
+			Flak: 80
+			Plate: 80
+			Light: 50
+			Medium: 25
+			Heavy: 25
+			Wood: 75
+			Steel: 30
+			Concrete: 20
+			Drone: 100
+			Rocket: 100
+
+UCPara:
+	Inherits: para
+	Report: baocatta.wav, baocattb.wav, baocattc.wav
+	ReloadDelay: 15
+	Burst: 1
+	Warhead@1Dam:
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
+		Damage: 30
+		Versus:
+			None: 100
+			Flak: 80
+			Plate: 80
+			Light: 50
+			Medium: 25
+			Heavy: 25
+			Wood: 75
+			Steel: 30
+			Concrete: 20
+			Drone: 100
+			Rocket: 100
+
+UCElitePara:
+	Inherits: paraE
+	Report: baocatta.wav, baocattb.wav, baocattc.wav
+	ReloadDelay: 15
+	Burst: 1
+	Warhead@1Dam:
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
+		Damage: 40
+		Versus:
+			None: 100
+			Flak: 80
+			Plate: 80
+			Light: 50
+			Medium: 25
+			Heavy: 25
+			Wood: 75
+			Steel: 30
+			Concrete: 20
+			Drone: 100
+			Rocket: 100

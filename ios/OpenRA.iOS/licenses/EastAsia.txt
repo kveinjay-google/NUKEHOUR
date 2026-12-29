@@ -1,0 +1,69 @@
+East Asia Storm / 东亚风暴
+China and Archipelago faction content for NUKE HOUR
+Copyright (C) 2026 East Asia Storm contributors.
+
+Original rules, scripts, generators and authored voxel geometry from the
+East Asia Storm project are provided under the GNU General Public License,
+version 3 or (at your option) any later version, without warranty. The
+complete GPL version 3 text is included alongside this notice in NUKE-HOUR.txt.
+NUKE HOUR integration, 2026-12-14. Changes include package paths, faction
+selection, AI configuration, localization and user interface artwork.
+
+The OpenRA Developers and Contributors provide the OpenRA engine and the
+normal direction lookup used by the project's voxel generators. OpenRA is
+licensed under GPL-3.0-or-later. See also OpenRA.txt.
+
+The project's image production includes OpenAI image generation for faction
+emblems, selected portraits and radar panels, Universal Modder for image
+adaptation, and Tripo Studio for parts of the Chinese model pipeline.
+Generated outputs and other source material remain subject to their
+respective terms and applicable rights. No exclusive copyright in generated
+imagery is claimed. These credits do not transfer rights to third-party work.
+
+Tripo Studio terms (2025-07-11, section 5.2.2, paid user outputs)
+https://developers.tripo3d.ai/en/terms
+
+Photographic input used in the Type 055 model and production icon
+“PLANS Nanchang (DDG-101) 20211021.jpg”
+Japan Joint Staff, Ministry of Defense (防衛省・統合幕僚監部)
+https://commons.wikimedia.org/wiki/File:PLANS_Nanchang_(DDG-101)_20211021.jpg
+https://www.mod.go.jp/js/Press/press2021/press_pdf/p20211021_03.pdf
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+The photograph informed a Tripo 3D conversion, reworked as in-game voxels
+and a production icon by the East Asia Storm project. The original photo
+is not bundled. No endorsement by the photographer or agency is implied.
+
+Visual references for separate project artwork, source images not bundled
+N509FZ, J-20 at CCAS2022
+https://commons.wikimedia.org/wiki/File:J-20_at_CCAS2022_(20220827103604).jpg
+颐园居, Z-20 Helicopter
+https://commons.wikimedia.org/wiki/File:Z-20_Helicopter_20221020.jpg
+Infinty 0, WZ-7 at Airshow China Zhuhai
+https://commons.wikimedia.org/wiki/File:WZ-7_at_Airshow_China_Zhuhai_2022.jpg
+Tyg728, PLZ-05 Self-Propelled Artillery
+https://commons.wikimedia.org/wiki/File:PLZ-05_Self-Propelled_Artillery_20170919.jpg
+The four reference photos above are CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+Mil.ru / Ministry of Defence of the Russian Federation, PLA-TACSHOOTER2021
+https://commons.wikimedia.org/wiki/File:PLA-TACSHOOTER2021.png
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+PGZ-09 exterior reference, unknown photographer, all rights reserved
+WeaponSystems.net
+https://weaponsystems.net/system/65-PGZ09
+
+Original Command & Conquer and Red Alert game assets, voices, maps and
+trademarks belong to their respective owners. This notice grants no rights
+to those materials. Original game data is supplied separately by the user.
+
+东亚风暴贡献者保留其原创规则、脚本、生成器及体素几何的署名。
+上述作品依 GNU GPL 第 3 版或后续版本授权，许可证全文见同目录
+NUKE-HOUR.txt。NUKE HOUR 于 2026 年 12 月 14 日适配了资源路径、
+阵营选择、电脑对手配置、本地化及界面美术。
+部分徽章、肖像和雷达面板使用 OpenAI 图像生成工具制作，部分中国
+阵营模型使用 Tripo Studio 制作。生成内容及其他来源素材分别遵循
+适用条款。原版游戏数据由玩家另行导入。
+
+055 型舰艇的模型与建造图标参考了日本防卫省统合幕僚监部发布的
+南昌舰照片，经 Tripo 三维转换和项目组体素化、图标制作后用于游戏。
+原照片适用 CC BY 4.0，出处和许可链接见上方。原照片和其他造型
+参考图均未随包提供。原作者和机构未为本项目背书。

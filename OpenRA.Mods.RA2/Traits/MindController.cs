@@ -85,7 +85,7 @@ namespace OpenRA.Mods.RA2.Traits
 			if (!Info.ArmamentNames.Contains(a.Info.Name))
 				return;
 
-			if (target.Actor == null || !target.IsValidFor(self))
+			if (target.Actor == null || !target.IsValidFor(self) || PeaceTime.Blocks(self, target.Actor.Owner))
 				return;
 
 			if (self.Owner.RelationshipWith(target.Actor.Owner) == PlayerRelationship.Ally)
@@ -137,6 +137,11 @@ namespace OpenRA.Mods.RA2.Traits
 		}
 
 		void INotifyActorDisposing.Disposing(Actor self)
+		{
+			ReleaseSlaves(self);
+		}
+
+		protected override void TraitPaused(Actor self)
 		{
 			ReleaseSlaves(self);
 		}

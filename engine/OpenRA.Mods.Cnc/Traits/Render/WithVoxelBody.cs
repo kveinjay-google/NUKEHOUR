@@ -43,21 +43,45 @@ namespace OpenRA.Mods.Cnc.Traits.Render
 
 	public class WithVoxelBody : ConditionalTrait<WithVoxelBodyInfo>, IAutoMouseBounds
 	{
-		readonly ModelAnimation modelAnimation;
+		ModelAnimation modelAnimation;
+		readonly Actor self;
+		readonly BodyOrientation body;
+		string image;
+		string sequence;
 		readonly RenderVoxels rv;
 
 		public WithVoxelBody(Actor self, WithVoxelBodyInfo info)
 			: base(info)
 		{
-			var body = self.Trait<BodyOrientation>();
+			this.self = self;
+			body = self.Trait<BodyOrientation>();
 			rv = self.Trait<RenderVoxels>();
+			SetBodyModel(rv.Image, info.Sequence);
+		}
 
-			var model = rv.Renderer.ModelCache.GetModelSequence(rv.Image, info.Sequence);
-			modelAnimation = new ModelAnimation(model, () => info.Offset,
+		public void SetBodySequence(string modelImage, string modelSequence)
+		{
+			if ((image != modelImage || sequence != modelSequence) &&
+				rv.Renderer.ModelCache.HasModelSequence(modelImage, modelSequence))
+				SetBodyModel(modelImage, modelSequence);
+		}
+
+		void SetBodyModel(string modelImage, string modelSequence)
+		{
+			var model = rv.Renderer.ModelCache.GetModelSequence(modelImage, modelSequence);
+			var animation = new ModelAnimation(model, () => Info.Offset,
 				() => body.QuantizeOrientation(self.Orientation),
-				() => IsTraitDisabled, () => 0, info.ShowShadow);
+				() => IsTraitDisabled, () => 0, Info.ShowShadow);
 
+			if (image != null)
+				rv.Remove(modelAnimation);
+
+			modelAnimation = animation;
+			image = modelImage;
+			sequence = modelSequence;
 			rv.Add(modelAnimation);
+			if (self.IsInWorld)
+				self.World.ScreenMap.AddOrUpdate(self);
 		}
 
 		Rectangle IAutoMouseBounds.AutoMouseoverBounds(Actor self, WorldRenderer wr)

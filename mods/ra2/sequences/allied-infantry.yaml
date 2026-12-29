@@ -89,6 +89,46 @@ e1:
 		Start: 364
 	icon:
 		Filename: giicon.shp
+	garrison-muzzle:
+		Filename: ucflash.shp
+		Length: *
+		Tick: 80
+
+ggi:
+	Inherits: ^ArmedInfantry
+	Inherits@MC: ^MindControllable
+	Defaults:
+		Filename: ggi.shp
+	run:
+		Tick: 120
+	liedown:
+		Start: 164
+	standup:
+		Start: 180
+	shoot:
+		Start: 204
+	prone-shoot:
+		Start: 252
+	deployed:
+		Start: 315
+		Facings: 8
+	deploy:
+		Start: 300
+		Length: 15
+	undeploy:
+		Start: 180
+		Length: 2
+		Facings: 8
+	shoot-deployed:
+		Start: 323
+		Length: 6
+		Facings: 8
+	paradrop:
+		Start: 371
+	cheer:
+		Start: 196
+	icon:
+		Filename: gdgiicon.shp
 
 snipe:
 	Inherits: ^ArmedInfantry

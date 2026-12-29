@@ -1,6 +1,6 @@
 --- SDL_uikitwindow.m.orig
 +++ SDL_uikitwindow.m
-@@
+@@ -210 +210,25 @@
 -        uiwindow = [[SDL_uikitwindow alloc] initWithFrame:data.uiscreen.bounds];
 +        /* Attach SDL to the active iPad window scene. A detached UIWindow is
 +         * treated as a resizable compatibility window on modern iPadOS. */

@@ -27,7 +27,12 @@ namespace OpenRA.Graphics
 		readonly Sheet[] sheets;
 		readonly Sprite emptySprite;
 
-		readonly IVertexBuffer<Vertex> vertexBuffer;
+		// Smudges are sparse, unlike terrain. Keep only populated rows on the CPU
+		// and stream them through a bounded buffer, even after a long battle.
+		const int SparseBufferRows = 32;
+		readonly Dictionary<int, SparseRow> sparseRows;
+		Vertex[] stagingVertices;
+		IVertexBuffer<Vertex> vertexBuffer;
 		readonly Vertex[] vertices;
 		readonly bool[] ignoreTint;
 		readonly HashSet<int> dirtyRows = new();
@@ -41,6 +46,9 @@ namespace OpenRA.Graphics
 		readonly PaletteReference[] palettes;
 
 		public TerrainSpriteLayer(World world, WorldRenderer wr, Sprite emptySprite, BlendMode blendMode, bool restrictToBounds)
+			: this(world, wr, emptySprite, blendMode, restrictToBounds, false) { }
+
+		public TerrainSpriteLayer(World world, WorldRenderer wr, Sprite emptySprite, BlendMode blendMode, bool restrictToBounds, bool sparse)
 		{
 			worldRenderer = wr;
 			this.restrictToBounds = restrictToBounds;
@@ -50,8 +58,13 @@ namespace OpenRA.Graphics
 			map = world.Map;
 
 			vertexRowStride = 4 * map.MapSize.X;
-			vertices = new Vertex[vertexRowStride * map.MapSize.Y];
-			vertexBuffer = Game.Renderer.Context.CreateVertexBuffer<Vertex>(vertices.Length);
+			if (sparse)
+				sparseRows = new Dictionary<int, SparseRow>();
+			else
+			{
+				vertices = new Vertex[vertexRowStride * map.MapSize.Y];
+				vertexBuffer = Game.Renderer.Context.CreateVertexBuffer<Vertex>(vertices.Length);
+			}
 
 			indexRowStride = 6 * map.MapSize.X;
 			lock (IndexBuffers)
@@ -60,17 +73,33 @@ namespace OpenRA.Graphics
 				indexBufferWrapper.AddRef();
 			}
 
-			palettes = new PaletteReference[map.MapSize.X * map.MapSize.Y];
+			if (!sparse)
+				palettes = new PaletteReference[map.MapSize.X * map.MapSize.Y];
 			wr.PaletteInvalidated += UpdatePaletteIndices;
 
 			if (wr.TerrainLighting != null)
 			{
-				ignoreTint = new bool[vertexRowStride * map.MapSize.Y];
+				if (!sparse)
+					ignoreTint = new bool[vertexRowStride * map.MapSize.Y];
 				wr.TerrainLighting.CellChanged += UpdateTint;
 			}
 		}
 
 		void UpdatePaletteIndices()
+		{
+			if (sparseRows != null)
+			{
+				foreach (var row in sparseRows.Values)
+					UpdatePaletteIndices(row.Vertices, row.Palettes);
+				return;
+			}
+
+			UpdatePaletteIndices(vertices, palettes);
+			for (var row = 0; row < map.MapSize.Y; row++)
+				dirtyRows.Add(row);
+		}
+
+		static void UpdatePaletteIndices(Vertex[] vertices, PaletteReference[] palettes)
 		{
 			for (var i = 0; i < vertices.Length; i++)
 			{
@@ -79,9 +108,6 @@ namespace OpenRA.Graphics
 				var c = (uint)((p & 0xFFFF) << 16) | (v.C & 0xFFFF);
 				vertices[i] = new Vertex(v.X, v.Y, v.Z, v.S, v.T, v.U, v.V, c, v.R, v.G, v.B, v.A);
 			}
-
-			for (var row = 0; row < map.MapSize.Y; row++)
-				dirtyRows.Add(row);
 		}
 
 		public void Clear(CPos cell)
@@ -108,7 +134,18 @@ namespace OpenRA.Graphics
 
 		void UpdateTint(MPos uv)
 		{
+			var vertices = this.vertices;
+			var ignoreTint = this.ignoreTint;
 			var offset = vertexRowStride * uv.V + 4 * uv.U;
+			if (sparseRows != null)
+			{
+				if (!sparseRows.TryGetValue(uv.V, out var row) || !row.Occupied[uv.U])
+					return;
+				vertices = row.Vertices;
+				ignoreTint = row.IgnoreTint;
+				offset = 4 * uv.U;
+			}
+
 			if (ignoreTint[offset])
 			{
 				for (var i = 0; i < 4; i++)
@@ -142,7 +179,8 @@ namespace OpenRA.Graphics
 				vertices[offset + i] = new Vertex(v.X, v.Y, v.Z, v.S, v.T, v.U, v.V, v.C, v.A * weights[i], v.A);
 			}
 
-			dirtyRows.Add(uv.V);
+			if (sparseRows == null)
+				dirtyRows.Add(uv.V);
 		}
 
 		int GetOrAddSheetIndex(Sheet sheet)
@@ -167,8 +205,13 @@ namespace OpenRA.Graphics
 
 		public void Update(MPos uv, Sprite sprite, PaletteReference palette, in float3 pos, float scale, float alpha, bool ignoreTint)
 		{
+			// The vertex buffer does not have geometry for cells outside the map.
+			if (!map.Tiles.Contains(uv))
+				return;
+
+			var hasSprite = sprite != null;
 			int2 samplers;
-			if (sprite != null)
+			if (hasSprite)
 			{
 				if (sprite.BlendMode != BlendMode)
 					throw new InvalidDataException("Attempted to add sprite with a different blend mode");
@@ -187,35 +230,67 @@ namespace OpenRA.Graphics
 				samplers = int2.Zero;
 			}
 
-			// The vertex buffer does not have geometry for cells outside the map
-			if (!map.Tiles.Contains(uv))
-				return;
-
+			var vertices = this.vertices;
+			var palettes = this.palettes;
+			var tintFlags = this.ignoreTint;
 			var offset = vertexRowStride * uv.V + 4 * uv.U;
+			var paletteOffset = uv.V * map.MapSize.X + uv.U;
+			if (sparseRows != null)
+			{
+				if (!sparseRows.TryGetValue(uv.V, out var row))
+				{
+					if (!hasSprite)
+						return;
+					row = new SparseRow(map.MapSize.X, worldRenderer.TerrainLighting != null);
+					sparseRows.Add(uv.V, row);
+				}
+
+				if (row.Occupied[uv.U] != hasSprite)
+					row.Count += hasSprite ? 1 : -1;
+				row.Occupied[uv.U] = hasSprite;
+				if (row.Count == 0)
+				{
+					sparseRows.Remove(uv.V);
+					return;
+				}
+
+				vertices = row.Vertices;
+				palettes = row.Palettes;
+				tintFlags = row.IgnoreTint;
+				offset = 4 * uv.U;
+				paletteOffset = uv.U;
+			}
+
 			Util.FastCreateQuad(vertices, pos, sprite, samplers, palette?.TextureIndex ?? 0, offset, scale * sprite.Size, alpha * float3.Ones, alpha);
-			palettes[uv.V * map.MapSize.X + uv.U] = palette;
+			palettes[paletteOffset] = palette;
 
 			if (worldRenderer.TerrainLighting != null)
 			{
-				this.ignoreTint[offset] = ignoreTint;
+				tintFlags[offset] = ignoreTint;
 				UpdateTint(uv);
 			}
 
-			dirtyRows.Add(uv.V);
+			if (sparseRows == null)
+				dirtyRows.Add(uv.V);
 		}
 
 		public void Draw(Viewport viewport)
 		{
-			var cells = restrictToBounds ? viewport.VisibleCellsInsideBounds : viewport.AllVisibleCells;
+			var cells = restrictToBounds && !viewport.RenderMapEdgeScenery ? viewport.VisibleCellsInsideBounds : viewport.AllVisibleCells;
 
 			// Only draw the rows that are visible.
 			var firstRow = cells.CandidateMapCoords.TopLeft.V.Clamp(0, map.MapSize.Y);
 			var lastRow = (cells.CandidateMapCoords.BottomRight.V + 1).Clamp(firstRow, map.MapSize.Y);
 
 			Game.Renderer.Flush();
+			if (sparseRows != null)
+			{
+				DrawSparseRows(firstRow, lastRow);
+				return;
+			}
 
 			// Flush any visible changes to the GPU
-			for (var row = firstRow; row <= lastRow; row++)
+			for (var row = firstRow; row < lastRow; row++)
 			{
 				if (!dirtyRows.Remove(row))
 					continue;
@@ -231,13 +306,68 @@ namespace OpenRA.Graphics
 			Game.Renderer.Flush();
 		}
 
+		void DrawSparseRows(int firstRow, int lastRow)
+		{
+			var count = 0;
+			for (var row = firstRow; row < lastRow; row++)
+			{
+				if (!sparseRows.TryGetValue(row, out var data))
+					continue;
+
+				if (stagingVertices == null)
+				{
+					var capacity = vertexRowStride * Math.Min(SparseBufferRows, map.MapSize.Y);
+					var staging = new Vertex[capacity];
+					var buffer = Game.Renderer.Context.CreateVertexBuffer<Vertex>(capacity);
+					stagingVertices = staging;
+					vertexBuffer = buffer;
+				}
+
+				Array.Copy(data.Vertices, 0, stagingVertices, count, vertexRowStride);
+				count += vertexRowStride;
+				if (count == stagingVertices.Length)
+				{
+					DrawSparseBatch(count);
+					count = 0;
+				}
+			}
+
+			if (count > 0)
+				DrawSparseBatch(count);
+		}
+
+		void DrawSparseBatch(int count)
+		{
+			vertexBuffer.SetData(stagingVertices, 0, 0, count);
+			Game.Renderer.WorldSpriteRenderer.DrawVertexBuffer(
+				vertexBuffer, indexBufferWrapper.Buffer, 0, count / 4 * 6, sheets, BlendMode);
+		}
+
+		sealed class SparseRow
+		{
+			public readonly Vertex[] Vertices;
+			public readonly PaletteReference[] Palettes;
+			public readonly bool[] IgnoreTint;
+			public readonly bool[] Occupied;
+			public int Count;
+
+			public SparseRow(int width, bool lighting)
+			{
+				Vertices = new Vertex[4 * width];
+				Palettes = new PaletteReference[width];
+				Occupied = new bool[width];
+				if (lighting)
+					IgnoreTint = new bool[4 * width];
+			}
+		}
+
 		public void Dispose()
 		{
 			worldRenderer.PaletteInvalidated -= UpdatePaletteIndices;
 			if (worldRenderer.TerrainLighting != null)
 				worldRenderer.TerrainLighting.CellChanged -= UpdateTint;
 
-			vertexBuffer.Dispose();
+			vertexBuffer?.Dispose();
 
 			lock (IndexBuffers)
 				indexBufferWrapper.Dispose();

@@ -10,6 +10,7 @@
 #endregion
 
 using System;
+using System.Linq;
 using OpenRA.Activities;
 using OpenRA.Mods.Cnc.Traits;
 using OpenRA.Mods.Common.Traits;
@@ -29,10 +30,15 @@ namespace OpenRA.Mods.Cnc.Activities
 		readonly bool killCargo;
 		readonly bool screenFlash;
 		readonly string sound;
+		readonly SubCell? destinationSubCell;
+		readonly bool exactDestination;
+		readonly Actor ignoreActor;
+		public bool Successful { get; private set; }
 
 		public Teleport(Actor teleporter, CPos destination, int? maximumDistance,
 			bool killCargo, bool screenFlash, string sound, bool interruptable = true,
-			bool killOnFailure = false, BitSet<DamageType> killDamageTypes = default)
+			bool killOnFailure = false, BitSet<DamageType> killDamageTypes = default, SubCell? destinationSubCell = null,
+			bool exactDestination = false, Actor ignoreActor = null)
 		{
 			var max = teleporter.World.Map.Grid.MaximumTileSearchRange;
 			if (maximumDistance > max)
@@ -44,6 +50,9 @@ namespace OpenRA.Mods.Cnc.Activities
 			this.killCargo = killCargo;
 			this.screenFlash = screenFlash;
 			this.sound = sound;
+			this.destinationSubCell = destinationSubCell;
+			this.exactDestination = exactDestination;
+			this.ignoreActor = ignoreActor;
 			this.killOnFailure = killOnFailure;
 			this.killDamageTypes = killDamageTypes;
 
@@ -54,13 +63,12 @@ namespace OpenRA.Mods.Cnc.Activities
 		public override bool Tick(Actor self)
 		{
 			var pc = self.TraitOrDefault<PortableChrono>();
-			if (teleporter == self && pc != null && (!pc.CanTeleport || IsCanceling))
-			{
-				if (killOnFailure)
-					self.Kill(teleporter, killDamageTypes);
-
+			if (IsCanceling)
 				return true;
-			}
+
+			// A queued infantry move waits for phase-in instead of being silently lost.
+			if (teleporter == self && pc != null && !pc.CanTeleport)
+				return pc.IsTraitDisabled;
 
 			var bestCell = ChooseBestDestinationCell(self, destination);
 			if (bestCell == null)
@@ -76,8 +84,10 @@ namespace OpenRA.Mods.Cnc.Activities
 			Game.Sound.Play(SoundType.World, sound, self.CenterPosition);
 			Game.Sound.Play(SoundType.World, sound, self.World.Map.CenterOfCell(destination));
 
-			self.Trait<IPositionable>().SetPosition(self, destination);
+			var origin = self.CenterPosition;
+			self.Trait<IPositionable>().SetPosition(self, destination, destinationSubCell ?? SubCell.Any);
 			self.Generation++;
+			Successful = true;
 
 			if (killCargo)
 			{
@@ -97,7 +107,7 @@ namespace OpenRA.Mods.Cnc.Activities
 
 			// Consume teleport charges if this wasn't triggered via chronosphere
 			if (teleporter == self)
-				pc?.ResetChargeTime();
+				pc?.ResetChargeTime(origin, self.CenterPosition);
 
 			// Trigger screen desaturate effect
 			if (screenFlash)
@@ -125,15 +135,19 @@ namespace OpenRA.Mods.Cnc.Activities
 				destination = restrictTo.MinBy(x => (x - destination).LengthSquared);
 
 			var pos = self.Trait<IPositionable>();
-			if (pos.CanEnterCell(destination) && teleporter.Owner.Shroud.IsExplored(destination))
+			if (pos.CanEnterCell(destination, ignoreActor ?? self) && teleporter.Owner.Shroud.IsExplored(destination) &&
+				(!destinationSubCell.HasValue || pos.GetAvailableSubCell(destination, destinationSubCell.Value, ignoreActor ?? self) == destinationSubCell.Value))
 				return destination;
+
+			if (exactDestination)
+				return null;
 
 			var max = maximumDistance ?? teleporter.World.Map.Grid.MaximumTileSearchRange;
 			foreach (var tile in self.World.Map.FindTilesInCircle(destination, max))
 			{
 				if (teleporter.Owner.Shroud.IsExplored(tile)
 					&& (restrictTo == null || restrictTo.Contains(tile))
-					&& pos.CanEnterCell(tile))
+					&& pos.CanEnterCell(tile, self))
 					return tile;
 			}
 

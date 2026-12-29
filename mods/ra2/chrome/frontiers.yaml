@@ -1,0 +1,91 @@
+flags-frontiers:
+	Image: ra2|uibits/frontiers/chrome/flags.png
+	Regions:
+		vietnam: 4, 5, 879, 433
+		india: 891, 5, 879, 433
+		mongolia: 4, 448, 879, 433
+		turkey: 891, 448, 879, 433
+
+flags-frontiers-hd:
+	Image: ra2|uibits/frontiers/chrome/flags.png
+	Regions:
+		vietnam: 4, 5, 879, 433
+		india: 891, 5, 879, 433
+		mongolia: 4, 448, 879, 433
+		turkey: 891, 448, 879, 433
+
+lobby-poster-country-vietnam:
+	Image: ra2|uibits/frontiers/chrome/vietnam.png
+	Regions:
+		portrait: 0, 0, 512, 768
+
+radar-vietnam:
+	Image: ra2|uibits/frontiers/chrome/radar-vietnam.png
+	Image2x: ra2|uibits/frontiers/chrome/radar-vietnam2x.png
+	Image3x: ra2|uibits/frontiers/chrome/radar-vietnam3x.png
+	Regions:
+		insignia: 0, 0, 202, 157
+
+classic-production-grid-vietnam:
+	Image: ra2|uibits/frontiers/chrome/grid-vietnam.png
+	Regions:
+		one-column: 0, 0, 936, 464
+		two-column: 0, 464, 936, 320
+		three-column: 0, 784, 936, 200
+
+lobby-poster-country-india:
+	Image: ra2|uibits/frontiers/chrome/india.png
+	Regions:
+		portrait: 0, 0, 512, 768
+
+radar-india:
+	Image: ra2|uibits/frontiers/chrome/radar-india.png
+	Image2x: ra2|uibits/frontiers/chrome/radar-india2x.png
+	Image3x: ra2|uibits/frontiers/chrome/radar-india3x.png
+	Regions:
+		insignia: 0, 0, 202, 157
+
+classic-production-grid-india:
+	Image: ra2|uibits/frontiers/chrome/grid-india.png
+	Regions:
+		one-column: 0, 0, 936, 464
+		two-column: 0, 464, 936, 320
+		three-column: 0, 784, 936, 200
+
+lobby-poster-country-mongolia:
+	Image: ra2|uibits/frontiers/chrome/mongolia.png
+	Regions:
+		portrait: 0, 0, 512, 768
+
+radar-mongolia:
+	Image: ra2|uibits/frontiers/chrome/radar-mongolia.png
+	Image2x: ra2|uibits/frontiers/chrome/radar-mongolia2x.png
+	Image3x: ra2|uibits/frontiers/chrome/radar-mongolia3x.png
+	Regions:
+		insignia: 0, 0, 202, 157
+
+classic-production-grid-mongolia:
+	Image: ra2|uibits/frontiers/chrome/grid-mongolia.png
+	Regions:
+		one-column: 0, 0, 936, 464
+		two-column: 0, 464, 936, 320
+		three-column: 0, 784, 936, 200
+
+lobby-poster-country-turkey:
+	Image: ra2|uibits/frontiers/chrome/turkey.png
+	Regions:
+		portrait: 0, 0, 512, 768
+
+radar-turkey:
+	Image: ra2|uibits/frontiers/chrome/radar-turkey.png
+	Image2x: ra2|uibits/frontiers/chrome/radar-turkey2x.png
+	Image3x: ra2|uibits/frontiers/chrome/radar-turkey3x.png
+	Regions:
+		insignia: 0, 0, 202, 157
+
+classic-production-grid-turkey:
+	Image: ra2|uibits/frontiers/chrome/grid-turkey.png
+	Regions:
+		one-column: 0, 0, 936, 464
+		two-column: 0, 464, 936, 320
+		three-column: 0, 784, 936, 200

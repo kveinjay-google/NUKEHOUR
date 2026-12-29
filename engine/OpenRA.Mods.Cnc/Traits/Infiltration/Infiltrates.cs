@@ -102,10 +102,10 @@ namespace OpenRA.Mods.Cnc.Traits
 			switch (target.Type)
 			{
 				case TargetType.Actor:
-					return Info.Types.Overlaps(target.Actor.GetEnabledTargetTypes()) &&
+					return !PeaceTime.Blocks(self, target.Actor.Owner) && Info.Types.Overlaps(target.Actor.GetEnabledTargetTypes()) &&
 						Info.ValidRelationships.HasRelationship(self.Owner.RelationshipWith(target.Actor.Owner));
 				case TargetType.FrozenActor:
-					return target.FrozenActor.IsValid && Info.Types.Overlaps(target.FrozenActor.TargetTypes) &&
+					return target.FrozenActor.IsValid && !PeaceTime.Blocks(self, target.FrozenActor.Owner) && Info.Types.Overlaps(target.FrozenActor.TargetTypes) &&
 						Info.ValidRelationships.HasRelationship(self.Owner.RelationshipWith(target.FrozenActor.Owner));
 				default:
 					return false;

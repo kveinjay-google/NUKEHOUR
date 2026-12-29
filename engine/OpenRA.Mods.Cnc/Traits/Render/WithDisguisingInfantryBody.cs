@@ -52,6 +52,7 @@ namespace OpenRA.Mods.Cnc.Traits.Render
 				disguisePlayer = disguise.AsPlayer;
 				disguiseImage = null;
 				disguiseInfantryBody = null;
+				var displaySprites = rs.Info;
 
 				if (disguisePlayer != null)
 				{
@@ -62,12 +63,22 @@ namespace OpenRA.Mods.Cnc.Traits.Render
 					{
 						disguiseImage = renderSprites.GetImage(disguiseActor, disguisePlayer.Faction.InternalName);
 						disguiseInfantryBody = infantryBody;
+						displaySprites = renderSprites;
 					}
 				}
 
 				var sequence = DefaultAnimation.GetRandomExistingSequence(GetDisplayInfo().StandSequences, Game.CosmeticRandom);
 				if (sequence != null)
+				{
 					DefaultAnimation.ChangeImage(disguiseImage ?? rs.GetImage(self), sequence);
+
+					// The body can override the actor's default palette. Re-evaluate both when
+					// adopting a disguise and when returning to the original uniform.
+					var body = GetDisplayInfo();
+					var palette = body.Palette ?? displaySprites.Palette ?? displaySprites.PlayerPalette;
+					var playerPalette = body.Palette != null ? body.IsPlayerPalette : displaySprites.Palette == null;
+					rs.SetAnimationPalette(DefaultAnimation, palette, playerPalette);
+				}
 
 				rs.UpdatePalette();
 			}

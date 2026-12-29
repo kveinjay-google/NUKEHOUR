@@ -139,18 +139,34 @@ namespace OpenRA
 			var ay = Math.Abs(y);
 			var ax = Math.Abs(x);
 
-			// Find the closest angle that satisfies y = x*tan(theta)
-			// Uses a long to store bestVal to eliminate integer overflow issues in the common cases
-			// (may still fail for unrealistically large ax and ay)
-			var bestVal = long.MaxValue;
+			// Keep the original 32-bit scaling (including wraparound) for synced replays.
+			var scaledY = 1024 * ay;
 			var bestAngle = 0;
-			for (var i = 0; i < 256; i += stride)
+			if (stride == 1)
 			{
-				var val = Math.Abs(1024 * ay - (long)ax * TanTable[i]);
-				if (val < bestVal)
+				// The first 256 tangents are strictly increasing. Compare twice the
+				// ordinate with adjacent midpoints, choosing the lower index on ties.
+				var hi = 255;
+				while (bestAngle < hi)
 				{
-					bestVal = val;
-					bestAngle = i;
+					var mid = (bestAngle + hi) / 2;
+					if (2L * scaledY > (long)ax * (TanTable[mid] + TanTable[mid + 1]))
+						bestAngle = mid + 1;
+					else
+						hi = mid;
+				}
+			}
+			else
+			{
+				var bestVal = long.MaxValue;
+				for (var i = 0; i < 256; i += stride)
+				{
+					var val = Math.Abs(scaledY - (long)ax * TanTable[i]);
+					if (val < bestVal)
+					{
+						bestVal = val;
+						bestAngle = i;
+					}
 				}
 			}
 

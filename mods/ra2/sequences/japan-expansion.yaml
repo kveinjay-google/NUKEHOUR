@@ -1,0 +1,825 @@
+pla-medic:
+	arch-medic-portrait:
+		Filename: uibits/eastasia/icons/jp-medic.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+snipe:
+	arch-snipe-portrait:
+		Filename: uibits/eastasia/icons/jp-snipe.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jumpjet:
+	arch-jumpjet-portrait:
+		Filename: uibits/eastasia/icons/jp-jumpjet.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+seal:
+	arch-ghost-portrait:
+		Filename: uibits/eastasia/icons/jp-ghost.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+spy:
+	arch-spy-portrait:
+		Filename: uibits/eastasia/icons/jp-spy.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+robo:
+	arch-robo-portrait:
+		Filename: uibits/eastasia/icons/jp-robo.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+bfrt:
+	arch-bfrt-portrait:
+		Filename: uibits/eastasia/icons/jp-bfrt.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+mgtk:
+	arch-mgtk-portrait:
+		Filename: uibits/eastasia/icons/jp-mgtk.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+pla-recon-drone:
+	arch-scout-portrait:
+		Filename: uibits/eastasia/icons/jp-scout.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+dlph:
+	arch-dlph-portrait:
+		Filename: uibits/eastasia/icons/jp-dlph.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+garobo:
+	arch-garobo-portrait:
+		Filename: uibits/eastasia/icons/jp-garobo.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+gaorep:
+	arch-gaorep-portrait:
+		Filename: uibits/eastasia/icons/jp-gaorep.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+gawall:
+	arch-gawall-portrait:
+		Filename: uibits/eastasia/icons/jp-gawall.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+atesla:
+	arch-atesla-portrait:
+		Filename: uibits/eastasia/icons/jp-atesla.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+gagap:
+	arch-gagap-portrait:
+		Filename: uibits/eastasia/icons/jp-gagap.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+gaspysat:
+	arch-gaspysat-portrait:
+		Filename: uibits/eastasia/icons/jp-gaspysat.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-runner:
+	arch-runner-portrait:
+		Filename: uibits/eastasia/icons/jp-runner.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-fitter:
+	arch-fitter-portrait:
+		Filename: uibits/eastasia/icons/jp-fitter.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-sidecar:
+	Inherits@MC: ^MindControllable
+	arch-sidecar-portrait:
+		Filename: uibits/eastasia/icons/jp-sidecar.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-transit:
+	Inherits@MC: ^MindControllable
+	arch-transit-portrait:
+		Filename: uibits/eastasia/icons/jp-transit.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-warden:
+	arch-warden-portrait:
+		Filename: uibits/eastasia/icons/jp-warden.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-trail:
+	arch-trail-portrait:
+		Filename: uibits/eastasia/icons/jp-trail.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-sapper:
+	arch-sapper-portrait:
+		Filename: uibits/eastasia/icons/jp-sapper.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-signal:
+	arch-signal-portrait:
+		Filename: uibits/eastasia/icons/jp-signal.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-marine:
+	arch-marine-portrait:
+		Filename: uibits/eastasia/icons/jp-marine.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-hauler:
+	arch-hauler-portrait:
+		Filename: uibits/eastasia/icons/jp-hauler.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-ambulance:
+	arch-ambulance-portrait:
+		Filename: uibits/eastasia/icons/jp-ambulance.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-tender:
+	arch-tender-portrait:
+		Filename: uibits/eastasia/icons/jp-tender.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-cutter:
+	arch-cutter-portrait:
+		Filename: uibits/eastasia/icons/jp-cutter.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-courier:
+	arch-courier-portrait:
+		Filename: uibits/eastasia/icons/jp-courier.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-tankette:
+	arch-tankette-portrait:
+		Filename: uibits/eastasia/icons/jp-tankette.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-dlph:
+	arch-dlph-portrait:
+		Filename: uibits/eastasia/icons/jp-dlph.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-garobo:
+	arch-garobo-portrait:
+		Filename: uibits/eastasia/icons/jp-garobo.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-gaorep:
+	arch-gaorep-portrait:
+		Filename: uibits/eastasia/icons/jp-gaorep.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-gawall:
+	arch-gawall-portrait:
+		Filename: uibits/eastasia/icons/jp-gawall.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-atesla:
+	arch-atesla-portrait:
+		Filename: uibits/eastasia/icons/jp-atesla.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-gagap:
+	arch-gagap-portrait:
+		Filename: uibits/eastasia/icons/jp-gagap.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-gaspysat:
+	arch-gaspysat-portrait:
+		Filename: uibits/eastasia/icons/jp-gaspysat.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-clinic:
+	arch-clinic-portrait:
+		Filename: uibits/eastasia/icons/jp-clinic.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-lookout:
+	arch-lookout-portrait:
+		Filename: uibits/eastasia/icons/jp-lookout.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-dynamo:
+	arch-dynamo-portrait:
+		Filename: uibits/eastasia/icons/jp-dynamo.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-outpost:
+	arch-outpost-portrait:
+		Filename: uibits/eastasia/icons/jp-outpost.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-dojo:
+	arch-dojo-portrait:
+		Filename: uibits/eastasia/icons/jp-dojo.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-depot:
+	arch-depot-portrait:
+		Filename: uibits/eastasia/icons/jp-depot.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-snipe:
+	arch-snipe-portrait:
+		Filename: uibits/eastasia/icons/jp-snipe.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-jumpjet:
+	arch-jumpjet-portrait:
+		Filename: uibits/eastasia/icons/jp-jumpjet.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-ghost:
+	arch-ghost-portrait:
+		Filename: uibits/eastasia/icons/jp-ghost.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-spy:
+	arch-spy-portrait:
+		Filename: uibits/eastasia/icons/jp-spy.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-medic:
+	arch-medic-portrait:
+		Filename: uibits/eastasia/icons/jp-medic.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-robo:
+	arch-robo-portrait:
+		Filename: uibits/eastasia/icons/jp-robo.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-bfrt:
+	arch-bfrt-portrait:
+		Filename: uibits/eastasia/icons/jp-bfrt.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-mgtk:
+	arch-mgtk-portrait:
+		Filename: uibits/eastasia/icons/jp-mgtk.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-scout:
+	arch-scout-portrait:
+		Filename: uibits/eastasia/icons/jp-scout.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-kite:
+	arch-kite-portrait:
+		Filename: uibits/eastasia/icons/jp-kite.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-crane:
+	arch-crane-portrait:
+		Filename: uibits/eastasia/icons/jp-crane.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-ibis:
+	arch-ibis-portrait:
+		Filename: uibits/eastasia/icons/jp-ibis.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-heron:
+	arch-heron-portrait:
+		Filename: uibits/eastasia/icons/jp-heron.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-hibari:
+	arch-hibari-portrait:
+		Filename: uibits/eastasia/icons/jp-hibari.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-petrel:
+	arch-petrel-portrait:
+		Filename: uibits/eastasia/icons/jp-petrel.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-skiff:
+	arch-skiff-portrait:
+		Filename: uibits/eastasia/icons/jp-skiff.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-barge:
+	arch-barge-portrait:
+		Filename: uibits/eastasia/icons/jp-barge.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-tug:
+	arch-tug-portrait:
+		Filename: uibits/eastasia/icons/jp-tug.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-hosp:
+	arch-hosp-portrait:
+		Filename: uibits/eastasia/icons/jp-hosp.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-beacon:
+	arch-beacon-portrait:
+		Filename: uibits/eastasia/icons/jp-beacon.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-ferry:
+	arch-ferry-portrait:
+		Filename: uibits/eastasia/icons/jp-ferry.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-survey:
+	arch-survey-portrait:
+		Filename: uibits/eastasia/icons/jp-survey.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-kasumi:
+	arch-kasumi-portrait:
+		Filename: uibits/eastasia/icons/jp-kasumi.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-sora:
+	arch-sora-portrait:
+		Filename: uibits/eastasia/icons/jp-sora.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-oni:
+	arch-oni-portrait:
+		Filename: uibits/eastasia/icons/jp-oni.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-hata:
+	arch-hata-portrait:
+		Filename: uibits/eastasia/icons/jp-hata.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-isuzu:
+	arch-isuzu-portrait:
+		Filename: uibits/eastasia/icons/jp-isuzu.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-raicho:
+	arch-raicho-portrait:
+		Filename: uibits/eastasia/icons/jp-raicho.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-kame:
+	arch-kame-portrait:
+		Filename: uibits/eastasia/icons/jp-kame.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-yama:
+	arch-yama-portrait:
+		Filename: uibits/eastasia/icons/jp-yama.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-hotaru:
+	arch-hotaru-portrait:
+		Filename: uibits/eastasia/icons/jp-hotaru.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+
+jp-nami:
+	arch-nami-portrait:
+		Filename: uibits/eastasia/icons/jp-nami.png
+		TilesetFilenames:
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1

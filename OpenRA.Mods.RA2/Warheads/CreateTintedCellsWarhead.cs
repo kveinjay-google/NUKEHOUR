@@ -72,27 +72,17 @@ namespace OpenRA.Mods.RA2.Warheads
 			}
 
 			var targetTile = world.Map.CellContaining(pos);
-			for (var i = 0; i < Range.Length; i++)
+			var affectedCells = world.Map.FindTilesInCircle(targetTile, (int)Math.Ceiling((decimal)Range[^1].Length / 1024));
+			var layer = world.WorldActor.TraitsImplementing<TintedCellsLayer>()
+				.First(l => l.Info.Name == LayerName);
+
+			foreach (var cell in affectedCells)
 			{
-				var affectedCells = world.Map.FindTilesInCircle(targetTile, (int)Math.Ceiling((decimal)Range[i].Length / 1024));
-
-				var raLayer = world.WorldActor.TraitsImplementing<TintedCellsLayer>()
-					.First(l => l.Info.Name == LayerName);
-
-				foreach (var cell in affectedCells)
-				{
-					var mul = GetIntensityFalloff((pos - world.Map.CenterOfCell(cell)).Length);
-					IncreaseTintedCellLevel(cell, mul, Falloff[i], raLayer);
-				}
+				var intensity = GetIntensityFalloff((pos - world.Map.CenterOfCell(cell)).Length);
+				var addedLevel = Level * intensity / 100;
+				if (addedLevel > 0)
+					layer.IncreaseLevel(cell, addedLevel, ApplyFalloffToLevel ? MaxLevel * intensity / 100 : MaxLevel);
 			}
-		}
-
-		void IncreaseTintedCellLevel(CPos pos, int mul, int foff, TintedCellsLayer tcLayer)
-		{
-			if (ApplyFalloffToLevel)
-				tcLayer.IncreaseLevel(pos, Level * mul / 100, MaxLevel * foff / 100);
-			else
-				tcLayer.IncreaseLevel(pos, Level * mul / 100, MaxLevel);
 		}
 
 		int GetIntensityFalloff(int distance)

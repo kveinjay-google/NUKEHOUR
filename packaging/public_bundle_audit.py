@@ -6,11 +6,43 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 import zipfile
 from dataclasses import asdict, dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any, Iterable
+
+if __package__:
+    from .audit_ios_native_metal import audit as audit_ios_native_metal
+    from .frontiers import provenance as frontier_art
+else:
+    from audit_ios_native_metal import audit as audit_ios_native_metal
+    from frontiers import provenance as frontier_art
+
+
+# This is a digest of the reviewed *binary records*, independent of the
+# PublicClean manifest. Recompute only after a new provenance.py --release
+# review. Text adaptations are bound to the separate per-file ledger.
+EASTASIA_SCOPE = "mods/ra2/bits/eastasia-pack"
+EASTASIA_LEDGER = Path(__file__).resolve().parent / "eastasia/asset-ledger.json"
+EASTASIA_BINARY_SHA256 = "c7ae688dc13731548075e3486f33a014fa263127b33770ef0c2528ff80c16731"
+EASTASIA_NOTICE = "licenses/EastAsia.txt"
+EASTASIA_NOTICE_SHA256 = "7d1b74ff65f0d07326bf07f7b18038e7b2379e91fd91473e8224983c78a16d94"
+
+# Independent digest of the original actors, reference sheets and generator IDs.
+# Review packaging/frontiers/provenance.py --write output before changing it.
+FRONTIER_SCOPE = frontier_art.SCOPE
+FRONTIER_LEDGER = frontier_art.LEDGER
+FRONTIER_LEDGER_SHA256 = "847b046e758cfdea38a0fe270a208132d84052a308598d1ddded5b2b63558a7b"
+
+
+def _frontier_path(relative: str) -> bool:
+    return frontier_art.protected(relative)
+
+
+def _frontier_records() -> dict[str, dict[str, Any]]:
+    return frontier_art.reviewed(FRONTIER_LEDGER, FRONTIER_LEDGER_SHA256)
 
 
 RETAIL_EXTENSIONS = {
@@ -19,6 +51,7 @@ RETAIL_EXTENSIONS = {
 REVIEWABLE_PUBLIC_RENDER_EXTENSIONS = {".shp"}
 PUBLIC_CATEGORIES = {
     "engine-source", "project-original", "redistributable-third-party",
+    "user-reference-restored",
 }
 GENERATED_BUNDLE_PATHS = {
     "AppIcon60x60@2x.png",
@@ -33,6 +66,7 @@ GENERATED_BUNDLE_PATHS = {
     "runtimeconfig.bin",
     "archived-expanded-entitlements.xcent",
 }
+NATIVE_METAL_PATHS = frozenset({"metal/identity.json", "metal/openra.metallib"})
 
 
 @dataclass(frozen=True)
@@ -59,6 +93,24 @@ class AuditResult:
     @property
     def passed(self) -> bool:
         return not self.errors
+
+
+def missing_chrome_png_dependencies(root: Path) -> list[tuple[str, str]]:
+    chrome = root / "mods/ra2/chrome.yaml"
+    if not chrome.is_file():
+        return []
+    missing = []
+    for image in sorted(set(re.findall(
+            r"^\s+Image(?:2x|3x)?:\s*[\"']?([^\s\"']+\.png)",
+            chrome.read_text(encoding="utf-8"), re.MULTILINE))):
+        if "|" in image:
+            package, relative = image.split("|", 1)
+            target = root / "mods" / package / relative
+        else:
+            target = root / "mods/ra2" / image if image.startswith("uibits/") else root / "mods/ra2/uibits" / image
+        if not target.is_file():
+            missing.append((target.relative_to(root).as_posix(), image))
+    return missing
 
 
 def sha256_file(path: Path) -> str:
@@ -160,12 +212,111 @@ def inventory_tree(root: Path | str, prefix: str = "") -> list[dict[str, Any]]:
     return entries
 
 
+def _eastasia_records() -> dict[str, dict[str, Any]]:
+    """Read the repository ledger, never one supplied inside the app or IPA."""
+    if EASTASIA_LEDGER.is_symlink():
+        raise ValueError("Linked source ledger")
+    ledger = json.loads(EASTASIA_LEDGER.read_text(encoding="utf-8"))
+    records = ledger["files"]
+    if (ledger.get("schemaVersion") != 1 or ledger.get("scope") != EASTASIA_SCOPE
+            or ledger.get("errors") != [] or not isinstance(records, list)
+            or ledger.get("counts") != {"recorded": len(records)}
+            or ledger.get("notice") != {"path": "ios/OpenRA.iOS/" + EASTASIA_NOTICE,
+                                        "sha256": EASTASIA_NOTICE_SHA256}):
+        raise ValueError("Incomplete or unresolved East Asia source review")
+
+    result = {}
+    binary = []
+    for record in records:
+        name = record["path"]
+        path = PurePosixPath(name)
+        size = record.get("size")
+        if (not name.startswith(EASTASIA_SCOPE + "/") or name != path.as_posix()
+                or ".." in path.parts or "\\" in name or name in result
+                or record.get("status") != "recorded"
+                or not re.fullmatch("[a-f0-9]{64}", record.get("sha256", ""))
+                or type(size) is not int or size <= 0):
+            raise ValueError("Unreviewed East Asia path, size, hash or status")
+        if path.suffix in (".yaml", ".ftl"):
+            if record.get("origin") != "rules-and-configuration" or record.get("license") != "GPL-3.0-or-later":
+                raise ValueError("Unreviewed East Asia text origin")
+        elif path.suffix in (".vxl", ".hva", ".shp", ".png", ".pal"):
+            binary.append(record)
+        else:
+            raise ValueError("Unsupported East Asia resource type")
+        result[name] = record
+
+    binary.sort(key=lambda record: record["path"])
+    encoded = json.dumps(binary, sort_keys=True, separators=(",", ":")).encode("ascii")
+    if hashlib.sha256(encoded).hexdigest() != EASTASIA_BINARY_SHA256:
+        raise ValueError("East Asia binary provenance differs from the reviewed export")
+    return result
+
+
+def _eastasia_entry_matches(entry, record, relative):
+    if not entry or not record:
+        return False
+    category = ("redistributable-third-party" if record["origin"] == "adapted-photo-and-model"
+                else "project-original")
+    return (entry.get("path") == relative and entry.get("public") is True
+            and entry.get("bundle", True) is True and entry.get("category") == category
+            and all(entry.get(key) == record[key] for key in ("size", "sha256", "origin", "license")))
+
+
 def audit_tree(root: Path | str, manifest: dict[str, Any]) -> AuditResult:
     audit_root = Path(root).resolve()
     entries = _manifest_entries(manifest)
     trees = _manifest_trees(manifest)
     errors: list[AuditError] = []
     files: list[AuditedFile] = []
+
+    # Direct entries are required for the entire reviewed pack, including
+    # files not referenced explicitly in mod.yaml. A tree-level manifest
+    # cannot silently omit an animation or its HVA companion.
+    eastasia = {}
+    pack_dir = audit_root / EASTASIA_SCOPE
+    if pack_dir.exists() or pack_dir.is_symlink():
+        try:
+            if pack_dir.resolve() != pack_dir or not pack_dir.is_dir():
+                raise ValueError("Linked or invalid East Asia pack")
+            eastasia = _eastasia_records()
+        except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+            errors.append(AuditError("eastasia-ledger", EASTASIA_SCOPE, str(exc)))
+        for name in sorted(eastasia.keys() - entries.keys()):
+            errors.append(AuditError("eastasia-manifest-missing", name))
+        notice = audit_root / EASTASIA_NOTICE
+        if (EASTASIA_NOTICE not in entries or not notice.is_file() or notice.resolve() != notice
+                or sha256_file(notice) != EASTASIA_NOTICE_SHA256):
+            errors.append(AuditError("eastasia-credit", EASTASIA_NOTICE))
+
+    # All 46 companions are compulsory when these original actors are present.
+    # Do not extend this grant to unrelated interface art or arbitrary SHPs.
+    frontier = {}
+    frontier_dir = audit_root / FRONTIER_SCOPE
+    model_ref = audit_root / "mods/ra2/sequences/frontier-models.yaml"
+    if (any(_frontier_path(name) for name in entries) or model_ref.is_file() or
+            any((frontier_dir / group).exists() for group in frontier_art.GROUPS)):
+        try:
+            if frontier_dir.resolve() != frontier_dir:
+                raise ValueError("Linked Frontier model directory")
+            frontier = _frontier_records()
+        except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+            errors.append(AuditError("frontier-ledger", FRONTIER_SCOPE, str(exc)))
+        for name in sorted(frontier.keys() - entries.keys()):
+            errors.append(AuditError("frontier-manifest-missing", name))
+
+    # Compiled project resources have a source/target/link identity, not a
+    # blanket filename exemption. Run this even if a manifest lists them so
+    # an updated resource hash cannot hide a stale or substituted executable.
+    verified_native_paths: frozenset[str] = frozenset()
+    metal_root = audit_root / "metal"
+    if metal_root.exists() or metal_root.is_symlink():
+        native_errors = audit_ios_native_metal(audit_root)
+        if native_errors:
+            errors.extend(AuditError("native-metal-identity", "metal", detail)
+                          for detail in native_errors)
+        else:
+            verified_native_paths = NATIVE_METAL_PATHS
 
     valid_trees: dict[str, dict[str, Any]] = {}
     for relative, entry in trees.items():
@@ -198,6 +349,12 @@ def audit_tree(root: Path | str, manifest: dict[str, Any]) -> AuditResult:
             continue
 
         relative = path.relative_to(root).as_posix()
+        if path.is_symlink() and (_frontier_path(relative) or relative.casefold() == FRONTIER_SCOPE):
+            errors.append(AuditError("unsafe-symlink", relative, "linked Frontier resource"))
+            continue
+        if path.is_symlink() and relative.startswith(EASTASIA_SCOPE + "/"):
+            errors.append(AuditError("unsafe-symlink", relative, "linked East Asia resource"))
+            continue
         if path.is_symlink():
             try:
                 path.resolve(strict=True).relative_to(audit_root)
@@ -222,12 +379,36 @@ def audit_tree(root: Path | str, manifest: dict[str, Any]) -> AuditResult:
             suffix in REVIEWABLE_PUBLIC_RENDER_EXTENSIONS
             and (tree_entry is not None or reviewed_direct_asset)
         )
+        if relative.startswith(EASTASIA_SCOPE + "/"):
+            # The independent ledger fixes path, size, SHA, source and license.
+            # VXL and HVA require an explicit record in a reviewed actor pack.
+            reviewed_render_asset = _eastasia_entry_matches(direct_entry, eastasia.get(relative), relative)
+            if not reviewed_render_asset:
+                errors.append(AuditError("eastasia-provenance", relative, suffix))
+                continue
+        if _frontier_path(relative):
+            record = frontier.get(relative)
+            reviewed_render_asset = (
+                record is not None and direct_entry is not None
+                and direct_entry.get("path") == relative
+                and direct_entry.get("public") is True and direct_entry.get("bundle", True) is True
+                and all(direct_entry.get(k) == record[k] for k in
+                        ("category", "license", "origin", "size", "sha256"))
+            )
+            if not reviewed_render_asset:
+                errors.append(AuditError("frontier-provenance", relative, suffix))
+                continue
         if suffix in RETAIL_EXTENSIONS and not reviewed_render_asset:
             errors.append(AuditError("retail-extension", relative, suffix))
             continue
 
         if entry is None:
-            if not _is_generated_bundle_path(relative):
+            if relative in verified_native_paths:
+                files.append(AuditedFile(
+                    path=relative, size=path.stat().st_size, sha256=sha256_file(path),
+                    category="engine-source", license="GPL-3.0-only / native Metal renderer",
+                ))
+            elif not _is_generated_bundle_path(relative):
                 errors.append(AuditError("unclassified-resource", relative))
             continue
 
@@ -275,9 +456,46 @@ def audit_tree(root: Path | str, manifest: dict[str, Any]) -> AuditResult:
             license=entry.get("license", ""),
         ))
 
-    required_entries = {path for path, entry in entries.items() if entry.get("public", False)}
+    required_entries = {
+        path for path, entry in entries.items()
+        if entry.get("public", False) and entry.get("bundle", True)
+    }
     missing = sorted(required_entries - {file.path for file in files} - {error.path for error in errors})
     errors.extend(AuditError("manifest-file-missing", path) for path in missing)
+    # Resource filtering must preserve mandatory runtime map packages, even
+    # when an accidentally shortened allowlist otherwise passes its hashes.
+    for mod_manifest in sorted((audit_root / "mods").glob("*/mod.yaml")):
+        manifest_text = mod_manifest.read_text(encoding="utf-8")
+        # These package aliases are bundled engine/mod data, not imported
+        # retail MIX archives. Validate every direct configuration reference.
+        for package, relative in re.findall(
+                r"(?<![\w~])(ra2|common|common-content|ra2-content)\|([^\s,:]+)", manifest_text):
+            if relative.startswith("bits") and not (relative == "bits/eastasia-pack"
+                    or relative.startswith("bits/eastasia-pack/")):
+                continue  # Optional community presentation package mounts.
+            target = audit_root / "mods" / package / relative
+            if not target.exists():
+                errors.append(AuditError("required-mod-resource-missing",
+                    target.relative_to(audit_root).as_posix(), package + "|" + relative))
+        in_map_folders = False
+        for line in mod_manifest.read_text(encoding="utf-8").splitlines():
+            if line and not line[0].isspace():
+                in_map_folders = line == "MapFolders:"
+                continue
+            if not in_map_folders or not line.startswith("\t"):
+                continue
+            name = line.strip().split(":", 1)[0]
+            if name.startswith("~") or "|" not in name:
+                continue
+            package, relative = name.split("|", 1)
+            if package.startswith("^"):
+                continue
+            target = audit_root / "mods" / package / relative
+            if not target.is_dir() and not target.is_file():
+                errors.append(AuditError("required-map-folder-missing",
+                    target.relative_to(audit_root).as_posix(), name))
+    errors.extend(AuditError("required-chrome-image-missing", path, image)
+                  for path, image in missing_chrome_png_dependencies(audit_root))
     return AuditResult(tuple(errors), tuple(files))
 
 

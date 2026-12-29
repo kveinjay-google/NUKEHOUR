@@ -11,6 +11,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Concurrent;
+using System.Threading;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
@@ -20,13 +22,25 @@ using SDL2;
 
 namespace OpenRA.Platforms.Default
 {
-	sealed class Sdl2PlatformWindow : ThreadAffine, IPlatformWindow
+	sealed class Sdl2PlatformWindow : ThreadAffine, IPlatformWindow, IExternalFramePumpWindow, INativeGraphicsWindow
 	{
 		readonly Sdl2Input input;
+		static readonly ConcurrentQueue<Action> delayedHostCleanup = new();
+		static int pendingHostCleanup;
+		static void DrainHostCleanup()
+		{
+			while (delayedHostCleanup.TryDequeue(out var cleanup)) cleanup();
+		}
 
 		public IGraphicsContext Context { get; }
 
 		readonly IntPtr window;
+		IntPtr metalView;
+		MetalGraphicsContext pendingMetalContext;
+		readonly bool useMetal;
+		public GraphicsBackend GraphicsBackend => useMetal ? GraphicsBackend.Metal : GraphicsBackend.OpenGL;
+		public bool IsFrameReady => Context is MetalGraphicsContext metal ? metal.FrameReady :
+			Context is ThreadedGraphicsContext threaded ? threaded.FrameReady : true;
 		bool disposed;
 
 		readonly object syncObject = new();
@@ -54,6 +68,20 @@ namespace OpenRA.Platforms.Default
 				lock (syncObject)
 					return windowSize;
 			}
+		}
+
+		public void PrepareExternalFrame()
+		{
+			VerifyThreadAffinity();
+			// SDL can publish the point resize before UIKit has finished resizing the
+			// backing drawable. Read both again before game logic and touch mapping.
+			RefreshIOSDrawableSize();
+			if (Context is MetalGraphicsContext metalContext)
+				metalContext.PrepareExternalFrame();
+			else if (Context is ThreadedGraphicsContext threadedContext)
+				threadedContext.PrepareExternalFrame();
+			else if (Context is Sdl2GraphicsContext directContext)
+				directContext.PrepareExternalFrame();
 		}
 
 		public Size EffectiveWindowSize
@@ -98,7 +126,10 @@ namespace OpenRA.Platforms.Default
 
 		public bool HasInputFocus { get; internal set; }
 
-		public bool IsSuspended { get; internal set; }
+		// UIKit owns render suspension on iOS. SDL can deliver a queued hide
+		// event after activation without a corresponding window-show event.
+		public bool IsSuspended => !OperatingSystem.IsIOS() && SdlWindowSuspended;
+		internal bool SdlWindowSuspended { get; set; }
 
 		public GLProfile GLProfile
 		{
@@ -132,9 +163,25 @@ namespace OpenRA.Platforms.Default
 		[DllImport("libX11")]
 		static extern IntPtr XFlush(IntPtr display);
 
-		public Sdl2PlatformWindow(Size requestEffectiveWindowSize, WindowMode windowMode,
-			float scaleModifier, int vertexBatchSize, int indexBatchSize, int videoDisplay, GLProfile requestProfile)
+		internal static IPlatformWindow Create(Size size, WindowMode windowMode, float scaleModifier,
+			int vertexBatchSize, int indexBatchSize, int videoDisplay, GLProfile profile)
 		{
+			return MetalBackendPolicy.Initialize<IPlatformWindow>(Game.Settings.Graphics.GraphicsBackend,
+				Environment.GetEnvironmentVariable("OPENRA_GRAPHICS_BACKEND"), MetalNative.IsAvailable,
+				() => new Sdl2PlatformWindow(size, windowMode, scaleModifier, vertexBatchSize, indexBatchSize, videoDisplay, profile, GraphicsBackend.Metal),
+				() => new Sdl2PlatformWindow(size, windowMode, scaleModifier, vertexBatchSize, indexBatchSize, videoDisplay, profile),
+				error => Log.Write("graphics", $"Native Metal initialization failed, using OpenGL: {error}"));
+		}
+
+		public Sdl2PlatformWindow(Size requestEffectiveWindowSize, WindowMode windowMode,
+			float scaleModifier, int vertexBatchSize, int indexBatchSize, int videoDisplay, GLProfile requestProfile, GraphicsBackend backend = GraphicsBackend.OpenGL)
+		{
+			DrainHostCleanup();
+			if (Volatile.Read(ref pendingHostCleanup) != 0)
+				throw new InvalidOperationException("Previous graphics worker has not released its native window; retry after it stops.");
+			useMetal = backend == GraphicsBackend.Metal;
+			try
+			{
 			// Lock the Window/Surface properties until initialization is complete
 			lock (syncObject)
 			{
@@ -150,6 +197,13 @@ namespace OpenRA.Platforms.Default
 				if (Platform.CurrentPlatform == PlatformType.Windows)
 					SetProcessDPIAware();
 
+				if (useMetal)
+				{
+					profile = GLProfile.Automatic;
+					supportedProfiles = Array.Empty<GLProfile>();
+				}
+				else
+				{
 				// Decide which OpenGL profile to use.
 				// Prefer standard GL over GLES provided by the native driver
 				var testProfiles = new List<GLProfile> { GLProfile.ANGLE, GLProfile.Modern, GLProfile.Embedded };
@@ -168,13 +222,16 @@ namespace OpenRA.Platforms.Default
 
 				profile = supportedProfiles.Contains(requestProfile) ? requestProfile : supportedProfiles[0];
 
+				}
+
 				// Note: This must be called after the CanCreateGLWindow checks above,
 				// which needs to create and destroy its own SDL contexts as a workaround for specific buggy drivers
 				if (SDL.SDL_Init(SDL.SDL_INIT_VIDEO) != 0)
 					Log.Write("graphics", $"SDL initialisation failed: {SDL.SDL_GetError()}");
 
-				SetSDLAttributes(profile);
-				Console.WriteLine($"Using SDL 2 with OpenGL ({profile}) renderer");
+				if (!useMetal)
+					SetSDLAttributes(profile);
+				Console.WriteLine(useMetal ? "Using SDL 2 with native Metal renderer" : $"Using SDL 2 with OpenGL ({profile}) renderer");
 				if (videoDisplay < 0 || videoDisplay >= DisplayCount)
 					videoDisplay = 0;
 
@@ -230,7 +287,16 @@ namespace OpenRA.Platforms.Default
 
 				Console.WriteLine($"Using resolution: {windowSize.Width}x{windowSize.Height}");
 
-				var windowFlags = SDL.SDL_WindowFlags.SDL_WINDOW_OPENGL | SDL.SDL_WindowFlags.SDL_WINDOW_ALLOW_HIGHDPI;
+				// SDL_WINDOW_METAL is 0x20000000. The pinned SDL2-CS binding
+				// predates this enum member, so keep its native ABI value here.
+				var rendererFlag = useMetal ? (SDL.SDL_WindowFlags)0x20000000 : SDL.SDL_WindowFlags.SDL_WINDOW_OPENGL;
+				var windowFlags = rendererFlag | SDL.SDL_WindowFlags.SDL_WINDOW_ALLOW_HIGHDPI;
+				// Acceptance runners render without taking over the user's desktop.
+				// Keep ordinary launches and native mobile window ownership unchanged.
+				if (!OperatingSystem.IsIOS() && windowMode == WindowMode.Windowed &&
+					Environment.GetEnvironmentVariable("NUKEHOUR_UI_ACCEPTANCE_HIDDEN") == "1")
+					windowFlags |= SDL.SDL_WindowFlags.SDL_WINDOW_HIDDEN;
+
 				if (OperatingSystem.IsIOS())
 					windowFlags |= SDL.SDL_WindowFlags.SDL_WINDOW_FULLSCREEN;
 
@@ -238,8 +304,17 @@ namespace OpenRA.Platforms.Default
 				if (Platform.CurrentPlatform == PlatformType.OSX && windowMode == WindowMode.Fullscreen)
 					SDL.SDL_SetHint(SDL.SDL_HINT_VIDEO_HIGHDPI_DISABLED, "1");
 
-				window = SDL.SDL_CreateWindow("OpenRA", SDL.SDL_WINDOWPOS_CENTERED_DISPLAY(videoDisplay), SDL.SDL_WINDOWPOS_CENTERED_DISPLAY(videoDisplay),
+				window = SDL.SDL_CreateWindow(Environment.GetEnvironmentVariable("NUKEHOUR_WINDOW_TITLE") ?? "OpenRA", SDL.SDL_WINDOWPOS_CENTERED_DISPLAY(videoDisplay), SDL.SDL_WINDOWPOS_CENTERED_DISPLAY(videoDisplay),
 					windowSize.Width, windowSize.Height, windowFlags);
+
+				if (window == IntPtr.Zero)
+					throw new InvalidOperationException($"SDL window creation failed: {SDL.SDL_GetError()}");
+				if (useMetal)
+				{
+					metalView = MetalNative.CreateView(window);
+					if (metalView == IntPtr.Zero)
+						throw new InvalidOperationException($"SDL Metal view creation failed: {SDL.SDL_GetError()}");
+				}
 
 				RefreshIOSDrawableSize();
 
@@ -278,13 +353,14 @@ namespace OpenRA.Platforms.Default
 				{
 					// OSX defines the window size in "points", with a device-dependent number of pixels per point.
 					// The window scale is simply the ratio of GL pixels / window points.
-					SDL.SDL_GL_GetDrawableSize(Window, out var width, out var height);
+					GetDrawableSize(out var width, out var height);
 					surfaceSize = new Size(width, height);
 					windowScale = width * 1f / windowSize.Width;
 
 					// SDL expects OpenGL Context to be on the main thread on OSX by default.
 					// If this hint isn't set, window management calls will deadlock.
-					SDL.SDL_SetHint(SDL.SDL_HINT_MAC_OPENGL_ASYNC_DISPATCH, "1");
+					if (!useMetal)
+						SDL.SDL_SetHint(SDL.SDL_HINT_MAC_OPENGL_ASYNC_DISPATCH, "1");
 				}
 				else
 					windowSize = new Size((int)(surfaceSize.Width / windowScale), (int)(surfaceSize.Height / windowScale));
@@ -336,7 +412,7 @@ namespace OpenRA.Platforms.Default
 						{
 							windowSize = new Size(width, height);
 
-							SDL.SDL_GL_GetDrawableSize(Window, out width, out height);
+							GetDrawableSize(out width, out height);
 							surfaceSize = new Size(width, height);
 							windowScale = width * 1f / windowSize.Width;
 
@@ -352,11 +428,35 @@ namespace OpenRA.Platforms.Default
 			// The calling thread will then have more time to process other tasks, since rendering happens in parallel.
 			// If the calling thread is the main game thread, this means it can run more logic and render ticks.
 			// This is disabled when running in windowed mode on Windows because it breaks the ability to minimize/restore the window.
-			if (Platform.CurrentPlatform == PlatformType.Windows && windowMode == WindowMode.Windowed)
+			// UIKit's OpenGL presentation must remain on the CADisplayLink-driven main thread
+			// to participate in ProMotion refresh rates above 60 Hz.
+			if (useMetal)
+			{
+				// CAMetalLayer creation belongs to the UI thread. Transfer only a pristine
+				// context; all resources and commands then belong to the render worker.
+				var metal = new MetalGraphicsContext(this, MetalNative.GetLayer(metalView));
+				if (!GraphicsContextThreadingPolicy.UseDedicatedThread(Platform.CurrentPlatform, windowMode))
+					Context = metal;
+				else
+				{
+					try { metal.DetachForRenderThread(); }
+					catch { metal.Dispose(); throw; }
+					pendingMetalContext = metal;
+					try
+					{
+						Context = new ThreadedGraphicsContext(metal.AdoptOnRenderThread,
+							vertexBatchSize, indexBatchSize, metal.DisposeIfUnadopted);
+						pendingMetalContext = null;
+					}
+					catch (GraphicsWorkerTimeoutException) { throw; }
+					catch { metal.DisposeIfUnadopted(); throw; }
+				}
+			}
+			else if (!GraphicsContextThreadingPolicy.UseDedicatedThread(Platform.CurrentPlatform, windowMode))
 			{
 				var ctx = new Sdl2GraphicsContext(this);
-				ctx.InitializeOpenGL();
 				Context = ctx;
+				ctx.InitializeOpenGL();
 			}
 			else
 				Context = new ThreadedGraphicsContext(new Sdl2GraphicsContext(this), vertexBatchSize, indexBatchSize);
@@ -370,6 +470,21 @@ namespace OpenRA.Platforms.Default
 
 			SDL.SDL_SetModState(SDL.SDL_Keymod.KMOD_NONE);
 			input = new Sdl2Input();
+			Log.Write("graphics", $"Resolved graphics backend: {(useMetal ? "Metal" : "OpenGL")}; " +
+				$"context={Context.GetType().Name}; version={Context.GLVersion}.");
+			}
+			catch (Exception error)
+			{
+				if (error is GraphicsWorkerTimeoutException timeout)
+				{
+					disposed = true;
+					DelayHostCleanup(timeout.Context);
+					throw;
+				}
+				try { Dispose(); }
+				catch (Exception cleanupError) { Log.Write("graphics", $"Graphics initialization cleanup failed: {cleanupError}"); }
+				throw;
+			}
 		}
 
 		static byte[] DoublePixelData(byte[] data, Size size)
@@ -459,17 +574,15 @@ namespace OpenRA.Platforms.Default
 
 		internal void WindowSizeChanged()
 		{
+			// Publish iOS geometry at PrepareExternalFrame so render and input share it.
 			if (OperatingSystem.IsIOS())
-			{
-				RefreshIOSDrawableSize();
 				return;
-			}
 
 			// The ratio between pixels and points can change when moving between displays in OSX
 			// We need to recalculate our scale to account for the potential change in the actual rendered area
 			if (Platform.CurrentPlatform == PlatformType.OSX)
 			{
-				SDL.SDL_GL_GetDrawableSize(Window, out var width, out var height);
+				GetDrawableSize(out var width, out var height);
 
 				if (width != SurfaceSize.Width || height != SurfaceSize.Height)
 				{
@@ -486,37 +599,76 @@ namespace OpenRA.Platforms.Default
 			}
 		}
 
+		void GetDrawableSize(out int width, out int height)
+		{
+			if (useMetal)
+				MetalNative.GetDrawableSize(Window, out width, out height);
+			else
+				SDL.SDL_GL_GetDrawableSize(Window, out width, out height);
+		}
+
 		void RefreshIOSDrawableSize()
 		{
 			if (!OperatingSystem.IsIOS())
 				return;
 
 			SDL.SDL_GetWindowSize(Window, out var windowWidth, out var windowHeight);
-			SDL.SDL_GL_GetDrawableSize(Window, out var drawableWidth, out var drawableHeight);
+			GetDrawableSize(out var drawableWidth, out var drawableHeight);
 			if (windowWidth <= 0 || windowHeight <= 0 || drawableWidth <= 0 || drawableHeight <= 0)
 				return;
 
 			lock (syncObject)
 			{
-				windowSize = new Size(windowWidth, windowHeight);
-				surfaceSize = new Size(drawableWidth, drawableHeight);
+				var newWindowSize = new Size(windowWidth, windowHeight);
+				var newSurfaceSize = new Size(drawableWidth, drawableHeight);
+				if (windowSize != newWindowSize || surfaceSize != newSurfaceSize)
+					Log.Write("graphics", $"iOS SDL geometry: window={newWindowSize}; drawable={newSurfaceSize}.");
+
+				windowSize = newWindowSize;
+				surfaceSize = newSurfaceSize;
 				windowScale = drawableWidth * 1f / windowWidth;
 			}
 		}
 
+		void DestroyHost()
+		{
+			VerifyThreadAffinity();
+			try
+			{
+				pendingMetalContext?.DisposeIfUnadopted();
+				pendingMetalContext = null;
+				if (metalView != IntPtr.Zero) { MetalNative.DestroyView(metalView); metalView = IntPtr.Zero; }
+			}
+			finally
+			{
+				if (Window != IntPtr.Zero) SDL.SDL_DestroyWindow(Window);
+				SDL.SDL_Quit();
+			}
+		}
+
+		void DelayHostCleanup(ThreadedGraphicsContext context)
+		{
+			Interlocked.Increment(ref pendingHostCleanup);
+			context.AfterWorkerStopped(() => delayedHostCleanup.Enqueue(() =>
+			{
+				try { DestroyHost(); }
+				finally { Interlocked.Decrement(ref pendingHostCleanup); }
+			}));
+			DrainHostCleanup();
+		}
+
 		public void Dispose()
 		{
-			if (disposed)
-				return;
-
+			if (disposed) { DrainHostCleanup(); return; }
 			disposed = true;
-
-			Context?.Dispose();
-
-			if (Window != IntPtr.Zero)
-				SDL.SDL_DestroyWindow(Window);
-
-			SDL.SDL_Quit();
+			try { Context?.Dispose(); }
+			catch (GraphicsWorkerTimeoutException timeout)
+			{
+				DelayHostCleanup(timeout.Context);
+				throw;
+			}
+			catch { DestroyHost(); throw; }
+			DestroyHost();
 		}
 
 		public void GrabWindowMouseFocus()
@@ -534,11 +686,56 @@ namespace OpenRA.Platforms.Default
 		public void PumpInput(IInputHandler inputHandler)
 		{
 			VerifyThreadAffinity();
+			DrainHostCleanup();
 			input.PumpInput(this, inputHandler, lockedMousePosition);
+#if IOS
+			// Only an explicit field tap requests opening. Retained focus must not reopen a dismissed keyboard.
+			var wantsText = OpenRA.Widgets.Ui.KeyboardFocusWidget?.RequiresSystemTextInput == true;
+			var textActive = SDL.SDL_IsTextInputActive() == SDL.SDL_bool.SDL_TRUE;
+			if (OpenRA.Widgets.Ui.ConsumeSystemTextInputRequest()) StartIosTextInput();
+			else if (!wantsText && textActive) SDL.SDL_StopTextInput();
+#endif
 
 			if (lockedMousePosition.HasValue)
 				SDL.SDL_WarpMouseInWindow(window, lockedMousePosition.Value.X, lockedMousePosition.Value.Y);
 		}
+
+#if IOS
+		void StartIosTextInput()
+		{
+			if (OpenRA.Widgets.Ui.KeyboardFocusWidget is { } focused)
+			{
+				var bounds = focused.RenderBounds;
+				var rect = new SDL.SDL_Rect
+				{
+					x = (int)(bounds.X * scaleModifier),
+					y = (int)(bounds.Y * scaleModifier),
+					w = Math.Max(1, (int)(bounds.Width * scaleModifier)),
+					h = Math.Max(1, (int)(bounds.Height * scaleModifier))
+				};
+				SDL.SDL_SetTextInputRect(ref rect);
+			}
+
+			// SDL caches keyboardVisible before becomeFirstResponder succeeds. A scene/view
+			// transition can leave it true with no responder, making later StartTextInput a no-op.
+			var info = new SDL.SDL_SysWMinfo();
+			SDL.SDL_VERSION(out info.version);
+			if (SDL.SDL_GetWindowWMInfo(Window, ref info) == SDL.SDL_bool.SDL_TRUE &&
+				ObjCRuntime.Runtime.GetNSObject(info.info.uikit.window) is UIKit.UIWindow nativeWindow &&
+				!nativeWindow.Hidden && nativeWindow.RootViewController?.View is { } view)
+			{
+				var field = view.Subviews.OfType<UIKit.UITextField>().FirstOrDefault();
+				if (field != null && !field.IsFirstResponder)
+				{
+					SDL.SDL_StopTextInput();
+					if (!nativeWindow.IsKeyWindow)
+						nativeWindow.MakeKeyWindow();
+				}
+			}
+
+			SDL.SDL_StartTextInput();
+		}
+#endif
 
 		public string GetClipboardText()
 		{

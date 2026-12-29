@@ -9,7 +9,11 @@
  */
 #endregion
 
+using System;
 using System.Linq;
+using OpenRA.Activities;
+using OpenRA.Mods.Common;
+
 using OpenRA.Mods.Common.Activities;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Mods.RA2.Traits;
@@ -31,16 +35,18 @@ namespace OpenRA.Mods.RA2.Activities
 
 		protected override void OnEnterComplete(Actor self, Actor targetActor)
 		{
-			if (parent.IsDead)
-				return;
+			CompleteRecovery(self, parent, spawnerParent);
+		}
 
+		internal static void CompleteRecovery(Actor self, Actor parent, CarrierParent spawnerParent)
+		{
 			self.World.AddFrameEndTask(w =>
 			{
-				if (self.IsDead || parent.IsDead)
+				if (self.IsDead || !self.IsInWorld || parent.IsDead || !parent.IsInWorld)
 					return;
 
-				spawnerParent.PickupChild(parent, self);
-				w.Remove(self);
+				if (!spawnerParent.PickupChild(parent, self))
+					w.Remove(self);
 
 				// Delayed launching is handled at spawner.
 				var ammoPools = self.TraitsImplementing<AmmoPool>().ToArray();
@@ -50,4 +56,71 @@ namespace OpenRA.Mods.RA2.Activities
 			});
 		}
 	}
+
+	sealed class RecoverToCarrierDeck : Activity
+	{
+		static readonly WDist ApproachRange = new(2304);
+		static readonly WVec DeckApproachOffset = new(0, 0, 512);
+		readonly Actor carrier;
+		readonly CarrierParent spawner;
+		readonly Aircraft aircraft;
+		readonly bool verticalApproach;
+		bool descending;
+
+		public RecoverToCarrierDeck(Actor self, Actor carrier, CarrierParent spawner, bool verticalApproach)
+		{
+			this.carrier = carrier;
+			this.spawner = spawner;
+			this.verticalApproach = verticalApproach;
+			aircraft = self.Trait<Aircraft>();
+		}
+
+		protected override void OnFirstRun(Actor self)
+		{
+			if (verticalApproach)
+				QueueChild(new TakeOff(self));
+		}
+
+		public override bool Tick(Actor self)
+		{
+			if (IsCanceling || carrier.IsDead || !carrier.IsInWorld ||
+				!spawner.TryGetDeckPosition(carrier, self, out var deckPosition))
+				return true;
+
+			var delta = deckPosition - aircraft.CenterPosition;
+			var distance = delta.HorizontalLength;
+			if (distance > ApproachRange.Length)
+			{
+				descending = false;
+				QueueChild(new Fly(self, Target.FromActor(carrier), WDist.Zero, new WDist(1024), carrier.CenterPosition));
+				return false;
+			}
+
+			var speed = aircraft.MovementSpeed;
+			var approachPosition = deckPosition;
+			if (verticalApproach && !descending)
+				approachPosition += DeckApproachOffset;
+
+			delta = approachPosition - aircraft.CenterPosition;
+			var facing = distance > speed ? delta.Yaw : carrier.Trait<IFacing>().Facing;
+			aircraft.Facing = Util.TickFacing(aircraft.Facing, facing, aircraft.GetTurnSpeed(false));
+			var horizontal = distance > speed ? new WVec(delta.X, delta.Y, 0) * speed / distance : new WVec(delta.X, delta.Y, 0);
+			var verticalLimit = aircraft.Info.AltitudeVelocity.Length;
+			var vertical = Math.Clamp(delta.Z, -verticalLimit, verticalLimit);
+			aircraft.SetCenterPosition(self, aircraft.CenterPosition + horizontal + new WVec(0, 0, vertical));
+
+			if (aircraft.CenterPosition != approachPosition || aircraft.Facing != facing || distance > speed)
+				return false;
+
+			if (verticalApproach && !descending)
+			{
+				descending = true;
+				return false;
+			}
+
+			EnterCarrierParent.CompleteRecovery(self, carrier, spawner);
+			return true;
+		}
+	}
+
 }

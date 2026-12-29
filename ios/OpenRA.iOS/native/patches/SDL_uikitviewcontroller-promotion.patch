@@ -1,0 +1,41 @@
+--- SDL_uikitviewcontroller.m.orig
++++ SDL_uikitviewcontroller.m
+@@ -141,6 +141,10 @@
+ #endif
+ }
+
++/* The UIKit OpenGL view uses this screen capability to request the correct
++ * minimum presentation duration on ProMotion hardware. */
++NSInteger OpenRA_iOS_MaximumFramesPerSecond = 60;
++
+ - (void)setAnimationCallback:(int)interval
+                     callback:(void (*)(void*))callback
+                callbackParam:(void*)callbackParam
+@@ -170,7 +174,26 @@
+     if ([displayLink respondsToSelector:@selector(preferredFramesPerSecond)]
+         && data != nil && data.uiwindow != nil
+         && [data.uiwindow.screen respondsToSelector:@selector(maximumFramesPerSecond)]) {
+-        displayLink.preferredFramesPerSecond = data.uiwindow.screen.maximumFramesPerSecond / animationInterval;
++        NSInteger maximumFramesPerSecond =
++            data.uiwindow.screen.maximumFramesPerSecond / animationInterval;
++        OpenRA_iOS_MaximumFramesPerSecond = maximumFramesPerSecond;
++
++        /* preferredFramesPerSecond alone can settle at 60 Hz on ProMotion
++         * devices even when the screen advertises 120 Hz.  An explicit
++         * iOS 15 frame-rate range keeps 60 Hz devices unchanged while
++         * requesting the high-refresh range on capable displays. */
++        if (@available(iOS 15.0, *)) {
++            displayLink.preferredFrameRateRange = CAFrameRateRangeMake(
++                (float)(maximumFramesPerSecond * 2) / 3,
++                (float)maximumFramesPerSecond,
++                (float)maximumFramesPerSecond);
++            CAFrameRateRange appliedRange = displayLink.preferredFrameRateRange;
++            NSLog(@"OpenRA iOS native display range: screen=%ld Hz; min=%.0f max=%.0f preferred=%.0f",
++                (long)data.uiwindow.screen.maximumFramesPerSecond,
++                appliedRange.minimum, appliedRange.maximum, appliedRange.preferred);
++        } else {
++            displayLink.preferredFramesPerSecond = maximumFramesPerSecond;
++        }
+     } else
+ #endif
+     {

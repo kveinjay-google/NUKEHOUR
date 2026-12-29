@@ -1,0 +1,2434 @@
+# Original neutral map objects restored from factual retail metadata.
+
+retail-vein-source:
+	HiddenUnderShroud:
+		Type: CenterPosition
+	Building:
+		Dimensions: 1, 1
+		Footprint: =
+	BodyOrientation:
+	Targetable:
+		TargetTypes: Ground
+	Health:
+		HP: 1000
+	Armor:
+		Type: None
+	HitShape:
+
+cabarr01:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^1x1Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Concrete
+	Building:
+		Dimensions: 1, 1
+		Footprint: x
+	IsometricSelectable:
+		Height: 30
+	RevealsShroud:
+		Range: 0c0
+	RenderSprites:
+		Image: cabarr01
+
+cabarr02:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^1x1Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Concrete
+	Building:
+		Dimensions: 1, 1
+		Footprint: x
+	IsometricSelectable:
+		Height: 30
+	RevealsShroud:
+		Range: 0c0
+	RenderSprites:
+		Image: cabarr02
+
+cabunk03:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^2x2Shape
+	Health:
+		HP: 2000
+	Armor:
+		Type: Steel
+	Building:
+		Dimensions: 2, 2
+		Footprint: xx xx
+	IsometricSelectable:
+		Height: 30
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: cabunk03
+	Garrisonable:
+		MaxWeight: 8
+
+cabunk04:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^2x2Shape
+	Health:
+		HP: 2000
+	Armor:
+		Type: Steel
+	Building:
+		Dimensions: 2, 2
+		Footprint: xx xx
+	IsometricSelectable:
+		Height: 30
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: cabunk04
+	Garrisonable:
+		MaxWeight: 8
+
+caeast01:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^2x2Shape
+	Health:
+		HP: 3000
+	Armor:
+		Type: Steel
+	Building:
+		Dimensions: 2, 2
+		Footprint: xx xx
+	IsometricSelectable:
+		Height: 135
+	RevealsShroud:
+		Range: 0c0
+	RenderSprites:
+		Image: caeast01
+
+caeast02:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^2x2Shape
+	Health:
+		HP: 3000
+	Armor:
+		Type: Steel
+	Building:
+		Dimensions: 2, 2
+		Footprint: xx xx
+	IsometricSelectable:
+		Height: 135
+	RevealsShroud:
+		Range: 0c0
+	RenderSprites:
+		Image: caeast02
+
+caegyp01:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^4x4Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 4, 4
+		Footprint: xxxx xxxx xxxx xxxx
+	IsometricSelectable:
+		Height: 255
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: caegyp01
+
+caegyp02:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^4x4Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 4, 4
+		Footprint: xxxx xxxx xxxx xxxx
+	IsometricSelectable:
+		Height: 60
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: caegyp02
+	Garrisonable:
+		MaxWeight: 10
+
+caegyp03:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^4x2Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 4, 2
+		Footprint: xxxx xxxx
+	IsometricSelectable:
+		Height: 60
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: caegyp03
+
+caegyp04:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^4x4Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 4, 4
+		Footprint: xxxx xxxx xxxx xxxx
+	IsometricSelectable:
+		Height: 255
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: caegyp04
+
+caegyp05:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^4x4Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 4, 4
+		Footprint: xxxx xxxx xxxx xxxx
+	IsometricSelectable:
+		Height: 255
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: caegyp05
+
+caegyp06:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^4x4Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 4, 4
+		Footprint: xxxx xxxx xxxx xxxx
+	IsometricSelectable:
+		Height: 30
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: caegyp06
+
+cala01:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 105
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: cala01
+	Garrisonable:
+		MaxWeight: 10
+
+cala02:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^1x1Shape
+	Health:
+		HP: 900
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 1, 1
+		Footprint: x
+	IsometricSelectable:
+		Height: 30
+	RevealsShroud:
+		Range: 0c0
+	RenderSprites:
+		Image: cala02
+
+cala03:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^3x1Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 1
+		Footprint: xxx
+	IsometricSelectable:
+		Height: 45
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: cala03
+
+cala04:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^4x4Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 4, 4
+		Footprint: xxxx xxxx xxxx xxxx
+	IsometricSelectable:
+		Height: 45
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: cala04
+	Garrisonable:
+		MaxWeight: 10
+
+cala05:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^4x4Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 4, 4
+		Footprint: xxxx xxxx xxxx xxxx
+	IsometricSelectable:
+		Height: 45
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: cala05
+	Garrisonable:
+		MaxWeight: 10
+
+cala06:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^2x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 2, 3
+		Footprint: xx xx xx
+	IsometricSelectable:
+		Height: 135
+	RevealsShroud:
+		Range: 8c0
+	RenderSprites:
+		Image: cala06
+	Garrisonable:
+		MaxWeight: 10
+
+cala07:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 105
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: cala07
+	Garrisonable:
+		MaxWeight: 10
+
+cala08:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^4x2Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Concrete
+	Building:
+		Dimensions: 4, 2
+		Footprint: xxxx xxxx
+	IsometricSelectable:
+		Height: 90
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: cala08
+	Garrisonable:
+		MaxWeight: 10
+
+cala09:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 60
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: cala09
+	Garrisonable:
+		MaxWeight: 10
+
+cala10:
+	Inherits: ^CivBuilding
+	HitShape:
+		Type: Rectangle
+			TopLeft: -512, -1536
+			BottomRight: 512, 1536
+	Health:
+		HP: 200
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 1, 3
+		Footprint: x x x
+	IsometricSelectable:
+		Height: 75
+	RevealsShroud:
+		Range: 5c0
+	RenderSprites:
+		Image: cala10
+
+cala11:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^3x4Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 4
+		Footprint: xxx xxx xxx xxx
+	IsometricSelectable:
+		Height: 15
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: cala11
+
+cala12:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^3x4Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 4
+		Footprint: xxx xxx xxx xxx
+	IsometricSelectable:
+		Height: 15
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: cala12
+
+cala13:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^3x1Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 1
+		Footprint: xxx
+	IsometricSelectable:
+		Height: 45
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: cala13
+
+cala14:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Concrete
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 90
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: cala14
+	Garrisonable:
+		MaxWeight: 10
+
+cala15:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Concrete
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 90
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: cala15
+	Garrisonable:
+		MaxWeight: 10
+
+calond01:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^2x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 2, 3
+		Footprint: xx xx xx
+	IsometricSelectable:
+		Height: 90
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: calond01
+	Garrisonable:
+		MaxWeight: 10
+
+calond02:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^1x1Shape
+	Health:
+		HP: 900
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 1, 1
+		Footprint: x
+	IsometricSelectable:
+		Height: 30
+	RevealsShroud:
+		Range: 0c0
+	RenderSprites:
+		Image: calond02
+
+calond03:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^2x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 2, 3
+		Footprint: xx xx xx
+	IsometricSelectable:
+		Height: 90
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: calond03
+	Garrisonable:
+		MaxWeight: 10
+
+calond04:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^6x4Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 6, 4
+		Footprint: xxxxxx xxxxxx xxxxxx xxxxxx
+	IsometricSelectable:
+		Height: 90
+	RevealsShroud:
+		Range: 8c0
+	RenderSprites:
+		Image: calond04
+	Garrisonable:
+		MaxWeight: 10
+
+calond05:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^1x1Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 1, 1
+		Footprint: x
+	IsometricSelectable:
+		Height: 210
+	RevealsShroud:
+		Range: 10c0
+	RenderSprites:
+		Image: calond05
+	Garrisonable:
+		MaxWeight: 10
+
+calond06:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^4x4Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 4, 4
+		Footprint: xxxx xxxx xxxx xxxx
+	IsometricSelectable:
+		Height: 165
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: calond06
+	Garrisonable:
+		MaxWeight: 10
+
+calunr01:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^2x2Shape
+	Health:
+		HP: 1
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 2, 2
+		Footprint: xx xx
+	IsometricSelectable:
+		Height: 45
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: calunr01
+
+calunr02:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^1x1Shape
+	Health:
+		HP: 1
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 1, 1
+		Footprint: x
+	IsometricSelectable:
+		Height: 30
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: calunr02
+
+camorr01:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 8c0
+	RenderSprites:
+		Image: camorr01
+	Garrisonable:
+		MaxWeight: 10
+
+camorr02:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 8c0
+	RenderSprites:
+		Image: camorr02
+	Garrisonable:
+		MaxWeight: 10
+
+camorr03:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 8c0
+	RenderSprites:
+		Image: camorr03
+	Garrisonable:
+		MaxWeight: 10
+
+camorr04:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 180
+	RevealsShroud:
+		Range: 10c0
+	RenderSprites:
+		Image: camorr04
+	Garrisonable:
+		MaxWeight: 10
+
+camorr05:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 105
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: camorr05
+	Garrisonable:
+		MaxWeight: 10
+
+camorr06:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 105
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: camorr06
+	Garrisonable:
+		MaxWeight: 10
+
+camorr07:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 90
+	RevealsShroud:
+		Range: 10c0
+	RenderSprites:
+		Image: camorr07
+	Garrisonable:
+		MaxWeight: 10
+
+camorr08:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 105
+	RevealsShroud:
+		Range: 10c0
+	RenderSprites:
+		Image: camorr08
+	Garrisonable:
+		MaxWeight: 10
+
+camorr09:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 90
+	RevealsShroud:
+		Range: 10c0
+	RenderSprites:
+		Image: camorr09
+	Garrisonable:
+		MaxWeight: 10
+
+camorr10:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^2x2Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 2, 2
+		Footprint: xx xx
+	IsometricSelectable:
+		Height: 195
+	RevealsShroud:
+		Range: 10c0
+	RenderSprites:
+		Image: camorr10
+	Garrisonable:
+		MaxWeight: 10
+
+camsc12a:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^1x1Shape
+	Health:
+		HP: 100
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 1, 1
+		Footprint: x
+	IsometricSelectable:
+		Height: 30
+	RevealsShroud:
+		Range: 0c0
+	RenderSprites:
+		Image: camsc12a
+
+capark04:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^1x1Shape
+	Health:
+		HP: 1
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 1, 1
+		Footprint: x
+	IsometricSelectable:
+		Height: 30
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: capark04
+
+capark05:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^1x1Shape
+	Health:
+		HP: 1
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 1, 1
+		Footprint: x
+	IsometricSelectable:
+		Height: 30
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: capark05
+
+capark06:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^1x1Shape
+	Health:
+		HP: 1
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 1, 1
+		Footprint: x
+	IsometricSelectable:
+		Height: 30
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: capark06
+
+casanf01:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^2x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 2, 3
+		Footprint: xx xx xx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: casanf01
+	Garrisonable:
+		MaxWeight: 10
+
+casanf02:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: casanf02
+	Garrisonable:
+		MaxWeight: 10
+
+casanf03:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^2x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 2, 3
+		Footprint: xx xx xx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: casanf03
+	Garrisonable:
+		MaxWeight: 10
+
+casanf04:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^3x5Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 5
+		Footprint: xxx xxx xxx xxx xxx
+		TerrainTypes: Water
+	Targetable:
+		TargetTypes: Ground, Water, C4, DetonateAttack, Structure
+	-RepairableBuilding:
+	-WithBuildingRepairDecoration:
+	-InstantlyRepairable:
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: casanf04
+
+casanf05:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^6x4Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 6, 4
+		Footprint: xxxxxx xxxxxx xxxxxx xxxxxx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: casanf05
+	Garrisonable:
+		MaxWeight: 10
+
+casanf06:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x2Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 2
+		Footprint: xxx xxx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 8c0
+	RenderSprites:
+		Image: casanf06
+	Garrisonable:
+		MaxWeight: 10
+
+casanf07:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x2Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 2
+		Footprint: xxx xxx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 8c0
+	RenderSprites:
+		Image: casanf07
+	Garrisonable:
+		MaxWeight: 10
+
+casanf08:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 8c0
+	RenderSprites:
+		Image: casanf08
+	Garrisonable:
+		MaxWeight: 10
+
+casanf09:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^3x5Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 5
+		Footprint: xxx xxx xxx xxx xxx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: casanf09
+
+casanf10:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^3x5Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 5
+		Footprint: xxx xxx xxx xxx xxx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: casanf10
+
+casanf11:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^3x5Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 5
+		Footprint: xxx xxx xxx xxx xxx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: casanf11
+
+casanf12:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^3x5Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 5
+		Footprint: xxx xxx xxx xxx xxx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: casanf12
+
+casanf13:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^3x5Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 5
+		Footprint: xxx xxx xxx xxx xxx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: casanf13
+
+casanf14:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^3x5Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 5
+		Footprint: xxx xxx xxx xxx xxx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: casanf14
+
+casanf15:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^1x1Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 1, 1
+		Footprint: x
+	IsometricSelectable:
+		Height: 60
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: casanf15
+
+casanf16:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^1x1Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 1, 1
+		Footprint: x
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: casanf16
+
+casanf17:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 60
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: casanf17
+	Garrisonable:
+		MaxWeight: 10
+
+casanf18:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^2x5Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 2, 5
+		Footprint: xx xx xx xx xx
+	IsometricSelectable:
+		Height: 45
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: casanf18
+	Garrisonable:
+		MaxWeight: 10
+
+caseat01:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^2x2Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 2, 2
+		Footprint: xx xx
+	IsometricSelectable:
+		Height: 195
+	RevealsShroud:
+		Range: 8c0
+	RenderSprites:
+		Image: caseat01
+	Garrisonable:
+		MaxWeight: 10
+
+caseat02:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^4x4Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 4, 4
+		Footprint: xxxx xxxx xxxx xxxx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: caseat02
+	Garrisonable:
+		MaxWeight: 10
+
+casin03e:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^1x1Shape
+	Health:
+		HP: 5
+	Armor:
+		Type: Concrete
+	Building:
+		Dimensions: 1, 1
+		Footprint: x
+	IsometricSelectable:
+		Height: 30
+	RevealsShroud:
+		Range: 0c0
+	RenderSprites:
+		Image: casin03e
+
+casin03s:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^1x1Shape
+	Health:
+		HP: 5
+	Armor:
+		Type: Concrete
+	Building:
+		Dimensions: 1, 1
+		Footprint: x
+	IsometricSelectable:
+		Height: 30
+	RevealsShroud:
+		Range: 0c0
+	RenderSprites:
+		Image: casin03s
+
+casydn01:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^1x1Shape
+	Health:
+		HP: 900
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 1, 1
+		Footprint: x
+	IsometricSelectable:
+		Height: 30
+	RevealsShroud:
+		Range: 0c0
+	RenderSprites:
+		Image: casydn01
+
+casydn02:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 75
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: casydn02
+	Garrisonable:
+		MaxWeight: 10
+
+casydn03:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^6x4Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 6, 4
+		Footprint: xxxxxx xxxxxx xxxxxx xxxxxx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: casydn03
+	Garrisonable:
+		MaxWeight: 10
+
+catime01:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^4x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Steel
+	Building:
+		Dimensions: 4, 3
+		Footprint: xxxx xxxx xxxx
+	IsometricSelectable:
+		Height: 90
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: catime01
+
+catime02:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^4x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Steel
+	Building:
+		Dimensions: 4, 3
+		Footprint: xxxx xxxx xxxx
+	IsometricSelectable:
+		Height: 90
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: catime02
+
+catran01:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^2x2Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Concrete
+	Building:
+		Dimensions: 2, 2
+		Footprint: xx xx
+	IsometricSelectable:
+		Height: 75
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: catran01
+	Garrisonable:
+		MaxWeight: 10
+
+catran02:
+	Inherits: ^GarrisonableBuilding
+	Inherits@shape: ^2x2Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Concrete
+	Building:
+		Dimensions: 2, 2
+		Footprint: xx xx
+	IsometricSelectable:
+		Height: 75
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: catran02
+	Garrisonable:
+		MaxWeight: 10
+
+catran03:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^4x4Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 4, 4
+		Footprint: xxxx xxxx xxxx xxxx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: catran03
+
+caurb01:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^1x1Shape
+	Health:
+		HP: 5
+	Armor:
+		Type: Concrete
+	Building:
+		Dimensions: 1, 1
+		Footprint: x
+	IsometricSelectable:
+		Height: 30
+	RevealsShroud:
+		Range: 0c0
+	RenderSprites:
+		Image: caurb01
+
+caurb02:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^1x1Shape
+	Health:
+		HP: 5
+	Armor:
+		Type: Concrete
+	Building:
+		Dimensions: 1, 1
+		Footprint: x
+	IsometricSelectable:
+		Height: 30
+	RevealsShroud:
+		Range: 0c0
+	RenderSprites:
+		Image: caurb02
+
+caurb03:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^1x1Shape
+	Health:
+		HP: 5
+	Armor:
+		Type: Concrete
+	Building:
+		Dimensions: 1, 1
+		Footprint: x
+	IsometricSelectable:
+		Height: 30
+	RevealsShroud:
+		Range: 0c0
+	RenderSprites:
+		Image: caurb03
+
+gafwll:
+	Inherits: ^Wall
+	Health:
+		HP: 300
+	Armor:
+		Type: Concrete
+	RevealsShroud:
+		Range: 1c0
+	Tooltip:
+		Name: Yuri Citadel Wall
+	RenderSprites:
+		Image: gafwll
+
+mayan:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^3x2Shape
+	Health:
+		HP: 2000
+	Armor:
+		Type: Concrete
+	Building:
+		Dimensions: 3, 2
+		Footprint: xxx xxx
+	IsometricSelectable:
+		Height: 135
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: mayan
+
+naindp:
+	Inherits: ^BaseBuilding
+	Inherits@shape: ^3x3Shape
+	Buildable:
+		Queue: Building
+		BuildPaletteOrder: 90
+		Prerequisites: natech, refinery, ~structures.soviets
+		BuildLimit: 1
+		Description: actor-naindp.description
+	Valued:
+		Cost: 2500
+	Tooltip:
+		Name: actor-naindp.name
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 4c0
+	Power:
+		Amount: -200
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	ProvidesPrerequisite@default:
+	# Same identity as imported FactoryPlant overrides: never stack two discounts.
+	ProvidesPrerequisite@LegacyFactory:
+		Prerequisite: legacy-factory-naindp
+		RequiresCondition: !build-incomplete && !lowpower
+	WithIdleOverlay@WORKING:
+		Sequence: idle-animation
+		PauseOnCondition: lowpower
+		RequiresCondition: !build-incomplete
+	-Capturable:
+	-CaptureNotification:
+	Sellable:
+		RefundPercent: 40
+	SpawnSurvivors:
+		DeathTypes: ExplosionDeath, BulletDeath
+		Actors: e2, e2, e2, e2, e2
+	RenderSprites:
+		Image: naindp
+	RequiresBuildableArea:
+		Adjacent: 2
+
+napsya:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^4x4Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Concrete
+	Building:
+		Dimensions: 4, 4
+		Footprint: xxxx xxxx xxxx xxxx
+	IsometricSelectable:
+		Height: 150
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: napsya
+
+napsyb:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^2x2Shape
+	Health:
+		HP: 750
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 2, 2
+		Footprint: xx xx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 10c0
+	RenderSprites:
+		Image: napsyb
+
+snodaylamp:
+	Inherits: INGALITE
+	TerrainLightSource:
+		Range: 12000
+		Intensity: 0.005
+		RedTint: 0.1
+		GreenTint: 0.1
+		BlueTint: 0.00
+
+snoduslamp:
+	Inherits: INGALITE
+	TerrainLightSource:
+		Range: 14000
+		Intensity: 0.005
+		RedTint: 0.25
+		GreenTint: 0.35
+		BlueTint: -0.2
+
+snomorlamp:
+	Inherits: INGALITE
+	TerrainLightSource:
+		Range: 14000
+		Intensity: 0.01
+		RedTint: 0.3
+		GreenTint: 0.4
+		BlueTint: -0.1
+
+snonitlamp:
+	Inherits: INGALITE
+	TerrainLightSource:
+		Range: 12000
+		Intensity: 0.01
+		RedTint: 0.15
+		GreenTint: 0.25
+		BlueTint: 0.05
+
+temdaylamp:
+	Inherits: INGALITE
+	TerrainLightSource:
+		Range: 12000
+		Intensity: 0.01
+		RedTint: 0.7
+		GreenTint: 0.3
+		BlueTint: 0.01
+
+temduslamp:
+	Inherits: INGALITE
+	TerrainLightSource:
+		Range: 12000
+		Intensity: 0.01
+		RedTint: 0.78
+		GreenTint: 0.4
+		BlueTint: 0.01
+
+temmorlamp:
+	Inherits: INGALITE
+	TerrainLightSource:
+		Range: 12000
+		Intensity: 0.01
+		RedTint: 0.78
+		GreenTint: 0.4
+		BlueTint: 0.01
+
+temnitlamp:
+	Inherits: INGALITE
+	TerrainLightSource:
+		Range: 14000
+		Intensity: 0.01
+		RedTint: 0.7
+		GreenTint: 0.6
+		BlueTint: 0.01
+
+tree29:
+	Inherits: ^Tree
+	Health:
+		HP: 200
+	Armor:
+		Type: Wood
+	RenderSprites:
+		Image: tree29
+		Palette: terrain
+
+tree30:
+	Inherits: ^Tree
+	Health:
+		HP: 200
+	Armor:
+		Type: Wood
+	RenderSprites:
+		Image: tree30
+		Palette: terrain
+
+tree31:
+	Inherits: ^Tree
+	Health:
+		HP: 200
+	Armor:
+		Type: Wood
+	RenderSprites:
+		Image: tree31
+		Palette: terrain
+
+tree32:
+	Inherits: ^Tree
+	Health:
+		HP: 200
+	Armor:
+		Type: Wood
+	RenderSprites:
+		Image: tree32
+		Palette: terrain
+
+tree33:
+	Inherits: ^Tree
+	Health:
+		HP: 200
+	Armor:
+		Type: Wood
+	RenderSprites:
+		Image: tree33
+		Palette: terrain
+
+tree34:
+	Inherits: ^Tree
+	Health:
+		HP: 200
+	Armor:
+		Type: Wood
+	RenderSprites:
+		Image: tree34
+		Palette: terrain
+
+tree35:
+	Inherits: ^Tree
+	Health:
+		HP: 200
+	Armor:
+		Type: Wood
+	RenderSprites:
+		Image: tree35
+		Palette: terrain
+
+tree36:
+	Inherits: ^Tree
+	Health:
+		HP: 200
+	Armor:
+		Type: Wood
+	RenderSprites:
+		Image: tree36
+		Palette: terrain
+
+tstlamp:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^1x1Shape
+	Health:
+		HP: 600
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 1, 1
+		Footprint: x
+	IsometricSelectable:
+		Height: 30
+	RevealsShroud:
+		Range: 0c0
+	RenderSprites:
+		Image: tstlamp
+
+yacomd:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^4x4Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Concrete
+	Building:
+		Dimensions: 4, 4
+		Footprint: xxxx xxxx xxxx xxxx
+	IsometricSelectable:
+		Height: 180
+	RevealsShroud:
+		Range: 8c0
+	RenderSprites:
+		Image: yacomd
+
+yapppt:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 1000
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 75
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: yapppt
+
+yarock:
+	Inherits: ^CivBuilding
+	Inherits@shape: ^3x3Shape
+	Health:
+		HP: 700
+	Armor:
+		Type: Wood
+	Building:
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+	IsometricSelectable:
+		Height: 120
+	RevealsShroud:
+		Range: 6c0
+	RenderSprites:
+		Image: yarock
+
+jeep:
+	Inherits: pick
+	Health:
+		HP: 100
+	Mobile:
+		Speed: 114
+	RenderVoxels:
+		Image: jeep
+	RenderSprites:
+		Image: pick
+	Tooltip:
+		Name: Jeep
+
+ycab:
+	Inherits: pick
+	Health:
+		HP: 100
+	Mobile:
+		Speed: 114
+	RenderVoxels:
+		Image: ycab
+	RenderSprites:
+		Image: pick
+	Tooltip:
+		Name: Yellow Cab
+
+bcab:
+	Inherits: pick
+	Health:
+		HP: 100
+	Mobile:
+		Speed: 114
+	RenderVoxels:
+		Image: bcab
+	RenderSprites:
+		Image: pick
+	Tooltip:
+		Name: Black Cab
+
+ddbx:
+	Inherits: pick
+	Health:
+		HP: 100
+	Mobile:
+		Speed: 114
+	RenderVoxels:
+		Image: ddbx
+	RenderSprites:
+		Image: pick
+	Tooltip:
+		Name: Double Decker Bus
+	Cargo:
+		Types: Infantry
+		MaxWeight: 5
+		LoadSounds: genter1a.wav
+		UnloadSounds: gexit1a.wav
+
+cblc:
+	Inherits: pick
+	Health:
+		HP: 100
+	Mobile:
+		Speed: 114
+	RenderVoxels:
+		Image: cblc
+	RenderSprites:
+		Image: pick
+	Tooltip:
+		Name: Cable Car
+
+civp:
+	Inherits: pick
+	Health:
+		HP: 100
+	Mobile:
+		Speed: 114
+	RenderVoxels:
+		Image: civp
+	RenderSprites:
+		Image: pick
+	Tooltip:
+		Name: Civilian Plane
+
+ambu:
+	Inherits: pick
+	Health:
+		HP: 100
+	Mobile:
+		Speed: 114
+	RenderVoxels:
+		Image: ambu
+	RenderSprites:
+		Image: pick
+	Tooltip:
+		Name: Ambulance
+
+ftrk:
+	Inherits: pick
+	Health:
+		HP: 100
+	Mobile:
+		Speed: 114
+	RenderVoxels:
+		Image: ftrk
+	RenderSprites:
+		Image: pick
+	Tooltip:
+		Name: Fire Truck
+
+doly:
+	Inherits: pick
+	Health:
+		HP: 100
+	Mobile:
+		Speed: 114
+	RenderVoxels:
+		Image: doly
+	RenderSprites:
+		Image: pick
+	Tooltip:
+		Name: Hollywood Camera Dolly
+
+caml:
+	Inherits: ^Animal
+	Health:
+		HP: 200
+	Armor:
+		Type: None
+	Mobile:
+		Speed: 85
+	RenderSprites:
+		Image: caml
+	Tooltip:
+		Name: Animal Camel
+	-Guard:
+	-AttackFrontal:
+	WithInfantryBody:
+		-DefaultAttackSequence:
+
+dnoa:
+	Inherits: ^Animal
+	Health:
+		HP: 300
+	Armor:
+		Type: Plate
+	Mobile:
+		Speed: 114
+	RenderSprites:
+		Image: dnoa
+	Tooltip:
+		Name: Animal T-Rex
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Armament@0:
+		Weapon: RetailMapTRexInfBite
+	Armament@1:
+		Weapon: RetailMapTRexBite
+
+dnob:
+	Inherits: ^Animal
+	Health:
+		HP: 200
+	Armor:
+		Type: Light
+	Mobile:
+		Speed: 114
+	RenderSprites:
+		Image: dnob
+	Tooltip:
+		Name: Animal Bront
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Armament@0:
+		Weapon: RetailMapChimpBite
+
+mumy:
+	Inherits: ^Animal
+	Health:
+		HP: 400
+	Armor:
+		Type: Plate
+	Mobile:
+		Speed: 43
+	RenderSprites:
+		Image: mumy
+	Tooltip:
+		Name: Evil Mummy
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Armament@0:
+		Weapon: RetailMapMummypunch
+	Armament@1:
+		Weapon: RetailMapMummysmash
+
+eins:
+	Inherits: ^Animal
+	Health:
+		HP: 50
+	Armor:
+		Type: None
+	Mobile:
+		Speed: 57
+	RenderSprites:
+		Image: eins
+	Tooltip:
+		Name: Albert Einstein
+	-Guard:
+	-AttackFrontal:
+	WithInfantryBody:
+		-DefaultAttackSequence:
+
+rmnv:
+	Inherits: ^Animal
+	Health:
+		HP: 50
+	Armor:
+		Type: None
+	Mobile:
+		Speed: 57
+	RenderSprites:
+		Image: rmnv
+	Tooltip:
+		Name: Romanov
+	-Guard:
+	-AttackFrontal:
+	WithInfantryBody:
+		-DefaultAttackSequence:
+
+retail-rubble-overlay:
+	Inherits: ^Rubble
+	Building:
+		Footprint: =
+	RenderSprites:
+		Image: srock01
+	WithSpriteBody:
+		Sequence: idle
+
+stln:
+	Inherits: ^CivilianInfantry
+	-GainsExperience:
+	# Original campaign heroes cannot gain ranks; skirmish variants restore the full rank traits.
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
+	GivesExperience:
+		Experience: 1
+	DeliversCash:
+		Payload: 200
+		CapToActorValue: false
+	Valued:
+		Cost: 10
+	Health:
+		HP: 200
+	Armor:
+		Type: Plate
+	Mobile:
+		Speed: 85
+	RevealsShroud:
+		Range: 2c0
+	Tooltip:
+		Name: actor-hollywood-stln.name
+		GenericVisibility: None
+	RenderSprites:
+		Image: stln
+	Passenger:
+		CustomPipType: yellow
+	Voiced:
+		VoiceSet: RetailMapRamboVoice
+	WithInfantryBody:
+		IdleSequences: idle1,idle2
+	Armament@primary:
+		Weapon: RetailMapSTALGUN
+		LocalOffset: 256,-64,346
+	Armament@secondary:
+		Weapon: RetailMapSTALGREN
+		LocalOffset: 256,-64,346
+
+clnt:
+	Inherits: ^CivilianInfantry
+	-GainsExperience:
+	# Original campaign heroes cannot gain ranks; skirmish variants restore the full rank traits.
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
+	GivesExperience:
+		Experience: 1
+	DeliversCash:
+		Payload: 200
+		CapToActorValue: false
+	Valued:
+		Cost: 10
+	Health:
+		HP: 200
+	Armor:
+		Type: Plate
+	Mobile:
+		Speed: 85
+	RevealsShroud:
+		Range: 2c0
+	Tooltip:
+		Name: actor-hollywood-clnt.name
+		GenericVisibility: None
+	RenderSprites:
+		Image: clnt
+	Passenger:
+		CustomPipType: yellow
+	Voiced:
+		VoiceSet: RetailMapClintVoice
+	WithInfantryBody:
+		IdleSequences: idle1,idle2
+	WithDeathAnimation@normal:
+		DeathTypes:
+			ExplosionDeath: 1
+			BulletDeath: 1
+	Armament@primary:
+		Weapon: RetailMapCLINTGUN
+		LocalOffset: 256,-64,346
+
+# Original campaign-only dreadnought: same launcher, different hull statistics.
+vlad:
+	Inherits: dred
+	-Buildable:
+	Health:
+		HP: 1500
+	Mobile:
+		Speed: 114
+	Tooltip:
+		Name: Vladimir's Dreadnought
+	RenderVoxels:
+		Image: vlad
+	RenderSprites:
+		Image: dred
+	-WithVoxelBody@FULL:
+	-WithVoxelBody@EMPTY:
+	WithVoxelBody:
+
+# Original lunar infantry uses the same jumpjet locomotion, with its original laser.
+lunr:
+	Inherits: jumpjet
+	-Buildable:
+	-Hovers:
+	Health:
+		HP: 125
+	Tooltip:
+		Name: Lunar Infantry
+	Aircraft:
+		CruiseAltitude: 2000
+	RenderSprites:
+		Image: lunr
+	Armament@primary:
+		Weapon: RetailMapLunarlaser
+	Armament@elite:
+		Weapon: RetailMapLunarlaser
+	SpawnActorOnDeath:
+		Actor: lunr.husk
+
+lunr.husk:
+	Inherits: jumpjet.husk
+	Tooltip:
+		Name: Lunar Infantry
+	RenderSprites:
+		Image: lunr.husk
+
+arnd:
+	Inherits: ^CivilianInfantry
+	-GainsExperience:
+	# Original campaign heroes cannot gain ranks; skirmish variants restore the full rank traits.
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
+	GivesExperience:
+		Experience: 1
+	DeliversCash:
+		Payload: 100
+		CapToActorValue: false
+	Valued:
+		Cost: 10
+	Health:
+		HP: 200
+	Armor:
+		Type: Plate
+	Mobile:
+		Speed: 85
+	RevealsShroud:
+		Range: 2c0
+	Tooltip:
+		Name: actor-hollywood-arnd.name
+		GenericVisibility: None
+	RenderSprites:
+		Image: arnd
+	Passenger:
+		CustomPipType: yellow
+	Voiced:
+		VoiceSet: RetailMapArnoldVoice
+	WithInfantryBody:
+		IdleSequences: idle1,idle2
+	Armament@primary:
+		Weapon: RetailMapTERMIGUN
+		LocalOffset: 256,-64,346
+
+hind:
+	Inherits: shad
+	-Buildable:
+	Tooltip:
+		Name: Hind Transport
+	Health:
+		HP: 300
+	Voiced:
+		VoiceSet: RetailMapHindVoice
+	Armament:
+		Weapon: RetailMapBlackHawkCannon
+	Cargo:
+		MaxWeight: 10
+	Aircraft:
+		Speed: 187
+		TurnSpeed: 80
+		AltitudeVelocity: 600
+	GivesExperience:
+		Experience: 15
+	SpawnActorOnDeath:
+		Actor: retailmaphindhusk
+
+retailmaphindhusk:
+	Inherits: shadhusk
+	Tooltip:
+		Name: Hind Transport
+	RenderVoxels:
+		Image: hind
+	Aircraft:
+		Speed: 187
+		TurnSpeed: 80
+	FallsToEarth:
+		Velocity: 129
+
+schp:
+	Inherits: shad
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 85
+		Prerequisites: ~naweap, expansion-tech
+		Description: actor-schp.description
+	-Cargo:
+	-WithCargoPipsDecoration:
+	-IdleAircraftLanding:
+	Tooltip:
+		Name: actor-schp.name
+	Health:
+		HP: 300
+	Valued:
+		Cost: 1400
+	DeliversCash:
+		Voice: Move
+		Payload: 1400
+	GivesExperience:
+		Experience: 15
+	Voiced:
+		VoiceSet: SiegeChopperVoice
+	Aircraft:
+		PauseOnCondition: siege-deployed || deploy-animation
+	Armament:
+		Turret: air
+		Weapon: RetailMapBlackHawkCannon
+		LocalOffset: 0,0,128
+		RequiresCondition: !rank-elite && siege-undeployed && !deploy-animation
+	Armament@ELITE:
+		Name: air-elite
+		Turret: air
+		Weapon: RetailMapBlackHawkCannonE
+		LocalOffset: 0,0,128
+		MuzzleSequence: muzzle
+		RequiresCondition: rank-elite && siege-undeployed && !deploy-animation
+	Armament@ARTILLERY:
+		Name: artillery
+		Weapon: RetailMap160mm
+		LocalOffset: 512,0,640
+		MuzzleSequence: artillery-muzzle
+		RequiresCondition: !rank-elite && siege-deployed && !deploy-animation
+	Armament@ARTILLERYELITE:
+		Name: artillery-elite
+		Weapon: RetailMap160mmE
+		LocalOffset: 512,0,640
+		MuzzleSequence: artillery-muzzle
+		RequiresCondition: rank-elite && siege-deployed && !deploy-animation
+	AttackAircraft:
+		Armaments: primary, air-elite
+		RequiresCondition: siege-undeployed && !deploy-animation
+	Turreted:
+		TurnSpeed: 20
+	AttackTurreted:
+		Armaments: artillery, artillery-elite
+		Voice: AttackLand
+		RequiresCondition: siege-deployed && !deploy-animation
+	AircraftGrantConditionOnDeploy:
+		DeployedCondition: siege-deployed
+		UndeployedCondition: siege-undeployed
+		AllowedTerrainTypes: Clear, Rough, Road, DirtRoad, Ore, Gems
+		UndeployOnMove: true
+		Facing: 384
+		Voice:
+		DeploySounds: vchodepa.wav
+	WithVoxelHelicopterBody:
+		RequiresCondition: siege-undeployed && !deploy-animation
+	WithVoxelBody@DEPLOYED:
+		Sequence: deployed-body
+		RequiresCondition: siege-deployed && !deploy-animation
+	WithVoxelTurret:
+		Sequence: deployed-turret
+		RequiresCondition: siege-deployed && !deploy-animation
+	Hovers@CRUISING:
+		RequiresCondition: cruising && siege-undeployed && !deploy-animation
+	RenderSprites:
+		Image: schp
+	RenderVoxels:
+		Image: schp
+	WithSpriteBody@DEPLOYMENT:
+		Name: deployment
+		Sequence: deploy
+		RequiresCondition: deploy-animation
+	WithAircraftRotorSound:
+		RequiresCondition: siege-undeployed && !deploy-animation
+	DeathSounds@CRASH:
+		Voice: Crash
+		VolumeMultiplier: 0.8
+	WithAircraftDeployAnimation:
+	SpawnActorOnDeath:
+		Actor: retailmapschphusk
+
+schd:
+	Inherits: schp
+	-Buildable:
+	Health:
+		HP: 200
+	Valued:
+		Cost: 1000
+	Aircraft:
+		TakeOffOnCreation: false
+	AircraftGrantConditionOnDeploy:
+		InitiallyDeployed: true
+
+retailmapschphusk:
+	Inherits: shadhusk
+	Tooltip:
+		Name: Soviet Siege Chopper
+	RenderVoxels:
+		Image: schp
+
+howi:
+	RenderSprites:
+	Inherits: ^Vehicle
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@MC: ^MindControllable
+	Valued:
+		Cost: 750
+	Tooltip:
+		Name: actor-howi-name
+	Mobile:
+		Speed: 60
+		Locomotor: heavytracked
+	Health:
+		HP: 200
+	HitShape:
+	Armor:
+		Type: Light
+	RevealsShroud:
+		Range: 8c0
+	Armament:
+		Weapon: HowitzerGun
+	AttackFrontal:
+		Voice: Attack
+		FacingTolerance: 0
+	RenderVoxels:
+	WithVoxelBody:
+	Voiced:
+		VoiceSet: AlliedVehicleVoice

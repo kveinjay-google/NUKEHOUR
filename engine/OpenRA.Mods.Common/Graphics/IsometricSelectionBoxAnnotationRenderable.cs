@@ -9,7 +9,6 @@
  */
 #endregion
 
-using System.Linq;
 using OpenRA.Graphics;
 using OpenRA.Primitives;
 
@@ -59,17 +58,12 @@ namespace OpenRA.Mods.Common.Graphics
 
 		public void Render(WorldRenderer wr)
 		{
-			var screen = bounds.Vertices.Select(v => wr.Viewport.WorldToViewPx(v).ToFloat2()).ToArray();
-
-			var tl = new float2(-12, -6);
-			var tr = new float2(12, -6);
-			var t = new float2(0, -13);
-
 			var cr = Game.Renderer.RgbaColorRenderer;
 			for (var i = 0; i < 6; i++)
 			{
-				cr.DrawLine(new float3[] { screen[i] + Offsets[3 * i], screen[i], screen[i] + Offsets[3 * i + 1] }, 1, color, true);
-				cr.DrawLine(new float3[] { screen[i], screen[i] + Offsets[3 * i + 2] }, 1, color, true);
+				var point = wr.Viewport.WorldToViewPx(bounds.Vertices[i]).ToFloat2();
+				cr.DrawCorner(point + Offsets[3 * i], point, point + Offsets[3 * i + 1], 1, color);
+				cr.DrawLine(point, point + Offsets[3 * i + 2], 1, color);
 			}
 		}
 

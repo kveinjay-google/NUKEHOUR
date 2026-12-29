@@ -16,7 +16,7 @@ using OpenRA.Traits;
 namespace OpenRA.Mods.Common.Traits
 {
 	[Desc("Tag trait for actors with `DeliversCash`.")]
-	public class AcceptsDeliveredCashInfo : TraitInfo
+	public class AcceptsDeliveredCashInfo : ConditionalTraitInfo
 	{
 		[Desc("Accepted `DeliversCash` types. Leave empty to accept all types.")]
 		public readonly HashSet<string> ValidTypes = new();
@@ -30,11 +30,12 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new AcceptsDeliveredCash(this); }
 	}
 
-	public class AcceptsDeliveredCash : INotifyCashTransfer
+	public class AcceptsDeliveredCash : ConditionalTrait<AcceptsDeliveredCashInfo>, INotifyCashTransfer
 	{
 		readonly AcceptsDeliveredCashInfo info;
 
 		public AcceptsDeliveredCash(AcceptsDeliveredCashInfo info)
+			: base(info)
 		{
 			this.info = info;
 		}

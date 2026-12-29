@@ -106,6 +106,7 @@ namespace OpenRA.Mods.Common.Pathfinder
 		readonly HashSet<int> dirtyGridIndexes = new();
 		readonly HashSet<CPos> cellsWithBlockingActor;
 		Grid mapBounds;
+		OpenRA.Primitives.Rectangle lastPlayableBounds;
 		int gridXs;
 		int gridYs;
 
@@ -182,10 +183,58 @@ namespace OpenRA.Mods.Common.Pathfinder
 		/// Instead of building a new dictionary with the edges added, we build a supplemental dictionary of changes.
 		/// This is to avoid copying the entire abstract graph.
 		/// </summary>
-		sealed class AbstractGraphWithInsertedEdges
+		sealed class AbstractGraphWithInsertedEdges : IDisposable
 		{
 			readonly Dictionary<CPos, List<GraphConnection>> abstractEdges;
-			readonly Dictionary<CPos, IEnumerable<GraphConnection>> changedEdges;
+			Dictionary<CPos, List<GraphConnection>> changedEdges;
+
+			// Only the inserted or copied lists belong to this overlay. The original
+			// graph and both search directions can outlive individual expansions.
+			const int MaxCachedEdges = 512;
+			[ThreadStatic] static Dictionary<CPos, List<GraphConnection>> cachedEdges;
+
+			const int MaxCachedLists = 96;
+			const int MaxCachedCapacity = 128;
+			[ThreadStatic] static Stack<List<GraphConnection>> cachedLists;
+
+			static List<GraphConnection> RentList(int capacity)
+			{
+				if (capacity > MaxCachedCapacity || cachedLists == null || cachedLists.Count == 0)
+					return new List<GraphConnection>(capacity);
+
+				var list = cachedLists.Pop();
+				if (list.Capacity < capacity)
+					list.Capacity = capacity;
+
+				return list;
+			}
+
+			public void Dispose()
+			{
+				var owned = changedEdges;
+				if (owned == null)
+					return;
+
+				changedEdges = null;
+				cachedLists ??= new Stack<List<GraphConnection>>(MaxCachedLists);
+				foreach (var list in owned.Values)
+				{
+					if (cachedLists.Count == MaxCachedLists)
+						break;
+
+					if (list.Capacity <= MaxCachedCapacity)
+					{
+						list.Clear();
+						cachedLists.Push(list);
+					}
+				}
+
+				if (cachedEdges == null && owned.EnsureCapacity(0) <= MaxCachedEdges)
+				{
+					owned.Clear();
+					cachedEdges = owned;
+				}
+			}
 
 			public AbstractGraphWithInsertedEdges(
 				Dictionary<CPos, List<GraphConnection>> abstractEdges,
@@ -194,7 +243,18 @@ namespace OpenRA.Mods.Common.Pathfinder
 				Func<CPos, CPos, int> costEstimator)
 			{
 				this.abstractEdges = abstractEdges;
-				changedEdges = new Dictionary<CPos, IEnumerable<GraphConnection>>(sourceEdges.Count * 9 + (targetEdge != null ? 9 : 0));
+				// Local cells in an attack radius typically share abstract neighbors.
+				var edgeCount = (long)sourceEdges.Count + (targetEdge.HasValue ? 1 : 0);
+				var capacity = (int)Math.Min(MaxCachedEdges, edgeCount + Math.Min(edgeCount, 3) * 8);
+				if (cachedEdges != null)
+				{
+					changedEdges = cachedEdges;
+					cachedEdges = null;
+					changedEdges.EnsureCapacity(capacity);
+				}
+				else
+					changedEdges = new Dictionary<CPos, List<GraphConnection>>(capacity);
+
 				foreach (var sourceEdge in sourceEdges)
 					InsertEdgeAsBidirectional(sourceEdge, costEstimator);
 				if (targetEdge != null)
@@ -206,37 +266,48 @@ namespace OpenRA.Mods.Common.Pathfinder
 				InsertConnections(edge.Source, edge.Destination, costEstimator);
 			}
 
+			// Copy on first write. The shared abstract graph must outlive this search unchanged.
+			List<GraphConnection> WritableConnections(CPos position, List<GraphConnection> original)
+			{
+				if (changedEdges.TryGetValue(position, out var existing))
+					return existing;
+
+				var copy = RentList(original.Count + 1);
+				copy.AddRange(original);
+				changedEdges.Add(position, copy);
+				return copy;
+			}
+
 			void InsertConnections(CPos localCell, CPos abstractCell, Func<CPos, CPos, int> costEstimator)
 			{
 				if (!abstractEdges.TryGetValue(abstractCell, out var edges))
 					edges = new List<GraphConnection>();
-				changedEdges[localCell] = edges
-					.Select(e => new GraphConnection(e.Destination, costEstimator(localCell, e.Destination)))
-					.Append(new GraphConnection(abstractCell, costEstimator(localCell, abstractCell)));
 
-				IEnumerable<GraphConnection> abstractChangedEdges = edges;
-				if (changedEdges.TryGetValue(abstractCell, out var existingEdges))
-					abstractChangedEdges = existingEdges;
-				changedEdges[abstractCell] = abstractChangedEdges
-					.Append(new GraphConnection(localCell, costEstimator(abstractCell, localCell)));
+				// Replace the local entry, but append reverse edges in insertion order,
+				// including duplicates. A* resolves equal costs using this order.
+				var local = RentList(edges.Count + 1);
+				foreach (var conn in edges)
+					local.Add(new GraphConnection(conn.Destination, costEstimator(localCell, conn.Destination)));
+				local.Add(new GraphConnection(abstractCell, costEstimator(localCell, abstractCell)));
+				changedEdges[localCell] = local;
 
+				WritableConnections(abstractCell, edges).Add(new GraphConnection(localCell, costEstimator(abstractCell, localCell)));
 				foreach (var conn in edges)
 				{
-					IEnumerable<GraphConnection> connChangedEdges;
-					if (changedEdges.TryGetValue(conn.Destination, out var existingConnEdges))
-						connChangedEdges = existingConnEdges;
-					else
-						connChangedEdges = abstractEdges[conn.Destination];
+					if (!changedEdges.TryGetValue(conn.Destination, out var links))
+						links = WritableConnections(conn.Destination, abstractEdges[conn.Destination]);
 
-					changedEdges[conn.Destination] = connChangedEdges
-						.Append(new GraphConnection(localCell, costEstimator(conn.Destination, localCell)));
+					links.Add(new GraphConnection(localCell, costEstimator(conn.Destination, localCell)));
 				}
 			}
 
 			public List<GraphConnection> GetConnections(CPos position)
 			{
+				if (changedEdges == null)
+					throw new ObjectDisposedException(nameof(AbstractGraphWithInsertedEdges));
+
 				if (changedEdges.TryGetValue(position, out var changedEdge))
-					return changedEdge.ToList();
+					return changedEdge;
 				if (abstractEdges.TryGetValue(position, out var abstractEdge))
 					return abstractEdge;
 				return new List<GraphConnection>();
@@ -246,6 +317,7 @@ namespace OpenRA.Mods.Common.Pathfinder
 		public HierarchicalPathFinder(World world, Locomotor locomotor, IActorMap actorMap, BlockedByActor check)
 		{
 			this.world = world;
+			lastPlayableBounds = world.Map.Bounds;
 			this.locomotor = locomotor;
 			this.actorMap = actorMap;
 			if (locomotor.Info.TerrainSpeeds.Count == 0)
@@ -732,7 +804,7 @@ namespace OpenRA.Mods.Common.Pathfinder
 
 			pathFinderOverlay?.NewRecording(self, sources, target);
 
-			if (!world.Map.Contains(target))
+			if (!locomotor.ContainsCell(target))
 				return PathFinder.NoPath;
 
 			RebuildDirtyGrids();
@@ -751,7 +823,7 @@ namespace OpenRA.Mods.Common.Pathfinder
 			List<CPos> unpathableNodes = null;
 			foreach (var source in sources)
 			{
-				if (!world.Map.Contains(source))
+				if (!locomotor.ContainsCell(source))
 					continue;
 
 				// The source cell is reachable, we can add an edge from there and have no need to check adjacent cells.
@@ -803,7 +875,7 @@ namespace OpenRA.Mods.Common.Pathfinder
 			var targetEdge = EdgeFromLocalToAbstract(target, targetAbstractCell.Value);
 
 			// The new edges will be treated as bi-directional.
-			var fullGraph = new AbstractGraphWithInsertedEdges(abstractGraph, sourceEdges, targetEdge, costEstimator);
+			using var fullGraph = new AbstractGraphWithInsertedEdges(abstractGraph, sourceEdges, targetEdge, costEstimator);
 
 			// Determine an abstract path to all sources, for use in a unidirectional search.
 			var estimatedSearchSize = (abstractGraph.Count + 2) / 8;
@@ -888,7 +960,7 @@ namespace OpenRA.Mods.Common.Pathfinder
 			var sourceEdge = EdgeFromLocalToAbstract(source, sourceAbstractCell.Value);
 
 			// The new edges will be treated as bi-directional.
-			var fullGraph = new AbstractGraphWithInsertedEdges(
+			using var fullGraph = new AbstractGraphWithInsertedEdges(
 				abstractGraph, sourceEdge != null ? new[] { sourceEdge.Value } : Array.Empty<GraphEdge>(), targetEdge, costEstimator);
 
 			// Determine an abstract path in both directions, for use in a bidirectional search.
@@ -934,7 +1006,7 @@ namespace OpenRA.Mods.Common.Pathfinder
 			if (costEstimator == null)
 				return false;
 
-			if (!world.Map.Contains(source) || !world.Map.Contains(target))
+			if (!locomotor.ContainsCell(source) || !locomotor.ContainsCell(target))
 				return false;
 
 			RebuildDomains();
@@ -979,6 +1051,16 @@ namespace OpenRA.Mods.Common.Pathfinder
 		/// </summary>
 		void RebuildDirtyGrids()
 		{
+			if (lastPlayableBounds != world.Map.Bounds)
+			{
+				lastPlayableBounds = world.Map.Bounds;
+				BuildGrids();
+				BuildCostTable();
+				abstractDomains.Clear();
+				dirtyGridIndexes.Clear();
+				return;
+			}
+
 			if (dirtyGridIndexes.Count == 0)
 				return;
 
@@ -1067,7 +1149,7 @@ namespace OpenRA.Mods.Common.Pathfinder
 			while (abstractCells.Count > 0)
 			{
 				var searchCell = abstractCells.First();
-				var search = PathSearch.ToTargetCellOverGraph(
+				using var search = PathSearch.ToTargetCellOverGraph(
 					AbstractEdge,
 					locomotor,
 					searchCell,
@@ -1083,7 +1165,7 @@ namespace OpenRA.Mods.Common.Pathfinder
 
 		/// <summary>
 		/// Maps a local cell to a abstract node in the graph. Returns null when the local cell is unreachable.
-		/// The cell must have been checked to be on the map with <see cref="Map.Contains(CPos)"/>.
+		/// The cell must have been checked against the locomotor movement domain with <see cref="Locomotor.ContainsCell"/>.
 		/// </summary>
 		CPos? AbstractCellForLocalCell(CPos localCell)
 		{
@@ -1122,6 +1204,11 @@ namespace OpenRA.Mods.Common.Pathfinder
 		{
 			var nodeForCostLookup = new Dictionary<CPos, CPos>(estimatedSearchSize);
 			var graph = (SparsePathGraph)abstractSearch.Graph;
+			// The local search advances its own reverse search synchronously.
+			// Keep the predicate and the line-of-sight scratch list local to this search.
+			var expansionTarget = default(CPos);
+			Func<CPos, bool> atTarget = c => c == expansionTarget;
+			var nodesAlongPath = new List<CPos>();
 			return (cell, knownAccessible) =>
 			{
 				// When dealing with an unreachable source cell, the path search will check adjacent locations.
@@ -1175,7 +1262,8 @@ namespace OpenRA.Mods.Common.Pathfinder
 				// Expand the abstract search only if we have yet to get a route to the abstract cell.
 				if (info.Status != CellStatus.Closed)
 				{
-					abstractSearch.TargetPredicate = c => c == abstractCell;
+					expansionTarget = abstractCell;
+					abstractSearch.TargetPredicate = atTarget;
 					if (!abstractSearch.ExpandToTarget())
 						throw new Exception(
 							"The abstract path should never be searched for an unreachable point. " +
@@ -1195,7 +1283,7 @@ namespace OpenRA.Mods.Common.Pathfinder
 				// This will provide a better estimate. Cache these results as they are expensive to calculate.
 				if (!nodeForCostLookup.TryGetValue(abstractNode, out var abstractNodeForCost))
 				{
-					abstractNodeForCost = AbstractNodeForCost(graph, abstractCell, abstractNode);
+					abstractNodeForCost = AbstractNodeForCost(graph, abstractCell, abstractNode, nodesAlongPath);
 					nodeForCostLookup.Add(abstractNode, abstractNodeForCost);
 				}
 
@@ -1210,7 +1298,7 @@ namespace OpenRA.Mods.Common.Pathfinder
 		/// As this node can be reached directly we can target it instead
 		/// of the original node to provide a better cost estimate.
 		/// </summary>
-		CPos AbstractNodeForCost(SparsePathGraph graph, CPos abstractCell, CPos abstractNode)
+		CPos AbstractNodeForCost(SparsePathGraph graph, CPos abstractCell, CPos abstractNode, List<CPos> abstractNodesAlongPath)
 		{
 			// We currently have the next abstract node along our path.
 			// This means we can create a distance estimate for our current
@@ -1228,7 +1316,7 @@ namespace OpenRA.Mods.Common.Pathfinder
 			// when the highway is going to navigate it around an obstacle.
 			// When the heuristic weight is >100%, this greatly improves the resulting path.
 			// As when the weight is higher we may never get a chance to check for the shorter direct path.
-			var abstractNodesAlongPath = new List<CPos>();
+			abstractNodesAlongPath.Clear();
 			while (true)
 			{
 				var previousAbstractNode = graph[abstractNode].PreviousNode;

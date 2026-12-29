@@ -32,6 +32,10 @@ namespace OpenRA.Mods.Common.Traits
 		[Desc("Fallback weapon to use for explosion if empty (no ammo/payload).")]
 		public readonly string EmptyWeapon = "UnitExplode";
 
+		[Desc("Explosion damage as a percentage of the weapon's configured damage (0..10000).")]
+		public readonly int DamageModifier = 100;
+
+
 		[Desc("Chance that the explosion will use Weapon instead of EmptyWeapon when exploding, provided the actor has ammo/payload.")]
 		public readonly int LoadedChance = 100;
 
@@ -61,6 +65,9 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new FireWarheadsOnDeath(this, init.Self); }
 		public override void RulesetLoaded(Ruleset rules, ActorInfo ai)
 		{
+			if (DamageModifier < 0 || DamageModifier > 10000)
+				throw new YamlException("FireWarheadsOnDeath DamageModifier must be 0..10000.");
+
 			if (!string.IsNullOrEmpty(Weapon))
 			{
 				var weaponToLower = Weapon.ToLowerInvariant();
@@ -127,15 +134,26 @@ namespace OpenRA.Mods.Common.Traits
 			if (weapon.Report != null && weapon.Report.Length > 0)
 				Game.Sound.Play(SoundType.World, weapon.Report, self.World, self.CenterPosition);
 
+			void Impact(WPos position)
+			{
+				var target = Target.FromPos(position);
+				weapon.Impact(target, new WarheadArgs
+				{
+					Weapon = weapon, SourceActor = source, WeaponTarget = target,
+					Source = source.OccupiesSpace != null ? source.CenterPosition : null,
+					DamageModifiers = Info.DamageModifier == 100 ? System.Array.Empty<int>() : new[] { Info.DamageModifier }
+				});
+			}
+
 			if (Info.Type == ExplosionType.Footprint && buildingInfo != null)
 			{
 				foreach (var c in buildingInfo.OccupiedTiles(self.Location))
-					weapon.Impact(Target.FromPos(self.World.Map.CenterOfCell(c) + Info.Offset), source);
+					Impact(self.World.Map.CenterOfCell(c) + Info.Offset);
 			}
 			else
 			{
 				// Use .FromPos since this actor is killed. Cannot use Target.FromActor.
-				weapon.Impact(Target.FromPos(self.CenterPosition + Info.Offset), source);
+				Impact(self.CenterPosition + Info.Offset);
 			}
 		}
 

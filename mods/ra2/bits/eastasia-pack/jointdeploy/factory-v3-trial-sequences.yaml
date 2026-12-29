@@ -1,0 +1,65 @@
+factory-v3-trial:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-fit169-flush-hoist.shp
+		Offset: 0,-52,52
+		DepthSprite: ra2|bits/eastasia-pack/jointdeploy/bay-depth176.shp
+	icon:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/factory-v3-trial-cameo.png
+		Offset: 0,0
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 80
+	work:
+		Start: 24
+		Length: 24
+		Tick: 80
+		ZOffset: 1
+	damaged-idle:
+		Start: 48
+		Length: 24
+		Tick: 80
+	damaged-work:
+		Start: 72
+		Length: 24
+		Tick: 80
+		ZOffset: 1
+	critical-idle:
+		Start: 96
+		Length: 24
+		Tick: 80
+	critical-work:
+		Start: 120
+		Length: 24
+		Tick: 80
+		ZOffset: 1
+	ground-shadow:
+		Start: 144
+		Length: 24
+		Tick: 80
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-52,1
+		ZOffset: -512
+
+	make:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-fit169-factory-rise-seat-ground95.shp
+		Start: 0
+		Length: 31
+		Tick: 40
+	make-shadow:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-fit169-factory-rise-seat-ground95.shp
+		Start: 31
+		Length: 31
+		Tick: 40
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-52,1
+		ZOffset: -512
+
+	assembly:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/fit169-weld-8.shp
+		Start: 0
+		Length: 16
+		Tick: 80
+		ZOffset: 3

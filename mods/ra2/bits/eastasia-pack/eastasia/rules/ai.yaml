@@ -1,0 +1,1408 @@
+# Extend all native bot difficulties with the independent rosters.
+Player:
+	BaseBuilderBotModule@test:
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr, jp-gapowr, cn-napowr
+		BarracksTypes: gapile, nahand, yabrck, jp-gapile, cn-nahand
+		VehiclesFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr, jp-gapile, cn-nahand, jp-gaweap, cn-naweap, jp-gaairc, cn-gaairc
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		BuildingLimits:
+			jp-garefn: 6
+			cn-narefn: 6
+			jp-gapowr: 8
+			cn-napowr: 8
+			jp-gapile: 4
+			cn-nahand: 4
+			jp-gaweap: 5
+			cn-naweap: 5
+			cn-nayard: 3
+			jp-gayard: 3
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gaairc: 4
+			cn-gaairc: 4
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+		BuildingFractions:
+			jp-gapowr: 20
+			cn-napowr: 20
+			jp-garefn: 15
+			cn-narefn: 15
+			jp-gapile: 1
+			cn-nahand: 1
+			jp-gaweap: 6
+			cn-naweap: 6
+			cn-nayard: 1
+			jp-gayard: 1
+			jp-gaairc: 1
+			cn-gaairc: 1
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gapill: 10
+			cn-nalasr: 10
+			jp-nasam: 4
+			cn-naflak: 4
+			cn-tesla: 4
+			jp-gtgcan: 1
+			cn-namisl: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt, jp-gapill, jp-nasam, jp-gtgcan, cn-naflak, cn-tesla, cn-nalasr
+	SquadManagerBotModule@test:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, dred, yhvr, bsub, jp-dest, jp-aegis, jp-carrier, cn-sub, cn-hyd, cn-dred
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk, jp-shad, cn-zep, jp-beag, pla-recon-drone, pla-h6k, pla-kj500
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav, jp-gacnst, jp-gapowr, jp-gapile, jp-garefn, jp-gaairc, jp-gaweap, jp-gayard, jp-gadept, jp-gatech, jp-gapill, jp-nasam, jp-gtgcan, jp-gaweat, cn-nacnst, cn-napowr, cn-nahand, cn-narefn, cn-naradr, cn-naweap, cn-nayard, cn-nadept, cn-natech, cn-namisl, cn-naflak, cn-tesla, cn-nalasr, jp-amcv, jp-cmin, cn-smcv, cn-harv, cn-gaairc
+	UnitBuilderBotModule@test:
+		UnitsToBuild:
+			jp-e1: 90
+			cn-e2: 70
+			pla-machinegun: 12
+			pla-antitank: 15
+			pla-airdefense: 10
+			pla-medic: 3
+			pla-sniper: 4
+			pla-specialforces: 3
+			pla-robot-dog: 8
+			pla-recon-drone: 2
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 1
+			jp-dog: 1
+			cn-flakt: 10
+			jp-cmin: 10
+			cn-harv: 10
+			cn-htnk: 50
+			cn-htk: 20
+			jp-mtnk: 50
+			jp-fv: 20
+			jp-sref: 10
+			cn-v3: 10
+			cn-apoc: 10
+			cn-zep: 3
+			jp-beag: 10
+			jp-tnkd: 15
+			jp-dest: 20
+			jp-aegis: 20
+			jp-carrier: 3
+			cn-sub: 20
+			cn-hyd: 20
+			cn-dred: 3
+		UnitLimits:
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 4
+			jp-dog: 4
+			jp-cmin: 14
+			cn-harv: 14
+	McvManagerBotModule@test:
+		McvTypes: amcv, smcv, pcv, jp-amcv, cn-smcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		McvFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+	HarvesterBotModule:
+		HarvesterTypes: cmin, harv, smin, slav, jp-cmin, cn-harv
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+	CaptureManagerBotModule:
+		CapturingActorTypes: engineer, cn-engineer, jp-engineer
+	BaseBuilderBotModule@difficulty-beginner:
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr, jp-gapowr, cn-napowr
+		BarracksTypes: gapile, nahand, yabrck, jp-gapile, cn-nahand
+		VehiclesFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr, jp-gapile, cn-nahand, jp-gaweap, cn-naweap, jp-gaairc, cn-gaairc
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		BuildingLimits:
+			jp-garefn: 6
+			cn-narefn: 6
+			jp-gapowr: 8
+			cn-napowr: 8
+			jp-gapile: 4
+			cn-nahand: 4
+			jp-gaweap: 5
+			cn-naweap: 5
+			cn-nayard: 3
+			jp-gayard: 3
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gaairc: 4
+			cn-gaairc: 4
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+		BuildingFractions:
+			jp-gapowr: 20
+			cn-napowr: 20
+			jp-garefn: 15
+			cn-narefn: 15
+			jp-gapile: 1
+			cn-nahand: 1
+			jp-gaweap: 6
+			cn-naweap: 6
+			cn-nayard: 1
+			jp-gayard: 1
+			jp-gaairc: 1
+			cn-gaairc: 1
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gapill: 10
+			cn-nalasr: 10
+			jp-nasam: 4
+			cn-naflak: 4
+			cn-tesla: 4
+			jp-gtgcan: 1
+			cn-namisl: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt, jp-gapill, jp-nasam, jp-gtgcan, cn-naflak, cn-tesla, cn-nalasr
+	SquadManagerBotModule@difficulty-beginner:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub, jp-dest, jp-aegis, jp-carrier, cn-sub, cn-hyd
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk, jp-shad, cn-zep, jp-beag, pla-recon-drone, pla-h6k, pla-kj500
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav, jp-gacnst, jp-gapowr, jp-gapile, jp-garefn, jp-gaairc, jp-gaweap, jp-gayard, jp-gadept, jp-gatech, jp-gapill, jp-nasam, jp-gtgcan, jp-gaweat, cn-nacnst, cn-napowr, cn-nahand, cn-narefn, cn-naradr, cn-naweap, cn-nayard, cn-nadept, cn-natech, cn-namisl, cn-naflak, cn-tesla, cn-nalasr, jp-amcv, jp-cmin, cn-smcv, cn-harv, cn-gaairc
+	UnitBuilderBotModule@difficulty-beginner:
+		UnitsToBuild:
+			jp-e1: 90
+			cn-e2: 70
+			pla-machinegun: 12
+			pla-antitank: 15
+			pla-airdefense: 10
+			pla-medic: 3
+			pla-sniper: 4
+			pla-specialforces: 3
+			pla-robot-dog: 8
+			pla-recon-drone: 2
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 1
+			jp-dog: 1
+			cn-flakt: 10
+			jp-cmin: 10
+			cn-harv: 10
+			cn-htnk: 50
+			cn-htk: 20
+			jp-mtnk: 50
+			jp-fv: 20
+			jp-sref: 10
+			cn-apoc: 10
+			cn-zep: 3
+			jp-beag: 10
+			jp-tnkd: 15
+			jp-dest: 20
+			jp-aegis: 20
+			jp-carrier: 3
+			cn-sub: 20
+			cn-hyd: 20
+		UnitLimits:
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 4
+			jp-dog: 4
+			jp-cmin: 14
+			cn-harv: 14
+	McvManagerBotModule@difficulty-beginner:
+		McvTypes: amcv, smcv, pcv, jp-amcv, cn-smcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		McvFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+	HarvesterBotModule@difficulty-beginner:
+		HarvesterTypes: cmin, harv, smin, slav, jp-cmin, cn-harv
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+	CaptureManagerBotModule@difficulty-beginner:
+		CapturingActorTypes: engineer, cn-engineer, jp-engineer
+	BaseBuilderBotModule@difficulty-easy:
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr, jp-gapowr, cn-napowr
+		BarracksTypes: gapile, nahand, yabrck, jp-gapile, cn-nahand
+		VehiclesFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr, jp-gapile, cn-nahand, jp-gaweap, cn-naweap, jp-gaairc, cn-gaairc
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		BuildingLimits:
+			jp-garefn: 6
+			cn-narefn: 6
+			jp-gapowr: 8
+			cn-napowr: 8
+			jp-gapile: 4
+			cn-nahand: 4
+			jp-gaweap: 5
+			cn-naweap: 5
+			cn-nayard: 3
+			jp-gayard: 3
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gaairc: 4
+			cn-gaairc: 4
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+		BuildingFractions:
+			jp-gapowr: 20
+			cn-napowr: 20
+			jp-garefn: 15
+			cn-narefn: 15
+			jp-gapile: 1
+			cn-nahand: 1
+			jp-gaweap: 6
+			cn-naweap: 6
+			cn-nayard: 1
+			jp-gayard: 1
+			jp-gaairc: 1
+			cn-gaairc: 1
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gapill: 10
+			cn-nalasr: 10
+			jp-nasam: 4
+			cn-naflak: 4
+			cn-tesla: 4
+			jp-gtgcan: 1
+			cn-namisl: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt, jp-gapill, jp-nasam, jp-gtgcan, cn-naflak, cn-tesla, cn-nalasr
+	SquadManagerBotModule@difficulty-easy:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub, jp-dest, jp-aegis, jp-carrier, cn-sub, cn-hyd
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk, jp-shad, cn-zep, jp-beag, pla-recon-drone, pla-h6k, pla-kj500
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav, jp-gacnst, jp-gapowr, jp-gapile, jp-garefn, jp-gaairc, jp-gaweap, jp-gayard, jp-gadept, jp-gatech, jp-gapill, jp-nasam, jp-gtgcan, jp-gaweat, cn-nacnst, cn-napowr, cn-nahand, cn-narefn, cn-naradr, cn-naweap, cn-nayard, cn-nadept, cn-natech, cn-namisl, cn-naflak, cn-tesla, cn-nalasr, jp-amcv, jp-cmin, cn-smcv, cn-harv, cn-gaairc
+	UnitBuilderBotModule@difficulty-easy:
+		UnitsToBuild:
+			jp-e1: 90
+			cn-e2: 70
+			pla-machinegun: 12
+			pla-antitank: 15
+			pla-airdefense: 10
+			pla-medic: 3
+			pla-sniper: 4
+			pla-specialforces: 3
+			pla-robot-dog: 8
+			pla-recon-drone: 2
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 1
+			jp-dog: 1
+			cn-flakt: 10
+			jp-cmin: 10
+			cn-harv: 10
+			cn-htnk: 50
+			cn-htk: 20
+			jp-mtnk: 50
+			jp-fv: 20
+			jp-sref: 10
+			cn-apoc: 10
+			cn-zep: 3
+			jp-beag: 10
+			jp-tnkd: 15
+			jp-dest: 20
+			jp-aegis: 20
+			jp-carrier: 3
+			cn-sub: 20
+			cn-hyd: 20
+		UnitLimits:
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 4
+			jp-dog: 4
+			jp-cmin: 14
+			cn-harv: 14
+	McvManagerBotModule@difficulty-easy:
+		McvTypes: amcv, smcv, pcv, jp-amcv, cn-smcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		McvFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+	HarvesterBotModule@difficulty-easy:
+		HarvesterTypes: cmin, harv, smin, slav, jp-cmin, cn-harv
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+	CaptureManagerBotModule@difficulty-easy:
+		CapturingActorTypes: engineer, cn-engineer, jp-engineer
+	BaseBuilderBotModule@difficulty-normal:
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr, jp-gapowr, cn-napowr
+		BarracksTypes: gapile, nahand, yabrck, jp-gapile, cn-nahand
+		VehiclesFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr, jp-gapile, cn-nahand, jp-gaweap, cn-naweap, jp-gaairc, cn-gaairc
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		BuildingLimits:
+			jp-garefn: 6
+			cn-narefn: 6
+			jp-gapowr: 8
+			cn-napowr: 8
+			jp-gapile: 4
+			cn-nahand: 4
+			jp-gaweap: 5
+			cn-naweap: 5
+			cn-nayard: 3
+			jp-gayard: 3
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gaairc: 4
+			cn-gaairc: 4
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+		BuildingFractions:
+			jp-gapowr: 20
+			cn-napowr: 20
+			jp-garefn: 15
+			cn-narefn: 15
+			jp-gapile: 1
+			cn-nahand: 1
+			jp-gaweap: 6
+			cn-naweap: 6
+			cn-nayard: 1
+			jp-gayard: 1
+			jp-gaairc: 1
+			cn-gaairc: 1
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gapill: 10
+			cn-nalasr: 10
+			jp-nasam: 4
+			cn-naflak: 4
+			cn-tesla: 4
+			jp-gtgcan: 1
+			cn-namisl: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt, jp-gapill, jp-nasam, jp-gtgcan, cn-naflak, cn-tesla, cn-nalasr
+	SquadManagerBotModule@difficulty-normal:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub, jp-dest, jp-aegis, jp-carrier, cn-sub, cn-hyd
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk, jp-shad, cn-zep, jp-beag, pla-recon-drone, pla-h6k, pla-kj500
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav, jp-gacnst, jp-gapowr, jp-gapile, jp-garefn, jp-gaairc, jp-gaweap, jp-gayard, jp-gadept, jp-gatech, jp-gapill, jp-nasam, jp-gtgcan, jp-gaweat, cn-nacnst, cn-napowr, cn-nahand, cn-narefn, cn-naradr, cn-naweap, cn-nayard, cn-nadept, cn-natech, cn-namisl, cn-naflak, cn-tesla, cn-nalasr, jp-amcv, jp-cmin, cn-smcv, cn-harv, cn-gaairc
+	UnitBuilderBotModule@difficulty-normal:
+		UnitsToBuild:
+			jp-e1: 90
+			cn-e2: 70
+			pla-machinegun: 12
+			pla-antitank: 15
+			pla-airdefense: 10
+			pla-medic: 3
+			pla-sniper: 4
+			pla-specialforces: 3
+			pla-robot-dog: 8
+			pla-recon-drone: 2
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 1
+			jp-dog: 1
+			cn-flakt: 10
+			jp-cmin: 10
+			cn-harv: 10
+			cn-htnk: 50
+			cn-htk: 20
+			jp-mtnk: 50
+			jp-fv: 20
+			jp-sref: 10
+			cn-apoc: 10
+			cn-zep: 3
+			jp-beag: 10
+			jp-tnkd: 15
+			jp-dest: 20
+			jp-aegis: 20
+			jp-carrier: 3
+			cn-sub: 20
+			cn-hyd: 20
+		UnitLimits:
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 4
+			jp-dog: 4
+			jp-cmin: 14
+			cn-harv: 14
+	McvManagerBotModule@difficulty-normal:
+		McvTypes: amcv, smcv, pcv, jp-amcv, cn-smcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		McvFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+	HarvesterBotModule@difficulty-normal:
+		HarvesterTypes: cmin, harv, smin, slav, jp-cmin, cn-harv
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+	CaptureManagerBotModule@difficulty-normal:
+		CapturingActorTypes: engineer, cn-engineer, jp-engineer
+	BaseBuilderBotModule@difficulty-hard:
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr, jp-gapowr, cn-napowr
+		BarracksTypes: gapile, nahand, yabrck, jp-gapile, cn-nahand
+		VehiclesFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr, jp-gapile, cn-nahand, jp-gaweap, cn-naweap, jp-gaairc, cn-gaairc
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		BuildingLimits:
+			jp-garefn: 6
+			cn-narefn: 6
+			jp-gapowr: 8
+			cn-napowr: 8
+			jp-gapile: 4
+			cn-nahand: 4
+			jp-gaweap: 5
+			cn-naweap: 5
+			cn-nayard: 3
+			jp-gayard: 3
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gaairc: 4
+			cn-gaairc: 4
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+		BuildingFractions:
+			jp-gapowr: 20
+			cn-napowr: 20
+			jp-garefn: 15
+			cn-narefn: 15
+			jp-gapile: 1
+			cn-nahand: 1
+			jp-gaweap: 6
+			cn-naweap: 6
+			cn-nayard: 1
+			jp-gayard: 1
+			jp-gaairc: 1
+			cn-gaairc: 1
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gapill: 10
+			cn-nalasr: 10
+			jp-nasam: 4
+			cn-naflak: 4
+			cn-tesla: 4
+			jp-gtgcan: 1
+			cn-namisl: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt, jp-gapill, jp-nasam, jp-gtgcan, cn-naflak, cn-tesla, cn-nalasr
+	SquadManagerBotModule@difficulty-hard:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub, jp-dest, jp-aegis, jp-carrier, cn-sub, cn-hyd
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk, jp-shad, cn-zep, jp-beag, pla-recon-drone, pla-h6k, pla-kj500
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav, jp-gacnst, jp-gapowr, jp-gapile, jp-garefn, jp-gaairc, jp-gaweap, jp-gayard, jp-gadept, jp-gatech, jp-gapill, jp-nasam, jp-gtgcan, jp-gaweat, cn-nacnst, cn-napowr, cn-nahand, cn-narefn, cn-naradr, cn-naweap, cn-nayard, cn-nadept, cn-natech, cn-namisl, cn-naflak, cn-tesla, cn-nalasr, jp-amcv, jp-cmin, cn-smcv, cn-harv, cn-gaairc
+	UnitBuilderBotModule@difficulty-hard:
+		UnitsToBuild:
+			jp-e1: 90
+			cn-e2: 70
+			pla-machinegun: 12
+			pla-antitank: 15
+			pla-airdefense: 10
+			pla-medic: 3
+			pla-sniper: 4
+			pla-specialforces: 3
+			pla-robot-dog: 8
+			pla-recon-drone: 2
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 1
+			jp-dog: 1
+			cn-flakt: 10
+			jp-cmin: 10
+			cn-harv: 10
+			cn-htnk: 50
+			cn-htk: 20
+			jp-mtnk: 50
+			jp-fv: 20
+			jp-sref: 10
+			cn-apoc: 10
+			cn-zep: 3
+			jp-beag: 10
+			jp-tnkd: 15
+			jp-dest: 20
+			jp-aegis: 20
+			jp-carrier: 3
+			cn-sub: 20
+			cn-hyd: 20
+		UnitLimits:
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 4
+			jp-dog: 4
+			jp-cmin: 14
+			cn-harv: 14
+	McvManagerBotModule@difficulty-hard:
+		McvTypes: amcv, smcv, pcv, jp-amcv, cn-smcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		McvFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+	HarvesterBotModule@difficulty-hard:
+		HarvesterTypes: cmin, harv, smin, slav, jp-cmin, cn-harv
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+	CaptureManagerBotModule@difficulty-hard:
+		CapturingActorTypes: engineer, cn-engineer, jp-engineer
+	BaseBuilderBotModule@difficulty-brutal:
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr, jp-gapowr, cn-napowr
+		BarracksTypes: gapile, nahand, yabrck, jp-gapile, cn-nahand
+		VehiclesFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr, jp-gapile, cn-nahand, jp-gaweap, cn-naweap, jp-gaairc, cn-gaairc
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		BuildingLimits:
+			jp-garefn: 6
+			cn-narefn: 6
+			jp-gapowr: 8
+			cn-napowr: 8
+			jp-gapile: 4
+			cn-nahand: 4
+			jp-gaweap: 5
+			cn-naweap: 5
+			cn-nayard: 3
+			jp-gayard: 3
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gaairc: 4
+			cn-gaairc: 4
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+		BuildingFractions:
+			jp-gapowr: 20
+			cn-napowr: 20
+			jp-garefn: 15
+			cn-narefn: 15
+			jp-gapile: 1
+			cn-nahand: 1
+			jp-gaweap: 6
+			cn-naweap: 6
+			cn-nayard: 1
+			jp-gayard: 1
+			jp-gaairc: 1
+			cn-gaairc: 1
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gapill: 10
+			cn-nalasr: 10
+			jp-nasam: 4
+			cn-naflak: 4
+			cn-tesla: 4
+			jp-gtgcan: 1
+			cn-namisl: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt, jp-gapill, jp-nasam, jp-gtgcan, cn-naflak, cn-tesla, cn-nalasr
+	SquadManagerBotModule@difficulty-brutal:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub, jp-dest, jp-aegis, jp-carrier, cn-sub, cn-hyd
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk, jp-shad, cn-zep, jp-beag, pla-recon-drone, pla-h6k, pla-kj500
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav, jp-gacnst, jp-gapowr, jp-gapile, jp-garefn, jp-gaairc, jp-gaweap, jp-gayard, jp-gadept, jp-gatech, jp-gapill, jp-nasam, jp-gtgcan, jp-gaweat, cn-nacnst, cn-napowr, cn-nahand, cn-narefn, cn-naradr, cn-naweap, cn-nayard, cn-nadept, cn-natech, cn-namisl, cn-naflak, cn-tesla, cn-nalasr, jp-amcv, jp-cmin, cn-smcv, cn-harv, cn-gaairc
+	UnitBuilderBotModule@difficulty-brutal:
+		UnitsToBuild:
+			jp-e1: 90
+			cn-e2: 70
+			pla-machinegun: 12
+			pla-antitank: 15
+			pla-airdefense: 10
+			pla-medic: 3
+			pla-sniper: 4
+			pla-specialforces: 3
+			pla-robot-dog: 8
+			pla-recon-drone: 2
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 1
+			jp-dog: 1
+			cn-flakt: 10
+			jp-cmin: 10
+			cn-harv: 10
+			cn-htnk: 50
+			cn-htk: 20
+			jp-mtnk: 50
+			jp-fv: 20
+			jp-sref: 10
+			cn-apoc: 10
+			cn-zep: 3
+			jp-beag: 10
+			jp-tnkd: 15
+			jp-dest: 20
+			jp-aegis: 20
+			jp-carrier: 3
+			cn-sub: 20
+			cn-hyd: 20
+		UnitLimits:
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 4
+			jp-dog: 4
+			jp-cmin: 14
+			cn-harv: 14
+	McvManagerBotModule@difficulty-brutal:
+		McvTypes: amcv, smcv, pcv, jp-amcv, cn-smcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		McvFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+	HarvesterBotModule@difficulty-brutal:
+		HarvesterTypes: cmin, harv, smin, slav, jp-cmin, cn-harv
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+	CaptureManagerBotModule@difficulty-brutal:
+		CapturingActorTypes: engineer, cn-engineer, jp-engineer
+	BaseBuilderBotModule@difficulty-expert:
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr, jp-gapowr, cn-napowr
+		BarracksTypes: gapile, nahand, yabrck, jp-gapile, cn-nahand
+		VehiclesFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr, jp-gapile, cn-nahand, jp-gaweap, cn-naweap, jp-gaairc, cn-gaairc
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		BuildingLimits:
+			jp-garefn: 6
+			cn-narefn: 6
+			jp-gapowr: 8
+			cn-napowr: 8
+			jp-gapile: 4
+			cn-nahand: 4
+			jp-gaweap: 5
+			cn-naweap: 5
+			cn-nayard: 3
+			jp-gayard: 3
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gaairc: 4
+			cn-gaairc: 4
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+		BuildingFractions:
+			jp-gapowr: 20
+			cn-napowr: 20
+			jp-garefn: 15
+			cn-narefn: 15
+			jp-gapile: 1
+			cn-nahand: 1
+			jp-gaweap: 6
+			cn-naweap: 6
+			cn-nayard: 1
+			jp-gayard: 1
+			jp-gaairc: 1
+			cn-gaairc: 1
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gapill: 10
+			cn-nalasr: 10
+			jp-nasam: 4
+			cn-naflak: 4
+			cn-tesla: 4
+			jp-gtgcan: 1
+			cn-namisl: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt, jp-gapill, jp-nasam, jp-gtgcan, cn-naflak, cn-tesla, cn-nalasr
+	SquadManagerBotModule@difficulty-expert:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub, jp-dest, jp-aegis, jp-carrier, cn-sub, cn-hyd
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk, jp-shad, cn-zep, jp-beag, pla-recon-drone, pla-h6k, pla-kj500
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav, jp-gacnst, jp-gapowr, jp-gapile, jp-garefn, jp-gaairc, jp-gaweap, jp-gayard, jp-gadept, jp-gatech, jp-gapill, jp-nasam, jp-gtgcan, jp-gaweat, cn-nacnst, cn-napowr, cn-nahand, cn-narefn, cn-naradr, cn-naweap, cn-nayard, cn-nadept, cn-natech, cn-namisl, cn-naflak, cn-tesla, cn-nalasr, jp-amcv, jp-cmin, cn-smcv, cn-harv, cn-gaairc
+	UnitBuilderBotModule@difficulty-expert:
+		UnitsToBuild:
+			jp-e1: 90
+			cn-e2: 70
+			pla-machinegun: 12
+			pla-antitank: 15
+			pla-airdefense: 10
+			pla-medic: 3
+			pla-sniper: 4
+			pla-specialforces: 3
+			pla-robot-dog: 8
+			pla-recon-drone: 2
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 1
+			jp-dog: 1
+			cn-flakt: 10
+			jp-cmin: 10
+			cn-harv: 10
+			cn-htnk: 50
+			cn-htk: 20
+			jp-mtnk: 50
+			jp-fv: 20
+			jp-sref: 10
+			cn-apoc: 10
+			cn-zep: 3
+			jp-beag: 10
+			jp-tnkd: 15
+			jp-dest: 20
+			jp-aegis: 20
+			jp-carrier: 3
+			cn-sub: 20
+			cn-hyd: 20
+		UnitLimits:
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 4
+			jp-dog: 4
+			jp-cmin: 14
+			cn-harv: 14
+	McvManagerBotModule@difficulty-expert:
+		McvTypes: amcv, smcv, pcv, jp-amcv, cn-smcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		McvFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+	HarvesterBotModule@difficulty-expert:
+		HarvesterTypes: cmin, harv, smin, slav, jp-cmin, cn-harv
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+	CaptureManagerBotModule@difficulty-expert:
+		CapturingActorTypes: engineer, cn-engineer, jp-engineer
+	BaseBuilderBotModule@difficulty-master:
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr, jp-gapowr, cn-napowr
+		BarracksTypes: gapile, nahand, yabrck, jp-gapile, cn-nahand
+		VehiclesFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr, jp-gapile, cn-nahand, jp-gaweap, cn-naweap, jp-gaairc, cn-gaairc
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		BuildingLimits:
+			jp-garefn: 6
+			cn-narefn: 6
+			jp-gapowr: 8
+			cn-napowr: 8
+			jp-gapile: 4
+			cn-nahand: 4
+			jp-gaweap: 5
+			cn-naweap: 5
+			cn-nayard: 3
+			jp-gayard: 3
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gaairc: 4
+			cn-gaairc: 4
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+		BuildingFractions:
+			jp-gapowr: 20
+			cn-napowr: 20
+			jp-garefn: 15
+			cn-narefn: 15
+			jp-gapile: 1
+			cn-nahand: 1
+			jp-gaweap: 6
+			cn-naweap: 6
+			cn-nayard: 1
+			jp-gayard: 1
+			jp-gaairc: 1
+			cn-gaairc: 1
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gapill: 10
+			cn-nalasr: 10
+			jp-nasam: 4
+			cn-naflak: 4
+			cn-tesla: 4
+			jp-gtgcan: 1
+			cn-namisl: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt, jp-gapill, jp-nasam, jp-gtgcan, cn-naflak, cn-tesla, cn-nalasr
+	SquadManagerBotModule@difficulty-master:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub, jp-dest, jp-aegis, jp-carrier, cn-sub, cn-hyd
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk, jp-shad, cn-zep, jp-beag, pla-recon-drone, pla-h6k, pla-kj500
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav, jp-gacnst, jp-gapowr, jp-gapile, jp-garefn, jp-gaairc, jp-gaweap, jp-gayard, jp-gadept, jp-gatech, jp-gapill, jp-nasam, jp-gtgcan, jp-gaweat, cn-nacnst, cn-napowr, cn-nahand, cn-narefn, cn-naradr, cn-naweap, cn-nayard, cn-nadept, cn-natech, cn-namisl, cn-naflak, cn-tesla, cn-nalasr, jp-amcv, jp-cmin, cn-smcv, cn-harv, cn-gaairc
+	UnitBuilderBotModule@difficulty-master:
+		UnitsToBuild:
+			jp-e1: 90
+			cn-e2: 70
+			pla-machinegun: 12
+			pla-antitank: 15
+			pla-airdefense: 10
+			pla-medic: 3
+			pla-sniper: 4
+			pla-specialforces: 3
+			pla-robot-dog: 8
+			pla-recon-drone: 2
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 1
+			jp-dog: 1
+			cn-flakt: 10
+			jp-cmin: 10
+			cn-harv: 10
+			cn-htnk: 50
+			cn-htk: 20
+			jp-mtnk: 50
+			jp-fv: 20
+			jp-sref: 10
+			cn-apoc: 10
+			cn-zep: 3
+			jp-beag: 10
+			jp-tnkd: 15
+			jp-dest: 20
+			jp-aegis: 20
+			jp-carrier: 3
+			cn-sub: 20
+			cn-hyd: 20
+		UnitLimits:
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 4
+			jp-dog: 4
+			jp-cmin: 14
+			cn-harv: 14
+	McvManagerBotModule@difficulty-master:
+		McvTypes: amcv, smcv, pcv, jp-amcv, cn-smcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		McvFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+	HarvesterBotModule@difficulty-master:
+		HarvesterTypes: cmin, harv, smin, slav, jp-cmin, cn-harv
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+	CaptureManagerBotModule@difficulty-master:
+		CapturingActorTypes: engineer, cn-engineer, jp-engineer
+	BaseBuilderBotModule@difficulty-nightmare:
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr, jp-gapowr, cn-napowr
+		BarracksTypes: gapile, nahand, yabrck, jp-gapile, cn-nahand
+		VehiclesFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr, jp-gapile, cn-nahand, jp-gaweap, cn-naweap, jp-gaairc, cn-gaairc
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		BuildingLimits:
+			jp-garefn: 6
+			cn-narefn: 6
+			jp-gapowr: 8
+			cn-napowr: 8
+			jp-gapile: 4
+			cn-nahand: 4
+			jp-gaweap: 5
+			cn-naweap: 5
+			cn-nayard: 3
+			jp-gayard: 3
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gaairc: 4
+			cn-gaairc: 4
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+		BuildingFractions:
+			jp-gapowr: 20
+			cn-napowr: 20
+			jp-garefn: 15
+			cn-narefn: 15
+			jp-gapile: 1
+			cn-nahand: 1
+			jp-gaweap: 6
+			cn-naweap: 6
+			cn-nayard: 1
+			jp-gayard: 1
+			jp-gaairc: 1
+			cn-gaairc: 1
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gapill: 10
+			cn-nalasr: 10
+			jp-nasam: 4
+			cn-naflak: 4
+			cn-tesla: 4
+			jp-gtgcan: 1
+			cn-namisl: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt, jp-gapill, jp-nasam, jp-gtgcan, cn-naflak, cn-tesla, cn-nalasr
+	SquadManagerBotModule@difficulty-nightmare:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub, jp-dest, jp-aegis, jp-carrier, cn-sub, cn-hyd
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk, jp-shad, cn-zep, jp-beag, pla-recon-drone, pla-h6k, pla-kj500
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav, jp-gacnst, jp-gapowr, jp-gapile, jp-garefn, jp-gaairc, jp-gaweap, jp-gayard, jp-gadept, jp-gatech, jp-gapill, jp-nasam, jp-gtgcan, jp-gaweat, cn-nacnst, cn-napowr, cn-nahand, cn-narefn, cn-naradr, cn-naweap, cn-nayard, cn-nadept, cn-natech, cn-namisl, cn-naflak, cn-tesla, cn-nalasr, jp-amcv, jp-cmin, cn-smcv, cn-harv, cn-gaairc
+	UnitBuilderBotModule@difficulty-nightmare:
+		UnitsToBuild:
+			jp-e1: 90
+			cn-e2: 70
+			pla-machinegun: 12
+			pla-antitank: 15
+			pla-airdefense: 10
+			pla-medic: 3
+			pla-sniper: 4
+			pla-specialforces: 3
+			pla-robot-dog: 8
+			pla-recon-drone: 2
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 1
+			jp-dog: 1
+			cn-flakt: 10
+			jp-cmin: 10
+			cn-harv: 10
+			cn-htnk: 50
+			cn-htk: 20
+			jp-mtnk: 50
+			jp-fv: 20
+			jp-sref: 10
+			cn-apoc: 10
+			cn-zep: 3
+			jp-beag: 10
+			jp-tnkd: 15
+			jp-dest: 20
+			jp-aegis: 20
+			jp-carrier: 3
+			cn-sub: 20
+			cn-hyd: 20
+		UnitLimits:
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 4
+			jp-dog: 4
+			jp-cmin: 14
+			cn-harv: 14
+	McvManagerBotModule@difficulty-nightmare:
+		McvTypes: amcv, smcv, pcv, jp-amcv, cn-smcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		McvFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+	HarvesterBotModule@difficulty-nightmare:
+		HarvesterTypes: cmin, harv, smin, slav, jp-cmin, cn-harv
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+	CaptureManagerBotModule@difficulty-nightmare:
+		CapturingActorTypes: engineer, cn-engineer, jp-engineer
+	BaseBuilderBotModule@difficulty-custom:
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr, jp-gapowr, cn-napowr
+		BarracksTypes: gapile, nahand, yabrck, jp-gapile, cn-nahand
+		VehiclesFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr, jp-gapile, cn-nahand, jp-gaweap, cn-naweap, jp-gaairc, cn-gaairc
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		BuildingLimits:
+			jp-garefn: 6
+			cn-narefn: 6
+			jp-gapowr: 8
+			cn-napowr: 8
+			jp-gapile: 4
+			cn-nahand: 4
+			jp-gaweap: 5
+			cn-naweap: 5
+			cn-nayard: 3
+			jp-gayard: 3
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gaairc: 4
+			cn-gaairc: 4
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+		BuildingFractions:
+			jp-gapowr: 20
+			cn-napowr: 20
+			jp-garefn: 15
+			cn-narefn: 15
+			jp-gapile: 1
+			cn-nahand: 1
+			jp-gaweap: 6
+			cn-naweap: 6
+			cn-nayard: 1
+			jp-gayard: 1
+			jp-gaairc: 1
+			cn-gaairc: 1
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gapill: 10
+			cn-nalasr: 10
+			jp-nasam: 4
+			cn-naflak: 4
+			cn-tesla: 4
+			jp-gtgcan: 1
+			cn-namisl: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt, jp-gapill, jp-nasam, jp-gtgcan, cn-naflak, cn-tesla, cn-nalasr
+	SquadManagerBotModule@difficulty-custom:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub, jp-dest, jp-aegis, jp-carrier, cn-sub, cn-hyd
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk, jp-shad, cn-zep, jp-beag, pla-recon-drone, pla-h6k, pla-kj500
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav, jp-gacnst, jp-gapowr, jp-gapile, jp-garefn, jp-gaairc, jp-gaweap, jp-gayard, jp-gadept, jp-gatech, jp-gapill, jp-nasam, jp-gtgcan, jp-gaweat, cn-nacnst, cn-napowr, cn-nahand, cn-narefn, cn-naradr, cn-naweap, cn-nayard, cn-nadept, cn-natech, cn-namisl, cn-naflak, cn-tesla, cn-nalasr, jp-amcv, jp-cmin, cn-smcv, cn-harv, cn-gaairc
+	UnitBuilderBotModule@difficulty-custom:
+		UnitsToBuild:
+			jp-e1: 90
+			cn-e2: 70
+			pla-machinegun: 12
+			pla-antitank: 15
+			pla-airdefense: 10
+			pla-medic: 3
+			pla-sniper: 4
+			pla-specialforces: 3
+			pla-robot-dog: 8
+			pla-recon-drone: 2
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 1
+			jp-dog: 1
+			cn-flakt: 10
+			jp-cmin: 10
+			cn-harv: 10
+			cn-htnk: 50
+			cn-htk: 20
+			jp-mtnk: 50
+			jp-fv: 20
+			jp-sref: 10
+			cn-apoc: 10
+			cn-zep: 3
+			jp-beag: 10
+			jp-tnkd: 15
+			jp-dest: 20
+			jp-aegis: 20
+			jp-carrier: 3
+			cn-sub: 20
+			cn-hyd: 20
+		UnitLimits:
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 4
+			jp-dog: 4
+			jp-cmin: 14
+			cn-harv: 14
+	McvManagerBotModule@difficulty-custom:
+		McvTypes: amcv, smcv, pcv, jp-amcv, cn-smcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		McvFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+	HarvesterBotModule@difficulty-custom:
+		HarvesterTypes: cmin, harv, smin, slav, jp-cmin, cn-harv
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+	CaptureManagerBotModule@difficulty-custom:
+		CapturingActorTypes: engineer, cn-engineer, jp-engineer
+	BaseBuilderBotModule@profturtle:
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr, jp-gapowr, cn-napowr
+		BarracksTypes: gapile, nahand, yabrck, jp-gapile, cn-nahand
+		VehiclesFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr, jp-gapile, cn-nahand, jp-gaweap, cn-naweap, jp-gaairc, cn-gaairc
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		BuildingLimits:
+			jp-garefn: 6
+			cn-narefn: 6
+			jp-gapowr: 8
+			cn-napowr: 8
+			jp-gapile: 4
+			cn-nahand: 4
+			jp-gaweap: 4
+			cn-naweap: 4
+			cn-nayard: 2
+			jp-gayard: 2
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gaairc: 3
+			cn-gaairc: 3
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+		BuildingFractions:
+			jp-gapowr: 20
+			cn-napowr: 20
+			jp-garefn: 15
+			cn-narefn: 15
+			jp-gapile: 1
+			cn-nahand: 1
+			jp-gaweap: 6
+			cn-naweap: 6
+			cn-nayard: 1
+			jp-gayard: 1
+			jp-gaairc: 1
+			cn-gaairc: 1
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gapill: 10
+			cn-nalasr: 10
+			jp-nasam: 4
+			cn-naflak: 4
+			cn-tesla: 4
+			jp-gtgcan: 1
+			cn-namisl: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt, jp-gapill, jp-nasam, jp-gtgcan, cn-naflak, cn-tesla, cn-nalasr
+	SquadManagerBotModule@profturtle:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub, jp-dest, jp-aegis, jp-carrier, cn-sub, cn-hyd
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk, jp-shad, cn-zep, jp-beag, pla-recon-drone, pla-h6k, pla-kj500
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav, jp-gacnst, jp-gapowr, jp-gapile, jp-garefn, jp-gaairc, jp-gaweap, jp-gayard, jp-gadept, jp-gatech, jp-gapill, jp-nasam, jp-gtgcan, jp-gaweat, cn-nacnst, cn-napowr, cn-nahand, cn-narefn, cn-naradr, cn-naweap, cn-nayard, cn-nadept, cn-natech, cn-namisl, cn-naflak, cn-tesla, cn-nalasr, jp-amcv, jp-cmin, cn-smcv, cn-harv, cn-gaairc
+	UnitBuilderBotModule@profturtle:
+		UnitsToBuild:
+			jp-e1: 90
+			cn-e2: 70
+			pla-machinegun: 12
+			pla-antitank: 15
+			pla-airdefense: 10
+			pla-medic: 3
+			pla-sniper: 4
+			pla-specialforces: 3
+			pla-robot-dog: 8
+			pla-recon-drone: 2
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 1
+			jp-dog: 1
+			cn-flakt: 10
+			jp-cmin: 10
+			cn-harv: 10
+			cn-htnk: 50
+			cn-htk: 20
+			jp-mtnk: 50
+			jp-fv: 20
+			jp-sref: 10
+			cn-apoc: 10
+			cn-zep: 3
+			jp-beag: 10
+			jp-tnkd: 15
+			jp-dest: 20
+			jp-aegis: 20
+			jp-carrier: 3
+			cn-sub: 20
+			cn-hyd: 20
+		UnitLimits:
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 4
+			jp-dog: 4
+			jp-cmin: 16
+			cn-harv: 16
+	McvManagerBotModule@profturtle:
+		McvTypes: amcv, smcv, pcv, jp-amcv, cn-smcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		McvFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+	HarvesterBotModule@profturtle:
+		HarvesterTypes: cmin, harv, smin, slav, jp-cmin, cn-harv
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+	CaptureManagerBotModule@profturtle:
+		CapturingActorTypes: engineer, cn-engineer, jp-engineer
+	BaseBuilderBotModule@profbalanced:
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr, jp-gapowr, cn-napowr
+		BarracksTypes: gapile, nahand, yabrck, jp-gapile, cn-nahand
+		VehiclesFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr, jp-gapile, cn-nahand, jp-gaweap, cn-naweap, jp-gaairc, cn-gaairc
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		BuildingLimits:
+			jp-garefn: 6
+			cn-narefn: 6
+			jp-gapowr: 8
+			cn-napowr: 8
+			jp-gapile: 4
+			cn-nahand: 4
+			jp-gaweap: 5
+			cn-naweap: 5
+			cn-nayard: 3
+			jp-gayard: 3
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gaairc: 4
+			cn-gaairc: 4
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+		BuildingFractions:
+			jp-gapowr: 20
+			cn-napowr: 20
+			jp-garefn: 15
+			cn-narefn: 15
+			jp-gapile: 1
+			cn-nahand: 1
+			jp-gaweap: 6
+			cn-naweap: 6
+			cn-nayard: 1
+			jp-gayard: 1
+			jp-gaairc: 1
+			cn-gaairc: 1
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gapill: 10
+			cn-nalasr: 10
+			jp-nasam: 4
+			cn-naflak: 4
+			cn-tesla: 4
+			jp-gtgcan: 1
+			cn-namisl: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt, jp-gapill, jp-nasam, jp-gtgcan, cn-naflak, cn-tesla, cn-nalasr
+	SquadManagerBotModule@profbalanced:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub, jp-dest, jp-aegis, jp-carrier, cn-sub, cn-hyd
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk, jp-shad, cn-zep, jp-beag, pla-recon-drone, pla-h6k, pla-kj500
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav, jp-gacnst, jp-gapowr, jp-gapile, jp-garefn, jp-gaairc, jp-gaweap, jp-gayard, jp-gadept, jp-gatech, jp-gapill, jp-nasam, jp-gtgcan, jp-gaweat, cn-nacnst, cn-napowr, cn-nahand, cn-narefn, cn-naradr, cn-naweap, cn-nayard, cn-nadept, cn-natech, cn-namisl, cn-naflak, cn-tesla, cn-nalasr, jp-amcv, jp-cmin, cn-smcv, cn-harv, cn-gaairc
+	UnitBuilderBotModule@profbalanced:
+		UnitsToBuild:
+			jp-e1: 90
+			cn-e2: 70
+			pla-machinegun: 12
+			pla-antitank: 15
+			pla-airdefense: 10
+			pla-medic: 3
+			pla-sniper: 4
+			pla-specialforces: 3
+			pla-robot-dog: 8
+			pla-recon-drone: 2
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 1
+			jp-dog: 1
+			cn-flakt: 10
+			jp-cmin: 10
+			cn-harv: 10
+			cn-htnk: 50
+			cn-htk: 20
+			jp-mtnk: 50
+			jp-fv: 20
+			jp-sref: 10
+			cn-apoc: 10
+			cn-zep: 3
+			jp-beag: 10
+			jp-tnkd: 15
+			jp-dest: 20
+			jp-aegis: 20
+			jp-carrier: 3
+			cn-sub: 20
+			cn-hyd: 20
+		UnitLimits:
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 4
+			jp-dog: 4
+			jp-cmin: 14
+			cn-harv: 14
+	McvManagerBotModule@profbalanced:
+		McvTypes: amcv, smcv, pcv, jp-amcv, cn-smcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		McvFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+	HarvesterBotModule@profbalanced:
+		HarvesterTypes: cmin, harv, smin, slav, jp-cmin, cn-harv
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+	CaptureManagerBotModule@profbalanced:
+		CapturingActorTypes: engineer, cn-engineer, jp-engineer
+	BaseBuilderBotModule@profrush:
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+		PowerTypes: gapowr, napowr, nanrct, yapowr, jp-gapowr, cn-napowr
+		BarracksTypes: gapile, nahand, yabrck, jp-gapile, cn-nahand
+		VehiclesFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+		ProductionTypes: gapile, nahand, yabrck, gaweap, naweap, yaweap, gaairc, amradr, jp-gapile, cn-nahand, jp-gaweap, cn-naweap, jp-gaairc, cn-gaairc
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		BuildingLimits:
+			jp-garefn: 5
+			cn-narefn: 5
+			jp-gapowr: 8
+			cn-napowr: 8
+			jp-gapile: 6
+			cn-nahand: 6
+			jp-gaweap: 6
+			cn-naweap: 6
+			cn-nayard: 3
+			jp-gayard: 3
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gaairc: 4
+			cn-gaairc: 4
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+		BuildingFractions:
+			jp-gapowr: 20
+			cn-napowr: 20
+			jp-garefn: 15
+			cn-narefn: 15
+			jp-gapile: 1
+			cn-nahand: 1
+			jp-gaweap: 6
+			cn-naweap: 6
+			cn-nayard: 1
+			jp-gayard: 1
+			jp-gaairc: 1
+			cn-gaairc: 1
+			cn-naradr: 1
+			jp-gatech: 1
+			cn-natech: 1
+			jp-gadept: 1
+			cn-nadept: 1
+			jp-gapill: 10
+			cn-nalasr: 10
+			jp-nasam: 4
+			cn-naflak: 4
+			cn-tesla: 4
+			jp-gtgcan: 1
+			cn-namisl: 1
+		DefenseTypes: gapill, nasam, gtgcan, atesla, naflak, tesla, nalasr, yaggun, yapsyt, jp-gapill, jp-nasam, jp-gtgcan, cn-naflak, cn-tesla, cn-nalasr
+	SquadManagerBotModule@profrush:
+		ExcludeFromSquadsTypes: cmin, harv, amcv, smcv, pcv, smin, slav, dog, engineer, jp-cmin, cn-harv, jp-amcv, cn-smcv, cn-dog, jp-dog, cn-engineer, jp-engineer
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		NavalUnitsTypes: dest, aegis, dlph, carrier, sub, hyd, sqd, yhvr, bsub, jp-dest, jp-aegis, jp-carrier, cn-sub, cn-hyd
+		NavalProductionTypes: nayard, gayard, yayard, cn-nayard, jp-gayard
+		AirUnitsTypes: jumpjet, shad, zep, orca, beag, disk, jp-shad, cn-zep, jp-beag, pla-recon-drone, pla-h6k, pla-kj500
+		ProtectionTypes: gacnst, gapowr, gapile, garefn, gaairc, amradr, gaweap, gayard, gadept, gatech, gapill, nasam, gtgcan, gaorep, gaspysat, gagap, gaweat, gacsph, atesla, nacnst, napowr, nahand, narefn, naradr, naweap, nayard, nadept, nanrct, natech, naclon, napsis, nairon, namisl, naflak, tesla, nalasr, yacnst, yapowr, yabrck, yarefn, yaweap, yadome, yaggun, yatech, yagrnd, yadept, yayard, yapsyt, natbnk, yagntc, yappet, amcv, cmin, smcv, harv, pcv, smin, slav, jp-gacnst, jp-gapowr, jp-gapile, jp-garefn, jp-gaairc, jp-gaweap, jp-gayard, jp-gadept, jp-gatech, jp-gapill, jp-nasam, jp-gtgcan, jp-gaweat, cn-nacnst, cn-napowr, cn-nahand, cn-narefn, cn-naradr, cn-naweap, cn-nayard, cn-nadept, cn-natech, cn-namisl, cn-naflak, cn-tesla, cn-nalasr, jp-amcv, jp-cmin, cn-smcv, cn-harv, cn-gaairc
+	UnitBuilderBotModule@profrush:
+		UnitsToBuild:
+			jp-e1: 90
+			cn-e2: 70
+			pla-machinegun: 12
+			pla-antitank: 15
+			pla-airdefense: 10
+			pla-medic: 3
+			pla-sniper: 4
+			pla-specialforces: 3
+			pla-robot-dog: 8
+			pla-recon-drone: 2
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 1
+			jp-dog: 1
+			cn-flakt: 10
+			jp-cmin: 10
+			cn-harv: 10
+			cn-htnk: 50
+			cn-htk: 20
+			jp-mtnk: 50
+			jp-fv: 20
+			jp-sref: 10
+			cn-apoc: 10
+			cn-zep: 3
+			jp-beag: 10
+			jp-tnkd: 15
+			jp-dest: 20
+			jp-aegis: 20
+			jp-carrier: 3
+			cn-sub: 20
+			cn-hyd: 20
+		UnitLimits:
+			cn-engineer: 1
+			jp-engineer: 1
+			cn-dog: 4
+			jp-dog: 4
+			jp-cmin: 12
+			cn-harv: 12
+	McvManagerBotModule@profrush:
+		McvTypes: amcv, smcv, pcv, jp-amcv, cn-smcv
+		ConstructionYardTypes: gacnst, nacnst, yacnst, jp-gacnst, cn-nacnst
+		McvFactoryTypes: gaweap, naweap, yaweap, jp-gaweap, cn-naweap
+	HarvesterBotModule@profrush:
+		HarvesterTypes: cmin, harv, smin, slav, jp-cmin, cn-harv
+		RefineryTypes: garefn, narefn, yarefn, jp-garefn, cn-narefn
+	CaptureManagerBotModule@profrush:
+		CapturingActorTypes: engineer, cn-engineer, jp-engineer

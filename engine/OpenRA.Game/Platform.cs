@@ -25,6 +25,7 @@ namespace OpenRA
 	{
 		public static PlatformType CurrentPlatform => ResolvePlatform(LazyCurrentPlatform.Value, hostPlatformOverride);
 		public static bool IsIOS => CurrentPlatform == PlatformType.iOS;
+		public static bool IsTouchFirst => IsIOS || System.OperatingSystem.IsAndroid();
 		public static Architecture CurrentArchitecture => RuntimeInformation.ProcessArchitecture;
 		public static readonly Guid SessionGUID = Guid.NewGuid();
 

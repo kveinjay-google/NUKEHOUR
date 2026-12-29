@@ -11,6 +11,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using OpenRA.Mods.Common.Widgets.Logic.Ingame;
 using OpenRA.Primitives;
 using OpenRA.Widgets;
@@ -20,6 +21,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 	public class SupportPowerBinLogic : ChromeLogic
 	{
 		readonly SupportPowersWidget palette;
+		readonly ISupportPowerHeader header;
 		readonly Widget background;
 		readonly Widget foreground;
 		readonly Widget backgroundTemplate;
@@ -33,6 +35,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		public SupportPowerBinLogic(Widget widget)
 		{
 			palette = widget.Get<SupportPowersWidget>("SUPPORT_PALETTE");
+			header = widget.Children.OfType<ISupportPowerHeader>().FirstOrDefault();
 			background = widget.GetOrNull("PALETTE_BACKGROUND");
 			foreground = widget.GetOrNull("PALETTE_FOREGROUND");
 			backgroundTemplate = background?.Get("ICON_TEMPLATE");
@@ -56,7 +59,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		public override void Tick()
 		{
-			if (!Platform.IsIOS)
+			if (!Platform.IsIOS && header == null)
 				return;
 
 			var resolution = Game.Renderer.Resolution;
@@ -67,15 +70,18 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				GetObstacle("IOS_VIEWPORT_JOYSTICK"),
 				GetObstacle("IOS_VIEWPORT_ACTIONS"));
 			var signature = new IosSupportPowerLayoutSignature(
-				resolution, snapshot, palette.IconCount, obstacles);
+				resolution, snapshot, palette.IconCount + (header?.HeaderCount ?? 0), obstacles, header?.HeaderCount ?? 0);
 			layoutTracker.RunIfChanged(signature, applyLayout);
 		}
 
 		void ApplyLayout(IosSupportPowerLayoutSignature signature)
 		{
-			var layout = IosSupportPowerLayoutPolicy.Create(
-				true, signature.Snapshot, signature.IconCount, signature.Obstacles);
-			activeCells = layout.HasOverride ? layout.Cells : null;
+			var count = header?.HeaderCount ?? 0;
+			var layout = count > 0
+				? SupportPowerHeroHeaderLayout.Create(Platform.IsIOS,signature.Snapshot,count,palette.IconCount,signature.Obstacles)
+				: IosSupportPowerLayoutPolicy.Create(Platform.IsIOS,signature.Snapshot,palette.IconCount,signature.Obstacles);
+			header?.SetHeaderCells(layout.HasOverride ? layout.Cells.Take(count).ToArray() : Array.Empty<Rectangle>(),new Size(palette.IconSize.X,palette.IconSize.Y));
+			activeCells = layout.HasOverride ? layout.Cells.Skip(count).ToArray() : null;
 			palette.CellProvider = activeCells == null ? null : cellProvider;
 
 			// SupportPowersWidget ticks before this logic. Refresh once more only when

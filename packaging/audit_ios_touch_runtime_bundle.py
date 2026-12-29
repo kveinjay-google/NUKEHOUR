@@ -18,6 +18,7 @@ ASSET_SIZES = {
 	"joystick": ((256, 256), (512, 512)),
 	"quickbar": ((512, 128), (1024, 256)),
 }
+CTRL_ASSET_SIZE = (256, 256)
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 CONFIG_PATHS = (
@@ -29,10 +30,7 @@ CONFIG_PATHS = (
 		Path("mods/ra2/chrome/ingame-player.yaml"),
 		Path("mods/ra2/chrome/ingame-player.yaml"),
 	),
-	(
-		Path("engine/mods/common/chrome/settings-input.yaml"),
-		Path("mods/common/chrome/settings-input.yaml"),
-	),
+	(Path("mods/ra2/chrome/settings-input.yaml"), Path("mods/ra2/chrome/settings-input.yaml")),
 	(
 		Path("engine/mods/common/chrome/lobby-players.yaml"),
 		Path("mods/common/chrome/lobby-players.yaml"),
@@ -61,13 +59,14 @@ CONFIG_PATHS = (
 )
 
 COMMAND_SLOTS = (
-	"GROUP_01", "GROUP_02", "GROUP_03", "GROUP_04", "GROUP_05",
-	"PRODUCTION_X5", "GROUP_06", "GROUP_07", "GROUP_08", "GROUP_09",
-	"GROUP_10", "SELECT_ALL", "SELECT_BY_TYPE", "CYCLE_BASE", "TO_SELECTION",
+	"CTRL_TOGGLE", "GROUP_01", "GROUP_02", "GROUP_03", "GROUP_04", "GROUP_05",
+	"PRODUCTION_X5",
+	"SELECT_ALL", "SELECT_BY_TYPE", "CYCLE_BASE", "TO_SELECTION",
 	"TO_LAST_EVENT", "CYCLE_HARVESTERS", "REMOVE_FROM_GROUP", "ATTACK_MOVE",
-	"FORCE_MOVE", "FORCE_ATTACK", "GUARD", "DEPLOY", "SCATTER", "STOP",
+	"FORCE_MOVE", "FORCE_ATTACK", "GUARD", "DEPLOY", "SCATTER",
+	"CANCEL_BUILD", "DESELECT", "ESCAPE", "BUY_CRATE", "STOP",
 	"QUEUE_ORDERS", "STANCE_ATTACKANYTHING", "STANCE_DEFEND",
-	"STANCE_RETURNFIRE", "STANCE_HOLDFIRE", "SELL", "REPAIR", "BEACON",
+	"STANCE_RETURNFIRE", "STANCE_HOLDFIRE", "SELL", "REPAIR", "AUTO_REPAIR", "BEACON",
 )
 SEMANTIC_SHORTCUTS = {
 	"GROUP_01": ("ios-commandbar-glyphs", "group-1"),
@@ -78,6 +77,8 @@ SEMANTIC_SHORTCUTS = {
 	"PRODUCTION_X5": ("ios-commandbar-glyphs", "production-x5"),
 	"ATTACK_MOVE": ("ios-commandbar-glyphs", "attack-move"),
 	"SCATTER": ("ios-commandbar-glyphs", "scatter"),
+	"CANCEL_BUILD": ("ios-commandbar-glyphs", "stop"),
+	"ESCAPE": ("ios-commandbar-glyphs", "stop"),
 	"QUEUE_ORDERS": ("ios-commandbar-glyphs", "queue-orders"),
 	"STOP": ("ios-commandbar-glyphs", "stop"),
 	"CYCLE_BASE": ("ios-commandbar-glyphs", "cycle-base"),
@@ -87,17 +88,17 @@ SEMANTIC_ATLAS_SHA256 = {
 	"ios-commandbar-icons-v2.png": "3cc75fa7aac7bfe96309ad54db17ee366cb41f7d77ac127739f21e48f3d8ba5c",
 	"production-x5-icon.png": "10bd4117540a5c25715f937b4c891a638c43a4170a3ca091a8fa25b99287dea5",
 	"ios-commandbar-glyphs-unified.png": "605dee72791016b6dfd0ac2a3764429c6c464607b8231bada0dad37ea1324f06",
-	"ios-commandbar-glyphs-allies-v3.png": "743acdda86d44d1aee091a911ab0d7481b99119a3a811815369f62f600a2ecf3",
-	"ios-commandbar-glyphs-soviets-v3.png": "35badd84d23969f6e144ab01bbe3bfac2ea8851f829499360ecf2d891ec04c43",
-	"ios-commandbar-glyphs-yuri-v3.png": "4833665b926ad76112d8e1ce2b8f02263e28e272396e6d96c1cf6460dbdd11d2",
+	"ios-commandbar-glyphs-allies-v4.png": "0a1a5c6ca8b5630f9340127f2c2ccf9a7b1294005555cd55f949422ff00e4412",
+	"ios-commandbar-glyphs-soviets-v4.png": "f8d5b62484449b560c2d8e8df73ed8c9221395b7c78473780b49c0b12f17ede7",
+	"ios-commandbar-glyphs-yuri-v4.png": "9ad1b6ad7c1b6cf5ff6b3c5c438ae6f3bf3474bb1a04d1727e2be5103842cc39",
 }
 SEMANTIC_COLLECTIONS = {
 	"ios-commandbar-glyphs": ("ios-commandbar-glyphs-unified.png", (512, 128)),
 	"ios-commandbar-icons-v2": ("ios-commandbar-icons-v2.png", (256, 128)),
 	"production-x5-icon": ("production-x5-icon.png", (32, 32)),
-	"ios-commandbar-glyphs-allies": ("ios-commandbar-glyphs-allies-v3.png", (2048, 128)),
-	"ios-commandbar-glyphs-soviets": ("ios-commandbar-glyphs-soviets-v3.png", (2048, 128)),
-	"ios-commandbar-glyphs-yuri": ("ios-commandbar-glyphs-yuri-v3.png", (2048, 128)),
+	"ios-commandbar-glyphs-allies": ("ios-commandbar-glyphs-allies-v4.png", (2048, 128)),
+	"ios-commandbar-glyphs-soviets": ("ios-commandbar-glyphs-soviets-v4.png", (2048, 128)),
+	"ios-commandbar-glyphs-yuri": ("ios-commandbar-glyphs-yuri-v4.png", (2048, 128)),
 }
 ACTION_ATLAS_GLYPHS = {
 	"STOP": "ios-stop",
@@ -134,15 +135,24 @@ HIGHLIGHTED_ACTION_REGIONS = frozenset(
 )
 JOYSTICK_REGIONS = frozenset(("base", "thumb", "thumb-active"))
 QUICKBAR_TOGGLE_REGIONS = frozenset(("collapse", "expand"))
+CTRL_REGIONS = frozenset(("ctrl", "ctrl-hover", "ctrl-pressed", "ctrl-disabled"))
 MOD_MANIFEST_WIRING = {
 	"Chrome": frozenset(("ra2|chrome.yaml",)),
 	"ChromeLayout": frozenset((
 		"ra2|chrome/ingame-player.yaml",
 		"ra2|chrome/ingame.yaml",
-		"common|chrome/settings-input.yaml",
+		"ra2|chrome/settings-input.yaml",
 	)),
 	"FluentMessages": frozenset(("common|fluent/common.ftl",)),
 	"ChromeMetrics": frozenset(("common|metrics.yaml", "ra2|metrics.yaml")),
+}
+# Optional faction UI extensions. Only reviewed, byte-identical source and bundle pairs qualify.
+FACTION_UI_EXTENSIONS = {
+	("Chrome", "ra2|bits/eastasia-pack/arch/radar-chrome.yaml"): "121f7b5cd26ddc9704fff808e54d6811a9a240b281ba98b005fd3f4c7549fc18",
+	("ChromeMetrics", "ra2|bits/eastasia-pack/arch/radar-metrics.yaml"): "688c5fad6bba55d049d2c4208796bc60d619a2e664cc814600202b098d2d5070",
+	("Chrome", "ra2|bits/eastasia-pack/eastasia/chrome.yaml"): "362cb82341e4e6c170086c1b24d3a2dc0ea12e4ca522f6c4222c2d378f82b9ec",
+	("ChromeMetrics", "ra2|bits/eastasia-pack/eastasia/metrics.yaml"): "af252b9cb01c41d08fe5f6b797ef5efbe6680ae129bf14a520be16d6716cad77",
+	("Chrome", "ra2|chrome/frontiers.yaml"): "1676f7aefeba75b70a9a146a228cb43f6328a824360cdab725d1c2a1eec3528e",
 }
 EXACT_MANIFEST_SECTIONS = frozenset(("Chrome", "ChromeMetrics"))
 TOUCH_FACTION_METRICS = {
@@ -503,30 +513,36 @@ def _touch_asset_manifest() -> dict[str, tuple[int, int]]:
 	manifest = {}
 	for faction in FACTIONS:
 		for kind, sizes in ASSET_SIZES.items():
-			manifest[f"ios-touch-{kind}-{faction}-v3.png"] = sizes[0]
-			manifest[f"ios-touch-{kind}-{faction}-v3-2x.png"] = sizes[1]
+			manifest[f"ios-touch-{kind}-{faction}-v4.png"] = sizes[0]
+			manifest[f"ios-touch-{kind}-{faction}-v4-2x.png"] = sizes[1]
+		manifest[f"ios-touch-ctrl-{faction}-v4.png"] = CTRL_ASSET_SIZE
+		manifest[f"ios-quickbar-panel-{faction}-v5.png"] = (256, 128)
+		manifest[f"ios-quickbar-panel-{faction}-v5-2x.png"] = (512, 256)
 	return manifest
 
 
-def _expected_collections() -> dict[str, tuple[str, str]]:
+def _expected_collections() -> dict[str, tuple[str, str | None]]:
 	collections = {}
 	button_states = (
 		"", "-hover", "-pressed", "-highlighted", "-highlighted-hover",
 		"-highlighted-pressed", "-disabled", "-highlighted-disabled",
 	)
 	for faction in FACTIONS:
-		actions = (f"ios-touch-actions-{faction}-v3.png", f"ios-touch-actions-{faction}-v3-2x.png")
-		quickbar = (f"ios-touch-quickbar-{faction}-v3.png", f"ios-touch-quickbar-{faction}-v3-2x.png")
+		actions = (f"ios-touch-actions-{faction}-v4.png", f"ios-touch-actions-{faction}-v4-2x.png")
+		quickbar = (f"ios-touch-quickbar-{faction}-v4.png", f"ios-touch-quickbar-{faction}-v4-2x.png")
+		ctrl = (f"ios-touch-ctrl-{faction}-v4.png", None)
 		collections[f"ios-touch-actions-{faction}"] = actions
 		collections[f"ios-touch-actions-{faction}-highlighted"] = actions
+		collections[f"ios-touch-ctrl-{faction}"] = ctrl
+		collections[f"ios-touch-ctrl-{faction}-highlighted"] = ctrl
 		collections[f"ios-touch-joystick-{faction}"] = (
-			f"ios-touch-joystick-{faction}-v3.png",
-			f"ios-touch-joystick-{faction}-v3-2x.png",
+			f"ios-touch-joystick-{faction}-v4.png",
+			f"ios-touch-joystick-{faction}-v4-2x.png",
 		)
 		for suffix in button_states:
 			collections[f"ios-touch-quickbar-button-{faction}{suffix}"] = quickbar
-		collections[f"ios-touch-quickbar-panel-{faction}"] = quickbar
-		collections[f"ios-touch-quickbar-panel-compact-{faction}"] = quickbar
+		collections[f"ios-touch-quickbar-panel-{faction}"] = (f"ios-quickbar-panel-{faction}-v5.png", f"ios-quickbar-panel-{faction}-v5-2x.png")
+		collections[f"ios-touch-quickbar-panel-compact-{faction}"] = collections[f"ios-touch-quickbar-panel-{faction}"]
 		collections[f"ios-touch-quickbar-toggle-{faction}"] = quickbar
 	return collections
 
@@ -2031,13 +2047,15 @@ def _audit_ios_lobby_source_contracts(source_root: Path, errors: list[str]) -> N
 
 	lobby_layout = sources.get("lobby_layout")
 	if not _has_source_fragments(lobby_layout, (
-		"var minimumPlayerWidth = 10 * policy.MinimumTarget;",
-		"var playersWidth = skirmishMode ?",
-		"2 * Math.Max(0, width - Gap) / 3 :",
-		"new[] { 4, 2, 2, 2, 2 }",
-		"new[] { 2, 1, 3, 1, 1, 1, 1 }",
+		"var minimumPlayerWidth = 9 * policy.MinimumTarget + Gap +",
+		"var preferredPlayerWidth = 2 * availableWidth / 3;",
+		"var playersWidth = skirmishMode ? preferredPlayerWidth :",
+		"new[] { 3, 2, 3, 2, 3 }",
+		"new[] { 2, 1, 3, 1, 1, 1 }",
+		"var utilityHeight = reserveUtility",
+		"var headerHeight = showHeader ?",
 	)):
-		errors.append("iOS lobby must preserve full multiplayer columns and the text-balanced 2:1 skirmish layout")
+		errors.append("iOS lobby must preserve responsive columns and explicit skirmish header/utility reservations")
 
 	touch_policy = sources.get("touch_policy")
 	if not _has_source_fragments(touch_policy, (
@@ -2140,12 +2158,12 @@ def _audit_assets(
 		bundled_paths = {
 			path.relative_to(app_bundle).as_posix()
 			for path in bundle_paths
-			if path.is_file() and path.name.startswith("ios-touch-") and
+			if path.is_file() and path.name.startswith(("ios-touch-", "ios-quickbar-panel-")) and
 			path.suffix.casefold() == ".png"
 		}
 		if bundled_paths != expected_paths:
 			errors.append(
-				"bundle must contain exactly 18 production ios-touch PNG assets; "
+				f"bundle must contain exactly {len(manifest)} production ios-touch PNG assets; "
 				f"found {len(bundled_paths)} at {sorted(bundled_paths)}"
 			)
 	else:
@@ -2154,12 +2172,12 @@ def _audit_assets(
 	if source_uibits.is_dir():
 		source_names = {
 			path.name for path in source_uibits.iterdir()
-			if path.name.startswith("ios-touch-") and "-v3" in path.name and
+			if (path.name.startswith("ios-touch-") and "-v4" in path.name or path.name.startswith("ios-quickbar-panel-") and "-v5" in path.name) and
 			path.suffix.casefold() == ".png"
 		}
 		if source_names != set(manifest):
 			errors.append(
-				"source must contain exactly 18 production ios-touch PNG assets; "
+				f"source must contain exactly {len(manifest)} production ios-touch PNG assets; "
 				f"found {len(source_names)}"
 			)
 
@@ -2235,7 +2253,7 @@ def _audit_chrome(
 		missing = sorted(set(expected) - touch_names)
 		extra = sorted(touch_names - set(expected))
 		errors.append(
-			"final Chrome catalog must define exactly 42 ios-touch collections; "
+			f"final Chrome catalog must define exactly {len(expected)} ios-touch collections; "
 			f"missing={missing}, extra={extra}"
 		)
 
@@ -2271,6 +2289,12 @@ def _audit_chrome(
 						f"Chrome collection {name} is missing required action region "
 						f"{region_name}"
 					)
+		elif name.startswith("ios-touch-ctrl-"):
+			for region_name in sorted(CTRL_REGIONS - set(resolved["regions"])):
+				errors.append(
+					f"Chrome collection {name} is missing required CTRL region "
+					f"{region_name}"
+				)
 		elif name.startswith("ios-touch-joystick-"):
 			for region_name in sorted(JOYSTICK_REGIONS - set(resolved["regions"])):
 				errors.append(
@@ -2291,17 +2315,19 @@ def _audit_chrome(
 		) and resolved["panel"] is None:
 			errors.append(f"Chrome collection {name} is missing its required PanelRegion")
 		one_x = asset_sizes[filenames[0]]
-		two_x = asset_sizes[filenames[1]]
+		two_x = asset_sizes[filenames[1]] if filenames[1] is not None else None
 		if not resolved["regions"] and resolved["panel"] is None:
 			errors.append(f"Chrome collection has no usable region or panel: {name}")
 		for region_name, region in resolved["regions"].items():
-			if not _region_fits(region, one_x, 1) or not _region_fits(region, two_x, 2):
+			if not _region_fits(region, one_x, 1) or (
+				two_x is not None and not _region_fits(region, two_x, 2)
+			):
 				errors.append(
 					f"Chrome region overflow in {name}.{region_name}: {region}"
 				)
 		if resolved["panel"] is not None:
-			if not _panel_fits(resolved["panel"], one_x, 1) or not _panel_fits(
-				resolved["panel"], two_x, 2
+			if not _panel_fits(resolved["panel"], one_x, 1) or (
+				two_x is not None and not _panel_fits(resolved["panel"], two_x, 2)
 			):
 				errors.append(f"Chrome panel region overflow in {name}: {resolved['panel']}")
 
@@ -2440,7 +2466,7 @@ def _audit_lobby_status_widgets(
 
 
 def _audit_configuration_semantics(
-	bundled_text: dict[Path, str], errors: list[str]
+	bundled_text: dict[Path, str], errors: list[str], app_bundle: Path, source_root: Path
 ) -> None:
 	_audit_lobby_status_widgets(bundled_text, errors)
 	manifest = bundled_text.get(Path("mods/ra2/mod.yaml"))
@@ -2462,6 +2488,15 @@ def _audit_configuration_semantics(
 					if not value.startswith("-") and value not in required
 				}
 				for value in sorted(unexpected):
+					expected_hash = FACTION_UI_EXTENSIONS.get((section, value))
+					if expected_hash:
+						relative = Path("mods/ra2") / value.split("|", 1)[1]
+						try:
+							member = _bundle_member(app_bundle, relative)
+							if _sha256(member) == expected_hash == _sha256(source_root / relative):
+								continue
+						except (OSError, ValueError) as error:
+							errors.append(str(error))
 					errors.append(
 						f"unexpected manifest wiring in {section}: {value}"
 					)
@@ -2475,7 +2510,7 @@ def _audit_configuration_semantics(
 					f"found {values.get(key)!r}"
 				)
 
-	settings = bundled_text.get(Path("mods/common/chrome/settings-input.yaml"))
+	settings = bundled_text.get(Path("mods/ra2/chrome/settings-input.yaml"))
 	if settings is not None:
 		container = _follow_widget_path(
 			settings,
@@ -3000,7 +3035,7 @@ def audit_bundle(
 	_audit_assets(app_bundle, source_root, bundle_paths, errors)
 	_audit_ios_lobby_source_contracts(source_root, errors)
 	bundled_text = _audit_configuration_parity(app_bundle, source_root, errors)
-	_audit_configuration_semantics(bundled_text, errors)
+	_audit_configuration_semantics(bundled_text, errors, app_bundle, source_root)
 	_audit_chrome(app_bundle, bundled_text, errors)
 	_audit_active_layouts(bundled_text, errors)
 	_audit_semantic_atlases(app_bundle, source_root, errors)
@@ -3018,7 +3053,7 @@ def _parser() -> argparse.ArgumentParser:
 	parser.add_argument("--source-root", type=Path, required=True, help="repository root")
 	parser.add_argument(
 		"--managed-output-root", type=Path,
-		help="directory containing the four managed build-output DLLs",
+		help="directory containing the final linked managed DLLs used by AOT and bundling",
 	)
 	return parser
 

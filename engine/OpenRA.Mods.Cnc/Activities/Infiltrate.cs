@@ -58,6 +58,10 @@ namespace OpenRA.Mods.Cnc.Activities
 			if (targetActor != enterActor || !infiltrates.CanInfiltrateTarget(self, Target.FromActor(targetActor)))
 				return;
 
+			// Observe the successful entry before a notifier can clear the spy's disguise.
+			foreach (var t in self.World.WorldActor.TraitsImplementing<INotifyAnyInfiltrated>())
+				t.Infiltrated(targetActor, self, infiltrates.Info.Types);
+
 			foreach (var ini in notifiers)
 				ini.Infiltrating(self);
 

@@ -106,21 +106,22 @@ namespace OpenRA.Mods.RA2.Traits
 				launchConditionTicks = MissileSpawnerMasterInfo.LaunchingTicks;
 			}
 
+			// Reserve the missile immediately. Another armament may notify us in the
+			// same tick, before the queued world insertion has run.
+			var missile = se.Actor;
+			se.Actor = null;
+
 			// Program the trajectory.
-			var bm = se.Actor.Trait<BallisticMissile>();
+			var bm = missile.Trait<BallisticMissile>();
 			bm.Target = Target.FromPos(target.CenterPosition);
 
-			SpawnIntoWorld(self, se.Actor, self.CenterPosition + se.Offset.Rotate(self.Orientation));
+			SpawnIntoWorld(self, missile, self.CenterPosition + se.Offset.Rotate(self.Orientation));
 
-			if (spawnContainTokens.TryGetValue(a.Info.Name, out var spawnContainToken) && spawnContainToken.Count > 0)
+			if (spawnContainTokens.TryGetValue(missile.Info.Name, out var spawnContainToken) && spawnContainToken.Count > 0)
 				self.RevokeCondition(spawnContainToken.Pop());
 
 			if (loadedTokens.Count > 0)
 				self.RevokeCondition(loadedTokens.Pop());
-
-			// Queue attack order, too.
-			// invalidate the slave entry so that slave will regen.
-			self.World.AddFrameEndTask(w => se.Actor = null);
 
 			// Set clock so that regen happens.
 			if (respawnTicks <= 0) // Don't interrupt an already running timer!
@@ -130,7 +131,7 @@ namespace OpenRA.Mods.RA2.Traits
 		BaseSpawnerSlaveEntry GetLaunchable()
 		{
 			foreach (var se in SlaveEntries)
-				if (se.IsValid)
+				if (se.IsValid && !se.Actor.IsInWorld && !se.Actor.WillDispose)
 					return se;
 
 			return null;
@@ -139,6 +140,8 @@ namespace OpenRA.Mods.RA2.Traits
 		public override void Replenish(Actor self, BaseSpawnerSlaveEntry entry)
 		{
 			base.Replenish(self, entry);
+			if (!entry.IsValid)
+				return;
 
 			foreach (var gectsm in gectsms.Where(t => !t.IsTraitDisabled))
 				gectsm.GrantCondition(self, entry.Actor);

@@ -17,6 +17,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 	public class IngameTransientNotificationsLogic : ChromeLogic, INotificationHandler<TextNotification>
 	{
 		readonly Ruleset modRules;
+		readonly bool missionMode;
 
 		readonly TextNotificationsDisplayWidget displayWidget;
 
@@ -26,9 +27,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		int repetitions;
 
 		[ObjectCreator.UseCtor]
-		public IngameTransientNotificationsLogic(Widget widget, ModData modData, Dictionary<string, MiniYaml> logicArgs)
+		public IngameTransientNotificationsLogic(Widget widget, World world, ModData modData, Dictionary<string, MiniYaml> logicArgs)
 		{
 			modRules = modData.DefaultRules;
+			missionMode = world.Map.Visibility.HasFlag(MapVisibility.MissionSelector);
 
 			displayWidget = widget.Get<TextNotificationsDisplayWidget>("TRANSIENTS_DISPLAY");
 
@@ -40,7 +42,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		void INotificationHandler<TextNotification>.Handle(TextNotification notification)
 		{
-			if (!IsNotificationEligible(notification))
+			if (!ShouldDisplayNotification(missionMode, notification.Pool))
 				return;
 
 			var lineToDisplay = notification;
@@ -74,9 +76,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				Game.Sound.PlayNotification(modRules, null, "Sounds", transientLineSound, null);
 		}
 
-		static bool IsNotificationEligible(TextNotification notification)
+		internal static bool ShouldDisplayNotification(bool missionMode, TextNotificationPool pool)
 		{
-			return notification.Pool == TextNotificationPool.Transients || notification.Pool == TextNotificationPool.Feedback;
+			return !missionMode &&
+				(pool == TextNotificationPool.Transients || pool == TextNotificationPool.Feedback);
 		}
 	}
 }

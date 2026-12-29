@@ -70,6 +70,10 @@ namespace OpenRA
 		public bool IsImmediate;
 		public OrderType Type = OrderType.Fields;
 
+		// Local provenance assigned by deterministic World scripts, never serialized.
+		// Network/replay orders must reconstruct this as false; scripts regenerate it.
+		public bool IsWorldScript;
+
 		public bool SuppressVisualFeedback;
 		public ref readonly Target VisualFeedbackTarget => ref visualFeedbackTarget;
 

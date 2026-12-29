@@ -210,6 +210,23 @@ def apply(root: Path) -> dict[str, str]:
     return {str(path): content for path, content in projections.items()}
 
 
+def check_compatibility(root: Path, mod: Path | None = None) -> None:
+    """Reject stale source or signed-bundle identities without changing release metadata."""
+    mod = mod if mod is not None else root / "mods/ra2/mod.yaml"
+    expected = COMPATIBILITY_PREFIX + compatibility_digest(root)
+    try:
+        source = mod.read_text(encoding="utf-8")
+    except OSError as error:
+        raise VersionError(f"Cannot read {mod}: {error}") from error
+    metadata = re.search(r"(?m)^Metadata:\n((?:[ \t].*\n|\n)*)", source + "\n")
+    identities = re.findall(r"(?m)^\tCompatibility:\s*(\S+)[ \t]*$",
+                            metadata.group(1) if metadata else "")
+    if identities != [expected]:
+        raise VersionError(f"Stale core compatibility in {mod}: {identities}; expected {expected}. "
+                           "Run python3 packaging/nukehour_version.py apply at the source root, "
+                           "then rebuild all multiplayer clients and the server from the matching inputs.")
+
+
 def check(root: Path) -> None:
     stale = []
     for path, expected in expected_projections(root).items():
@@ -237,6 +254,8 @@ def main(argv: list[str] | None = None) -> int:
     subcommands.add_parser("show")
     subcommands.add_parser("apply")
     subcommands.add_parser("check")
+    compatibility = subcommands.add_parser("check-compatibility")
+    compatibility.add_argument("--mod", type=Path)
     bump = subcommands.add_parser("bump")
     bump.add_argument("part", choices=("patch",))
     args = parser.parse_args(argv)
@@ -249,6 +268,8 @@ def main(argv: list[str] | None = None) -> int:
             apply(args.root)
         elif args.command == "check":
             check(args.root)
+        elif args.command == "check-compatibility":
+            check_compatibility(args.root, args.mod)
         else:
             bump_patch(args.root)
     except VersionError as error:

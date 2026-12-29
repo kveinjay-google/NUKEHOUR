@@ -24,6 +24,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic.Ingame
 		readonly World world;
 		readonly WorldRenderer worldRenderer;
 		readonly ISelection selection;
+		readonly bool selectAcrossMap;
 
 		public readonly string ClickSound = ChromeMetrics.Get<string>("ClickSound");
 
@@ -40,6 +41,13 @@ namespace OpenRA.Mods.Common.Widgets.Logic.Ingame
 			this.world = world;
 			this.worldRenderer = worldRenderer;
 			selection = world.Selection;
+			selectAcrossMap = logicArgs.TryGetValue("SelectAllUnitsAcrossMap", out var scope)
+				&& FieldLoader.GetValue<bool>("SelectAllUnitsAcrossMap", scope.Value);
+		}
+
+		static bool ShouldSelectAcrossMap(bool selectAcrossMap, int screenCount, int selectionCount)
+		{
+			return selectAcrossMap || screenCount <= selectionCount;
 		}
 
 		protected override bool OnHotkeyActivated(KeyInput e)
@@ -49,18 +57,21 @@ namespace OpenRA.Mods.Common.Widgets.Logic.Ingame
 
 			var eligiblePlayers = SelectionUtils.GetPlayersToIncludeInSelection(world);
 
-			// Select actors on the screen which belong to the current player(s)
-			var newSelection = SelectionUtils.SelectActorsOnScreen(world, worldRenderer, null, eligiblePlayers).SubsetWithHighestSelectionPriority(e.Modifiers).ToList();
+			// Retail RA2 selects the whole battlefield on the first press. Other mods
+			// retain OpenRA's screen-first selection unless they opt into that scope.
+			var newSelection = selectAcrossMap
+				? new List<Actor>()
+				: SelectionUtils.SelectActorsOnScreen(world, worldRenderer, null, eligiblePlayers)
+					.SubsetWithHighestSelectionPriority(e.Modifiers).ToList();
 
-			// Check if selecting actors on the screen has selected new units
-			if (newSelection.Count > selection.Actors.Count)
-				TextNotificationsManager.AddFeedbackLine(SelectedUnitsAcrossScreen, "units", newSelection.Count);
-			else
+			if (ShouldSelectAcrossMap(selectAcrossMap, newSelection.Count, selection.Actors.Count))
 			{
-				// Select actors in the world that have highest selection priority
-				newSelection = SelectionUtils.SelectActorsInWorld(world, null, eligiblePlayers).SubsetWithHighestSelectionPriority(e.Modifiers).ToList();
+				newSelection = SelectionUtils.SelectActorsInWorld(world, null, eligiblePlayers)
+					.SubsetWithHighestSelectionPriority(e.Modifiers).ToList();
 				TextNotificationsManager.AddFeedbackLine(SelectedUnitsAcrossMap, "units", newSelection.Count);
 			}
+			else
+				TextNotificationsManager.AddFeedbackLine(SelectedUnitsAcrossScreen, "units", newSelection.Count);
 
 			selection.Combine(world, newSelection, false, false);
 

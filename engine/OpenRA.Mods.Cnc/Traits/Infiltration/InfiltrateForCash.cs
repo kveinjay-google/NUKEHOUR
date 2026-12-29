@@ -17,6 +17,11 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cnc.Traits
 {
+	public interface INotifyInfiltrationCashStolen
+	{
+		void InfiltrationCashStolen(Player victim);
+	}
+
 	[Desc("Funds are transferred from the owner to the infiltrator.")]
 	sealed class InfiltrateForCashInfo : TraitInfo
 	{
@@ -79,8 +84,11 @@ namespace OpenRA.Mods.Cnc.Traits
 			var toTake = Math.Min(info.Maximum, (targetResources.Cash + targetResources.Resources) * info.Percentage / 100);
 			var toGive = Math.Max(toTake, info.Minimum >= 0 ? info.Minimum : spyValue != null ? spyValue.Cost : 0);
 
-			targetResources.TakeCash(toTake);
+			var debited = targetResources.TakeCash(toTake);
 			spyResources.GiveCash(toGive);
+			if (toTake > 0 && debited)
+				foreach (var listener in self.World.WorldActor.TraitsImplementing<INotifyInfiltrationCashStolen>())
+					listener.InfiltrationCashStolen(self.Owner);
 
 			infiltrator.Owner.PlayerActor.TraitOrDefault<PlayerExperience>()?.GiveExperience(info.PlayerExperience + toTake * info.PlayerExperiencePercentage / 100);
 

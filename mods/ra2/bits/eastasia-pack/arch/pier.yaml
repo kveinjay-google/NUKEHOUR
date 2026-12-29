@@ -1,0 +1,34 @@
+arch-pier:
+	Inherits: gtgcan
+	floor:
+		Filename: ra2|bits/eastasia-pack/arch/pier.shp
+		Offset: 0,-30,30
+		Start: 0
+		Length: 8
+		ShadowStart: 28
+		Tick: 110
+		ZOffset: -512
+	damaged-floor:
+		Filename: ra2|bits/eastasia-pack/arch/pier.shp
+		Offset: 0,-30,30
+		Start: 8
+		Length: 8
+		ShadowStart: 36
+		Tick: 110
+		ZOffset: -512
+	critical-floor:
+		Filename: ra2|bits/eastasia-pack/arch/pier.shp
+		Offset: 0,-30,30
+		Start: 8
+		Length: 8
+		ShadowStart: 36
+		Tick: 110
+		ZOffset: -512
+	pave:
+		Filename: ra2|bits/eastasia-pack/arch/pier.shp
+		Offset: 0,-30,30
+		Start: 16
+		Length: 12
+		ShadowStart: 44
+		Tick: 40
+		ZOffset: -512

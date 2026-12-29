@@ -1,0 +1,28 @@
+jp-amcv:
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, jp-gadept
+
+jp-cmin:
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, jp-gadept
+
+jp-mtnk:
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, jp-gadept
+
+jp-sref:
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, jp-gadept
+
+jp-tnkd:
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, jp-gadept
+
+jp-fv:
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, jp-gadept
+
+jp-gacnst:
+	TransformsIntoRepairable:
+		RepairActors: gadept, nadept, yadept, caoutp, jp-gadept
+

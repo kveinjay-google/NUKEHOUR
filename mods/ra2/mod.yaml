@@ -3,8 +3,8 @@ Metadata:
 	Version: nukehour-storage-v1
 	WindowTitle: mod-windowtitle
 
-	DisplayVersion: NUKE HOUR macOS 1.0.3 (Build 3)
-	Compatibility: nukehour-core-sha256-d9401a2ec816100de4abb65ce17a0b92aa6f55a8114322e3c1f917be7b35407a
+	DisplayVersion: NUKE HOUR macOS 1.0.25 (Build 25)
+	Compatibility: nukehour-core-sha256-fb875f0e66dee7a5bdf88e95afe89d9a89c0af6835c31d27fc6b7a270338c0a8
 ModCredits:
 	ModTabTitle: NUKE HOUR
 	ModCreditsFile: ra2|AUTHORS
@@ -19,6 +19,21 @@ FileSystem: ContentInstallerFileSystem
 		~^SupportDir|Content/ra2: content
 	ContentInstallerMod: ra2-content
 	ContentPackages:
+		~content|cameomd.mix: runtimecameomd
+		# Original RA2 campaign sources remain optional user-owned content.
+		# RetailCampaignInstaller converts them into private user-cache missions.
+		~maps01.mix: retailcampaign01
+		~maps02.mix: retailcampaign02
+		~mapsmd03.mix: retailcampaignmd03
+		# The retail movie discs are optional. When supplied by the player,
+		# campaign actions can show their original radar-window cinematics.
+		~movies01.mix: retailmovies01
+		~movies02.mix: retailmovies02
+		~movmd03.mix: retailmoviesmd03
+		# Multiplayer maps remain player-supplied retail data. They are mounted
+		# only so RetailMapInstaller can convert them into user-storage .oramap files.
+		~multimd.mix: retailmapsmd
+		~multi.mix: retailmaps
 		# Yuri's Revenge (optional - mounted only when the player provides YR assets).
 		# Mounted before the RA2 packages so original RA2 artwork wins for shared files.
 		~langmd.mix: langmd
@@ -84,20 +99,31 @@ FileSystem: ContentInstallerFileSystem
 		~ra2|bits/projectiles
 		ra2|uibits
 
+RuntimeMapOverlayConfiguration:
+	Type: LegacyModRuntimeOverlay
+	Directory: ^SupportDir|Mods
+
 RuntimeContractConfiguration:
 	ResourceCapability: ra2-presentation-capability-v2
 	RequiredResources: content|ra2.mix, content|language.mix
 	OptionalResources: content|ra2md.mix, content|langmd.mix
 
 WebServices:
-	OnlineLobby: https://lobby.nukehour.com/
+	OnlineLobby: https://lobby.superaitest.com/
 
 MapFolders:
-	~ra2|maps: System
+	ra2|showcases: System
+	~^SupportDir|maps/ra2/nukehour-campaign-v1: System
 	~^SupportDir|maps/ra2/nukehour-storage-v1: User
 	~^SupportDir|maps/ra2/{DEV_VERSION}: User
 
+Missions:
+	ra2|missions/campaigns.yaml
+
 Rules:
+	ra2|rules/movement-sounds.yaml
+	ra2|rules/retail-map-additions.yaml
+	ra2|rules/hollywood-heroes.yaml
 	ra2|rules/proxy-actors.yaml
 	ra2|rules/misc.yaml
 	ra2|rules/ai.yaml
@@ -128,8 +154,60 @@ Rules:
 	ra2|rules/civilian-props.yaml
 	ra2|rules/trees.yaml
 	ra2|rules/civilian-naval.yaml
+	ra2|bits/eastasia-pack/jointdeploy/protection-array-trial-rules.yaml
+	ra2|bits/eastasia-pack/jointdeploy/reinforcement-center-trial-rules.yaml
+	ra2|bits/eastasia-pack/jointdeploy/reactor-v8-rules.yaml
+	ra2|bits/eastasia-pack/jointdeploy/aa-retail-rules.yaml
+	ra2|bits/eastasia-pack/eastasia/rules/world.yaml
+	ra2|bits/eastasia-pack/eastasia/rules/ai.yaml
+	ra2|bits/eastasia-pack/eastasia/rules/base-gates.yaml
+	ra2|bits/eastasia-pack/eastasia/rules/pla.yaml
+	ra2|bits/eastasia-pack/eastasia/rules/pla-infantry.yaml
+	ra2|bits/eastasia-pack/eastasia/rules/pla-naval.yaml
+	ra2|bits/eastasia-pack/eastasia/rules/pla-aircraft.yaml
+	ra2|bits/eastasia-pack/eastasia/rules/pla-specialists.yaml
+	ra2|bits/eastasia-pack/eastasia/rules/pla-unmanned.yaml
+	ra2|bits/eastasia-pack/eastasia/rules/pla-buildings.yaml
+	ra2|bits/eastasia-pack/jointdeploy/power-fan-v7-redesign-rules.yaml
+	ra2|bits/eastasia-pack/jointdeploy/support56.yaml
+	ra2|bits/eastasia-pack/jointdeploy/barracks-v3-redesign-rules.yaml
+	ra2|bits/eastasia-pack/jointdeploy/radar-v6-redesign-rules.yaml
+	ra2|bits/eastasia-pack/jointdeploy/service-depot-trial-rules.yaml
+	ra2|bits/eastasia-pack/arch/rules.yaml
+	ra2|bits/eastasia-pack/arch/fleet.yaml
+	ra2|bits/eastasia-pack/arch/repair.yaml
+	ra2|bits/eastasia-pack/arch/menu.yaml
+	ra2|bits/eastasia-pack/arch/profiles.yaml
+	ra2|bits/eastasia-pack/jointdeploy/refinery-material-trial-rules.yaml
+	ra2|bits/eastasia-pack/jointdeploy/factory-v3-trial-rules.yaml
+	ra2|bits/eastasia-pack/jointdeploy/battle-lab-trial-rules.yaml
+	ra2|bits/eastasia-pack/jointdeploy/construction-yard-trial-rules.yaml
+	ra2|bits/eastasia-pack/docktest/naval-yard-trial-rules.yaml
+	ra2|bits/eastasia-pack/jointdeploy/wall-trial-rules.yaml
+	ra2|bits/eastasia-pack/jointdeploy/silo-linear-trial-rules.yaml
+	ra2|bits/eastasia-pack/jointdeploy/electromagnetic-redesign-rules.yaml
+	ra2|bits/eastasia-pack/jointdeploy/air-defense-v8-redesign-rules.yaml
+	ra2|bits/eastasia-pack/jointdeploy/sentry-v3-redesign-rules.yaml
+	ra2|rules/japan-expansion.yaml
+	ra2|rules/japan-expansion-ai.yaml
+	ra2|rules/frontiers.yaml
+	ra2|rules/frontier-support.yaml
+	ra2|rules/frontier-building-art.yaml
+	ra2|rules/frontier-vietnam.yaml
+	ra2|rules/frontier-vehicle-art.yaml
+	ra2|rules/frontier-infantry-art.yaml
+	ra2|rules/frontier-ai.yaml
+	ra2|rules/jp-renew-people.yaml
+	ra2|rules/jp-renew-motors.yaml
+	ra2|rules/jp-seaair-units.yaml
+	ra2|rules/jp-land-units.yaml
+	ra2|rules/jp-renew-buildings.yaml
+	ra2|rules/faction-balance.yaml
+	ra2|bits/longmen/longmen-rules.yaml
 
 Sequences:
+	ra2|sequences/retail-map-additions.yaml
+	ra2|sequences/map-script-effects.yaml
 	ra2|sequences/aircraft.yaml
 	ra2|sequences/allied-infantry.yaml
 	ra2|sequences/allied-structures.yaml
@@ -140,6 +218,10 @@ Sequences:
 	ra2|sequences/civilian-structures.yaml
 	ra2|sequences/defaults.yaml
 	ra2|sequences/misc.yaml
+	ra2|sequences/production-cameos-hd.yaml
+	ra2|sequences/hollywood-hero-cameos.yaml
+	ra2|sequences/hero-portraits.yaml
+	ra2|sequences/production-cameos-additions.yaml
 	ra2|sequences/soviet-infantry.yaml
 	ra2|sequences/soviet-structures.yaml
 	ra2|sequences/tech-structures.yaml
@@ -147,15 +229,94 @@ Sequences:
 	ra2|sequences/vehicles.yaml
 	ra2|sequences/yuri-infantry.yaml
 	ra2|sequences/yuri-structures.yaml
+	ra2|bits/eastasia-pack/jointdeploy/protection-array-trial-sequences.yaml
+	ra2|bits/eastasia-pack/jointdeploy/reinforcement-center-trial-sequences.yaml
+	ra2|bits/eastasia-pack/jointdeploy/reactor-v8-sequences.yaml
+	ra2|bits/eastasia-pack/eastasia/service-retail-sequences.yaml
+	ra2|bits/eastasia-pack/eastasia/yard-retail-sequences.yaml
+	ra2|bits/eastasia-pack/eastasia/aa-retail-sequences.yaml
+	ra2|bits/eastasia-pack/eastasia/factory-retail-sequences.yaml
+	ra2|bits/eastasia-pack/eastasia/power-retail-sequences.yaml
+	ra2|bits/eastasia-pack/eastasia/infantry.yaml
+	ra2|bits/eastasia-pack/eastasia/scouts.yaml
+	ra2|bits/eastasia-pack/eastasia/cameos.yaml
+	ra2|bits/eastasia-pack/eastasia/pla-infantry.yaml
+	ra2|bits/eastasia-pack/eastasia/pla-specialists.yaml
+	ra2|bits/eastasia-pack/eastasia/pla-buildings.yaml
+	ra2|bits/eastasia-pack/jointdeploy/power-fan-v7-redesign-sequences.yaml
+	ra2|bits/eastasia-pack/jointdeploy/support56-seq.yaml
+	ra2|bits/eastasia-pack/jointdeploy/barracks-v3-redesign-sequences.yaml
+	ra2|bits/eastasia-pack/jointdeploy/radar-v6-redesign-sequences.yaml
+	ra2|bits/eastasia-pack/jointdeploy/service-depot-trial-sequences.yaml
+	ra2|bits/eastasia-pack/jointdeploy/refinery-material-trial-sequences.yaml
+	ra2|bits/eastasia-pack/jointdeploy/factory-v3-trial-sequences.yaml
+	ra2|bits/eastasia-pack/jointdeploy/battle-lab-trial-sequences.yaml
+	ra2|bits/eastasia-pack/jointdeploy/construction-yard-trial-sequences.yaml
+	ra2|bits/eastasia-pack/docktest/naval-yard-trial-sequences.yaml
+	ra2|bits/eastasia-pack/jointdeploy/wall-trial-sequences.yaml
+	ra2|bits/eastasia-pack/jointdeploy/silo-linear-trial-sequences.yaml
+	ra2|bits/eastasia-pack/jointdeploy/electromagnetic-redesign-sequences.yaml
+	ra2|bits/eastasia-pack/jointdeploy/air-defense-v8-redesign-sequences.yaml
+	ra2|bits/eastasia-pack/jointdeploy/sentry-v3-redesign-sequences.yaml
+	ra2|bits/eastasia-pack/eastasia/power-baseline-sequences.yaml
+	ra2|bits/eastasia-pack/arch/lodge.yaml
+	ra2|bits/eastasia-pack/arch/pier.yaml
+	ra2|bits/eastasia-pack/arch/pad.yaml
+	ra2|bits/eastasia-pack/arch/weather.yaml
+	ra2|bits/eastasia-pack/arch/alpine.yaml
+	ra2|bits/eastasia-pack/arch/marine.yaml
+	ra2|bits/eastasia-pack/arch/hound.yaml
+	ra2|bits/eastasia-pack/arch/harbor.yaml
+	ra2|bits/eastasia-pack/arch/lab.yaml
+	ra2|bits/eastasia-pack/arch/relay.yaml
+	ra2|bits/eastasia-pack/arch/service.yaml
+	ra2|bits/eastasia-pack/arch/factory.yaml
+	ra2|bits/eastasia-pack/arch/refinery.yaml
+	ra2|bits/eastasia-pack/surface36/training.yaml
+	ra2|bits/eastasia-pack/arch/yard.yaml
+	ra2|bits/eastasia-pack/arch/shion.yaml
+	ra2|bits/eastasia-pack/arch/engineer-sequences.yaml
+	ra2|bits/eastasia-pack/arch/portraits.yaml
+	ra2|sequences/eastasia-production.yaml
+	ra2|sequences/japan-expansion.yaml
+	ra2|sequences/frontier-buildings.yaml
+	ra2|sequences/frontier-vietnam.yaml
+	ra2|sequences/frontier-infantry.yaml
+	ra2|sequences/frontier-production.yaml
+	ra2|sequences/jp-renew-people.yaml
+	ra2|sequences/jp-renew-motors.yaml
+	ra2|sequences/jp-seaair-units.yaml
+	ra2|sequences/jp-land-units.yaml
+	ra2|sequences/jp-renew-buildings.yaml
+	ra2|bits/longmen/longmen-sequences.yaml
+
+	ra2|sequences/production-cameos-classic-remaster.yaml
+
+# Metadata only: restored original artwork is supplied separately by the user.
+OptionalSequences:
+	ra2|sequences/production-cameos-imported.yaml
+	ra2|sequences/production-cameos-soviet-hd-v2.yaml
+	ra2|sequences/production-cameos-en.yaml
+	ra2|sequences/production-cameos-approved.yaml
 
 ModelSequences:
 	ra2|sequences/voxels.yaml
+	ra2|bits/eastasia-pack/eastasia/models.yaml
+	ra2|bits/eastasia-pack/eastasia/pla-models.yaml
+	ra2|bits/eastasia-pack/arch/models.yaml
+	ra2|sequences/frontier-models.yaml
+	ra2|sequences/jp-renew-models.yaml
+	ra2|sequences/jp-seaair-models.yaml
+	ra2|sequences/jp-land-models.yaml
 
 Cursors:
 	ra2|cursors.yaml
 
 Chrome:
 	ra2|chrome.yaml
+	ra2|bits/eastasia-pack/eastasia/chrome.yaml
+	ra2|bits/eastasia-pack/arch/radar-chrome.yaml
+	ra2|chrome/frontiers.yaml
 
 Assemblies: OpenRA.Mods.Common.dll, OpenRA.Mods.Cnc.dll, OpenRA.Mods.RA2.dll
 
@@ -182,38 +343,41 @@ ChromeLayout:
 	common|chrome/ingame-perf.yaml
 	common|chrome/ingame-infochat.yaml
 	ra2|chrome/settings.yaml
-	common|chrome/settings-display.yaml
-	common|chrome/settings-audio.yaml
-	common|chrome/settings-input.yaml
-	common|chrome/settings-hotkeys.yaml
-	common|chrome/settings-advanced.yaml
+	ra2|chrome/settings-display.yaml
+	ra2|chrome/settings-audio.yaml
+	ra2|chrome/settings-input.yaml
+	ra2|chrome/settings-hotkeys.yaml
+	ra2|chrome/settings-advanced.yaml
+	ra2|chrome/settings-ai.yaml
 	common|chrome/credits.yaml
-	common|chrome/lobby.yaml
+	ra2|chrome/lobby.yaml
 	common|chrome/lobby-players.yaml
 	common|chrome/lobby-options.yaml
 	common|chrome/lobby-music.yaml
 	common|chrome/lobby-mappreview.yaml
 	common|chrome/lobby-servers.yaml
 	common|chrome/lobby-kickdialogs.yaml
-	common|chrome/multiplayer-browser.yaml
+	ra2|chrome/multiplayer-browser.yaml
+	ra2|chrome/ranked.yaml
 	common|chrome/multiplayer-browserpanels.yaml
-	common|chrome/multiplayer-createserver.yaml
-	common|chrome/multiplayer-directconnect.yaml
-	common|chrome/map-chooser.yaml
-	common|chrome/connection.yaml
-	common|chrome/replaybrowser.yaml
-	common|chrome/missionbrowser.yaml
-	common|chrome/confirmation-dialogs.yaml
+	ra2|chrome/multiplayer-createserver.yaml
+	ra2|chrome/multiplayer-directconnect.yaml
+	ra2|chrome/map-chooser.yaml
+	ra2|chrome/connection.yaml
+	ra2|chrome/replay-archive.yaml
+	ra2|chrome/missionbrowser.yaml
+	ra2|chrome/confirmation-dialogs.yaml
 	common|chrome/color-picker.yaml
 	common|chrome/dropdowns.yaml
 	common|chrome/editor.yaml
-	common|chrome/playerprofile.yaml
-	common|chrome/gamesave-browser.yaml
+	ra2|chrome/playerprofile.yaml
+	ra2|chrome/gamesave-browser.yaml
 	ra2|chrome/gamesave-loading.yaml
 	common|chrome/ingame-debuginfo.yaml
 	common|chrome/text-notifications.yaml
 
 Weapons:
+	ra2|weapons/retail-map-additions.yaml
 	ra2|weapons/bullets.yaml
 	ra2|weapons/defaults.yaml
 	ra2|weapons/explosions.yaml
@@ -225,9 +389,19 @@ Weapons:
 	ra2|weapons/missiles.yaml
 	ra2|weapons/zaps.yaml
 	ra2|weapons/yuri.yaml
+	ra2|weapons/resource-destruction.yaml
+	ra2|bits/eastasia-pack/eastasia/weapons.yaml
+	ra2|bits/eastasia-pack/eastasia/pla-infantry-weapons.yaml
+	ra2|bits/eastasia-pack/eastasia/pla-vehicle-weapons.yaml
+	ra2|bits/eastasia-pack/eastasia/pla-air-defense-weapons.yaml
+	ra2|bits/eastasia-pack/eastasia/pla-naval-weapons.yaml
+	ra2|bits/eastasia-pack/eastasia/pla-aircraft-weapons.yaml
+	ra2|bits/eastasia-pack/eastasia/pla-specialist-weapons.yaml
+	ra2|weapons/faction-balance.yaml
 
 Voices:
 	ra2|audio/voices.yaml
+	ra2|bits/eastasia-pack/eastasia/voices.yaml
 
 Notifications:
 	ra2|audio/notifications.yaml
@@ -236,9 +410,14 @@ TileSets:
 	ra2|tilesets/temperat.yaml
 	ra2|tilesets/snow.yaml
 	ra2|tilesets/urban.yaml
+	ra2|tilesets/desert.yaml
+	ra2|tilesets/newurban.yaml
+	ra2|tilesets/lunar.yaml
 
 MapGrid:
 	Type: RectangularIsometric
+	# Retail campaign time machines use Sight=100; terrain projection needs 101.
+	MaximumTileSearchRange: 128
 	TileSize: 60,30
 	EnableDepthBuffer: true
 	SubCellsOffsets: 0,0,0, -256,128,0, 0,-128,0, 256,128,0
@@ -257,7 +436,10 @@ FluentMessages:
 	ra2|fluent/chrome.ftl
 	ra2|fluent/hotkeys.ftl
 	ra2|fluent/mod.ftl
+	ra2|fluent/maptitles.ftl
 	ra2|fluent/rules.ftl
+	ra2|fluent/eastasia.ftl
+	ra2|fluent/frontiers.ftl
 
 AllowUnusedFluentMessagesInExternalPackages: false
 
@@ -274,6 +456,8 @@ Hotkeys:
 
 LoadScreen: BrandSplashLoadScreen
 	Image: ra2|uibits/NUCLEAR-CRISIS-BG-06.png
+	Images: ra2|uibits/startup-wallpapers/wallpaper-01.png, ra2|uibits/startup-wallpapers/wallpaper-02.png, ra2|uibits/startup-wallpapers/wallpaper-03.png, ra2|uibits/startup-wallpapers/wallpaper-04.png, ra2|uibits/startup-wallpapers/wallpaper-05.png, ra2|uibits/startup-wallpapers/wallpaper-06.png, ra2|uibits/startup-wallpapers/wallpaper-07.png, ra2|uibits/startup-wallpapers/wallpaper-08.png, ra2|uibits/startup-wallpapers/wallpaper-09.png
+	ImageSizes: 1942x809, 1916x821, 1916x821, 1916x821, 1935x813, 1916x821, 1916x821, 1916x821, 1672x941
 
 ServerTraits:
 	LobbyCommands
@@ -285,8 +469,26 @@ ServerTraits:
 ChromeMetrics:
 	common|metrics.yaml
 	ra2|metrics.yaml
+	ra2|bits/eastasia-pack/eastasia/metrics.yaml
+	ra2|bits/eastasia-pack/arch/radar-metrics.yaml
 
 Fonts:
+	DifficultyLabel:
+		Font: ra2|fonts/NotoSansCJKsc-Regular.otf
+		Size: 26
+		Ascender: 20
+	SettingsRegular:
+		Font: ra2|fonts/NotoSansCJKsc-Regular.otf
+		Size: 18
+		Ascender: 14
+	SettingsBold:
+		Font: ra2|fonts/NotoSansCJKsc-Bold.otf
+		Size: 18
+		Ascender: 14
+	SettingsTitle:
+		Font: ra2|fonts/NotoSansCJKsc-Bold.otf
+		Size: 26
+		Ascender: 20
 	Regular:
 		Font: ra2|fonts/NotoSansCJKsc-Regular.otf
 		Size: 14
@@ -319,6 +521,26 @@ Fonts:
 		Font: ra2|fonts/NotoSansCJKsc-Bold.otf
 		Size: 10
 		Ascender: 8
+	SupportPowerName:
+		Font: ra2|fonts/NotoSansCJKsc-Bold.otf
+		Size: 9
+		Ascender: 7
+	MapBrowserText:
+		Font: ra2|fonts/NotoSansCJKsc-Regular.otf
+		Size: 18
+		Ascender: 14
+	MapBrowserCard:
+		Font: ra2|fonts/NotoSansCJKsc-Regular.otf
+		Size: 16
+		Ascender: 13
+	MapBrowserWideText:
+		Font: ra2|fonts/NotoSansCJKsc-Regular.otf
+		Size: 22
+		Ascender: 18
+	MapBrowserTitle:
+		Font: ra2|fonts/NotoSansCJKsc-Bold.otf
+		Size: 28
+		Ascender: 22
 	IosTouchLabel:
 		Font: ra2|fonts/NotoSansCJKsc-Bold.otf
 		Size: 20
@@ -336,7 +558,7 @@ Fonts:
 		Size: 34
 		Ascender: 26
 
-DefaultOrderGenerator: UnitOrderGenerator
+DefaultOrderGenerator: Ra2UnitOrderGenerator
 
 SupportsMapsFrom: ra2
 
@@ -348,7 +570,7 @@ VideoFormats: Vqa
 
 TerrainFormat: DefaultTerrain
 
-SpriteSequenceFormat: TilesetSpecificSpriteSequence
+SpriteSequenceFormat: Ra2SpriteSequence
 	TilesetExtensions:
 		TEMPERATE: .tem
 		SNOW: .sno
@@ -362,7 +584,7 @@ SpriteSequenceFormat: TilesetSpecificSpriteSequence
 		SNOW: a
 
 AssetBrowser:
-	SpriteExtensions: .shp, .tem, .urb, .sno
+	SpriteExtensions: .shp, .tem, .urb, .sno, .des, .ubn, .lun
 	ModelExtensions: .vxl
 	AudioExtensions: .aud, .wav
 	VideoExtensions: .vqa
@@ -394,3 +616,453 @@ GameSpeeds:
 			Name: options-game-speed.fastest
 			Timestep: 20
 			OrderLatency: 6
+
+# Original campaign IDs share the same localized titles as the mission browser.
+ReplayMapTitleCatalog:
+	Titles:
+		all01t: mission-allied-01-title
+		all02s: mission-allied-02-title
+		all03u: mission-allied-03-title
+		all04u: mission-allied-04-title
+		all05s: mission-allied-05-title
+		all06u: mission-allied-06-title
+		all07t: mission-allied-07-title
+		all08u: mission-allied-08-title
+		all09t: mission-allied-09-title
+		all10s: mission-allied-10-title
+		all11t: mission-allied-11-title
+		all12s: mission-allied-12-title
+		sov01t: mission-soviet-01-title
+		sov02t: mission-soviet-02-title
+		sov03u: mission-soviet-03-title
+		sov04s: mission-soviet-04-title
+		sov05u: mission-soviet-05-title
+		sov06t: mission-soviet-06-title
+		sov07s: mission-soviet-07-title
+		sov08u: mission-soviet-08-title
+		sov09u: mission-soviet-09-title
+		sov10t: mission-soviet-10-title
+		sov11s: mission-soviet-11-title
+		sov12s: mission-soviet-12-title
+
+	SkirmishTitles:
+		2peaks: map-title-name-2peaks
+		A Path Beyond II: map-title-desc-mp27t8
+		Arctic Circle: map-title-desc-mp22s8
+		arena33forever: map-title-name-arena33
+		austintx: map-title-name-austin
+		Bering Strait: map-title-desc-mp26s6
+		bldfeud: map-title-name-bldfeud
+		Breakaway: map-title-name-week55
+		bridgegap: map-title-name-bridgegap
+		c1a01md: map-title-desc-c1m1
+		c1a02md: map-title-desc-c1m2
+		c1a03md: map-title-desc-c1m3
+		c1m1a: map-title-desc-c1m1
+		c1m1b: map-title-desc-c1m1
+		c1m1c: map-title-desc-c1m1
+		c1m2a: map-title-desc-c1m2
+		c1m2b: map-title-desc-c1m2
+		c1m2c: map-title-desc-c1m2
+		c1m3a: map-title-desc-c1m3
+		c1m3b: map-title-desc-c1m3
+		c1m3c: map-title-desc-c1m3
+		c1m4a: map-title-desc-c1m4
+		c1m4b: map-title-desc-c1m4
+		c1m4c: map-title-desc-c1m4
+		c1m5a: map-title-desc-c1m5
+		c1m5b: map-title-desc-c1m5
+		c1m5c: map-title-desc-c1m5
+		c2m1a: map-title-desc-c2m1
+		c2m1b: map-title-desc-c2m1
+		c2m1c: map-title-desc-c2m1
+		c2m2a: map-title-desc-c2m2
+		c2m2b: map-title-desc-c2m2
+		c2m2c: map-title-desc-c2m2
+		c2m3a: map-title-desc-c2m3
+		c2m3b: map-title-desc-c2m3
+		c2m3c: map-title-desc-c2m3
+		c2m4a: map-title-desc-c2m4
+		c2m4b: map-title-desc-c2m4
+		c2m4c: map-title-desc-c2m4
+		c2m5a: map-title-desc-c2m5
+		c2m5b: map-title-desc-c2m5
+		c2m5c: map-title-desc-c2m5
+		c2s01md: map-title-desc-c2m1
+		c2s02md: map-title-desc-c2m2
+		c2s03md: map-title-desc-c2m3
+		c3m1a: map-title-desc-c3m1
+		c3m1b: map-title-desc-c3m1
+		c3m1c: map-title-desc-c3m1
+		c3m2a: map-title-desc-c3m2
+		c3m2b: map-title-desc-c3m2
+		c3m2c: map-title-desc-c3m2
+		c3m3a: map-title-desc-c3m3
+		c3m3b: map-title-desc-c3m3
+		c3m3c: map-title-desc-c3m3
+		c3m4a: map-title-desc-c3m4
+		c3m4b: map-title-desc-c3m4
+		c3m4c: map-title-desc-c3m4
+		c3m5a: map-title-desc-c3m5
+		c3m5b: map-title-desc-c3m5
+		c3m5c: map-title-desc-c3m5
+		c3y01md: map-title-desc-c3m1
+		c3y02md: map-title-desc-c3m2
+		c3y03md: map-title-desc-c3m3
+		c4m1a: map-title-desc-c4m1
+		c4m1b: map-title-desc-c4m1
+		c4m1c: map-title-desc-c4m1
+		c4m2a: map-title-desc-c4m2
+		c4m2b: map-title-desc-c4m2
+		c4m2c: map-title-desc-c4m2
+		c4m3a: map-title-desc-c4m3
+		c4m3b: map-title-desc-c4m3
+		c4m3c: map-title-desc-c4m3
+		c4m4a: map-title-desc-c4m4
+		c4m4b: map-title-desc-c4m4
+		c4m4c: map-title-desc-c4m4
+		c4m5a: map-title-desc-c4m5
+		c4m5b: map-title-desc-c4m5
+		c4m5c: map-title-desc-c4m5
+		c4w01md: map-title-desc-c4m1
+		c5m1a: map-title-desc-c5m1
+		c5m1b: map-title-desc-c5m1
+		c5m1c: map-title-desc-c5m1
+		c5m2a: map-title-desc-c5m2
+		c5m2b: map-title-desc-c5m2
+		c5m2c: map-title-desc-c5m2
+		c5m3a: map-title-desc-c5m3
+		c5m3b: map-title-desc-c5m3
+		c5m3c: map-title-desc-c5m3
+		c5m4a: map-title-desc-c5m4
+		c5m4b: map-title-desc-c5m4
+		c5m4c: map-title-desc-c5m4
+		c5m5a: map-title-desc-c5m5
+		c5m5b: map-title-desc-c5m5
+		c5m5c: map-title-desc-c5m5
+		deathvalleygirl: map-title-name-valgirl
+		deathvalleygirlmw: map-title-name-valgirl
+		DEFCON 6: map-title-desc-mp25t6
+		demomap: map-title-desc-e31
+		dinowars: map-title-name-dinowars
+		dinozoo: map-title-name-dinozoo
+		doubletrouble: map-title-name-2xtrble
+		downtown: map-title-name-cityville
+		dryheat: map-title-name-dryheat
+		dryheatmw: map-title-name-dryheat
+		dunepatr: map-title-name-dunepatr
+		Dustbowl: map-title-name-week78
+		eastvsbest: map-title-name-eastvsbest
+		escalation: map-title-name-escalation
+		facedown: map-title-name-facedwn
+		fight: map-title-name-fight
+		fourcorners: map-title-name-4crners
+		fourcornersmw: map-title-name-4crners
+		frstbite: map-title-name-frostbite
+		Golden State Freeway: map-title-desc-mp19t4
+		groundze: map-title-name-groundze
+		groundzemw: map-title-name-groundze
+		Heartland: map-title-desc-mp05t4
+		Heck Freezes Over: map-title-desc-mp32s8
+		hidvally: map-title-name-hidvally
+		hillbtwn: map-title-name-between
+		isleofoades: map-title-name-oades
+		Lake Blitzen: map-title-desc-mp12s4
+		Little Big Lake: map-title-desc-mp08t2
+		Malibu Cliffs: map-title-desc-mp17t6
+		manhatta: map-title-name-manhatta
+		May Day: map-title-desc-mp31u2
+		Montana DMZ: map-title-desc-mp13s4
+		monumentvalley: map-title-name-monvalley
+		monumentvalleymw: map-title-name-monvalley
+		moonbase: map-title-name-moonbase
+		mountmoras: map-title-name-mntrush
+		mp01du: map-title-desc-mp01du
+		mp01t4: map-title-desc-mp01du
+		mp02t2: map-title-desc-mp02t2
+		mp03t4: map-title-desc-mp03t4
+		mp05du: map-title-desc-mp05t4
+		mp05mw: map-title-desc-mp05t4
+		mp05t4: map-title-desc-mp05t4
+		mp06mw: map-title-desc-mp06t2
+		mp06t2: map-title-desc-mp06t2
+		mp08mw: map-title-desc-mp08t2
+		mp08t2: map-title-desc-mp08t2
+		mp09du: map-title-desc-mp09t3
+		mp09t3: map-title-desc-mp09t3
+		mp10s4: map-title-desc-mp10s4
+		mp11t2: map-title-desc-mp11t2
+		mp12s4: map-title-desc-mp12s4
+		mp13du: map-title-desc-mp13s4
+		mp13mw: map-title-desc-mp13s4
+		mp13s4: map-title-desc-mp13s4
+		mp14mw: map-title-desc-mp14t2
+		mp14t2: map-title-desc-mp14t2
+		mp15du: map-title-desc-mp15s4
+		mp15mw: map-title-desc-mp15s4
+		mp15s4: map-title-desc-mp15s4
+		mp16mw: map-title-desc-mp16s4
+		mp16s4: map-title-desc-mp16s4
+		mp17du: map-title-desc-mp17t6
+		mp17mw: map-title-desc-mp17t6
+		mp17t6: map-title-desc-mp17t6
+		mp18du: map-title-desc-mp18du
+		mp18s3: map-title-desc-mp18s3
+		mp19t4: map-title-desc-mp19t4
+		mp20t6: map-title-desc-mp20t6
+		mp21s2: map-title-desc-mp21s2
+		mp22mw: map-title-desc-mp22s8
+		mp22s8: map-title-desc-mp22s8
+		mp23mw: map-title-desc-mp07t4
+		mp23t4: map-title-desc-mp07t4
+		mp24du: map-title-desc-mp24du
+		mp25du: map-title-desc-mp25t6
+		mp25mw: map-title-desc-mp25t6
+		mp25t6: map-title-desc-mp25t6
+		mp26s6: map-title-desc-mp26s6
+		mp27du: map-title-desc-mp27t8
+		mp27mw: map-title-desc-mp27t8
+		mp27t8: map-title-desc-mp27t8
+		mp29mw: map-title-desc-mp29u2
+		mp29u2: map-title-desc-mp29u2
+		mp30mw: map-title-desc-mp30s6
+		mp30s6: map-title-desc-mp30s6
+		mp31s2: map-title-desc-mp31u2
+		mp32du: map-title-desc-mp32s8
+		mp32mw: map-title-desc-mp32s8
+		mp32s8: map-title-desc-mp32s8
+		mp33u4: map-title-desc-mp33u4
+		mp34u4: map-title-desc-mp34u4
+		nearoref: map-title-name-nearoref
+		nowimps: map-title-name-wimps
+		offensedefense: map-title-name-offdef
+		Official Tournament Map A: map-title-name-tourney4
+		Official Tournament Map B: map-title-name-tourney5
+		ottersrevenge: map-title-name-ottersrevenge
+		pcofdune: map-title-name-littlepi
+		Pinch Point: map-title-desc-mp11t2
+		Powder Keg: map-title-name-week83
+		returntoforestfires: map-title-name-forfires
+		Roundhouse Kick: map-title-name-week85
+		rushhr: map-title-name-rushhr
+		saharami: map-title-name-saharami
+		saharamimw: map-title-name-saharami
+		sedonapass: map-title-name-sedonapass
+		sedonapassmw: map-title-name-sedonapass
+		Siberian Wastes: map-title-desc-mp30s6
+		Snow Valley: map-title-desc-mp15s4
+		Snowball's Chance: map-title-desc-mp16s4
+		South Pacific: map-title-name-week9
+		southpoleslaughter: map-title-name-spoleslug
+		testersmap: map-title-name-testersmap
+		The Alamo: map-title-desc-mp29u2
+		tn01mw: map-title-name-tourney4
+		tn01t2: map-title-name-tourney4
+		tn02mw: map-title-name-tourney2
+		tn02s4: map-title-name-tourney2
+		tn03mw: map-title-name-tourney3
+		tn03t8: map-title-name-tourney3
+		tn04mw: map-title-name-tourney5
+		tn04t2: map-title-name-tourney5
+		topothehill: map-title-name-topothehill
+		tourofegypt: map-title-name-tourofegypt
+		trailerpark: map-title-name-trailerpark
+		triplecrossed: map-title-name-triple
+		Tsunami: map-title-name-week14
+		turfwar: map-title-name-turfwar
+		Valley of Gems: map-title-name-week15
+		Wild Animal Park: map-title-desc-mp20t6
+		xamazon01: map-title-name-week76
+		xarena: map-title-name-week109
+		xbarrel: map-title-name-week58
+		xbayopigs: map-title-name-week35
+		xbermuda: map-title-name-week10
+		xbreak: map-title-name-week55
+		xcarville: map-title-name-week44
+		xdeadman: map-title-name-week38
+		xdeath: map-title-name-week80
+		xdisaster: map-title-name-week64
+		xdustbowl: map-title-name-week78
+		xdustbowlmw: map-title-name-week78
+		xeb1: map-title-name-week39
+		xeb1mw: map-title-name-week39
+		xeb2: map-title-name-week30
+		xeb3: map-title-name-week26
+		xeb4: map-title-name-week86
+		xeb5: map-title-name-week22
+		xgoldst: map-title-name-week16
+		xgrinder: map-title-name-week69
+		xhailmary: map-title-name-week73
+		xhills: map-title-name-week96
+		xinvasion: map-title-name-week47
+		xkaliforn: map-title-name-week41
+		xkiller: map-title-name-week59
+		xlostlake: map-title-name-week6
+		xmp01du: map-title-desc-mp01du
+		xmp01t4: map-title-desc-mp01du
+		xmp02t2: map-title-desc-mp02t2
+		xmp03t4: map-title-desc-mp03t4
+		xmp04t8: map-title-desc-mp04t8
+		xmp05du: map-title-desc-mp05t4
+		xmp05mw: map-title-desc-mp05t4
+		xmp05t4: map-title-desc-mp05t4
+		xmp06mw: map-title-desc-mp06t2
+		xmp06t2: map-title-desc-mp06t2
+		xmp07t4: map-title-desc-mp07t4
+		xmp08mw: map-title-desc-mp08t2
+		xmp08t2: map-title-desc-mp08t2
+		xmp09du: map-title-desc-mp09t3
+		xmp09t3: map-title-desc-mp09t3
+		xmp10s4: map-title-desc-mp10s4
+		xmp11t2: map-title-desc-mp11t2
+		xmp12s4: map-title-desc-mp12s4
+		xmp13du: map-title-desc-mp13s4
+		xmp13mw: map-title-desc-mp13s4
+		xmp13s4: map-title-desc-mp13s4
+		xmp14mw: map-title-desc-mp14t2
+		xmp14t2: map-title-desc-mp14t2
+		xmp15du: map-title-desc-mp15s4
+		xmp15mw: map-title-desc-mp15s4
+		xmp15s4: map-title-desc-mp15s4
+		xmp16mw: map-title-desc-mp16s4
+		xmp16s4: map-title-desc-mp16s4
+		xmp17du: map-title-desc-mp17t6
+		xmp17mw: map-title-desc-mp17t6
+		xmp17t6: map-title-desc-mp17t6
+		xmp18du: map-title-desc-mp18du
+		xmp18s3: map-title-desc-mp18s3
+		xmp19t4: map-title-desc-mp19t4
+		xmp20mw: map-title-desc-mp20t6
+		xmp20t6: map-title-desc-mp20t6
+		xmp21s2: map-title-desc-mp21s2
+		xmp22mw: map-title-desc-mp22s8
+		xmp22s8: map-title-desc-mp22s8
+		xmp23mw: map-title-desc-mp07t4
+		xmp23t4: map-title-desc-mp07t4
+		xmp24du: map-title-desc-mp24du
+		xmp24t2: map-title-desc-mp24t2
+		xmp25du: map-title-desc-mp25t6
+		xmp25mw: map-title-desc-mp25t6
+		xmp25t6: map-title-desc-mp25t6
+		xmp26s6: map-title-desc-mp26s6
+		xmp27du: map-title-desc-mp27t8
+		xmp27mw: map-title-desc-mp27t8
+		xmp27t8: map-title-desc-mp27t8
+		xmp28u4: map-title-desc-mp28u4
+		xmp29mw: map-title-desc-mp29u2
+		xmp29u2: map-title-desc-mp29u2
+		xmp30mw: map-title-desc-mp30s6
+		xmp30s6: map-title-desc-mp30s6
+		xmp31s2: map-title-desc-mp31u2
+		xmp32du: map-title-desc-mp32s8
+		xmp32mw: map-title-desc-mp32s8
+		xmp32s8: map-title-desc-mp32s8
+		xmp33u4: map-title-desc-mp33u4
+		xmp34u4: map-title-desc-mp34u4
+		xnewhghts: map-title-name-week118
+		xnorest: map-title-name-week74
+		xoceansid: map-title-name-week8
+		xpacific: map-title-name-week9
+		xpacificmw: map-title-name-week9
+		xpotomac: map-title-name-week2
+		xpowdrkeg: map-title-name-week83
+		xrockets: map-title-name-week56
+		xroulette: map-title-name-week4
+		xround: map-title-name-week85
+		xseaofiso: map-title-name-week7
+		xshrapnel: map-title-name-week27
+		xskyscrpr: map-title-name-week82
+		xtanyas: map-title-name-week49
+		xterritor: map-title-name-week60
+		xtn01mw: map-title-name-tourney4
+		xtn01t2: map-title-name-tourney4
+		xtn02mw: map-title-name-tourney2
+		xtn02s4: map-title-name-tourney2
+		xtn03mw: map-title-name-tourney3
+		xtn03t8: map-title-name-tourney3
+		xtn04mw: map-title-name-tourney5
+		xtn04t2: map-title-name-tourney5
+		xtower: map-title-name-week91
+		xtowermw: map-title-name-week91
+		xtsunami: map-title-name-week14
+		xvalley: map-title-name-week15
+		xvalleymw: map-title-name-week15
+		xxmas: map-title-name-week94
+		xyuriplot: map-title-name-week43
+	SkirmishVariants:
+		deathvalleygirlmw: map-variant-megawealth
+		dryheatmw: map-variant-megawealth
+		fourcornersmw: map-variant-megawealth
+		groundzemw: map-variant-megawealth
+		monumentvalleymw: map-variant-megawealth
+		mp01du: map-variant-duel
+		mp05du: map-variant-duel
+		mp05mw: map-variant-megawealth
+		mp06mw: map-variant-megawealth
+		mp08mw: map-variant-megawealth
+		mp09du: map-variant-duel
+		mp13du: map-variant-duel
+		mp13mw: map-variant-megawealth
+		mp14mw: map-variant-megawealth
+		mp15du: map-variant-duel
+		mp15mw: map-variant-megawealth
+		mp16mw: map-variant-megawealth
+		mp17du: map-variant-duel
+		mp17mw: map-variant-megawealth
+		mp18du: map-variant-duel
+		mp22mw: map-variant-megawealth
+		mp23mw: map-variant-megawealth
+		mp24du: map-variant-duel
+		mp25du: map-variant-duel
+		mp25mw: map-variant-megawealth
+		mp27du: map-variant-duel
+		mp27mw: map-variant-megawealth
+		mp29mw: map-variant-megawealth
+		mp30mw: map-variant-megawealth
+		mp32du: map-variant-duel
+		mp32mw: map-variant-megawealth
+		saharamimw: map-variant-megawealth
+		sedonapassmw: map-variant-megawealth
+		tn01mw: map-variant-megawealth
+		tn02mw: map-variant-megawealth
+		tn03mw: map-variant-megawealth
+		tn04mw: map-variant-megawealth
+		xdustbowlmw: map-variant-megawealth
+		xeb1mw: map-variant-megawealth
+		xmp01du: map-variant-duel
+		xmp05du: map-variant-duel
+		xmp05mw: map-variant-megawealth
+		xmp06mw: map-variant-megawealth
+		xmp08mw: map-variant-megawealth
+		xmp09du: map-variant-duel
+		xmp13du: map-variant-duel
+		xmp13mw: map-variant-megawealth
+		xmp14mw: map-variant-megawealth
+		xmp15du: map-variant-duel
+		xmp15mw: map-variant-megawealth
+		xmp16mw: map-variant-megawealth
+		xmp17du: map-variant-duel
+		xmp17mw: map-variant-megawealth
+		xmp18du: map-variant-duel
+		xmp20mw: map-variant-megawealth
+		xmp22mw: map-variant-megawealth
+		xmp23mw: map-variant-megawealth
+		xmp24du: map-variant-duel
+		xmp25du: map-variant-duel
+		xmp25mw: map-variant-megawealth
+		xmp27du: map-variant-duel
+		xmp27mw: map-variant-megawealth
+		xmp29mw: map-variant-megawealth
+		xmp30mw: map-variant-megawealth
+		xmp32du: map-variant-duel
+		xmp32mw: map-variant-megawealth
+		xpacificmw: map-variant-megawealth
+		xtn01mw: map-variant-megawealth
+		xtn02mw: map-variant-megawealth
+		xtn03mw: map-variant-megawealth
+		xtn04mw: map-variant-megawealth
+		xtowermw: map-variant-megawealth
+		xvalleymw: map-variant-megawealth
+
+WorldViewportSizes:
+	MapEdgeScrollMargin: 60,120

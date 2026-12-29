@@ -1,0 +1,117 @@
+arch-service:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/arch/service.shp
+		Offset: 24,-48,1
+		ZRamp: 1
+		ZOffset: -1536
+	idle:
+		Start: 0
+		Length: 12
+		Tick: 120
+	damaged-idle:
+		Start: 24
+		Length: 12
+		Tick: 120
+	critical-idle:
+		Start: 24
+		Length: 12
+		Tick: 120
+	build:
+		Start: 0
+		Length: 12
+		Tick: 120
+	damaged-build:
+		Start: 24
+		Length: 12
+		Tick: 120
+	critical-build:
+		Start: 24
+		Length: 12
+		Tick: 120
+	return-home:
+		Start: 0
+		Length: 12
+		Tick: 120
+	damaged-return-home:
+		Start: 24
+		Length: 12
+		Tick: 120
+	critical-return-home:
+		Start: 24
+		Length: 12
+		Tick: 120
+	ground-shadow:
+		Start: 73
+		Length: 12
+		Tick: 120
+		ZRamp: 1
+		DepthSprite:
+		Offset: 24,-48,1
+		ZOffset: -2048
+	damaged-ground-shadow:
+		Start: 97
+		Length: 12
+		Tick: 120
+		ZRamp: 1
+		DepthSprite:
+		Offset: 24,-48,1
+		ZOffset: -2048
+	critical-ground-shadow:
+		Start: 97
+		Length: 12
+		Tick: 120
+		ZRamp: 1
+		DepthSprite:
+		Offset: 24,-48,1
+		ZOffset: -2048
+	repair:
+		Start: 12
+		Length: 12
+		Tick: 120
+	damaged-repair:
+		Start: 36
+		Length: 12
+		Tick: 120
+	critical-repair:
+		Start: 36
+		Length: 12
+		Tick: 120
+	repair-shadow:
+		Start: 85
+		Length: 12
+		Tick: 120
+		ZRamp: 1
+		DepthSprite:
+		Offset: 24,-48,1
+		ZOffset: -2048
+	damaged-repair-shadow:
+		Start: 109
+		Length: 12
+		Tick: 120
+		ZRamp: 1
+		DepthSprite:
+		Offset: 24,-48,1
+		ZOffset: -2048
+	critical-repair-shadow:
+		Start: 109
+		Length: 12
+		Tick: 120
+		ZRamp: 1
+		DepthSprite:
+		Offset: 24,-48,1
+		ZOffset: -2048
+	make:
+		Start: 48
+		Length: 25
+		Tick: 80
+	make-shadow:
+		Start: 121
+		Length: 25
+		Tick: 80
+		ZRamp: 1
+		DepthSprite:
+		Offset: 24,-48,1
+		ZOffset: -2048
+	icon:
+		Filename: fixicon.shp
+		Offset: 0,0

@@ -57,16 +57,42 @@ namespace OpenRA.Mods.Common.Traits
 		readonly Map map;
 		readonly Dictionary<int, LightSource> lightSources = new();
 		readonly SpatiallyPartitioned<LightSource> partitionedLightSources;
-		readonly float3 globalTint;
+		public float3 GlobalTint { get; private set; }
 		int nextLightSourceToken = 1;
 
 		public event Action<MPos> CellChanged = null;
+		public float GlobalIntensity { get; private set; }
+		public void SetGlobalIntensity(float value)
+		{
+			if (!float.IsFinite(value) || value < 0 || value > 4) throw new ArgumentOutOfRangeException(nameof(value));
+			if (GlobalIntensity == value) return;
+			GlobalIntensity = value;
+			InvalidateLighting();
+		}
+
+		public void SetGlobalTint(float3 tint)
+		{
+			if (!ValidTint(tint.X, GlobalTint.X) || !ValidTint(tint.Y, GlobalTint.Y) || !ValidTint(tint.Z, GlobalTint.Z))
+				throw new ArgumentOutOfRangeException(nameof(tint));
+			if (GlobalTint.Equals(tint)) return;
+			GlobalTint = tint;
+			InvalidateLighting();
+		}
+
+		static bool ValidTint(float value, float previous) => value.Equals(previous) || (float.IsFinite(value) && value >= 0 && value <= 4);
+
+		void InvalidateLighting()
+		{
+			if (CellChanged != null)
+				foreach (var cell in map.AllCells) CellChanged(cell.ToMPos(map));
+		}
 
 		public TerrainLighting(World world, TerrainLightingInfo info)
 		{
 			this.info = info;
+			GlobalIntensity = info.Intensity;
 			map = world.Map;
-			globalTint = new float3(info.RedTint, info.GreenTint, info.BlueTint);
+			GlobalTint = new float3(info.RedTint, info.GreenTint, info.BlueTint);
 
 			var tileScale = map.Grid.TileScale;
 			partitionedLightSources = new SpatiallyPartitioned<LightSource>(
@@ -114,11 +140,11 @@ namespace OpenRA.Mods.Common.Traits
 			using (new PerfSample("terrain_lighting"))
 			{
 				var uv = map.CellContaining(pos).ToMPos(map);
-				var tint = globalTint;
+				var tint = GlobalTint;
 				if (!map.Height.Contains(uv))
 					return tint;
 
-				var intensity = info.Intensity + info.HeightStep * map.Height[uv];
+				var intensity = GlobalIntensity + info.HeightStep * map.Height[uv];
 				if (lightSources.Count > 0)
 				{
 					foreach (var source in partitionedLightSources.At(new int2(pos.X, pos.Y)))

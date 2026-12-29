@@ -1,3 +1,58 @@
+camach:
+	icon:
+		Filename: camach.shp
+		Start: 0
+		Length: 1
+		Offset: 0, 0
+		ShadowStart: -1
+	Inherits: ^TechStructure
+	Defaults:
+		Filename: camach.shp
+		Offset: 0, -50, 90
+	flag:
+		Filename: camach_f.shp
+		Length: 16
+		ShadowStart: 16
+
+caslab:
+	icon:
+		Filename: caslab.shp
+		Start: 0
+		Length: 1
+		Offset: 0, 0
+		ShadowStart: -1
+	Inherits: ^TechStructure
+	Defaults:
+		Filename: caslab.shp
+		Offset: 0, -50, 90
+	flag:
+		Filename: caslab_f.shp
+		Length: 16
+		ShadowStart: 16
+
+capowr:
+	icon:
+		Filename: capowr.shp
+		Start: 0
+		Length: 1
+		Offset: 0, 0
+		ShadowStart: -1
+	Inherits: ^TechStructure
+	-flag:
+	Defaults:
+		Filename: capowr.shp
+		Offset: 0, -40, 80
+	idle-overlay:
+		Filename: capowr_a.shp
+		Length: 15
+		ShadowStart: 15
+		Tick: 100
+	damaged-idle-overlay:
+		Filename: capowr_a.shp
+		Length: 15
+		ShadowStart: 15
+		Tick: 100
+
 caoild:
 	Inherits: ^TechStructure
 	Defaults:

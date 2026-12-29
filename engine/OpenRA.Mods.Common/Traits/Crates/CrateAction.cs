@@ -16,8 +16,20 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common.Traits
 {
+	public interface ICrateRuleModifier
+	{
+		int ModifySpawnInterval(int original);
+		bool AllowsReward(string rewardType);
+	}
+
 	public class CrateActionInfo : ConditionalTraitInfo
 	{
+		[Desc("Optional match-wide reward category.")]
+		public readonly string RewardType = null;
+
+		[Desc("Reward type substituted when this action is selected on water outside a campaign mission.")]
+		public readonly string WaterFallbackReward = null;
+
 		[Desc("Chance of getting this crate, assuming the collector is compatible.")]
 		public readonly int SelectionShares = 10;
 
@@ -68,6 +80,9 @@ namespace OpenRA.Mods.Common.Traits
 
 		public int GetSelectionSharesOuter(Actor collector)
 		{
+			if (self.World.WorldActor.TraitsImplementing<ICrateRuleModifier>().Any(r => !r.AllowsReward(Info.RewardType)))
+				return 0;
+
 			if (IsTraitDisabled)
 				return 0;
 

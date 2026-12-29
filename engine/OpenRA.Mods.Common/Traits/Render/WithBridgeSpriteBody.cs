@@ -53,11 +53,12 @@ namespace OpenRA.Mods.Common.Traits.Render
 		}
 	}
 
-	sealed class WithBridgeSpriteBody : WithSpriteBody, INotifyRemovedFromWorld
+	sealed class WithBridgeSpriteBody : WithSpriteBody, INotifyAddedToWorld, INotifyRemovedFromWorld
 	{
 		readonly WithBridgeSpriteBodyInfo bridgeInfo;
 		readonly BridgeLayer bridgeLayer;
 		readonly Actor self;
+		bool refreshPending;
 
 		public WithBridgeSpriteBody(ActorInitializer init, WithBridgeSpriteBodyInfo info)
 			: base(init, info)
@@ -70,37 +71,41 @@ namespace OpenRA.Mods.Common.Traits.Render
 		protected override void TraitEnabled(Actor self)
 		{
 			base.TraitEnabled(self);
-
-			if (bridgeInfo.AOffset != CVec.Zero)
-				UpdateNeighbour(bridgeInfo.AOffset);
-
-			if (bridgeInfo.BOffset != CVec.Zero)
-				UpdateNeighbour(bridgeInfo.BOffset);
-
 			SetDirty();
 		}
 
-		void UpdateNeighbour(CVec offset)
+		void INotifyAddedToWorld.AddedToWorld(Actor self)
 		{
-			var neighbour = bridgeLayer[self.Location + offset];
-			if (neighbour == null)
-				return;
+			// Placeholders have no sprite body. Observe layer ownership changes so late
+			// placeholder insertion after death and replacement on repair both refresh us.
+			bridgeLayer.CellChanged += CellChanged;
+			SetDirty();
+		}
 
-			var body = neighbour.TraitOrDefault<WithBridgeSpriteBody>();
-			if (body != null && body.bridgeInfo.Type == bridgeInfo.Type)
-				body.SetDirty();
+		void CellChanged(CPos cell)
+		{
+			if ((bridgeInfo.AOffset != CVec.Zero && cell == self.Location + bridgeInfo.AOffset) ||
+				(bridgeInfo.BOffset != CVec.Zero && cell == self.Location + bridgeInfo.BOffset))
+				SetDirty();
 		}
 
 		void INotifyRemovedFromWorld.RemovedFromWorld(Actor self)
 		{
-			UpdateNeighbour(bridgeInfo.AOffset);
-			UpdateNeighbour(bridgeInfo.BOffset);
+			bridgeLayer.CellChanged -= CellChanged;
 		}
 
 		void SetDirty()
 		{
+			if (refreshPending)
+				return;
+
+			refreshPending = true;
 			self.World.AddFrameEndTask(w =>
 			{
+				refreshPending = false;
+				if (!self.IsInWorld || self.Disposed || IsTraitDisabled)
+					return;
+
 				var aDestroyed = bridgeInfo.AOffset != CVec.Zero && NeighbourIsDestroyed(bridgeInfo.AOffset);
 				var bDestroyed = bridgeInfo.BOffset != CVec.Zero && NeighbourIsDestroyed(bridgeInfo.BOffset);
 
@@ -114,7 +119,9 @@ namespace OpenRA.Mods.Common.Traits.Render
 				else
 					sequence = bridgeInfo.Sequences.Random(Game.CosmeticRandom);
 
-				DefaultAnimation.PlayRepeating(NormalizeSequence(self, sequence));
+				var normalized = NormalizeSequence(self, sequence);
+				if (DefaultAnimation.CurrentSequence.Name != normalized)
+					DefaultAnimation.PlayRepeating(normalized);
 			});
 		}
 
@@ -128,7 +135,7 @@ namespace OpenRA.Mods.Common.Traits.Render
 			if (segment == null)
 				return false;
 
-			return segment.DamageState == DamageState.Dead;
+			return segment.Type == bridgeInfo.Type && segment.DamageState == DamageState.Dead;
 		}
 	}
 }

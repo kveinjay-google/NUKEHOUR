@@ -4,54 +4,63 @@ Container@DEBUG_PANEL:
 	Width: PARENT_WIDTH
 	Height: PARENT_HEIGHT
 	Children:
-		Label@TITLE:
-			Y: 26
-			Font: Bold
-			Text: label-debug-panel-title
-			Align: Center
-			Width: PARENT_WIDTH
 		Checkbox@INSTANT_BUILD:
 			X: 45
-			Y: 45
+			Y: 15
 			Width: 200
 			Height: 20
 			Font: Regular
 			Text: checkbox-debug-panel-instant-build
 		Checkbox@ENABLE_TECH:
 			X: 45
-			Y: 75
+			Y: 45
 			Width: 200
 			Height: 20
 			Font: Regular
 			Text: checkbox-debug-panel-enable-tech
 		Checkbox@BUILD_ANYWHERE:
 			X: 45
-			Y: 105
+			Y: 75
 			Width: 200
 			Height: 20
 			Font: Regular
 			Text: checkbox-debug-panel-build-anywhere
 		Checkbox@UNLIMITED_POWER:
 			X: 290
-			Y: 45
+			Y: 15
 			Width: 200
 			Height: 20
 			Font: Regular
 			Text: checkbox-debug-panel-unlimited-power
 		Checkbox@INSTANT_CHARGE:
 			X: 290
-			Y: 75
+			Y: 45
 			Width: 200
 			Height: 20
 			Font: Regular
 			Text: checkbox-debug-panel-instant-charge
+		Checkbox@ELITE_BUILD:
+			X: 45
+			Y: 105
+			Width: 200
+			Height: 20
+			Font: Regular
+			Text: checkbox-debug-panel-elite-build
 		Checkbox@DISABLE_VISIBILITY_CHECKS:
+			X: 290
+			Y: 75
+			Height: 20
+			Width: 200
+			Font: Regular
+			Text: checkbox-debug-panel-disable-visibility-checks
+		Checkbox@MARK_ENEMY_UNITS:
 			X: 290
 			Y: 105
 			Height: 20
 			Width: 200
 			Font: Regular
-			Text: checkbox-debug-panel-disable-visibility-checks
+			Text: checkbox-debug-panel-mark-enemy-units
+
 		Button@GIVE_CASH:
 			X: 90
 			Y: 150

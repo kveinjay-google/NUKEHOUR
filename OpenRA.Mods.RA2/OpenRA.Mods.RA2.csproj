@@ -32,4 +32,8 @@
 		</AssemblyAttribute>
 	</ItemGroup>
 
+	<Target Name="CheckExistingUnitInventory" BeforeTargets="CoreCompile">
+		<Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../packaging/check_unit_inventory.py&quot;" />
+	</Target>
+
 </Project>

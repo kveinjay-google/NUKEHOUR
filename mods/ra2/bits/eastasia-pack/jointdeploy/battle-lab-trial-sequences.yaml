@@ -1,0 +1,78 @@
+battle-lab-operating:
+	icon:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/battle-lab-trial-cameo.png
+		Offset: 0,0
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-lab-scan.shp
+		Offset: 0,-59,59
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 48
+		Tick: 50
+	damaged-idle:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-lab-scan-wear.shp
+		Start: 0
+		Length: 48
+		Tick: 50
+	critical-idle:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-lab-scan-wear.shp
+		Start: 48
+		Length: 48
+		Tick: 50
+	ground-shadow:
+		Start: 48
+		Length: 48
+		Tick: 50
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-59,1
+		ZOffset: -512
+	offline:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-lab-scan-off.shp
+		Start: 0
+		Length: 48
+		Tick: 50
+	damaged-offline:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-lab-scan-off-wear.shp
+		Start: 0
+		Length: 48
+		Tick: 50
+	critical-offline:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-lab-scan-off-wear.shp
+		Start: 48
+		Length: 48
+		Tick: 50
+	offline-shadow:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-lab-scan-off.shp
+		Start: 48
+		Length: 48
+		Tick: 50
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-59,1
+		ZOffset: -512
+	damaged-offline-shadow:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-lab-scan-off.shp
+		Start: 48
+		Length: 48
+		Tick: 50
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-59,1
+		ZOffset: -512
+
+	make:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-lab-rise-ground95.shp
+		Start: 0
+		Length: 33
+		Tick: 40
+	make-shadow:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-lab-rise-ground95.shp
+		Start: 33
+		Length: 33
+		Tick: 40
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-59,1
+		ZOffset: -512

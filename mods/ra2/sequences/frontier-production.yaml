@@ -1,0 +1,315 @@
+vn-pathfinder:
+	icon:
+		Filename: uibits/frontiers/icons/vn-pathfinder.png
+		Offset: 0, 0
+		DepthSprite:
+
+hd-production-vn-pathfinder:
+	icon:
+		Filename: uibits/frontiers/zh/vn-pathfinder.png
+
+wide-production-vn-pathfinder:
+	icon:
+		Filename: uibits/frontiers/zh/vn-pathfinder.png
+
+large-production-vn-pathfinder:
+	icon:
+		Filename: uibits/frontiers/zh/vn-pathfinder.png
+
+hd-production-vn-pathfinder-en:
+	icon:
+		Filename: uibits/production-cameos-en/vn-pathfinder.png
+
+wide-production-vn-pathfinder-en:
+	icon:
+		Filename: uibits/production-cameos-en/vn-pathfinder.png
+
+vn-river:
+	Inherits@MC: ^MindControllable
+	icon:
+		Filename: uibits/frontiers/icons/vn-river.png
+		Offset: 0, 0
+		DepthSprite:
+
+hd-production-vn-river:
+	icon:
+		Filename: uibits/frontiers/zh/vn-river.png
+
+wide-production-vn-river:
+	icon:
+		Filename: uibits/frontiers/zh/vn-river.png
+
+large-production-vn-river:
+	icon:
+		Filename: uibits/frontiers/zh/vn-river.png
+
+hd-production-vn-river-en:
+	icon:
+		Filename: uibits/production-cameos-en/vn-river.png
+
+wide-production-vn-river-en:
+	icon:
+		Filename: uibits/production-cameos-en/vn-river.png
+
+vn-relay:
+	icon:
+		Filename: uibits/frontiers/icons/vn-relay.png
+		Offset: 0, 0
+		DepthSprite:
+
+hd-production-vn-relay:
+	icon:
+		Filename: uibits/frontiers/zh/vn-relay.png
+
+wide-production-vn-relay:
+	icon:
+		Filename: uibits/frontiers/zh/vn-relay.png
+
+large-production-vn-relay:
+	icon:
+		Filename: uibits/frontiers/zh/vn-relay.png
+
+hd-production-vn-relay-en:
+	icon:
+		Filename: uibits/production-cameos-en/vn-relay.png
+
+wide-production-vn-relay-en:
+	icon:
+		Filename: uibits/production-cameos-en/vn-relay.png
+
+in-medic:
+	icon:
+		Filename: uibits/frontiers/icons/in-medic.png
+		Offset: 0, 0
+		DepthSprite:
+
+hd-production-in-medic:
+	icon:
+		Filename: uibits/frontiers/zh/in-medic.png
+
+wide-production-in-medic:
+	icon:
+		Filename: uibits/frontiers/zh/in-medic.png
+
+large-production-in-medic:
+	icon:
+		Filename: uibits/frontiers/zh/in-medic.png
+
+hd-production-in-medic-en:
+	icon:
+		Filename: uibits/production-cameos-en/in-medic.png
+
+wide-production-in-medic-en:
+	icon:
+		Filename: uibits/production-cameos-en/in-medic.png
+
+in-recovery:
+	Inherits@MC: ^MindControllable
+	icon:
+		Filename: uibits/frontiers/icons/in-recovery.png
+		Offset: 0, 0
+		DepthSprite:
+
+hd-production-in-recovery:
+	icon:
+		Filename: uibits/frontiers/zh/in-recovery.png
+
+wide-production-in-recovery:
+	icon:
+		Filename: uibits/frontiers/zh/in-recovery.png
+
+large-production-in-recovery:
+	icon:
+		Filename: uibits/frontiers/zh/in-recovery.png
+
+hd-production-in-recovery-en:
+	icon:
+		Filename: uibits/production-cameos-en/in-recovery.png
+
+wide-production-in-recovery-en:
+	icon:
+		Filename: uibits/production-cameos-en/in-recovery.png
+
+in-solar:
+	icon:
+		Filename: uibits/frontiers/icons/in-solar.png
+		Offset: 0, 0
+		DepthSprite:
+
+hd-production-in-solar:
+	icon:
+		Filename: uibits/frontiers/zh/in-solar.png
+
+wide-production-in-solar:
+	icon:
+		Filename: uibits/frontiers/zh/in-solar.png
+
+large-production-in-solar:
+	icon:
+		Filename: uibits/frontiers/zh/in-solar.png
+
+hd-production-in-solar-en:
+	icon:
+		Filename: uibits/production-cameos-en/in-solar.png
+
+wide-production-in-solar-en:
+	icon:
+		Filename: uibits/production-cameos-en/in-solar.png
+
+mn-rider:
+	icon:
+		Filename: uibits/frontiers/icons/mn-rider.png
+		Offset: 0, 0
+		DepthSprite:
+
+hd-production-mn-rider:
+	icon:
+		Filename: uibits/frontiers/zh/mn-rider.png
+
+wide-production-mn-rider:
+	icon:
+		Filename: uibits/frontiers/zh/mn-rider.png
+
+large-production-mn-rider:
+	icon:
+		Filename: uibits/frontiers/zh/mn-rider.png
+
+hd-production-mn-rider-en:
+	icon:
+		Filename: uibits/production-cameos-en/mn-rider.png
+
+wide-production-mn-rider-en:
+	icon:
+		Filename: uibits/production-cameos-en/mn-rider.png
+
+mn-supply:
+	Inherits@MC: ^MindControllable
+	icon:
+		Filename: uibits/frontiers/icons/mn-supply.png
+		Offset: 0, 0
+		DepthSprite:
+
+hd-production-mn-supply:
+	icon:
+		Filename: uibits/frontiers/zh/mn-supply.png
+
+wide-production-mn-supply:
+	icon:
+		Filename: uibits/frontiers/zh/mn-supply.png
+
+large-production-mn-supply:
+	icon:
+		Filename: uibits/frontiers/zh/mn-supply.png
+
+hd-production-mn-supply-en:
+	icon:
+		Filename: uibits/production-cameos-en/mn-supply.png
+
+wide-production-mn-supply-en:
+	icon:
+		Filename: uibits/production-cameos-en/mn-supply.png
+
+mn-clinic:
+	icon:
+		Filename: uibits/frontiers/icons/mn-clinic.png
+		Offset: 0, 0
+		DepthSprite:
+
+hd-production-mn-clinic:
+	icon:
+		Filename: uibits/frontiers/zh/mn-clinic.png
+
+wide-production-mn-clinic:
+	icon:
+		Filename: uibits/frontiers/zh/mn-clinic.png
+
+large-production-mn-clinic:
+	icon:
+		Filename: uibits/frontiers/zh/mn-clinic.png
+
+hd-production-mn-clinic-en:
+	icon:
+		Filename: uibits/production-cameos-en/mn-clinic.png
+
+wide-production-mn-clinic-en:
+	icon:
+		Filename: uibits/production-cameos-en/mn-clinic.png
+
+tr-warden:
+	icon:
+		Filename: uibits/frontiers/icons/tr-warden.png
+		Offset: 0, 0
+		DepthSprite:
+
+hd-production-tr-warden:
+	icon:
+		Filename: uibits/frontiers/zh/tr-warden.png
+
+wide-production-tr-warden:
+	icon:
+		Filename: uibits/frontiers/zh/tr-warden.png
+
+large-production-tr-warden:
+	icon:
+		Filename: uibits/frontiers/zh/tr-warden.png
+
+hd-production-tr-warden-en:
+	icon:
+		Filename: uibits/production-cameos-en/tr-warden.png
+
+wide-production-tr-warden-en:
+	icon:
+		Filename: uibits/production-cameos-en/tr-warden.png
+
+tr-survey:
+	Inherits@MC: ^MindControllable
+	icon:
+		Filename: uibits/frontiers/icons/tr-survey.png
+		Offset: 0, 0
+		DepthSprite:
+
+hd-production-tr-survey:
+	icon:
+		Filename: uibits/frontiers/zh/tr-survey.png
+
+wide-production-tr-survey:
+	icon:
+		Filename: uibits/frontiers/zh/tr-survey.png
+
+large-production-tr-survey:
+	icon:
+		Filename: uibits/frontiers/zh/tr-survey.png
+
+hd-production-tr-survey-en:
+	icon:
+		Filename: uibits/production-cameos-en/tr-survey.png
+
+wide-production-tr-survey-en:
+	icon:
+		Filename: uibits/production-cameos-en/tr-survey.png
+
+tr-works:
+	icon:
+		Filename: uibits/frontiers/icons/tr-works.png
+		Offset: 0, 0
+		DepthSprite:
+
+hd-production-tr-works:
+	icon:
+		Filename: uibits/frontiers/zh/tr-works.png
+
+wide-production-tr-works:
+	icon:
+		Filename: uibits/frontiers/zh/tr-works.png
+
+large-production-tr-works:
+	icon:
+		Filename: uibits/frontiers/zh/tr-works.png
+
+hd-production-tr-works-en:
+	icon:
+		Filename: uibits/production-cameos-en/tr-works.png
+
+wide-production-tr-works-en:
+	icon:
+		Filename: uibits/production-cameos-en/tr-works.png

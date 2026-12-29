@@ -1,0 +1,652 @@
+{
+  "schema": 1,
+  "actors": [
+    "engineer",
+    "dog",
+    "e1",
+    "ggi",
+    "snipe",
+    "spy",
+    "ghost",
+    "ccomand",
+    "ptroop",
+    "tany",
+    "jumpjet",
+    "cleg",
+    "e2",
+    "flakt",
+    "shk",
+    "terror",
+    "deso",
+    "ivan",
+    "civan",
+    "yuri",
+    "yuripr",
+    "boris",
+    "gacnst",
+    "gapowr",
+    "gapile",
+    "garefn",
+    "gaairc",
+    "amradr",
+    "gaweap",
+    "gayard",
+    "gadept",
+    "garobo",
+    "gatech",
+    "gawall",
+    "gapill",
+    "nasam",
+    "gtgcan",
+    "gaorep",
+    "gaspysat",
+    "gagap",
+    "gaweat",
+    "gacsph",
+    "atesla",
+    "nacnst",
+    "napowr",
+    "nahand",
+    "narefn",
+    "naradr",
+    "naweap",
+    "nayard",
+    "nadept",
+    "nanrct",
+    "natech",
+    "naclon",
+    "napsis",
+    "nabnkr",
+    "nairon",
+    "namisl",
+    "nawall",
+    "naflak",
+    "tesla",
+    "nalasr",
+    "camach.buildable",
+    "caslab.buildable",
+    "capowr.buildable",
+    "amcv",
+    "cmin",
+    "mtnk",
+    "tnkd",
+    "fv",
+    "robo",
+    "bfrt",
+    "sref",
+    "mgtk",
+    "smcv",
+    "harv",
+    "dron",
+    "htk",
+    "htnk",
+    "apoc",
+    "ttnk",
+    "dtruck",
+    "v3",
+    "init",
+    "brute",
+    "virus",
+    "yurix",
+    "yacnst",
+    "yapowr",
+    "yabrck",
+    "yarefn",
+    "yaweap",
+    "yadome",
+    "yawall",
+    "yaggun",
+    "yatech",
+    "yagrnd",
+    "yadept",
+    "yayard",
+    "yapsyt",
+    "natbnk",
+    "yagntc",
+    "yappet",
+    "pcv",
+    "smin",
+    "ltnk",
+    "ytnk",
+    "caos",
+    "tele",
+    "mind",
+    "disk",
+    "yhvr",
+    "bsub",
+    "lcrf",
+    "dest",
+    "aegis",
+    "dlph",
+    "carrier",
+    "sapc",
+    "sub",
+    "hyd",
+    "sqd",
+    "dred",
+    "shad",
+    "zep",
+    "orca",
+    "beag",
+    "schp",
+    "naindp"
+  ],
+  "production": {
+    "engineer": {
+      "queue": "Infantry",
+      "prerequisites": "~barracks"
+    },
+    "dog": {
+      "queue": "Infantry",
+      "prerequisites": "~barracks"
+    },
+    "e1": {
+      "queue": "Infantry",
+      "prerequisites": "~gapile"
+    },
+    "ggi": {
+      "queue": "Infantry",
+      "prerequisites": "~gapile, ~ruleset.yuris-revenge"
+    },
+    "snipe": {
+      "queue": "Infantry",
+      "prerequisites": "~can-build-snipe"
+    },
+    "spy": {
+      "queue": "Infantry",
+      "prerequisites": "gatech, ~gapile"
+    },
+    "ghost": {
+      "queue": "Infantry",
+      "prerequisites": "gatech, ~gapile"
+    },
+    "ccomand": {
+      "queue": "Infantry",
+      "prerequisites": "~gapile, ~allies.tech.infiltrated"
+    },
+    "ptroop": {
+      "queue": "Infantry",
+      "prerequisites": "~gapile, ~soviets.tech.infiltrated"
+    },
+    "tany": {
+      "queue": "Infantry",
+      "prerequisites": "gatech, ~gapile"
+    },
+    "jumpjet": {
+      "queue": "Infantry",
+      "prerequisites": "~gapile, radar"
+    },
+    "cleg": {
+      "queue": "Infantry",
+      "prerequisites": "~gapile, gatech"
+    },
+    "e2": {
+      "queue": "Infantry",
+      "prerequisites": "~nahand"
+    },
+    "flakt": {
+      "queue": "Infantry",
+      "prerequisites": "naradr, ~nahand"
+    },
+    "shk": {
+      "queue": "Infantry",
+      "prerequisites": "~nahand"
+    },
+    "terror": {
+      "queue": "Infantry",
+      "prerequisites": "~can-build-terror"
+    },
+    "deso": {
+      "queue": "Infantry",
+      "prerequisites": "~can-build-deso"
+    },
+    "ivan": {
+      "queue": "Infantry",
+      "prerequisites": "naradr, ~nahand"
+    },
+    "civan": {
+      "queue": "Infantry",
+      "prerequisites": "~nahand, ~allies.tech.infiltrated"
+    },
+    "yuri": {
+      "queue": "Infantry",
+      "prerequisites": "~can-build-yuri"
+    },
+    "yuripr": {
+      "queue": "Infantry",
+      "prerequisites": "~nahand, ~soviets.tech.infiltrated"
+    },
+    "boris": {
+      "queue": "Infantry",
+      "prerequisites": "natech, ~nahand"
+    },
+    "gacnst": {
+      "queue": "Building",
+      "prerequisites": "~disabled"
+    },
+    "gapowr": {
+      "queue": "Building",
+      "prerequisites": "~structures.allies, ~techlevel.infonly"
+    },
+    "gapile": {
+      "queue": "Building",
+      "prerequisites": "power, ~structures.allies, ~techlevel.infonly"
+    },
+    "garefn": {
+      "queue": "Building",
+      "prerequisites": "power, ~structures.allies, ~techlevel.infonly"
+    },
+    "gaairc": {
+      "queue": "Building",
+      "prerequisites": "garefn, ~structures.allies, ~!structures.america, ~techlevel.medium"
+    },
+    "amradr": {
+      "queue": "Building",
+      "prerequisites": "garefn, ~structures.america, ~techlevel.medium"
+    },
+    "gaweap": {
+      "queue": "Building",
+      "prerequisites": "garefn, gapile, ~structures.allies, ~techlevel.low"
+    },
+    "gayard": {
+      "queue": "Building",
+      "prerequisites": "power, refinery, ~structures.allies, ~techlevel.low"
+    },
+    "gadept": {
+      "queue": "Building",
+      "prerequisites": "gaweap, ~structures.allies, ~techlevel.medium"
+    },
+    "garobo": {
+      "queue": "Building",
+      "prerequisites": "gaweap, ~structures.allies, ~techlevel.unrestricted"
+    },
+    "gatech": {
+      "queue": "Building",
+      "prerequisites": "radar, gaweap, ~structures.allies, ~techlevel.unrestricted"
+    },
+    "gawall": {
+      "queue": "Support",
+      "prerequisites": "barracks, ~structures.allies, ~techlevel.low"
+    },
+    "gapill": {
+      "queue": "Support",
+      "prerequisites": "barracks, ~structures.allies, ~techlevel.low"
+    },
+    "nasam": {
+      "queue": "Support",
+      "prerequisites": "barracks, ~structures.allies, ~techlevel.low"
+    },
+    "gtgcan": {
+      "queue": "Support",
+      "prerequisites": "~can-build-gtgcan"
+    },
+    "gaorep": {
+      "queue": "Building",
+      "prerequisites": "garefn, gatech, ~structures.allies"
+    },
+    "gaspysat": {
+      "queue": "Support",
+      "prerequisites": "gatech, ~structures.allies"
+    },
+    "gagap": {
+      "queue": "Support",
+      "prerequisites": "gatech, ~structures.allies"
+    },
+    "gaweat": {
+      "queue": "Support",
+      "prerequisites": "gatech, ~structures.allies, ~techlevel.unrestricted, ~!superweapon-ban.weather"
+    },
+    "gacsph": {
+      "queue": "Support",
+      "prerequisites": "gatech, ~structures.allies, ~techlevel.unrestricted, ~!superweapon-ban.chrono"
+    },
+    "atesla": {
+      "queue": "Support",
+      "prerequisites": "power, radar, ~structures.allies"
+    },
+    "nacnst": {
+      "queue": "Building",
+      "prerequisites": "~disabled"
+    },
+    "napowr": {
+      "queue": "Building",
+      "prerequisites": "~structures.soviets, ~techlevel.infonly"
+    },
+    "nahand": {
+      "queue": "Building",
+      "prerequisites": "power, ~structures.soviets, ~techlevel.infonly"
+    },
+    "narefn": {
+      "queue": "Building",
+      "prerequisites": "power, ~structures.soviets, ~techlevel.infonly"
+    },
+    "naradr": {
+      "queue": "Building",
+      "prerequisites": "power, narefn, ~structures.soviets, ~techlevel.medium"
+    },
+    "naweap": {
+      "queue": "Building",
+      "prerequisites": "refinery, nahand, ~structures.soviets, ~techlevel.low"
+    },
+    "nayard": {
+      "queue": "Building",
+      "prerequisites": "power, refinery, ~structures.soviets, ~techlevel.low"
+    },
+    "nadept": {
+      "queue": "Building",
+      "prerequisites": "naweap, ~structures.soviets, ~techlevel.medium"
+    },
+    "nanrct": {
+      "queue": "Building",
+      "prerequisites": "natech, ~structures.soviets"
+    },
+    "natech": {
+      "queue": "Building",
+      "prerequisites": "naweap, naradr, ~structures.soviets, ~techlevel.unrestricted"
+    },
+    "naclon": {
+      "queue": "Building",
+      "prerequisites": "natech, ~structures.soviets"
+    },
+    "napsis": {
+      "queue": "Support",
+      "prerequisites": "natech, ~structures.soviets"
+    },
+    "nabnkr": {
+      "queue": "Support",
+      "prerequisites": "nahand, ~structures.soviets"
+    },
+    "nairon": {
+      "queue": "Support",
+      "prerequisites": "natech, ~structures.soviets, ~techlevel.unrestricted, ~!superweapon-ban.iron"
+    },
+    "namisl": {
+      "queue": "Support",
+      "prerequisites": "natech, ~structures.soviets, ~techlevel.unrestricted, ~!superweapon-ban.nuclear"
+    },
+    "nawall": {
+      "queue": "Support",
+      "prerequisites": "barracks, ~structures.soviets, ~techlevel.low"
+    },
+    "naflak": {
+      "queue": "Support",
+      "prerequisites": "barracks, ~structures.soviets, ~techlevel.low"
+    },
+    "tesla": {
+      "queue": "Support",
+      "prerequisites": "naradr, ~structures.soviets"
+    },
+    "nalasr": {
+      "queue": "Support",
+      "prerequisites": "barracks, ~structures.soviets, ~techlevel.low"
+    },
+    "camach.buildable": {
+      "queue": "Building",
+      "prerequisites": "~global-buildtech, expansion-tech, ~techlevel.unrestricted"
+    },
+    "caslab.buildable": {
+      "queue": "Building",
+      "prerequisites": "~global-buildtech, expansion-tech, ~techlevel.unrestricted"
+    },
+    "capowr.buildable": {
+      "queue": "Building",
+      "prerequisites": "~global-buildtech, expansion-tech, ~techlevel.unrestricted"
+    },
+    "amcv": {
+      "queue": "Vehicle",
+      "prerequisites": "~gaweap, gadept"
+    },
+    "cmin": {
+      "queue": "Vehicle",
+      "prerequisites": "~gaweap, refinery"
+    },
+    "mtnk": {
+      "queue": "Vehicle",
+      "prerequisites": "~gaweap"
+    },
+    "tnkd": {
+      "queue": "Vehicle",
+      "prerequisites": "~can-build-tnkd"
+    },
+    "fv": {
+      "queue": "Vehicle",
+      "prerequisites": "~gaweap"
+    },
+    "robo": {
+      "queue": "Vehicle",
+      "prerequisites": "garobo, ~gaweap"
+    },
+    "bfrt": {
+      "queue": "Vehicle",
+      "prerequisites": "gatech, ~gaweap"
+    },
+    "sref": {
+      "queue": "Vehicle",
+      "prerequisites": "gatech, ~gaweap"
+    },
+    "mgtk": {
+      "queue": "Vehicle",
+      "prerequisites": "gatech, ~gaweap"
+    },
+    "smcv": {
+      "queue": "Vehicle",
+      "prerequisites": "~naweap, repairpad"
+    },
+    "harv": {
+      "queue": "Vehicle",
+      "prerequisites": "~naweap, refinery"
+    },
+    "dron": {
+      "queue": "Vehicle",
+      "prerequisites": "~naweap"
+    },
+    "htk": {
+      "queue": "Vehicle",
+      "prerequisites": "~naweap"
+    },
+    "htnk": {
+      "queue": "Vehicle",
+      "prerequisites": "~naweap"
+    },
+    "apoc": {
+      "queue": "Vehicle",
+      "prerequisites": "~naweap, natech"
+    },
+    "ttnk": {
+      "queue": "Vehicle",
+      "prerequisites": "~can-build-ttnk"
+    },
+    "dtruck": {
+      "queue": "Vehicle",
+      "prerequisites": "~can-build-dtruck"
+    },
+    "v3": {
+      "queue": "Vehicle",
+      "prerequisites": "~naweap, naradr"
+    },
+    "init": {
+      "queue": "Infantry",
+      "prerequisites": "~infantry.yuri"
+    },
+    "brute": {
+      "queue": "Infantry",
+      "prerequisites": "~infantry.yuri"
+    },
+    "virus": {
+      "queue": "Infantry",
+      "prerequisites": "~infantry.yuri, radar"
+    },
+    "yurix": {
+      "queue": "Infantry",
+      "prerequisites": "yatech, ~infantry.yuri"
+    },
+    "yacnst": {
+      "queue": "Building",
+      "prerequisites": "~disabled"
+    },
+    "yapowr": {
+      "queue": "Building",
+      "prerequisites": "~structures.yuri, ~techlevel.infonly"
+    },
+    "yabrck": {
+      "queue": "Building",
+      "prerequisites": "~structures.yuri, power, ~techlevel.infonly"
+    },
+    "yarefn": {
+      "queue": "Building",
+      "prerequisites": "~structures.yuri, power, ~techlevel.infonly"
+    },
+    "yaweap": {
+      "queue": "Building",
+      "prerequisites": "~structures.yuri, refinery, ~techlevel.low"
+    },
+    "yadome": {
+      "queue": "Building",
+      "prerequisites": "~structures.yuri, power, refinery, ~techlevel.medium"
+    },
+    "yawall": {
+      "queue": "Support",
+      "prerequisites": "~structures.yuri"
+    },
+    "yaggun": {
+      "queue": "Support",
+      "prerequisites": "~structures.yuri, barracks, ~techlevel.low"
+    },
+    "yatech": {
+      "queue": "Building",
+      "prerequisites": "yaweap, radar, ~structures.yuri, ~techlevel.unrestricted"
+    },
+    "yagrnd": {
+      "queue": "Building",
+      "prerequisites": "yaweap, ~structures.yuri, ~techlevel.medium"
+    },
+    "yadept": {
+      "queue": "Building",
+      "prerequisites": "yaweap, ~structures.yuri, ~techlevel.medium"
+    },
+    "yayard": {
+      "queue": "Building",
+      "prerequisites": "power, refinery, ~structures.yuri, ~techlevel.low"
+    },
+    "yapsyt": {
+      "queue": "Support",
+      "prerequisites": "radar, ~structures.yuri"
+    },
+    "natbnk": {
+      "queue": "Support",
+      "prerequisites": "vehicles.yuri, ~structures.yuri"
+    },
+    "yagntc": {
+      "queue": "Support",
+      "prerequisites": "yatech, ~structures.yuri, ~techlevel.unrestricted, ~!superweapon-ban.genetic"
+    },
+    "yappet": {
+      "queue": "Support",
+      "prerequisites": "yatech, ~structures.yuri, ~techlevel.unrestricted, ~!superweapon-ban.psychic"
+    },
+    "pcv": {
+      "queue": "Vehicle",
+      "prerequisites": "~vehicles.yuri, yagrnd"
+    },
+    "smin": {
+      "queue": "Vehicle",
+      "prerequisites": "~vehicles.yuri, radar"
+    },
+    "ltnk": {
+      "queue": "Vehicle",
+      "prerequisites": "~vehicles.yuri"
+    },
+    "ytnk": {
+      "queue": "Vehicle",
+      "prerequisites": "~vehicles.yuri"
+    },
+    "caos": {
+      "queue": "Vehicle",
+      "prerequisites": "~vehicles.yuri"
+    },
+    "tele": {
+      "queue": "Vehicle",
+      "prerequisites": "~vehicles.yuri, radar"
+    },
+    "mind": {
+      "queue": "Vehicle",
+      "prerequisites": "~vehicles.yuri, yatech"
+    },
+    "disk": {
+      "queue": "Vehicle",
+      "prerequisites": "~vehicles.yuri, yatech"
+    },
+    "yhvr": {
+      "queue": "Ship",
+      "prerequisites": "~ships.yuri"
+    },
+    "bsub": {
+      "queue": "Ship",
+      "prerequisites": "yatech, ~ships.yuri"
+    },
+    "lcrf": {
+      "queue": "Ship",
+      "prerequisites": "~gayard"
+    },
+    "dest": {
+      "queue": "Ship",
+      "prerequisites": "~gayard"
+    },
+    "aegis": {
+      "queue": "Ship",
+      "prerequisites": "radar, ~gayard"
+    },
+    "dlph": {
+      "queue": "Ship",
+      "prerequisites": "gatech, ~gayard"
+    },
+    "carrier": {
+      "queue": "Ship",
+      "prerequisites": "gatech, ~gayard"
+    },
+    "sapc": {
+      "queue": "Ship",
+      "prerequisites": "~nayard"
+    },
+    "sub": {
+      "queue": "Ship",
+      "prerequisites": "~nayard"
+    },
+    "hyd": {
+      "queue": "Ship",
+      "prerequisites": "naradr, ~nayard"
+    },
+    "sqd": {
+      "queue": "Ship",
+      "prerequisites": "natech, ~nayard"
+    },
+    "dred": {
+      "queue": "Ship",
+      "prerequisites": "natech, ~nayard"
+    },
+    "shad": {
+      "queue": "Vehicle",
+      "prerequisites": "~gaweap"
+    },
+    "zep": {
+      "queue": "Vehicle",
+      "prerequisites": "~naweap, natech"
+    },
+    "orca": {
+      "queue": "Aircraft",
+      "prerequisites": "~aircraft.harrier"
+    },
+    "beag": {
+      "queue": "Aircraft",
+      "prerequisites": "~aircraft.korea"
+    },
+    "schp": {
+      "queue": "Vehicle",
+      "prerequisites": "~naweap, expansion-tech"
+    },
+    "naindp": {
+      "queue": "Building",
+      "prerequisites": "natech, refinery, ~structures.soviets"
+    }
+  }
+}

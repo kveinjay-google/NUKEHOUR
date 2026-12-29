@@ -1,0 +1,30 @@
+^BaseWorld:
+	PaletteFromFile@refinery-trial:
+		Name: refinery-static-trial
+		Filename: ra2|bits/eastasia-pack/jointdeploy/refinery-static-trial.pal
+		ShadowIndex: 1
+	PlayerColorPalette@refinery-trial:
+		BasePalette: refinery-static-trial
+		BaseName: refinery-static-trial
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+cn-narefn:
+	FreeActor:
+		SpawnOffset: 3, 1
+		Facing: 640
+		RequiresCondition: !build-incomplete
+	WithSpriteBody:
+		PauseOnCondition: lowpower && !build-incomplete
+	DockHost:
+		DockOffset: 1273,1189,0
+	RenderSprites:
+		Image: refinery-static-trial
+		PlayerPalette: refinery-static-trial
+	WithSynchronizedSpriteBody@ground-shadow:
+		Name: ground-shadow
+		SequenceMap:
+			make: make-shadow
+		ForceToGround: True
+		Sequence: ground-shadow
+		Palette: refinery-static-trial
+

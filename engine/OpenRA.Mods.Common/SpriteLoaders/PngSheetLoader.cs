@@ -32,8 +32,9 @@ namespace OpenRA.Mods.Common.SpriteLoaders
 
 	public class PngSheetLoader : ISpriteLoader
 	{
-		sealed class PngSheetFrame : ISpriteFrame
+		sealed class PngSheetFrame : ISpriteFrame, IRestoredIconFrame
 		{
+			public byte[] EncodedIcon { get; set; }
 			public SpriteFrameType Type { get; set; }
 			public Size Size { get; set; }
 			public Size FrameSize { get; set; }
@@ -49,7 +50,22 @@ namespace OpenRA.Mods.Common.SpriteLoaders
 			if (!Png.Verify(s))
 				return false;
 
-			var png = new Png(s);
+			// A generated fallback may never be sampled in a match. Retain its
+			// small encoded source only after validating it with the normal decoder.
+			// The imported file can be replaced between loading and first use.
+			byte[] encoded = null;
+			Png png;
+			if (IosMemoryPolicy.Current.LowMemory && Platform.IsTouchFirst && filename != null &&
+				(filename.StartsWith("content|uibits/production-cameos-hd/", StringComparison.Ordinal) ||
+					filename.StartsWith("content|uibits/production-cameos-wide/", StringComparison.Ordinal)) &&
+				s.Length - s.Position is > 0 and <= 32768)
+			{
+				encoded = s.ReadBytes((int)(s.Length - s.Position));
+				using var source = new MemoryStream(encoded, false);
+				png = new Png(source);
+			}
+			else
+				png = new Png(s);
 
 			List<Rectangle> frameRegions;
 			List<float2> frameOffsets;
@@ -66,14 +82,28 @@ namespace OpenRA.Mods.Common.SpriteLoaders
 			{
 				var frameStart = frameRegions[i].X + frameRegions[i].Y * png.Width;
 				var frameSize = new Size(frameRegions[i].Width, frameRegions[i].Height);
+				var whole = frames.Length == 1 && frameStart == 0 && frameSize.Width == png.Width && frameSize.Height == png.Height;
+				var pixels = whole ? png.Data : new byte[frameSize.Width * frameSize.Height * stride];
+				if (whole && IosMemoryPolicy.Current.LowMemory && png.Type == SpriteFrameType.Rgb24 &&
+					frameSize == new Size(432, 256) && frameOffsets[i] == float2.Zero && IsProductionIcon(filename))
+				{
+					frameSize = new Size(png.Width / 2, png.Height / 2);
+					pixels = HalfSizeRgb(png.Data, frameSize);
+				}
+
 				frames[i] = new PngSheetFrame()
 				{
 					Size = frameSize,
 					FrameSize = frameSize,
 					Offset = frameOffsets[i],
-					Data = new byte[frameRegions[i].Width * frameRegions[i].Height * stride],
+					Data = pixels,
+					EncodedIcon = whole && png.Type == SpriteFrameType.Rgba32 && frameOffsets[i] == float2.Zero &&
+						frameSize.Height == 256 && frameSize.Width is 320 or 432 ? encoded : null,
 					Type = png.Type
 				};
+
+				if (whole)
+					continue;
 
 				for (var y = 0; y < frames[i].Size.Height; y++)
 					Array.Copy(png.Data, (frameStart + y * png.Width) * stride, frames[i].Data, y * frames[i].Size.Width * stride, frames[i].Size.Width * stride);
@@ -88,6 +118,38 @@ namespace OpenRA.Mods.Common.SpriteLoaders
 				metadata.Add(new EmbeddedSpritePalette(png.Palette.Select(x => x.ToArgb()).ToArray()));
 
 			return true;
+		}
+
+		// Only full-size opaque production icons are drawn into a fixed-size cell.
+		// Never resample gameplay frames, indexed sprites, masks or sprite strips.
+		static bool IsProductionIcon(string filename)
+		{
+			var path = filename.AsSpan();
+			if (path.StartsWith("ra2|", StringComparison.Ordinal))
+				path = path.Slice(4);
+
+			return path.StartsWith("uibits/production-cameos-en/", StringComparison.Ordinal) ||
+				path.StartsWith("uibits/production-cameos-wide/", StringComparison.Ordinal) ||
+				path.StartsWith("uibits/production-cameos-soviet-hd-v2/", StringComparison.Ordinal) ||
+				path.StartsWith("uibits/classic-remaster/", StringComparison.Ordinal) ||
+				path.StartsWith("uibits/eastasia/zh/", StringComparison.Ordinal) ||
+				path.StartsWith("uibits/frontiers/zh/", StringComparison.Ordinal);
+		}
+
+		static byte[] HalfSizeRgb(byte[] source, Size size)
+		{
+			var result = new byte[size.Width * size.Height * 3];
+			var row = size.Width * 6;
+			var dest = 0;
+			for (var y = 0; y < size.Height; y++)
+				for (var x = 0; x < size.Width; x++)
+				{
+					var first = y * 2 * row + x * 6;
+					for (var c = first; c < first + 3; c++)
+						result[dest++] = (byte)((source[c] + source[c + 3] + source[c + row] + source[c + row + 3] + 2) / 4);
+				}
+
+			return result;
 		}
 
 		static void RegionsFromFrames(Png png, out List<Rectangle> regions, out List<float2> offsets)

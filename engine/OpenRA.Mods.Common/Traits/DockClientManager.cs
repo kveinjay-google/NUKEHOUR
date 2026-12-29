@@ -351,6 +351,20 @@ namespace OpenRA.Mods.Common.Traits
 	{
 		public static TraitPair<IDockHost>? ClosestDock(this IEnumerable<TraitPair<IDockHost>> docks, Actor clientActor, DockClientManager client)
 		{
+			var customMoves = clientActor.TraitsImplementing<IDockClientMove>().ToArray();
+			if (customMoves.Length > 0)
+			{
+				var customDock = docks
+					.Where(dock => customMoves.Any(move => move.CanMoveToDock(clientActor, dock.Actor, dock.Trait)))
+					.OrderBy(dock =>
+						(clientActor.Location - clientActor.World.Map.CellContaining(dock.Trait.DockPosition)).LengthSquared +
+						dock.Trait.ReservationCount * client.OccupancyCostModifier)
+					.Select(dock => (TraitPair<IDockHost>?)dock)
+					.FirstOrDefault();
+				if (customDock.HasValue)
+					return customDock;
+			}
+
 			var mobile = clientActor.TraitOrDefault<Mobile>();
 			if (mobile != null)
 			{

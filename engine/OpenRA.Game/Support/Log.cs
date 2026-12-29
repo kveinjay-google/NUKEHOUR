@@ -16,6 +16,7 @@ using System.Globalization;
 using System.IO;
 using System.Threading;
 using System.Threading.Channels;
+using System.Threading.Tasks;
 
 namespace OpenRA
 {
@@ -30,11 +31,19 @@ namespace OpenRA
 	{
 		public readonly string Channel;
 		public readonly string Text;
+		public readonly TaskCompletionSource<bool> FlushCompletion;
 
 		public ChannelData(string channel, string text)
 		{
 			Text = text;
 			Channel = channel;
+			FlushCompletion = null;
+		}
+		public ChannelData(TaskCompletionSource<bool> completion)
+		{
+			Channel = null;
+			Text = null;
+			FlushCompletion = completion;
 		}
 	}
 
@@ -102,6 +111,13 @@ namespace OpenRA
 
 		static void WriteValue(ChannelData item)
 		{
+			if (item.FlushCompletion != null)
+			{
+				try { FlushToDisk(); item.FlushCompletion.TrySetResult(true); }
+				catch { item.FlushCompletion.TrySetResult(false); }
+				return;
+			}
+
 			var channel = GetChannel(item.Channel);
 			var writer = channel.Writer;
 			if (writer == null)
@@ -169,12 +185,38 @@ namespace OpenRA
 
 		public static void Write(string channelName, string value)
 		{
-			ChannelWriter.TryWrite(new ChannelData(channelName, value));
+			TryWrite(channelName, value);
 		}
 
 		public static void Write(string channelName, Exception e)
 		{
-			ChannelWriter.TryWrite(new ChannelData(channelName, $"{e.Message}{Environment.NewLine}{e.StackTrace}"));
+			TryWrite(channelName, e);
+		}
+
+		public static bool TryWrite(string channelName, string value)
+		{
+			if (!Channels.ContainsKey(channelName))
+				return false;
+
+			return ChannelWriter.TryWrite(new ChannelData(channelName, value));
+		}
+
+		public static bool TryWrite(string channelName, Exception e)
+		{
+			return TryWrite(channelName, $"{e.Message}{Environment.NewLine}{e.StackTrace}");
+		}
+
+		// Queue a barrier so all earlier messages are written before flushing.
+		// Fault reporting must remain bounded even if the logging thread is stuck.
+		public static bool TryFlush(int timeoutMilliseconds = 1500)
+		{
+			if (timeoutMilliseconds < 0 || timeoutMilliseconds > 5000 || CancellationToken.IsCancellationRequested)
+				return false;
+			if (System.Threading.Thread.CurrentThread == Thread)
+				return false;
+			var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+			return ChannelWriter.TryWrite(new ChannelData(completion)) &&
+				completion.Task.Wait(timeoutMilliseconds) && completion.Task.Result;
 		}
 
 		public static void Dispose()

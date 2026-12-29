@@ -21,8 +21,12 @@ using OpenRA.Widgets;
 
 namespace OpenRA.Mods.Common.Widgets.Logic
 {
-	sealed class GameInfoStatsLogic : ChromeLogic
+	sealed partial class GameInfoStatsLogic : ChromeLogic
 	{
+		internal static string FormatFactionName(string displayFactionId, string displayName, string actualName) =>
+			displayFactionId == "random-soviets" || displayName == actualName ? displayName :
+				$"{displayName} ({actualName})";
+
 		[FluentReference]
 		const string Unmute = "label-unmute-player";
 
@@ -90,6 +94,12 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		public GameInfoStatsLogic(Widget widget, ModData modData, World world,
 			OrderManager orderManager, WorldRenderer worldRenderer, Action<bool> hideMenu, Action closeMenu)
 		{
+			if (modData.Manifest.Id == "ra2")
+			{
+				SetupMatchResults(widget, modData, world);
+				return;
+			}
+
 			var player = world.LocalPlayer;
 			var playerPanel = widget.Get<ScrollPanelWidget>("PLAYER_LIST");
 			var statsHeader = widget.Get("STATS_HEADERS");
@@ -105,7 +115,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				if (player.HasObjectives)
 				{
 					var mo = player.PlayerActor.Trait<MissionObjectives>();
-					checkbox.GetText = () => mo.Objectives[0].Description;
+					checkbox.GetText = () => FluentProvider.GetMessage(mo.Objectives[0].Description);
 				}
 
 				var failed = FluentProvider.GetMessage(Failed);
@@ -250,15 +260,14 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 					nameLabel.GetColor = () => pp.Color;
 
 					var flag = item.Get<ImageWidget>("FACTIONFLAG");
-					flag.GetImageCollection = () => "flags";
+					FactionFlagPresentation.ConfigureForWorld(flag, world);
 
 					var factionName = pp.DisplayFaction.Name;
 					if (player == null || player.RelationshipWith(pp) == PlayerRelationship.Ally || player.WinState != WinState.Undefined)
 					{
 						flag.GetImageName = () => pp.Faction.InternalName;
-						factionName = pp.Faction.Name != factionName
-							? $"{FluentProvider.GetMessage(factionName)} ({FluentProvider.GetMessage(pp.Faction.Name)})"
-							: FluentProvider.GetMessage(pp.Faction.Name);
+						factionName = FormatFactionName(pp.DisplayFaction.InternalName,
+							FluentProvider.GetMessage(factionName), FluentProvider.GetMessage(pp.Faction.Name));
 					}
 					else
 					{

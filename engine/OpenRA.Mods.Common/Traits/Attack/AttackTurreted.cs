@@ -40,11 +40,17 @@ namespace OpenRA.Mods.Common.Traits
 
 			// Don't break early from this loop - we want to bring all turrets to bear!
 			var turretReady = false;
+			var turretMoved = false;
 			foreach (var t in turrets)
+			{
+				var previousOrientation = t.LocalOrientation;
 				if (t.FaceTarget(self, target))
 					turretReady = true;
 
-			return turretReady && base.CanAttack(self, target);
+				turretMoved |= previousOrientation != t.LocalOrientation;
+			}
+
+			return turretReady && !(Info.WaitForFacingBeforeAttack && turretMoved) && base.CanAttack(self, target);
 		}
 	}
 }

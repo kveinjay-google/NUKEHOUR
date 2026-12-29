@@ -9,9 +9,11 @@
  */
 #endregion
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Primitives;
+using OpenRA.Saves;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common.Traits
@@ -132,13 +134,13 @@ namespace OpenRA.Mods.Common.Traits
 
 		readonly bool allowMovement;
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashNextScanTime))]
 		int nextScanTime = 0;
 
 		public UnitStance Stance { get; private set; }
 		public bool AllowMove => allowMovement && Stance > UnitStance.Defend;
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashAggressor))]
 		public Actor Aggressor;
 
 		// NOT SYNCED: do not refer to this anywhere other than UI code
@@ -178,7 +180,7 @@ namespace OpenRA.Mods.Common.Traits
 			: base(info)
 		{
 			var self = init.Self;
-			ActiveAttackBases = self.TraitsImplementing<AttackBase>().ToArray().Where(t => !t.IsTraitDisabled);
+			ActiveAttackBases = SnapshotQuery.Where(self.TraitsImplementing<AttackBase>().ToArray(), t => !t.IsTraitDisabled);
 
 			Stance = init.GetValue<StanceInit, UnitStance>(self.Owner.IsBot || !self.Owner.Playable ? info.InitialStanceAI : info.InitialStance);
 
@@ -191,10 +193,9 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			// AutoTargetPriority and their Priorities are fixed - so we can safely cache them with ToArray.
 			// IsTraitEnabled can change over time, and so must appear after the ToArray so it gets re-evaluated each time.
-			activeTargetPriorities =
-				self.TraitsImplementing<AutoTargetPriority>()
-					.OrderByDescending(ati => ati.Info.Priority).ToArray()
-					.Where(t => !t.IsTraitDisabled).Select(atp => atp.Info);
+			activeTargetPriorities = SnapshotQuery.WhereSelect(
+				self.TraitsImplementing<AutoTargetPriority>().OrderByDescending(ati => ati.Info.Priority).ToArray(),
+				t => !t.IsTraitDisabled, atp => atp.Info);
 
 			overrideAutoTarget = self.TraitsImplementing<IOverrideAutoTarget>().ToArray();
 			notifyStanceChanged = self.TraitsImplementing<INotifyStanceChanged>().ToArray();
@@ -355,6 +356,9 @@ namespace OpenRA.Mods.Common.Traits
 			if (activePriorities.Count == 0)
 				return chosenTarget;
 
+			// Reuse candidate storage within this scan only: targeting callbacks may reenter the scan.
+			var validPriorities = new List<AutoTargetPriorityInfo>(activePriorities.Count);
+
 			var targetsInRange = self.World.FindActorsInCircle(self.CenterPosition, scanRange)
 				.Select(Target.FromActor);
 
@@ -401,34 +405,28 @@ namespace OpenRA.Mods.Common.Traits
 				else
 					continue;
 
-				var validPriorities = activePriorities.Where(ati =>
+				validPriorities.Clear();
+				foreach (var ati in activePriorities)
 				{
 					// Already have a higher priority target
 					if (ati.Priority < chosenTargetPriority)
-						return false;
+						continue;
 
 					// Incompatible relationship
 					if (!ati.ValidRelationships.HasRelationship(self.Owner.RelationshipWith(owner)))
-						return false;
+						continue;
 
 					// Incompatible target types
 					if (!ati.ValidTargets.Overlaps(targetTypes) || ati.InvalidTargets.Overlaps(targetTypes))
-						return false;
+						continue;
 
-					return true;
-				}).ToList();
+					validPriorities.Add(ati);
+				}
 
 				if (validPriorities.Count == 0)
 					continue;
 
-				// Make sure that we can actually fire on the actor
-				var armaments = ab.ChooseArmamentsForTarget(target, false);
-				if (!allowMove)
-					armaments = armaments.Where(arm =>
-						target.IsInRange(self.CenterPosition, arm.MaxRange()) &&
-						!target.IsInRange(self.CenterPosition, arm.Weapon.MinRange));
-
-				if (!armaments.Any())
+				if (!ab.CanAutoTarget(self, target, allowMove))
 					continue;
 
 				if (!allowTurn && !ab.TargetInFiringArc(self, target, ab.Info.FacingTolerance))
@@ -453,12 +451,15 @@ namespace OpenRA.Mods.Common.Traits
 
 		static bool PreventsAutoTarget(Actor attacker, Actor target)
 		{
-			foreach (var deat in target.TraitsImplementing<IDisableEnemyAutoTarget>())
-				if (deat.DisableEnemyAutoTarget(target, attacker))
-					return true;
-
-			return false;
+			return target.AnyTrait(attacker, CheckAutoTarget);
 		}
+
+		static int HashNextScanTime(object trait) => ((AutoTarget)trait).nextScanTime;
+		static int HashAggressor(object trait) => Sync.HashActor(((AutoTarget)trait).Aggressor);
+
+		static readonly Func<IDisableEnemyAutoTarget, Actor, Actor, bool> CheckAutoTarget = DisableEnemyAutoTarget;
+		static bool DisableEnemyAutoTarget(IDisableEnemyAutoTarget trait, Actor target, Actor attacker) =>
+			trait.DisableEnemyAutoTarget(target, attacker);
 	}
 
 	public class StanceInit : ValueActorInit<UnitStance>, ISingleInstanceInit

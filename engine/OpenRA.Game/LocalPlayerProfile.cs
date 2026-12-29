@@ -15,6 +15,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
+using OpenRA.Support;
 
 namespace OpenRA
 {
@@ -26,6 +27,7 @@ namespace OpenRA
 		public LinkState State => innerState;
 		public string Fingerprint => innerFingerprint;
 		public string PublicKey => innerPublicKey;
+		public string ClientKeyFingerprint => parameters.Modulus == null ? null : CryptoUtil.PublicKeyFingerprintSha256(parameters);
 
 		public PlayerProfile ProfileData => innerData;
 
@@ -36,10 +38,12 @@ namespace OpenRA
 
 		RSAParameters parameters;
 		readonly string filePath;
+		readonly PlayerDatabase playerDatabase;
 
 		public LocalPlayerProfile(string filePath, PlayerDatabase playerDatabase)
 		{
 			this.filePath = filePath;
+			this.playerDatabase = playerDatabase;
 			innerState = LinkState.Uninitialized;
 
 			try
@@ -75,8 +79,44 @@ namespace OpenRA
 			if (State != LinkState.Unlinked && State != LinkState.Linked && State != LinkState.ConnectionFailed)
 				return;
 
-			innerState = LinkState.Unlinked;
-			onComplete?.Invoke();
+			Task.Run(async () =>
+			{
+				try
+				{
+					var client = HttpClientFactory.Create();
+
+					var url = playerDatabase.Profile + Fingerprint;
+					var httpResponseMessage = await client.GetAsync(url);
+					var result = await httpResponseMessage.Content.ReadAsStreamAsync();
+
+					var yaml = MiniYaml.FromStream(result, url).First();
+					if (yaml.Key == "Player")
+					{
+						innerData = FieldLoader.Load<PlayerProfile>(yaml.Value);
+						if (innerData.KeyRevoked)
+						{
+							Log.Write("debug", $"Revoking key with fingerprint {Fingerprint}");
+							DeleteKeypair();
+						}
+						else
+							innerState = LinkState.Linked;
+					}
+					else
+						innerState = LinkState.Unlinked;
+				}
+				catch (Exception e)
+				{
+					Log.Write("debug", "Failed to parse player data result with exception:");
+					Log.Write("debug", e);
+					innerState = LinkState.ConnectionFailed;
+				}
+				finally
+				{
+					onComplete?.Invoke();
+				}
+			});
+
+			innerState = LinkState.CheckingLink;
 		}
 
 		public void GenerateKeypair()
@@ -141,6 +181,22 @@ namespace OpenRA
 				return null;
 
 			return CryptoUtil.Sign(parameters, data.Where(x => !string.IsNullOrEmpty(x)).JoinWith(string.Empty));
+		}
+
+		public string SignLocalProof(params string[] data)
+		{
+			if (parameters.Modulus == null || parameters.Exponent == null)
+				return null;
+
+			return CryptoUtil.Sign(parameters, data.Where(x => !string.IsNullOrEmpty(x)).JoinWith(string.Empty));
+		}
+
+		public string SignRankedDeviceProof(string message)
+		{
+			if (parameters.Modulus == null || parameters.Exponent == null || string.IsNullOrEmpty(message))
+				return null;
+
+			return CryptoUtil.SignSha256(parameters, message);
 		}
 
 		public string DecryptString(string data)

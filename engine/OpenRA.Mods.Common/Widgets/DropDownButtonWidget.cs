@@ -25,10 +25,18 @@ namespace OpenRA.Mods.Common.Widgets
 		public readonly string DecorationMarker = "marker";
 		public readonly string Separators = "dropdown-separators";
 		public readonly string SeparatorImage = "separator";
+		public bool ShowSeparator = true;
+		public bool HideArrow;
+		public int ArrowWidth;
+		int ArrowAreaWidth => HideArrow ? 0 : ArrowWidth > 0 ? Math.Min(Bounds.Width, ArrowWidth) : Bounds.Height;
 		public readonly TextAlign PanelAlign = TextAlign.Left;
 		public string PanelRoot;
+		public Action<Widget> PreparePanel;
+		public Func<Rectangle?> GetPopupSafeBounds;
+		public bool PreferPopupAbove;
 
 		Widget panel;
+		public bool IsOpen => panel != null;
 		MaskWidget fullscreenMask;
 		Widget panelRoot;
 		CachedTransform<(bool Disabled, bool Pressed, bool Hover, bool Focused, bool Highlighted), Sprite> getMarkerImage;
@@ -42,15 +50,23 @@ namespace OpenRA.Mods.Common.Widgets
 			: base(widget)
 		{
 			PanelRoot = widget.PanelRoot;
+			PreparePanel = widget.PreparePanel;
+			GetPopupSafeBounds = widget.GetPopupSafeBounds;
+			PreferPopupAbove = widget.PreferPopupAbove;
 			Decorations = widget.Decorations;
 			DecorationMarker = widget.DecorationMarker;
 			Separators = widget.Separators;
 			SeparatorImage = widget.SeparatorImage;
+			ShowSeparator = widget.ShowSeparator;
+			HideArrow = widget.HideArrow;
+			ArrowWidth = widget.ArrowWidth;
 		}
 
 		public override void Draw()
 		{
 			base.Draw();
+			if (HideArrow)
+				return;
 			var stateOffset = Depressed ? new int2(VisualHeight, VisualHeight) : new int2(0, 0);
 
 			var rb = RenderBounds;
@@ -63,8 +79,11 @@ namespace OpenRA.Mods.Common.Widgets
 			WidgetUtils.DrawSprite(
 				arrowImage,
 				stateOffset + new float2(
-					rb.Right - (int)((rb.Height + arrowImage.Size.X) / 2),
+					rb.Right - (int)((ArrowAreaWidth + arrowImage.Size.X) / 2),
 					rb.Top + (int)((rb.Height - arrowImage.Size.Y) / 2)));
+
+			if (!ShowSeparator)
+				return;
 
 			getSeparatorImage ??= WidgetUtils.GetCachedStatefulImage(Separators, SeparatorImage);
 
@@ -72,14 +91,14 @@ namespace OpenRA.Mods.Common.Widgets
 			if (separatorImage != null)
 				WidgetUtils.DrawSprite(
 					separatorImage,
-					stateOffset + new float2(-3, 0) + new float2(rb.Right - rb.Height + 4,
+					stateOffset + new float2(-3, 0) + new float2(rb.Right - ArrowAreaWidth + 4,
 					rb.Top + (int)((rb.Height - separatorImage.Size.Y) / 2)));
 		}
 
 		public override Widget Clone() { return new DropDownButtonWidget(this); }
 
 		// This is crap
-		public override int UsableWidth => Bounds.Width - Bounds.Height; /* space for button */
+		public override int UsableWidth => Bounds.Width - ArrowAreaWidth;
 
 		public override void Hidden()
 		{
@@ -108,8 +127,11 @@ namespace OpenRA.Mods.Common.Widgets
 		public void AttachPanel(Widget p) { AttachPanel(p, null); }
 		public void AttachPanel(Widget p, Action onCancel)
 		{
-			if (panel != null)
-				throw new InvalidOperationException("Attempted to attach a panel to an open dropdown");
+			// Touch re-entry or a repeated activation must preserve the open popup,
+			// including multi-choice selections, scroll position and cancel callback.
+			if (IsOpen)
+				return;
+			PreparePanel?.Invoke(p);
 			panel = p;
 
 			// Mask to prevent any clicks from being sent to other widgets
@@ -133,15 +155,15 @@ namespace OpenRA.Mods.Common.Widgets
 			else if (PanelAlign == TextAlign.Center)
 				panelX += (Bounds.Width - oldBounds.Width) / 2;
 
-			if (Platform.IsIOS)
+			var popupSafeBounds = GetPopupSafeBounds?.Invoke();
+			if (popupSafeBounds.HasValue || Platform.IsIOS)
 			{
-				var snapshot = IosScreenMetrics.SnapshotFor(Game.Renderer.Resolution);
-				var absoluteBounds = IosTouchWidgetPolicy.PlacePopup(
-					RenderBounds,
-					panelX + panelRoot.RenderOrigin.X,
-					oldBounds.Width,
-					oldBounds.Height,
-					snapshot.SafeBounds);
+				var safeBounds = popupSafeBounds ?? IosScreenMetrics.SnapshotFor(Game.Renderer.Resolution).SafeBounds;
+				var absoluteBounds = PreferPopupAbove ?
+					IosTouchWidgetPolicy.PlacePopupAbove(RenderBounds, panelX + panelRoot.RenderOrigin.X,
+						oldBounds.Width, oldBounds.Height, safeBounds) :
+					IosTouchWidgetPolicy.PlacePopup(RenderBounds, panelX + panelRoot.RenderOrigin.X,
+						oldBounds.Width, oldBounds.Height, safeBounds);
 				var relativeBounds = IosTouchWidgetPolicy.RelativeToRoot(absoluteBounds, panelRoot.RenderOrigin);
 				panel.Bounds = new WidgetBounds(
 					relativeBounds.X,
@@ -170,6 +192,9 @@ namespace OpenRA.Mods.Common.Widgets
 		public void ShowDropDown<T>(
 			string panelTemplate, int maxHeight, IEnumerable<T> options, Func<T, ScrollItemWidget, ScrollItemWidget> setupItem)
 		{
+			if (IsOpen)
+				return;
+
 			var substitutions = new Dictionary<string, int>() { { "DROPDOWN_WIDTH", Bounds.Width } };
 			var panel = (ScrollPanelWidget)Ui.LoadWidget(panelTemplate, null, new WidgetArgs() { { "substitutions", substitutions } });
 			var snapshot = Platform.IsIOS ? IosScreenMetrics.SnapshotFor(Game.Renderer.Resolution) : default;
@@ -212,6 +237,9 @@ namespace OpenRA.Mods.Common.Widgets
 			string panelTemplate, int height, Dictionary<string, IEnumerable<T>> groups,
 			Func<T, ScrollItemWidget, ScrollItemWidget> setupItem, IosDropDownLayout iosLayout)
 		{
+			if (IsOpen)
+				return;
+
 			var substitutions = new Dictionary<string, int>() { { "DROPDOWN_WIDTH", Bounds.Width } };
 			var panel = (ScrollPanelWidget)Ui.LoadWidget(panelTemplate, null, new WidgetArgs() { { "substitutions", substitutions } });
 			var snapshot = Platform.IsIOS ? IosScreenMetrics.SnapshotFor(Game.Renderer.Resolution) : default;

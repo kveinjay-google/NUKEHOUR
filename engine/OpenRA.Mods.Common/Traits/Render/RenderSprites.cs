@@ -78,7 +78,7 @@ namespace OpenRA.Mods.Common.Traits.Render
 		}
 	}
 
-	public class RenderSprites : IRender, ITick, INotifyOwnerChanged, INotifyEffectiveOwnerChanged, IActorPreviewInitModifier
+	public class RenderSprites : IRender, ITick, INotifyOwnerChanged, INotifyEffectiveOwnerChanged, IActorPreviewInitModifier, IScreenBoundsContributor
 	{
 		static readonly (DamageState DamageState, string Prefix)[] DamagePrefixes =
 		{
@@ -127,15 +127,15 @@ namespace OpenRA.Mods.Common.Traits.Render
 
 				// Return to the caller whether the renderable position or size has changed
 				var visible = IsVisible;
-				var offset = Animation.OffsetFunc?.Invoke() ?? WVec.Zero;
+				var offset = Animation.OffsetFunc == null ? WVec.Zero : Animation.OffsetFunc();
 				var sequence = Animation.Animation.CurrentSequence;
+				if (visible == cachedVisible && offset == cachedOffset && sequence == cachedSequence)
+					return false;
 
-				var updated = visible != cachedVisible || offset != cachedOffset || sequence != cachedSequence;
 				cachedVisible = visible;
 				cachedOffset = offset;
 				cachedSequence = sequence;
-
-				return updated;
+				return true;
 			}
 		}
 
@@ -279,6 +279,36 @@ namespace OpenRA.Mods.Common.Traits.Render
 		{
 			if (!inits.Contains<FactionInit>())
 				inits.Add(new FactionInit(faction));
+		}
+
+		// Append helpers after existing methods to preserve snapshot closure identities.
+		// An animation may adopt another actor's indexed art without changing its owner.
+		// Preserve the existing draw order and offsets, including any other overlays.
+		public void SetAnimationPalette(Animation animation, string palette, bool isPlayerPalette)
+		{
+			for (var i = 0; i < anims.Count; i++)
+			{
+				var a = anims[i];
+				if (a.Animation.Animation != animation)
+					continue;
+
+				if (a.Palette != palette || a.IsPlayerPalette != isPlayerPalette)
+					anims[i] = new AnimationWrapper(a.Animation, palette, isPlayerPalette);
+
+				return;
+			}
+		}
+
+		bool IScreenBoundsContributor.TryAddBounds(Actor self, WorldRenderer wr, ref ScreenBoundsAccumulator bounds)
+		{
+			if (GetType() != typeof(RenderSprites))
+				return false;
+
+			foreach (var a in anims)
+				if (a.IsVisible)
+					bounds.Add(a.Animation.ScreenBounds(self, wr));
+
+			return true;
 		}
 	}
 }

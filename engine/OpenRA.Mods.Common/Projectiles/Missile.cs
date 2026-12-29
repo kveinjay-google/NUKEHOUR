@@ -526,7 +526,9 @@ namespace OpenRA.Mods.Common.Projectiles
 				if (!world.Map.Contains(world.Map.CellContaining(posProbe)))
 					break;
 
-				var ht = world.Map.Height[world.Map.CellContaining(posProbe)] * 512;
+				// Use world-space terrain elevation, including isometric height steps and ramps.
+				// A fixed 512 step underestimates RA2 high ground and sends low missiles underground.
+				var ht = posProbe.Z - world.Map.DistanceAboveTerrain(posProbe).Length;
 
 				curDist += StepSize;
 				if (ht > predClfHgt)
@@ -542,6 +544,16 @@ namespace OpenRA.Mods.Common.Projectiles
 					prevHt = ht;
 				}
 			}
+		}
+
+		// Horizontal reach at a height on a turning circle. Outside its diameter
+		// there is no real intersection; widened products also avoid int overflow.
+		static int CircleHorizontalOffset(int radius, int height)
+		{
+			if (radius <= 0 || height < 0 || height > 2L * radius)
+				return 0;
+
+			return (int)Exts.ISqrt((long)height * (2L * radius - height));
 		}
 
 		int IncreaseAltitude(int predClfDist, int diffClfMslHgt, int relTarHorDist, int vFacing)
@@ -592,7 +604,7 @@ namespace OpenRA.Mods.Common.Projectiles
 
 					|| (desiredVFacing == 0 // Upper part of incline surmounting manoeuvre
 						&& relTarHorDist <= loopRadius * WAngle.FromFacing(vFacing).Sin() / 1024
-							+ Exts.ISqrt(predAttHght * (2 * loopRadius - predAttHght)))); // Target too close to hit at current speed
+							+ CircleHorizontalOffset(loopRadius, predAttHght))); // Target too close to hit at current speed
 
 			if (slowDown)
 				ChangeSpeed(-1);
@@ -650,7 +662,7 @@ namespace OpenRA.Mods.Common.Projectiles
 						var tarHgt = (loopRadius * WAngle.FromFacing(vFacing).Cos() / 1024 - System.Math.Abs(relTarHgt)).Clamp(0, loopRadius);
 
 						// Target's horizontal distance from loop's center
-						var tarDist = Exts.ISqrt(loopRadius * loopRadius - tarHgt * tarHgt);
+						var tarDist = (int)Exts.ISqrt((long)loopRadius * loopRadius - (long)tarHgt * tarHgt);
 
 						// Missile's horizontal distance from loop's center
 						var missDist = loopRadius * WAngle.FromFacing(vFacing).Sin() / 1024;
@@ -690,10 +702,14 @@ namespace OpenRA.Mods.Common.Projectiles
 
 							// Find critical height at which the missile must be once it is at one loopRadius
 							// away from the target
-							var h1 = loopRadius - Exts.ISqrt(d1 * (2 * loopRadius - d1)) - (pos.Z - lastHt);
+							var h1 = loopRadius - CircleHorizontalOffset(loopRadius, d1) - (pos.Z - lastHt);
 
 							if (h1 > loopRadius * (1024 - WAngle.FromFacing(vFacing).Cos()) / 1024)
-								desiredVFacing = WAngle.ArcTan(Exts.ISqrt(h1 * (2 * loopRadius - h1)), loopRadius - h1).Angle >> 2;
+								// A required climb beyond the circle's upper quadrant cannot be
+								// reached on this arc. Climb vertically rather than evaluating
+								// a negative radicand or turning backwards through the cliff.
+								desiredVFacing = h1 >= loopRadius ? 64
+									: WAngle.ArcTan(CircleHorizontalOffset(loopRadius, h1), loopRadius - h1).Angle >> 2;
 							else
 								desiredVFacing = 0;
 

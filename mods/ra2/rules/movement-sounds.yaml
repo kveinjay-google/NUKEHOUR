@@ -1,0 +1,286 @@
+# Retail movement effects. Audio remains in user-imported game data.
+
+jumpjet:
+	RetailMovementSounds:
+		StartSounds: iroclo1.wav
+		LoopSounds: iroclo2a.wav, iroclo2b.wav, iroclo2c.wav
+		StopSounds: iroclo3.wav
+		Volume: 0.25
+
+lunr:
+	RetailMovementSounds:
+		StartSounds: iroclo1.wav
+		LoopSounds: iroclo2a.wav, iroclo2b.wav, iroclo2c.wav
+		StopSounds: iroclo3.wav
+		Volume: 0.25
+
+yuripr:
+	RetailMovementSounds:
+		StartSounds: iyuplo1a.wav
+		LoopSounds: iyuplo2a.wav, iyuplo2b.wav
+		StopSounds: iyuplo3a.wav
+		Volume: 0.35
+
+caml:
+	RetailMovementSounds:
+		RandomStartSounds: gcamstaa.wav, gcamstab.wav
+		Volume: 0.25
+
+mtnk:
+	RetailMovementSounds:
+		RandomStartSounds: vgristaa.wav, vgristab.wav, vgristac.wav
+		Volume: 0.4
+		StartDelayMilliseconds: 400
+
+fv:
+	RetailMovementSounds:
+		RandomStartSounds: vifvstaa.wav, vifvstab.wav, vifvstac.wav
+		Volume: 0.3
+		StartDelayMilliseconds: 400
+
+mgtk:
+	RetailMovementSounds:
+		RandomStartSounds: vmirstaa.wav, vmirstab.wav, vmirstac.wav
+		Volume: 0.35
+		StartDelayMilliseconds: 400
+
+sref:
+	RetailMovementSounds:
+		RandomStartSounds: vpristaa.wav, vpristab.wav, vpristac.wav
+		Volume: 0.3
+		StartDelayMilliseconds: 400
+
+bfrt:
+	RetailMovementSounds:
+		RandomStartSounds: vbatstaa.wav, vbatstab.wav, vbatstac.wav
+		Volume: 0.5
+		StartDelayMilliseconds: 400
+
+amcv:
+	RetailMovementSounds:
+		StartSounds: vmcvstaa.wav
+		Volume: 0.4
+
+lcrf:
+	RetailMovementSounds:
+		RandomStartSounds: vlanstaa.wav, vlanstab.wav, vlanstac.wav
+		Volume: 0.45
+		StartDelayMilliseconds: 400
+
+dest:
+	RetailMovementSounds:
+		RandomStartSounds: vdesstaa.wav, vdesstab.wav
+		Volume: 0.3
+		StartDelayMilliseconds: 400
+
+aegis:
+	RetailMovementSounds:
+		RandomStartSounds: vaegstaa.wav, vaegstab.wav
+		Volume: 0.5
+		StartDelayMilliseconds: 400
+
+carrier:
+	RetailMovementSounds:
+		RandomStartSounds: vaccstaa.wav, vaccstab.wav
+		Volume: 0.5
+		StartDelayMilliseconds: 400
+
+robo:
+	RetailMovementSounds:
+		RandomStartSounds: vrobstaa.wav, vrobstab.wav, vrobstac.wav
+		Volume: 0.4
+		StartDelayMilliseconds: 400
+
+tnkd:
+	RetailMovementSounds:
+		RandomStartSounds: vtadstaa.wav, vtadstab.wav
+		Volume: 0.4
+		StartDelayMilliseconds: 400
+
+dron:
+	RetailMovementSounds:
+		StartSounds: vterlo1a.wav, vterlo1b.wav, vterlo1c.wav
+		LoopSounds: vterlo2a.wav, vterlo2b.wav, vterlo2c.wav
+		StopSounds: vterlo3.wav
+		Volume: 0.25
+
+htk:
+	RetailMovementSounds:
+		RandomStartSounds: vflastaa.wav, vflastab.wav, vflastac.wav, vflastad.wav
+		Volume: 0.35
+		StartDelayMilliseconds: 400
+
+htnk:
+	RetailMovementSounds:
+		RandomStartSounds: vrhistaa.wav, vrhistab.wav, vrhistac.wav, vrhistad.wav
+		Volume: 0.3
+		StartDelayMilliseconds: 400
+
+v3:
+	RetailMovementSounds:
+		RandomStartSounds: vv3lstaa.wav, vv3lstab.wav, vv3lstac.wav
+		Volume: 0.35
+		StartDelayMilliseconds: 400
+
+apoc:
+	RetailMovementSounds:
+		RandomStartSounds: vapostaa.wav, vapostab.wav, vapostac.wav
+		Volume: 0.5
+		StartDelayMilliseconds: 400
+
+smcv:
+	RetailMovementSounds:
+		StartSounds: vmcvstaa.wav
+		Volume: 0.4
+
+sapc:
+	RetailMovementSounds:
+		RandomStartSounds: vlanstaa.wav, vlanstab.wav, vlanstac.wav
+		Volume: 0.45
+		StartDelayMilliseconds: 400
+
+hyd:
+	RetailMovementSounds:
+		RandomStartSounds: vseastaa.wav, vseastab.wav, vseastac.wav, vseastad.wav
+		Volume: 0.4
+		StartDelayMilliseconds: 400
+
+sub:
+	RetailMovementSounds:
+		RandomStartSounds: vsqumova.wav, vsqumovb.wav
+		Volume: 0.45
+
+sqd:
+	RetailMovementSounds:
+		RandomStartSounds: vsqumova.wav, vsqumovb.wav
+		Volume: 0.35
+
+dred:
+	RetailMovementSounds:
+		RandomStartSounds: vdrestaa.wav, vdrestab.wav, vdrestac.wav
+		Volume: 0.5
+		StartDelayMilliseconds: 400
+
+ttnk:
+	RetailMovementSounds:
+		RandomStartSounds: vtesstaa.wav, vtesstab.wav
+		Volume: 0.35
+		StartDelayMilliseconds: 400
+
+dtruck:
+	RetailMovementSounds:
+		RandomStartSounds: vdemstaa.wav, vdemstab.wav, vdemstac.wav
+		Volume: 0.4
+		StartDelayMilliseconds: 400
+
+ltnk:
+	RetailMovementSounds:
+		RandomStartSounds: vlasstaa.wav, vlasstab.wav, vlasstac.wav
+		Volume: 0.35
+		StartDelayMilliseconds: 400
+
+ytnk:
+	RetailMovementSounds:
+		RandomStartSounds: vflastaa.wav, vflastab.wav, vflastac.wav, vflastad.wav
+		Volume: 0.35
+		StartDelayMilliseconds: 400
+
+tele:
+	RetailMovementSounds:
+		RandomStartSounds: vmagstaa.wav, vmagstab.wav, vmagstac.wav
+		Volume: 0.65
+		StartDelayMilliseconds: 400
+
+mind:
+	RetailMovementSounds:
+		RandomStartSounds: vmasstaa.wav, vmasstab.wav, vmasstac.wav
+		Volume: 0.65
+		StartDelayMilliseconds: 400
+
+disk:
+	RetailMovementSounds:
+		StartSounds: vflolo1a.wav
+		LoopSounds: vflolo2a.wav, vflolo2b.wav
+		StopSounds: vflolo3a.wav
+		Volume: 0.4
+
+caos:
+	RetailMovementSounds:
+		RandomStartSounds: vchastaa.wav, vchastab.wav, vchastac.wav
+		Volume: 0.5
+		StartDelayMilliseconds: 400
+
+pcv:
+	RetailMovementSounds:
+		StartSounds: vmcvstaa.wav
+		Volume: 0.4
+
+yhvr:
+	RetailMovementSounds:
+		RandomStartSounds: vlanstaa.wav, vlanstab.wav, vlanstac.wav
+		Volume: 0.45
+		StartDelayMilliseconds: 400
+
+bsub:
+	RetailMovementSounds:
+		RandomStartSounds: vboostaa.wav, vboostab.wav
+		Volume: 0.6
+		StartDelayMilliseconds: 400
+
+smin:
+	RetailMovementSounds:
+		RandomStartSounds: vslastaa.wav, vslastab.wav
+		Volume: 0.55
+		StartDelayMilliseconds: 400
+
+cona:
+	RetailMovementSounds:
+		RandomStartSounds: vflastaa.wav, vflastab.wav, vflastac.wav, vflastad.wav
+		Volume: 0.35
+		StartDelayMilliseconds: 400
+
+shad:
+	RetailMovementSounds:
+		StartSounds: vblhlo1.wav
+		LoopSounds: vblhlo2a.wav, vblhlo2b.wav, vblhlo2c.wav
+		StopSounds: vblhlo3.wav
+		Volume: 0.5
+
+orca:
+	RetailMovementSounds:
+		StartSounds: vintlo1a.wav, vintlo1b.wav, vintlo1c.wav
+		LoopSounds: vintlo2a.wav, vintlo2b.wav, vintlo2c.wav
+		StopSounds: vintlo3.wav
+		Volume: 0.2
+
+beag:
+	RetailMovementSounds:
+		StartSounds: vintlo1a.wav, vintlo1b.wav, vintlo1c.wav
+		LoopSounds: vintlo2a.wav, vintlo2b.wav, vintlo2c.wav
+		StopSounds: vintlo3.wav
+		Volume: 0.2
+
+zep:
+	RetailMovementSounds:
+		StartSounds: vkirlo1.wav
+		LoopSounds: vkirlo2a.wav, vkirlo2b.wav, vkirlo2c.wav
+		StopSounds: vkirlo3.wav
+		Volume: 0.4
+
+bpln:
+	RetailMovementSounds:
+		StartSounds: vblelo1a.wav
+		LoopSounds: vblelo2a.wav, vblelo2b.wav, vblelo2c.wav
+		StopSounds: vblelo3.wav
+		Volume: 0.35
+
+spyp:
+	RetailMovementSounds:
+		StartSounds: vspylo2a.wav
+		LoopSounds: vspylo2b.wav, vspylo2c.wav
+		Volume: 0.6
+
+pdplane:
+	RetailMovementSounds:
+		LoopSounds: sparlo2a.wav, sparlo2b.wav, sparlo2c.wav
+		Volume: 0.35

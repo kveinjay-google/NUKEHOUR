@@ -1,0 +1,38 @@
+jp-kite:
+	Inherits@MC: ^MindControllable
+
+jp-crane:
+	Inherits@MC: ^MindControllable
+
+jp-ibis:
+	Inherits@MC: ^MindControllable
+
+jp-heron:
+	Inherits@MC: ^MindControllable
+
+jp-hibari:
+	Inherits@MC: ^MindControllable
+
+jp-petrel:
+	Inherits@MC: ^MindControllable
+
+jp-skiff:
+	Inherits@MC: ^MindControllable
+
+jp-barge:
+	Inherits@MC: ^MindControllable
+
+jp-tug:
+	Inherits@MC: ^MindControllable
+
+jp-hosp:
+	Inherits@MC: ^MindControllable
+
+jp-beacon:
+	Inherits@MC: ^MindControllable
+
+jp-ferry:
+	Inherits@MC: ^MindControllable
+
+jp-survey:
+	Inherits@MC: ^MindControllable

@@ -1,0 +1,40 @@
+^BaseWorld:
+	PaletteFromFile@electromagnetic-redesign:
+		Name: pla-electromagnetic-redesign
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-electromagnetic-redesign.pal
+		ShadowIndex: 1
+	PlayerColorPalette@electromagnetic-redesign:
+		BasePalette: pla-electromagnetic-redesign
+		BaseName: pla-electromagnetic-redesign
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+cn-tesla:
+	-WithSpriteBody:
+	WithTurretMakeBody:
+	Sellable:
+		-RequiresCondition:
+	RenderSprites:
+		Image: pla-electromagnetic-redesign
+		PlayerPalette: pla-electromagnetic-redesign
+	Turreted:
+		Offset: 0,0,0
+		InitialFacing: 384
+		RealignDelay: -1
+	AttackRailTurreted:
+		-RequiresCondition:
+		WaitForFacingBeforeAttack: true
+	WithSpriteTurret:
+		RequiresCondition: !build-incomplete
+		Sequence: turret
+		Recoils: false
+	-WithSpriteTurret@ground:
+	WithSpriteTurret@ground-shadow:
+		RequiresCondition: !build-incomplete
+		Sequence: ground-shadow
+		Recoils: false
+	BodyOrientation:
+		QuantizedFacings: 32
+	Armament:
+		LocalOffset: 954,-9,1097
+	Armament@ground:
+		LocalOffset: 954,-9,1097

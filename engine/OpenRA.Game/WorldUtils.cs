@@ -63,7 +63,51 @@ namespace OpenRA
 		/// </summary>
 		public static WPos ClosestToIgnoringPath(this IEnumerable<WPos> positions, WPos position)
 		{
-			return positions.MinByOrDefault(p => (p - position).LengthSquared);
+			positions = Actor.ReadPositions(positions);
+			if (positions is WPos[] array)
+			{
+				if (array.Length == 0)
+					return default;
+				var nearest = array[0];
+				var best = (nearest - position).LengthSquared;
+				for (var i = 1; i < array.Length; i++)
+				{
+					var distance = (array[i] - position).LengthSquared;
+					if (distance < best)
+					{
+						best = distance;
+						nearest = array[i];
+					}
+				}
+
+				return nearest;
+			}
+
+			// A capturing selector in the fallback allocates even for the array path.
+			using var iterator = positions.GetEnumerator();
+			if (!iterator.MoveNext())
+				return default;
+
+			var result = iterator.Current;
+			var shortest = (result - position).LengthSquared;
+			while (iterator.MoveNext())
+			{
+				var next = iterator.Current;
+				var distance = (next - position).LengthSquared;
+				if (distance < shortest)
+				{
+					shortest = distance;
+					result = next;
+				}
+			}
+
+			return result;
+		}
+
+		/// <summary>Includes disabled traits and actors registered before entering the map.</summary>
+		public static bool HasActorsWithTrait<T>(this World world)
+		{
+			return world.TraitDict.HasAnyTrait<T>();
 		}
 
 		public static IEnumerable<Actor> FindActorsInCircle(this World world, WPos origin, WDist r)

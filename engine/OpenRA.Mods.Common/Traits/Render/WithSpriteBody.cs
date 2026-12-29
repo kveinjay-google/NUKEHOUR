@@ -83,11 +83,15 @@ namespace OpenRA.Mods.Common.Traits.Render
 			if (info.ForceToGround)
 				subtractDAT = () => new WVec(0, 0, -self.World.Map.DistanceAboveTerrain(self.CenterPosition).Length);
 
-			DefaultAnimation = new Animation(init.World, rs.GetImage(self), baseFacing, Paused);
-			rs.Add(new AnimationWithOffset(DefaultAnimation, subtractDAT, () => IsTraitDisabled), info.Palette, info.IsPlayerPalette);
+			// Unconditional scenery never receives pause or disable notifications.
+			// Keep ticking even single-frame animations: they may have completion callbacks.
+			Func<bool> paused = info.PauseOnCondition == null ? null : Paused;
+			DefaultAnimation = new Animation(init.World, rs.GetImage(self), baseFacing, paused);
+			rs.Add(new AnimationWithOffset(DefaultAnimation, subtractDAT, info.RequiresCondition == null ? null : () => IsTraitDisabled),
+				info.Palette, info.IsPlayerPalette);
 
 			// Cache the bounds from the default sequence to avoid flickering when the animation changes
-			boundsAnimation = new Animation(init.World, rs.GetImage(self), baseFacing, Paused);
+			boundsAnimation = new Animation(init.World, rs.GetImage(self), baseFacing, paused);
 			boundsAnimation.PlayRepeating(info.Sequence);
 		}
 

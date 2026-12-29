@@ -32,41 +32,150 @@ crate:
 	Inherits: ^Crate
 	Crate:
 		Duration: 6000
-	GiveCashCrateAction@500:
-		Amount: 500
+		KeepPreplaced: true
+	# Retail Powerups shares: 20 cash/unit/veteran; 10 armor/firepower/heal/reveal/speed.
+	# These rewards have zero default random weight.
+	Ra2ScriptedCrateAction@cloak:
+		RewardType: cloak
+		SelectionShares: 0
+	Ra2ScriptedCrateAction@explosion:
+		RewardType: explosion
+		SelectionShares: 0
+	Ra2ScriptedCrateAction@gas:
+		RewardType: gas
+		SelectionShares: 0
+	Ra2ScriptedCrateAction@napalm:
+		WaterFallbackReward: cash
+		RewardType: napalm
+		SelectionShares: 0
+	Ra2ScriptedCrateAction@darkness:
+		RewardType: darkness
+		SelectionShares: 0
+		Sequence: hide-map
+	Ra2ScriptedCrateAction@invulnerability:
+		RewardType: invulnerability
+		SelectionShares: 0
+		Sequence: armor
+	Ra2ScriptedCrateAction@ion-storm:
+		RewardType: ion-storm
+		SelectionShares: 0
+	Ra2ScriptedCrateAction@icbm:
+		RewardType: icbm
+		SelectionShares: 0
+	Ra2ScriptedCrateAction@ore:
+		WaterFallbackReward: cash
+		RewardType: ore
+		SelectionShares: 0
+	Ra2ScriptedCrateAction@pod:
+		WaterFallbackReward: cash
+		RewardType: pod
+		SelectionShares: 0
+	Ra2SuperweaponCrateAction:
+		RewardType: superweapon
 		SelectionShares: 10
-		UseCashTick: true
-	GiveCashCrateAction@1000:
-		Amount: 1000
+		Sound: ubonus.wav
+	GiveCashCrateAction:
+		RewardType: cash
+		Amount: 2000
+		RandomBonus: 900
 		SelectionShares: 20
 		UseCashTick: true
-	GiveCashCrateAction@1500:
-		Amount: 1500
+		Sequence: dollar
+		Sound: ubonus.wav
+	Ra2RevealMapCrateAction:
+		RewardType: reveal
 		SelectionShares: 10
-		UseCashTick: true
-	RevealMapCrateAction:
-		SelectionShares: 2
 		Sequence: reveal-map
+		Sound: bspyon.wav
 	LevelUpCrateAction:
-		SelectionShares: 25
-	GiveBaseBuilderCrateAction@soviets:
-		SelectionShares: 0
-		NoBaseSelectionShares: 150
+		RewardType: veteran
+		SelectionShares: 20
+		Range: 3c0
+		MaxExtraCollectors: -1
+		Sound: gcraprom.wav
+	GrantExternalConditionCrateAction@firepower:
+		RewardType: firepower
+		SelectionShares: 10
+		Condition: crate-firepower
+		Range: 3c0
+		MaxExtraCollectors: -1
+		Sequence: fpower
+		Sound: gcrafire.wav
+	GrantExternalConditionCrateAction@armor:
+		RewardType: armor
+		SelectionShares: 10
+		Condition: crate-damage
+		Range: 3c0
+		MaxExtraCollectors: -1
+		Sequence: armor
+		Sound: gcraarmo.wav
+	GrantExternalConditionCrateAction@speed:
+		RewardType: speed
+		SelectionShares: 10
+		Condition: crate-speed
+		Range: 3c0
+		MaxExtraCollectors: -1
+		Sequence: speed
+		Sound: gcraspee.wav
+	Ra2HealBaseCrateAction:
+		RewardType: heal
+		SelectionShares: 10
+		Sequence: heal
+		Sound: gcraheal.wav
+	Ra2UnitCrateAction:
+		WaterFallbackReward: cash
+		RewardType: unit
+		SelectionShares: 20
+		Units: mgtk, sref, bfrt, amcv, cmin, tnkd, v3, apoc, smcv, harv, ttnk, pcv, smin
+		YuriOnlyUnits: bfrt, pcv, smin
+		Sound: gcrafree.wav
+	Ra2UnitCrateAction@soviets:
+		WaterFallbackReward: cash
+		RewardType: unit
+		SelectionShares: 150
+		RequiresMissingBase: true
 		ValidFactions: cuba, libya, iraq, russia
 		Units: smcv
-	GiveBaseBuilderCrateAction@allied:
-		SelectionShares: 0
-		NoBaseSelectionShares: 150
+		Sound: gcrafree.wav
+	Ra2UnitCrateAction@allied:
+		WaterFallbackReward: cash
+		RewardType: unit
+		SelectionShares: 150
+		RequiresMissingBase: true
 		ValidFactions: america, germany, england, france, korea
 		Units: amcv
+		Sound: gcrafree.wav
+	Ra2UnitCrateAction@yuri:
+		WaterFallbackReward: cash
+		RewardType: unit
+		SelectionShares: 150
+		RequiresMissingBase: true
+		ValidFactions: yuri
+		Units: pcv
+		YuriOnlyUnits: pcv
+		Sound: gcrafree.wav
 
 amcv.colorpicker:
 	Inherits: amcv
+	RenderSprites:
+		Image: amcv
 	-Buildable:
 	-MapEditorData:
 	RenderVoxels:
 		Image: amcv
 		Palette: colorpicker
+
+PALET01:
+	Inherits: ^Rock
+
+PALET02:
+	Inherits: ^Rock
+
+PALET03:
+	Inherits: ^Rock
+
+PALET04:
+	Inherits: ^Rock
 
 SROCK01:
 	Inherits: ^Rock
@@ -96,6 +205,24 @@ TROCK04:
 	Inherits: ^Rock
 
 TROCK05:
+	Inherits: ^Rock
+
+LUNRK1:
+	Inherits: ^Rock
+
+LUNRK2:
+	Inherits: ^Rock
+
+LUNRK3:
+	Inherits: ^Rock
+
+LUNRK4:
+	Inherits: ^Rock
+
+LUNRK5:
+	Inherits: ^Rock
+
+LUNRK6:
 	Inherits: ^Rock
 
 CAMERA:
@@ -241,3 +368,31 @@ INBLULMP:
 		RedTint: 0.01
 		GreenTint: 0.01
 		BlueTint: 0.7
+
+# Nonblocking, nonselectable hazard. Lifetime is owned by the simulation trait.
+viruscloud:
+	Interactable:
+	VirusCloudPosition:
+	HiddenUnderFog:
+		Type: CenterPosition
+	BodyOrientation:
+		QuantizedFacings: 1
+	RenderSprites:
+		Palette: effect
+	WithSpriteBody:
+	RetailVirusCloud:
+
+# Presentation-only sidebar action: no Queue, so StartProduction cannot create it.
+equipment-crate-purchase:
+	Interactable:
+	AlwaysVisible:
+	Buildable:
+		BuildPaletteOrder: 9999
+		BuildDuration: 0
+		Description: equipment-crate-purchase.description
+	Valued:
+		Cost: 500
+	Tooltip:
+		Name: equipment-crate-purchase.name
+	RenderSprites:
+		Image: equipment-crate-purchase

@@ -18,6 +18,9 @@ namespace OpenRA.Mods.Common.Traits
 	[Desc("Unit got to face the target")]
 	public class AttackFrontalInfo : AttackBaseInfo, Requires<IFacingInfo>
 	{
+		[Desc("Yield bombing positions to ready allied bombers during reload. Requires a hovering Aircraft.")]
+		public readonly bool CoordinatedVerticalBombing = false;
+
 		public override object Create(ActorInitializer init) { return new AttackFrontal(init.Self, this); }
 	}
 
@@ -42,7 +45,9 @@ namespace OpenRA.Mods.Common.Traits
 		public override Activity GetAttackActivity(
 			Actor self, AttackSource source, in Target newTarget, bool allowMove, bool forceAttack, Color? targetLineColor = null)
 		{
-			return new Activities.Attack(self, newTarget, allowMove, forceAttack, targetLineColor);
+			return Info.CoordinatedVerticalBombing
+				? new Activities.CoordinatedVerticalBombingAttack(self, this, newTarget, allowMove, forceAttack, targetLineColor)
+				: new Activities.Attack(self, newTarget, allowMove, forceAttack, targetLineColor);
 		}
 	}
 }

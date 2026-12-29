@@ -1,0 +1,111 @@
+pla-rifle:
+	Inherits: e2
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-rifle.shp
+		Offset: 0, -17, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Tick: 100
+	shoot:
+		Start: 56
+		Length: 6
+		Facings: 8
+		Tick: 80
+	prone-stand:
+		Start: 104
+		Length: 1
+		Facings: 8
+		Tick: 100
+		-Frames:
+	prone-run:
+		Start: 112
+		Length: 6
+		Facings: 8
+		Tick: 100
+	prone-shoot:
+		Start: 160
+		Length: 6
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 208
+		Length: 2
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 224
+		Length: 2
+		Facings: 8
+		Tick: 100
+	deployed:
+		Start: 240
+		Length: 1
+		Facings: 8
+		Tick: 100
+	deploy:
+		Start: 248
+		Length: 2
+		Facings: 8
+		Tick: 100
+	undeploy:
+		Start: 264
+		Length: 2
+		Facings: 8
+		Tick: 100
+	shoot-deployed:
+		Start: 280
+		Length: 6
+		Facings: 8
+		Tick: 80
+	throw-deployed:
+		Start: 328
+		Length: 8
+		Facings: 8
+		Tick: 100
+	idle1:
+		Start: 392
+		Length: 6
+		Facings: 8
+		Tick: 100
+	idle2:
+		Start: 440
+		Length: 6
+		Facings: 8
+		Tick: 100
+	cheer:
+		Start: 488
+		Length: 6
+		Facings: 8
+		Tick: 100
+	die1:
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 100
+	die2:
+		Start: 600
+		Length: 8
+		Facings: 8
+		Tick: 100
+	paradrop:
+		Start: 664
+		Length: 1
+		Facings: 8
+		Tick: 100
+	muzzle:
+		Filename: gunfire.shp
+		Length: *
+		Offset: 0, 0
+		Tick: 30
+	eas-cn-e2-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-rifle-icon.png
+pla-grenade:
+	idle:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-grenade.png

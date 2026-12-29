@@ -10,7 +10,9 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using OpenRA.Mods.Common;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Primitives;
 using OpenRA.Traits;
@@ -23,7 +25,7 @@ namespace OpenRA.Mods.RA2.Traits
 		[Desc("Receive damage from the `TintedCellLayer` with this name.")]
 		public readonly string LayerName = "radioactivity";
 
-		[Desc("Damage received per level, per `DamageInterval`. (Damage = CellLevel / DamageLevel * Damage")]
+		[Desc("Damage per DamageLevel points of contamination, per DamageInterval.")]
 		public readonly int Damage = 500;
 
 		[Desc("How much `TintedCell.Level` it takes for it to inflict damage X times.")]
@@ -31,6 +33,9 @@ namespace OpenRA.Mods.RA2.Traits
 
 		[Desc("Delay (in ticks) between receiving damage.")]
 		public readonly int DamageInterval = 16;
+
+		[Desc("Damage percentage versus each armor type.")]
+		public readonly Dictionary<string, int> Versus = new();
 
 		[Desc("Apply the damage using these damagetypes.")]
 		public readonly BitSet<DamageType> DamageTypes = default;
@@ -61,7 +66,7 @@ namespace OpenRA.Mods.RA2.Traits
 	{
 		readonly TintedCellsLayer tintedCellLayer;
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashDamageTicks))]
 		int damageTicks;
 
 		public DamagedByTintedCells(Actor self, DamagedByTintedCellsInfo info)
@@ -70,6 +75,20 @@ namespace OpenRA.Mods.RA2.Traits
 			tintedCellLayer = self.World.WorldActor.TraitsImplementing<TintedCellsLayer>()
 				.First(l => l.Info.Name == info.LayerName);
 		}
+
+		// Ground vehicles on bridges remain susceptible regardless of altitude.
+		internal static bool CanReceiveRadiation(Actor actor)
+		{
+			if (!actor.Info.HasTraitInfo<AircraftInfo>())
+				return true;
+
+			return CanReceiveAircraftRadiation(
+				actor.World.Map.DistanceAboveTerrain(actor.CenterPosition).Length,
+				actor.World.LobbyInfo.GlobalSettings.OptionOrDefault(NuclearEffectsOptionsInfo.AirborneRadiation, false));
+		}
+
+		internal static bool CanReceiveAircraftRadiation(int altitude, bool affectsAirborne)
+			=> affectsAirborne || altitude <= 0;
 
 		void ITick.Tick(Actor self)
 		{
@@ -80,14 +99,23 @@ namespace OpenRA.Mods.RA2.Traits
 			if (!self.IsInWorld)
 				return;
 
-			var level = tintedCellLayer.GetLevel(self.Location);
-			if (level <= 0)
+			if (!CanReceiveRadiation(self))
 				return;
 
-			var damage = level / Info.DamageLevel * Info.Damage;
-			self.InflictDamage(self.World.WorldActor, new Damage(damage, Info.DamageTypes));
+			var level = tintedCellLayer.GetLevel(self.Location);
+			if (level <= 0 || self.GetEnabledTargetTypes().Contains("ImmuneToRadiation"))
+				return;
+
+			var armorModifiers = self.TraitsImplementing<Armor>()
+				.Where(armor => !armor.IsTraitDisabled && armor.Info.Type != null && Info.Versus.ContainsKey(armor.Info.Type))
+				.Select(armor => Info.Versus[armor.Info.Type]);
+			var damage = Util.ApplyPercentageModifiers(level * Info.Damage / Info.DamageLevel, armorModifiers);
+			if (damage > 0)
+				self.InflictDamage(self.World.WorldActor, new Damage(damage, Info.DamageTypes));
 
 			damageTicks = Info.DamageInterval;
 		}
+
+		static int HashDamageTicks(object trait) => ((DamagedByTintedCells)trait).damageTicks;
 	}
 }

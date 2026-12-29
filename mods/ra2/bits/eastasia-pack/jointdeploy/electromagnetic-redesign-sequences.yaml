@@ -1,0 +1,56 @@
+pla-electromagnetic-redesign:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-pla-electromagnetic-redesign.shp
+		Offset: 0,-17,17
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 64
+	damaged-idle:
+		Start: 64
+	build:
+		Start: 64
+	damaged-build:
+		Start: 64
+	turret:
+		Start: 0
+		Facings: 32
+	critical-turret:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-facility-critical-v51.shp
+		Start: 0
+		Facings: 32
+	damaged-turret:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-facility-damaged-v51.shp
+		Start: 0
+		Facings: 32
+	ground-shadow:
+		Start: 32
+		Facings: 32
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-17,1
+		ZOffset: -512
+	damaged-ground-shadow:
+		Start: 32
+		Facings: 32
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-17,1
+		ZOffset: -512
+	icon:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/electromagnetic-redesign-cameo.png
+		Offset: 0,0
+
+	make:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-facility-rise.shp
+		Start: 0
+		Length: 25
+		Tick: 60
+	make-shadow:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-facility-rise.shp
+		Start: 25
+		Length: 25
+		Tick: 60
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-17,1
+		ZOffset: -512

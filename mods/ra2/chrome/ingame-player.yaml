@@ -1,7 +1,36 @@
 Container@PLAYER_WIDGETS:
-	Logic: LoadIngameChatLogic
+	Logic: LoadIngameChatLogic, Ra2TacticalHudLogic
 	Children:
 		Container@CHAT_ROOT:
+		Container@MISSION_NOTIFICATIONS:
+			Logic: RetailCampaignMissionNotificationsLogic
+			X: (WINDOW_WIDTH - 234) / 10
+			Y: 84
+			Width: (WINDOW_WIDTH - 234) * 4 / 5
+			Height: 132
+			Children:
+				Label@CAMPAIGN_OVERALL_OBJECTIVE:
+					Width: PARENT_WIDTH
+					Height: 20
+					WordWrap: true
+					VAlign: Top
+					Contrast: true
+					IgnoreMouseOver: true
+				Label@CAMPAIGN_CURRENT_TASK:
+					Width: PARENT_WIDTH
+					Height: 20
+					WordWrap: true
+					VAlign: Top
+					Contrast: true
+					IgnoreMouseOver: true
+				TextNotificationsDisplay@MISSION_NOTIFICATIONS_DISPLAY:
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT
+					DisplayDurationMs: 6000
+					ItemSpacing: 8
+					LogLength: 3
+					HideOverflow: False
+					MissionTemplate: MISSION_NOTIFICATION_LINE_TEMPLATE
 		LogicKeyListener@PLAYER_KEYHANDLER:
 			Logic: RemoveFromControlGroupHotkeyLogic
 				RemoveFromControlGroupKey: RemoveFromControlGroup
@@ -17,7 +46,9 @@ Container@PLAYER_WIDGETS:
 			X: 10
 			Y: 10
 			Children:
+				HeroPortraits@HERO_PORTRAITS:
 				SupportPowers@SUPPORT_PALETTE:
+					LabelFont: SupportPowerName
 					IconSize: 60, 48
 					IconSpriteOffset: -1, -1
 					TooltipContainer: TOOLTIP_CONTAINER
@@ -79,6 +110,14 @@ Container@PLAYER_WIDGETS:
 					TooltipText: button-command-bar-edit.tooltip
 					TooltipDesc: button-command-bar-edit.tooltipdesc
 					TooltipContainer: TOOLTIP_CONTAINER
+					Children:
+						Image@ICON:
+							Width: 36
+							Height: 36
+							Visible: false
+							IgnoreMouseOver: true
+							ImageCollection: ios-quickbar-editor
+							ImageName: allies
 				Label@EDIT_HINT:
 					Visible: false
 					Font: TinyBold
@@ -93,6 +132,33 @@ Container@PLAYER_WIDGETS:
 					Height: PARENT_HEIGHT
 					Children:
 						LogicKeyListener@MODIFIER_OVERRIDES:
+						Button@CTRL_TOGGLE:
+							Width: 48
+							Height: 52
+							VisualHeight: 0
+							Background: commandbar-button
+							DisableKeySound: true
+							TooltipText: button-command-bar-touch-ctrl.tooltip
+							TooltipDesc: button-command-bar-touch-ctrl.tooltipdesc
+							TooltipContainer: TOOLTIP_CONTAINER
+							TooltipTemplate: BUTTON_WITH_DESC_HIGHLIGHT_TOOLTIP
+							Children:
+								Image@ICON:
+									X: (PARENT_WIDTH - 26) / 2
+									Y: 6
+									IgnoreMouseOver: true
+									ImageCollection: ios-touch-ctrl-allies
+									ImageName: ctrl
+								Label@LABEL:
+									Width: PARENT_WIDTH
+									Height: PARENT_HEIGHT
+									Align: Center
+									VAlign: Middle
+									Font: TinyBold
+									Contrast: true
+									IgnoreMouseOver: true
+									TextColor: F0C040
+									Text: button-command-bar-touch-ctrl.short
 						Button@GROUP_01:
 							Logic: AddFactionSuffixLogic
 							Width: 48
@@ -260,146 +326,6 @@ Container@PLAYER_WIDGETS:
 									IgnoreMouseOver: true
 									TextColor: F0C040
 									Text: button-command-bar-production-x5.short
-						Button@GROUP_06:
-							Logic: AddFactionSuffixLogic
-							Width: 48
-							Height: 52
-							VisualHeight: 0
-							Background: commandbar-button
-							DisableKeySound: true
-							TooltipText: button-selection-bar-group.tooltip
-							TooltipDesc: button-selection-bar-group.tooltipdesc
-							TooltipContainer: TOOLTIP_CONTAINER
-							TooltipTemplate: BUTTON_WITH_DESC_HIGHLIGHT_TOOLTIP
-							Children:
-								Image@ICON:
-									X: (PARENT_WIDTH - 26) / 2
-									Y: 6
-									IgnoreMouseOver: true
-									ImageCollection: commandbar-icons
-									ImageName: group-6
-								Label@LABEL:
-									Y: 36
-									Width: PARENT_WIDTH
-									Height: 14
-									Align: Center
-									Font: TinyBold
-									Contrast: true
-									IgnoreMouseOver: true
-									TextColor: F0C040
-									Text: button-selection-bar-group-06.label
-						Button@GROUP_07:
-							Logic: AddFactionSuffixLogic
-							Width: 48
-							Height: 52
-							VisualHeight: 0
-							Background: commandbar-button
-							DisableKeySound: true
-							TooltipText: button-selection-bar-group.tooltip
-							TooltipDesc: button-selection-bar-group.tooltipdesc
-							TooltipContainer: TOOLTIP_CONTAINER
-							TooltipTemplate: BUTTON_WITH_DESC_HIGHLIGHT_TOOLTIP
-							Children:
-								Image@ICON:
-									X: (PARENT_WIDTH - 26) / 2
-									Y: 6
-									IgnoreMouseOver: true
-									ImageCollection: commandbar-icons
-									ImageName: group-7
-								Label@LABEL:
-									Y: 36
-									Width: PARENT_WIDTH
-									Height: 14
-									Align: Center
-									Font: TinyBold
-									Contrast: true
-									IgnoreMouseOver: true
-									TextColor: F0C040
-									Text: button-selection-bar-group-07.label
-						Button@GROUP_08:
-							Logic: AddFactionSuffixLogic
-							Width: 48
-							Height: 52
-							VisualHeight: 0
-							Background: commandbar-button
-							DisableKeySound: true
-							TooltipText: button-selection-bar-group.tooltip
-							TooltipDesc: button-selection-bar-group.tooltipdesc
-							TooltipContainer: TOOLTIP_CONTAINER
-							TooltipTemplate: BUTTON_WITH_DESC_HIGHLIGHT_TOOLTIP
-							Children:
-								Image@ICON:
-									X: (PARENT_WIDTH - 26) / 2
-									Y: 6
-									IgnoreMouseOver: true
-									ImageCollection: commandbar-icons
-									ImageName: group-8
-								Label@LABEL:
-									Y: 36
-									Width: PARENT_WIDTH
-									Height: 14
-									Align: Center
-									Font: TinyBold
-									Contrast: true
-									IgnoreMouseOver: true
-									TextColor: F0C040
-									Text: button-selection-bar-group-08.label
-						Button@GROUP_09:
-							Logic: AddFactionSuffixLogic
-							Width: 48
-							Height: 52
-							VisualHeight: 0
-							Background: commandbar-button
-							DisableKeySound: true
-							TooltipText: button-selection-bar-group.tooltip
-							TooltipDesc: button-selection-bar-group.tooltipdesc
-							TooltipContainer: TOOLTIP_CONTAINER
-							TooltipTemplate: BUTTON_WITH_DESC_HIGHLIGHT_TOOLTIP
-							Children:
-								Image@ICON:
-									X: (PARENT_WIDTH - 26) / 2
-									Y: 6
-									IgnoreMouseOver: true
-									ImageCollection: commandbar-icons
-									ImageName: group-9
-								Label@LABEL:
-									Y: 36
-									Width: PARENT_WIDTH
-									Height: 14
-									Align: Center
-									Font: TinyBold
-									Contrast: true
-									IgnoreMouseOver: true
-									TextColor: F0C040
-									Text: button-selection-bar-group-09.label
-						Button@GROUP_10:
-							Logic: AddFactionSuffixLogic
-							Width: 48
-							Height: 52
-							VisualHeight: 0
-							Background: commandbar-button
-							DisableKeySound: true
-							TooltipText: button-selection-bar-group.tooltip
-							TooltipDesc: button-selection-bar-group.tooltipdesc
-							TooltipContainer: TOOLTIP_CONTAINER
-							TooltipTemplate: BUTTON_WITH_DESC_HIGHLIGHT_TOOLTIP
-							Children:
-								Image@ICON:
-									X: (PARENT_WIDTH - 26) / 2
-									Y: 6
-									IgnoreMouseOver: true
-									ImageCollection: commandbar-icons
-									ImageName: group-0
-								Label@LABEL:
-									Y: 36
-									Width: PARENT_WIDTH
-									Height: 14
-									Align: Center
-									Font: TinyBold
-									Contrast: true
-									IgnoreMouseOver: true
-									TextColor: F0C040
-									Text: button-selection-bar-group-10.label
 						Button@SELECT_ALL:
 							Logic: AddFactionSuffixLogic
 							Width: 48
@@ -777,6 +703,124 @@ Container@PLAYER_WIDGETS:
 									IgnoreMouseOver: true
 									TextColor: F0C040
 									Text: button-command-bar-scatter.label
+						Button@CANCEL_BUILD:
+							Logic: AddFactionSuffixLogic
+							Width: 48
+							Height: 52
+							VisualHeight: 0
+							Background: commandbar-button
+							DisableKeyRepeat: true
+							DisableKeySound: true
+							TooltipText: button-command-bar-cancel-build.tooltip
+							TooltipDesc: button-command-bar-cancel-build.tooltipdesc
+							TooltipContainer: TOOLTIP_CONTAINER
+							TooltipTemplate: BUTTON_WITH_DESC_HIGHLIGHT_TOOLTIP
+							Children:
+								Image@ICON:
+									X: (PARENT_WIDTH - 26) / 2
+									Y: 6
+									IgnoreMouseOver: true
+									ImageCollection: ios-commandbar-glyphs
+									ImageName: stop
+								Label@LABEL:
+									Y: 36
+									Width: PARENT_WIDTH
+									Height: 14
+									Align: Center
+									Font: TinyBold
+									Contrast: true
+									IgnoreMouseOver: true
+									TextColor: F0C040
+									Text: button-command-bar-cancel-build.label
+						Button@DESELECT:
+							Logic: AddFactionSuffixLogic
+							Width: 48
+							Height: 52
+							VisualHeight: 0
+							Background: commandbar-button
+							DisableKeyRepeat: true
+							DisableKeySound: true
+							TooltipText: button-command-bar-deselect.tooltip
+							TooltipDesc: button-command-bar-deselect.tooltipdesc
+							TooltipContainer: TOOLTIP_CONTAINER
+							TooltipTemplate: BUTTON_WITH_DESC_HIGHLIGHT_TOOLTIP
+							Children:
+								Image@ICON:
+									X: (PARENT_WIDTH - 26) / 2
+									Y: 6
+									IgnoreMouseOver: true
+									ImageCollection: commandbar-deselect-allies
+									ImageName: deselect
+								Label@LABEL:
+									Y: 36
+									Width: PARENT_WIDTH
+									Height: 14
+									Align: Center
+									Font: TinyBold
+									Contrast: true
+									IgnoreMouseOver: true
+									TextColor: F0C040
+									Text: button-command-bar-deselect.label
+						Button@ESCAPE:
+							Logic: AddFactionSuffixLogic
+							Width: 48
+							Height: 52
+							VisualHeight: 0
+							Background: commandbar-button
+							DisableKeyRepeat: true
+							DisableKeySound: true
+							TooltipText: button-command-bar-escape.tooltip
+							TooltipDesc: button-command-bar-escape.tooltipdesc
+							TooltipContainer: TOOLTIP_CONTAINER
+							TooltipTemplate: BUTTON_WITH_DESC_HIGHLIGHT_TOOLTIP
+							Children:
+								Image@ICON:
+									X: (PARENT_WIDTH - 26) / 2
+									Y: 6
+									IgnoreMouseOver: true
+									ImageCollection: ios-commandbar-glyphs
+									ImageName: stop
+								Label@LABEL:
+									Y: 36
+									Width: PARENT_WIDTH
+									Height: 14
+									Align: Center
+									Font: TinyBold
+									Contrast: true
+									IgnoreMouseOver: true
+									TextColor: F0C040
+									Text: button-command-bar-escape.label
+						Button@BUY_CRATE:
+							Width: 48
+							Height: 52
+							VisualHeight: 0
+							Background: commandbar-button
+							DisableKeyRepeat: true
+							DisableKeySound: true
+							TooltipText: button-command-bar-buy-crate.tooltip
+							TooltipDesc: button-command-bar-buy-crate.tooltipdesc
+							TooltipContainer: TOOLTIP_CONTAINER
+							TooltipTemplate: BUTTON_WITH_DESC_HIGHLIGHT_TOOLTIP
+							Children:
+								Image@ICON:
+									X: (PARENT_WIDTH - 26) / 2
+									Y: 6
+									IgnoreMouseOver: true
+									ImageCollection: crate-purchase
+									ImageName: buy-crate
+									Width: 26
+									Height: 26
+									StretchToFit: true
+								Label@LABEL:
+									Y: 36
+									Width: PARENT_WIDTH
+									Height: 14
+									Align: Center
+									Font: TinyBold
+									Contrast: true
+									IgnoreMouseOver: true
+									TextColor: F0C040
+									Text: button-command-bar-buy-crate.label
 						Button@STOP:
 							Logic: AddFactionSuffixLogic
 							Width: 48
@@ -1002,9 +1046,38 @@ Container@PLAYER_WIDGETS:
 									Align: Center
 									Font: TinyBold
 									Contrast: true
+										IgnoreMouseOver: true
+										TextColor: F0C040
+										Text: button-selection-bar-repair.label
+						Button@AUTO_REPAIR:
+							Logic: AddFactionSuffixLogic
+							Width: 48
+							Height: 52
+							VisualHeight: 0
+							Background: commandbar-button
+							Key: AutoRepair
+							DisableKeySound: true
+							TooltipText: button-selection-bar-auto-repair.tooltip
+							TooltipDesc: button-selection-bar-auto-repair.tooltipdesc
+							TooltipContainer: TOOLTIP_CONTAINER
+							TooltipTemplate: BUTTON_WITH_DESC_HIGHLIGHT_TOOLTIP
+							Children:
+								Image@ICON:
+									X: (PARENT_WIDTH - 26) / 2
+									Y: 6
+									IgnoreMouseOver: true
+									ImageCollection: commandbar-icons
+									ImageName: auto-repair
+								Label@LABEL:
+									Y: 36
+									Width: PARENT_WIDTH
+									Height: 14
+									Align: Center
+									Font: TinyBold
+									Contrast: true
 									IgnoreMouseOver: true
 									TextColor: F0C040
-									Text: button-selection-bar-repair.label
+									Text: button-selection-bar-auto-repair.label
 						Button@BEACON:
 							Logic: AddFactionSuffixLogic
 							Width: 48
@@ -1033,9 +1106,9 @@ Container@PLAYER_WIDGETS:
 									Contrast: true
 									IgnoreMouseOver: true
 									TextColor: F0C040
-									Text: button-selection-bar-beacon.label
+										Text: button-selection-bar-beacon.label
 
-		Image@SIDEBAR_BACKGROUND_TOP:
+		HdSidebar@SIDEBAR_BACKGROUND_TOP:
 			Logic: AddFactionSuffixLogic
 			X: WINDOW_WIDTH - 234
 			Y: 0
@@ -1158,13 +1231,14 @@ Container@PLAYER_WIDGETS:
 									Y: 7
 									ImageCollection: order-icons
 				Container@RADAR:
-					Logic: IngameRadarDisplayLogic
+					Logic: Ra2IngameRadarDisplayLogic
 					Children:
 						LogicTicker@RADAR_TICKER:
 						Image@INSIGNIA:
-							Logic: AddFactionSuffixLogic
 							X: 15
 							Y: 49
+							Width: 202
+							Height: 157
 							ImageCollection: radar
 							ImageName: insignia
 						ColorBlock@RADAR_FADETOBLACK:
@@ -1235,6 +1309,7 @@ Container@PLAYER_WIDGETS:
 							ImageName: power-normal
 		Container@SIDEBAR_PRODUCTION:
 			Logic: ClassicProductionLogic
+				RetailUnitTabHotkey: True
 			X: WINDOW_WIDTH - 234
 			Y: 275
 			Width: 234
@@ -1242,12 +1317,40 @@ Container@PLAYER_WIDGETS:
 			Children:
 				Container@PALETTE_BACKGROUND:
 					Children:
+						Image@ONE_COLUMN_ROW_TEMPLATE:
+							Width: 234
+							Height: 116
+							ClickThrough: false
+							StretchToFit: true
+							ImageCollection: classic-production-grid-allies
+							ImageName: one-column
+						Image@TWO_COLUMN_ROW_TEMPLATE:
+							Width: 234
+							Height: 80
+							ClickThrough: false
+							StretchToFit: true
+							ImageCollection: classic-production-grid-allies
+							ImageName: two-column
+						Image@THREE_COLUMN_ROW_TEMPLATE:
+							Width: 234
+							Height: 50
+							ClickThrough: false
+							StretchToFit: true
+							ImageCollection: classic-production-grid-allies
+							ImageName: three-column
 						Image@ROW_TEMPLATE:
 							Logic: AddFactionSuffixLogic
 							Width: 234
 							Height: 50
 							ClickThrough: false
 							ImageCollection: sidebar
+							ImageName: background-iconrow
+						Image@LARGE_ROW_TEMPLATE:
+							Width: 234
+							Height: 166
+							ClickThrough: false
+							StretchToFit: true
+							ImageCollection: sidebar-large-row-allies
 							ImageName: background-iconrow
 						Image@BOTTOM_CAP:
 							Logic: AddFactionSuffixLogic
@@ -1395,7 +1498,7 @@ Container@PLAYER_WIDGETS:
 									X: 6
 									Y: 4
 									ImageCollection: production-icons
-						Button@SCROLL_UP_BUTTON:
+						ProductionFooterButton@SCROLL_UP_BUTTON:
 							Logic: AddFactionSuffixLogic
 							X: 89
 							Y: PARENT_HEIGHT + 305
@@ -1405,7 +1508,7 @@ Container@PLAYER_WIDGETS:
 							Background: scrollup-buttons
 							TooltipText: button-production-types-scroll-up-tooltip
 							TooltipContainer: TOOLTIP_CONTAINER
-						Button@SCROLL_DOWN_BUTTON:
+						ProductionFooterButton@SCROLL_DOWN_BUTTON:
 							Logic: AddFactionSuffixLogic
 							X: 12
 							Y: PARENT_HEIGHT + 305
@@ -1433,3 +1536,223 @@ Container@PLAYER_WIDGETS:
 					Height: 25
 					Text: dropdownbutton-hpf-overlay-check
 					Font: Regular
+
+		LogicTicker@TACTICAL_TICKER:
+		Button@RADAR_EXPAND:
+			Width: 44
+			Height: 44
+			Background: ""
+			Font: Bold
+			VisualHeight: 0
+			Children:
+				Image@RADAR_EXPAND_ICON:
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT
+					ImageCollection: tactical-radar-tools
+					ImageName: magnifier
+					StretchToFit: true
+					IgnoreMouseOver: true
+		TacticalMap@TACTICAL_MAP:
+			Width: WINDOW_WIDTH
+			Height: WINDOW_HEIGHT
+			ClickThrough: false
+			Children:
+				ColorBlock@TACTICAL_BACKDROP:
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT
+					Color: 101820
+				Background@TACTICAL_FRAME:
+					Background: tactical-command-frame
+					ClickThrough: true
+				Background@TACTICAL_RADAR_FRAME:
+					Background: lobby-metal-panel
+					ClickThrough: true
+				Radar@TACTICAL_RADAR:
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT
+					AnimationLength: 1
+				Label@TACTICAL_OFFLINE:
+					Align: Center
+					VAlign: Middle
+					Font: Bold
+					Text: label-tactical-offline
+					IgnoreMouseOver: true
+				Button@TACTICAL_GROUP_1:
+					Width: 76
+					Height: 44
+					Background: ""
+					StretchBackground: true
+					Font: Bold
+					VisualHeight: 0
+					Children:
+						Image@ICON:
+							Width: PARENT_WIDTH
+							Height: PARENT_HEIGHT
+							ImageCollection: ios-commandbar-glyphs-allies
+							ImageName: group-1
+							StretchToFit: true
+							IgnoreMouseOver: true
+				Button@TACTICAL_GROUP_2:
+					Width: 76
+					Height: 44
+					Background: ""
+					StretchBackground: true
+					Font: Bold
+					VisualHeight: 0
+					Children:
+						Image@ICON:
+							Width: PARENT_WIDTH
+							Height: PARENT_HEIGHT
+							ImageCollection: ios-commandbar-glyphs-allies
+							ImageName: group-2
+							StretchToFit: true
+							IgnoreMouseOver: true
+				Button@TACTICAL_GROUP_3:
+					Width: 76
+					Height: 44
+					Background: ""
+					StretchBackground: true
+					Font: Bold
+					VisualHeight: 0
+					Children:
+						Image@ICON:
+							Width: PARENT_WIDTH
+							Height: PARENT_HEIGHT
+							ImageCollection: ios-commandbar-glyphs-allies
+							ImageName: group-3
+							StretchToFit: true
+							IgnoreMouseOver: true
+				Button@TACTICAL_GROUP_4:
+					Width: 76
+					Height: 44
+					Background: ""
+					StretchBackground: true
+					Font: Bold
+					VisualHeight: 0
+					Children:
+						Image@ICON:
+							Width: PARENT_WIDTH
+							Height: PARENT_HEIGHT
+							ImageCollection: ios-commandbar-glyphs-allies
+							ImageName: group-4
+							StretchToFit: true
+							IgnoreMouseOver: true
+				Button@TACTICAL_GROUP_5:
+					Width: 76
+					Height: 44
+					Background: ""
+					StretchBackground: true
+					Font: Bold
+					VisualHeight: 0
+					Children:
+						Image@ICON:
+							Width: PARENT_WIDTH
+							Height: PARENT_HEIGHT
+							ImageCollection: ios-commandbar-glyphs-allies
+							ImageName: group-5
+							StretchToFit: true
+							IgnoreMouseOver: true
+				Button@TACTICAL_GROUP_6:
+					Width: 76
+					Height: 44
+					Background: ""
+					StretchBackground: true
+					Font: Bold
+					VisualHeight: 0
+					Children:
+						Image@ICON:
+							Width: PARENT_WIDTH
+							Height: PARENT_HEIGHT
+							ImageCollection: ios-commandbar-glyphs-allies
+							ImageName: group-6
+							StretchToFit: true
+							IgnoreMouseOver: true
+				Button@TACTICAL_GROUP_7:
+					Width: 76
+					Height: 44
+					Background: ""
+					StretchBackground: true
+					Font: Bold
+					VisualHeight: 0
+					Children:
+						Image@ICON:
+							Width: PARENT_WIDTH
+							Height: PARENT_HEIGHT
+							ImageCollection: ios-commandbar-glyphs-allies
+							ImageName: group-7
+							StretchToFit: true
+							IgnoreMouseOver: true
+				Button@TACTICAL_GROUP_8:
+					Width: 76
+					Height: 44
+					Background: ""
+					StretchBackground: true
+					Font: Bold
+					VisualHeight: 0
+					Children:
+						Image@ICON:
+							Width: PARENT_WIDTH
+							Height: PARENT_HEIGHT
+							ImageCollection: ios-commandbar-glyphs-allies
+							ImageName: group-8
+							StretchToFit: true
+							IgnoreMouseOver: true
+				Button@TACTICAL_GROUP_9:
+					Width: 76
+					Height: 44
+					Background: ""
+					StretchBackground: true
+					Font: Bold
+					VisualHeight: 0
+					Children:
+						Image@ICON:
+							Width: PARENT_WIDTH
+							Height: PARENT_HEIGHT
+							ImageCollection: ios-commandbar-glyphs-allies
+							ImageName: group-9
+							StretchToFit: true
+							IgnoreMouseOver: true
+				Button@TACTICAL_GROUP_10:
+					Width: 76
+					Height: 44
+					Background: ""
+					StretchBackground: true
+					Font: Bold
+					VisualHeight: 0
+					Children:
+						Image@ICON:
+							Width: PARENT_WIDTH
+							Height: PARENT_HEIGHT
+							ImageCollection: ios-commandbar-glyphs-allies
+							ImageName: group-0
+							StretchToFit: true
+							IgnoreMouseOver: true
+				Button@TACTICAL_CLOSE:
+					Key: escape
+					Width: 48
+					Height: 48
+					Background: ""
+					Children:
+						Image@TACTICAL_CLOSE_ICON:
+							Width: PARENT_WIDTH
+							Height: PARENT_HEIGHT
+							ImageCollection: tactical-radar-close
+							ImageName: close
+							StretchToFit: true
+							IgnoreMouseOver: true
+
+Container@MISSION_NOTIFICATION_LINE_TEMPLATE:
+	Width: PARENT_WIDTH
+	Height: 32
+	Children:
+		Label@TEXT:
+			Width: PARENT_WIDTH
+			Height: 32
+			Align: Center
+			VAlign: Middle
+			WordWrap: True
+			Font: BigBold
+			TextColor: F8F4E8
+			Shadow: True
+			Contrast: True
+			ContrastRadius: 2

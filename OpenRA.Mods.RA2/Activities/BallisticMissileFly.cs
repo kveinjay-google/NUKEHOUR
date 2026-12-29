@@ -269,7 +269,7 @@ namespace OpenRA.Mods.RA2.Activities
 				bm.Pitch += preparePitchIncrement;
 			else
 			{
-				if (bm.Info.AudibleThroughFog || (!self.World.ShroudObscures(bm.CenterPosition) && !self.World.FogObscures(bm.CenterPosition)))
+				if (bm.Info.LaunchSounds.Length > 0 && (bm.Info.AudibleThroughFog || (!self.World.ShroudObscures(bm.CenterPosition) && !self.World.FogObscures(bm.CenterPosition))))
 					Game.Sound.Play(SoundType.World, bm.Info.LaunchSounds, self.World, bm.CenterPosition, null, bm.Info.SoundVolume);
 				if (bmInfo.WithoutCruise)
 				{
@@ -433,7 +433,7 @@ namespace OpenRA.Mods.RA2.Activities
 			if (bm.CenterPosition != terminalDiveState.Position)
 				bm.SetPosition(self, terminalDiveState.Position);
 
-			if (previousPhase == TerminalDivePhase.Prepare && terminalDiveState.Phase != TerminalDivePhase.Prepare &&
+			if (previousPhase == TerminalDivePhase.Prepare && terminalDiveState.Phase != TerminalDivePhase.Prepare && bm.Info.LaunchSounds.Length > 0 &&
 				(bm.Info.AudibleThroughFog || (!self.World.ShroudObscures(bm.CenterPosition) && !self.World.FogObscures(bm.CenterPosition))))
 				Game.Sound.Play(SoundType.World, bm.Info.LaunchSounds, self.World, bm.CenterPosition, null, bm.Info.SoundVolume);
 

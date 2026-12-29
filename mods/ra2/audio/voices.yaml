@@ -4,7 +4,7 @@
 		Burned: ienadia #gotta put something as temp else game crashes
 		Melted: igenmela, igenmelb, igenmelc
 		PsyCrush: igenexpa
-		DisablePrefixes: Zapped, Burned, Melted, PsyCrush
+	DisablePrefixes: Zapped, Burned, Melted, PsyCrush
 
 EngineerVoice:
 	Inherits@death: ^InfantryDeath
@@ -19,13 +19,17 @@ EngineerVoice:
 		libya: iens
 		iraq: iens
 		russia: iens
-		yuri: iens
+		vietnam: iens
+		india: iena
+		mongolia: iens
+		turkey: iena
+		yuri: ieny
 	Voices:
-		Select: sea, seb, sec, sed
+		Select: sea, seb, sec
 		Move: moa, mob, moc
-		Action: ata, atb, atc
+		Action: ata, atb
 		Feedback: fea, feb, fec
-		Die: dia, dib, dic, did
+		Die: dia, dib, dic
 		# [EngAllPowerDown] Sounds = ienapow
 
 AlliedVehicleVoice:
@@ -208,7 +212,7 @@ TeslaTrooperVoice:
 	Inherits@death: ^InfantryDeath
 	DefaultVariant: .wav
 	Voices:
-		Select: itessea, itesseb, itessec, itessed, itessee
+		Select: itessea, itessec, itessed, itessee, itesmoc
 		Move: itesmoa, itesmob, itesmoc, itesmod, itesmoe, itesmof
 		Attack: itesata, itesatb, itesatc, itesatd, itesate
 		Feedback: itesfea, itesfeb, itesfec
@@ -219,8 +223,8 @@ CrazyIvanVoice:
 	DefaultVariant: .wav
 	Voices:
 		Select: icrasea, icraseb, icrasec, icrased, icrasee, icrasef, icraseg
-		Move: icramoa, icramob, icramoc, icramod, icramoe, icramof
-		Attack: icraata, icraatb, icraatc, icraatd, icraate
+		Move: icramoa, icramob, icramoc, icramod, icramof
+		Attack: icraata, icraatb, icraatc, icraatd
 		Die: icradia, icradib
 
 DesolatorVoice:
@@ -259,7 +263,6 @@ KirovVoice:
 		Select: vkirseb, vkirsec, vkirsed
 		Move: vkirmoa, vkirmob, vkirmoc
 		Attack: vkirata, vkiratb, vkiratc, vkiratd
-		Feedback: vkirfea, vkirfeb, vkirfec
 		Die: vkirdia, vkirdib, vkirdic, vkirdid
 
 DemolitionTruckVoice:
@@ -276,7 +279,7 @@ TerrorDroneVoice:
 	Voices:
 		Select: vtersela, vterselb
 		Move: vtermova
-		Attack: vteratta
+		Attack: vtermova
 		Die: vterdiea, vterdieb
 
 GiantSquidVoice:
@@ -290,11 +293,10 @@ GiantSquidVoice:
 AlligatorVoice:
 	DefaultVariant: .wav
 	Voices:
-		Select: galisela, galiselb
-		Move: galimova, galimovb
+		Select: gallsela, gallselb
+		Move: gallmova, gallmovb
 		Attack: galiatta, galiattb
-		Feedback: galifeaa, galifeab
-		Die: galidiea
+		Die: galldiea
 
 BearVoice:
 	DefaultVariant: .wav
@@ -318,7 +320,7 @@ ChimpanzeeVoice:
 	Voices:
 		Select: gchisela, gchiselb
 		Move: gchimova, gchimovb
-		Attack: gchiata, gchiatb, gchiatc
+		Attack: gchiatta, gchiattb, gchiattc
 		Feedback: gchifeaa, gchifeab
 		Die: gchidiea, gchidieb
 
@@ -429,17 +431,18 @@ SiegeChopperVoice:
 	DefaultVariant: .wav
 	Voices:
 		Build: vchosea
-		Select: vchoseb, vchosec, vchosed, vchosee
+		Select: vchosea, vchoseb, vchosec, vchosed, vchosee
 		Move: vchomoa, vchomob, vchomoc, vchomod, vchomoe
-		Attack: vchoa1a, vchoa1b, vchoa1c, vchoa1d
-		Deploy: vchoa2b
+		Attack: vchoa1a, vchoa1b, vchoa1c, vchoa1d, vchoa1e
+		AttackLand: vchoa2a, vchoa2b, vchoa2c, vchoa2d, vchoa2e, vchoa2e
+		Crash: vchodiea
 		Die: vchodia, vchodib, vchodic, vchodid, vchodie
 
 LasherTankVoice:
 	DefaultVariant: .wav
 	Voices:
 		Build: vlassef
-		Select: vlassed, vlasseg, vlasmod
+		Select: vlassed, vlassef, vlasseg, vlasmod
 		Move: vlasmoa, vlasmoc, vlasmof, vlasatd
 		Attack: vlasata, vlasatc, vlasate, vlasatf, vlasatg
 
@@ -447,7 +450,7 @@ GatlingTankVoice:
 	DefaultVariant: .wav
 	Voices:
 		Build: vgatseb
-		Select: vgatsea, vgatsec, vgatsed, vgatsee
+		Select: vgatsea, vgatseb, vgatsec, vgatsed, vgatsee
 		Move: vgatmoa, vgatmob, vgatmoc, vgatmod, vgatmoe
 		Attack: vgatata, vgatatb, vgatatc, vgatatd, vgatate, vgatatf
 
@@ -455,7 +458,7 @@ SlaveMinerVoice:
 	DefaultVariant: .wav
 	Voices:
 		Build: vslasea
-		Select: vslaseb, vslasec, vslased, vslasee, vslasef, vslaseg
+		Select: vslasea, vslaseb, vslasec, vslased, vslasee, vslasef, vslaseg
 		Move: vslamoa, vslamoc, vslamoe, vslamof
 		Attack: vslaata, vslaatb, vslaatc, vslaate
 		Harvest: vslahaa, vslahab, vslahac, vslahad, vslamod
@@ -466,6 +469,7 @@ SlaveVoice:
 	Inherits@death: ^InfantryDeath
 	DefaultVariant: .wav
 	Voices:
+		Feedback: isl1fea, isl1feb, isl1fec, isl1fed, isl1fee, isl2fea, isl2feb, isl2fec, isl2fed, isl2fee
 		Select: isl1sea, isl1seb, isl1sec, isl1sed, isl1see, isl1sef
 		Move: isl1moa, isl1mob, isl1moc, isl1mod, isl1moe
 		Attack: isl1ata, isl1atb, isl1atc, isl1atd, isl1ate
@@ -476,6 +480,7 @@ InitiateVoice:
 	Inherits@death: ^InfantryDeath
 	DefaultVariant: .wav
 	Voices:
+		Build: iinisea
 		Select: iinisea, iiniseb, iinisec, iinisee
 		Move: iinimoa, iinimoc, iinimod, iinimoe
 		Attack: iiniata, iiniatb, iiniatc, iiniatd, iiniate, iiniatf
@@ -486,8 +491,142 @@ BruteVoice:
 	Inherits@death: ^InfantryDeath
 	DefaultVariant: .wav
 	Voices:
+		Build: ibrusea
 		Select: ibrusea, ibruseb, ibrusec, ibrused, ibrusee
 		Move: ibrumoa, ibrumob, ibrumoc, ibrumod, ibrumoe
 		Attack: ibruata, ibruatb, ibruatc, ibruatd, ibruate
 		Feedback: ibrufea, ibrufeb, ibrufec, ibrufed, ibrufee
 		Die: ibrudia, ibrudib, ibrudic, ibrudid, ibrudie
+
+VirusVoice:
+	Inherits@death: ^InfantryDeath
+	DefaultVariant: .wav
+	Voices:
+		Build: ivirsea
+		Select: ivirsea, ivirseb, ivirsec, ivirsed, ivirsee
+		Move: ivirmoa, ivirmob, ivirmoc, ivirmod, ivirmoe
+		Attack: ivirata, iviratb, iviratc, iviratd, iviratf, iviratg
+		Feedback: ivirfea, ivirfeb, ivirfec, ivirfed, ivirfee
+		Die: ivirdia, ivirdib, ivirdic, ivirdid, ivirdie
+
+YuriPrimeVoice:
+	Inherits@death: ^InfantryDeath
+	DefaultVariant: .wav
+	Voices:
+		Feedback: iyupfea, iyupfeb, iyupfec
+		Build: iyupcrd
+		Select: iyupsea, iyupseb, iyupsec, iyupsed, iyupsee, iyupsef
+		Move: iyupmoa, iyupmob, iyupmoc, iyupmod, iyupmoe, iyupmof, iyupmog
+		Attack: iyupata, iyupatb, iyupatc, iyupatd, iyupate, iyupatf, iyupatg
+		Die: iyupdia, iyupdib, iyupdic, iyupdid
+
+YuriConstructionVehicleVoice:
+	DefaultVariant: .wav
+	Voices:
+		Build: vmcysec
+		Select: vmcysea, vmcyseb, vmcysec, vmcysed, vmcysee
+		Move: vmcymoa, vmcymob, vmcymoc, vmcymod, vmcymoe
+
+ChaosDroneVoice:
+	DefaultVariant: .wav
+	Voices:
+		Build: vchamovb
+		Select: vchasela, vchaselb
+		Move: vchamova, vchamovb, vchamovc, vchamovd
+		Attack: vchaatca
+
+MagnetronVoice:
+	DefaultVariant: .wav
+	Voices:
+		Build: vmagseb
+		Select: vmagsea, vmagseb, vmagsec, vmagsed, vmagsee
+		Move: vmagmoa, vmagmob, vmagmoc, vmagmod, vmagmoe
+		Attack: vmagata, vmagatb, vmagatc, vmagatd, vmagate, vmagatf
+
+MasterMindVoice:
+	DefaultVariant: .wav
+	Voices:
+		Build: vmassea
+		Select: vmassea, vmasseb, vmassec, vmassed, vmassee, vmassef
+		Move: vmasmoa, vmasmob, vmasmoc, vmasmod, vmasmoe
+		Attack: vmasata, vmasatb, vmasatc, vmasatd, vmasate, vmasatf
+		Overload: vmasdib
+
+FloatingDiskVoice:
+	DefaultVariant: .wav
+	Voices:
+		Build: vflomoe
+		Select: vflosea, vfloseb, vflosec, vflosed
+		Move: vflomob, vflomoc, vflomod
+		Attack: vfloata, vfloatb, vfloatc, vfloatd, vfloate
+		Die: vflodiea
+
+YuriAmphibiousTransportVoice:
+	DefaultVariant: .wav
+	Voices:
+		Build: vhoysed
+		Select: vhoysea, vhoyseb, vhoysec, vhoysed, vhoysee
+		Move: vhoymoa, vhoymob, vhoymoc, vhoymod, vhoymoe
+
+BoomerVoice:
+	DefaultVariant: .wav
+	Voices:
+		Build: vboosea
+		Select: vboosea, vbooseb, vboosec, vboosed, vboosee
+		Move: vboomoa, vboomob, vboomoc, vboomod, vboomoe
+		Attack: vbooa2a, vbooa2b, vbooa2c, vbooa2d, vbooa2e, vbooa2f, vbooa1a, vbooa1b, vbooa1c, vbooa1d, vbooa1e, vbooa1f
+
+BorisVoice:
+	Inherits@death: ^InfantryDeath
+	DefaultVariant: .wav
+	Voices:
+		Build: iborcra, iborcrb, iborcrc, iborcrd, iborcre
+		Select: iborsea, iborseb, iborsec, iborsed, iborsee
+		Move: ibormoa, ibormob, ibormoc, ibormod, ibormoe
+		Attack: iborata, iboratb, iboratc, iboratd, iborate
+		Airstrike: iboraib
+		AirstrikeIncoming: vmigmoa, vmigmob
+		AirstrikeAbort: vmigdib
+		Feedback: iborfea, iborfeb, iborfec, iborfed
+		Die: ibordia, ibordib, ibordic, ibordid, ibordie
+
+RetailMapArnoldVoice:
+	Inherits@death: ^InfantryDeath
+	DefaultVariant: .wav
+	Voices:
+		Select: iarnsea, iarnseb, iarnsec, iarnsed
+		Move: iarnmod, iarnmoe
+		Attack: iarnata, iarnatb, iarnatc, iarnatd, iarnate
+		Action: iarnmod, iarnmoe
+		Feedback: iarnfea, iarnfeb, iarnfec, iarnfed, iarnfee
+		Die: iarndia, iarndib, iarndic, iarndid, iarndie
+		Build: iarnsea, iarnseb, iarnsec, iarnsed
+
+RetailMapHindVoice:
+	Inherits: SovietVehicleVoice
+	Voices:
+		Die: vgendiea, vgendieb, vgendiec, vgendied, vgendiee, vgendief
+
+RetailMapRamboVoice:
+	Inherits@death: ^InfantryDeath
+	DefaultVariant: .wav
+	Voices:
+		Select: islysea, islyseb, islysec
+		Move: islymoa, islymob, islymoc, islymod, islymoe
+		Attack: islyata, islyatb, islyatc, islyatd, islyate
+		Action: islymoa, islymob, islymoc, islymod, islymoe
+		Feedback: islyfec, islyfed, islyfee
+		Die: islydia, islydib, islydic, islydid, islydie
+		Build: islysea, islyseb, islysec
+
+RetailMapClintVoice:
+	Inherits@death: ^InfantryDeath
+	DefaultVariant: .wav
+	Voices:
+		Select: icliseb, iclisec, iclised, iclisee
+		Move: iclimoa, iclimob, iclimoc, iclimod, iclimoe
+		Attack: icliata, icliatc, icliatd, icliate
+		Action: iclimoa, iclimob, iclimoc, iclimod, iclimoe
+		Feedback: iclifea, iclifec, iclifed
+		Die: iclidia, iclidib, iclidic, iclidid, iclidie
+		Build: icliseb, iclisec, iclised, iclisee

@@ -103,7 +103,7 @@ namespace OpenRA.Graphics
 			}
 		}
 
-		void DrawConnectedLine(float3[] points, float width, Color color, bool closed, BlendMode blendMode)
+		void DrawConnectedLine(ReadOnlySpan<float3> points, float width, Color color, bool closed, BlendMode blendMode)
 		{
 			// Not a line
 			if (points.Length < 2)
@@ -169,6 +169,14 @@ namespace OpenRA.Graphics
 			}
 		}
 
+		// Selection markers use connected corners so both quads meet at the same
+		// intersection. Keep the exact polyline math without allocating a points array.
+		public void DrawCorner(in float3 start, in float3 joint, in float3 end, float width, Color color, BlendMode blendMode = BlendMode.Alpha)
+		{
+			ReadOnlySpan<float3> points = stackalloc float3[] { start, joint, end };
+			DrawConnectedLine(points, width, color, false, blendMode);
+		}
+
 		public void DrawLine(IEnumerable<float3> points, float width, Color color, bool connectSegments = false, BlendMode blendMode = BlendMode.Alpha)
 		{
 			if (!connectSegments)
@@ -191,7 +199,8 @@ namespace OpenRA.Graphics
 		{
 			var tr = new float3(br.X, tl.Y, tl.Z);
 			var bl = new float3(tl.X, br.Y, br.Z);
-			DrawPolygon(new[] { tl, tr, br, bl }, width, color, blendMode);
+			ReadOnlySpan<float3> points = stackalloc float3[] { tl, tr, br, bl };
+			DrawConnectedLine(points, width, color, true, blendMode);
 		}
 
 		public void FillRect(in float3 tl, in float3 br, Color color, BlendMode blendMode = BlendMode.Alpha)

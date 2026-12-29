@@ -1,0 +1,18 @@
+parade-redflag:
+	idle:
+		Filename: redflag.png
+		Start: 0
+		Length: 1
+		Offset: 0,-32
+	flag:
+		Filename: redflag.png
+		Start: 0
+		Length: 8
+		Tick: 120
+		Offset: 0,-32
+parade-yuriflag:
+	Inherits: parade-redflag
+	idle:
+		Filename: yuriflag.png
+	flag:
+		Filename: yuriflag.png

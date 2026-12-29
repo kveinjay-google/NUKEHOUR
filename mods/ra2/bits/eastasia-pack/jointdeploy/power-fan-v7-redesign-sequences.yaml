@@ -1,0 +1,104 @@
+pla-power-fan-v7:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-power-light123.shp
+		Offset: 0,-42,42
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 100
+	critical-idle:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-power-critical-v127.shp
+		Start: 0
+		Length: 24
+		Tick: 100
+	damaged-idle:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-power-damaged-v127.shp
+		Start: 0
+		Length: 24
+		Tick: 100
+	offline:
+		Start: 24
+		Length: 24
+		Tick: 100
+	critical-offline:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-power-critical-v127.shp
+		Start: 24
+		Length: 24
+		Tick: 100
+	damaged-offline:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-power-damaged-v127.shp
+		Start: 24
+		Length: 24
+		Tick: 100
+	ground-shadow:
+		Start: 74
+		Length: 24
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-42,1
+		ZOffset: -512
+	damaged-ground-shadow:
+		Start: 74
+		Length: 24
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-42,1
+		ZOffset: -512
+	offline-shadow:
+		Start: 98
+		Length: 24
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-42,1
+		ZOffset: -512
+	damaged-offline-shadow:
+		Start: 98
+		Length: 24
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-42,1
+		ZOffset: -512
+	return-home:
+		Start: 0
+		Length: 24
+		Tick: 40
+	critical-return-home:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-power-critical-v127.shp
+		Start: 0
+		Length: 24
+		Tick: 40
+	damaged-return-home:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-power-damaged-v127.shp
+		Start: 0
+		Length: 24
+		Tick: 40
+	build:
+		Start: 0
+	critical-build:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-power-critical-v127.shp
+		Start: 0
+	damaged-build:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-power-damaged-v127.shp
+		Start: 0
+	make:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-power-fan-ground102b.shp
+		Start: 0
+		Length: 44
+		Tick: 40
+	make-shadow:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-power-fan-ground102b.shp
+		Start: 44
+		Length: 44
+		Tick: 40
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-42,1
+		ZOffset: -512
+	icon:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/power-fan-v7-redesign-cameo.png
+		Offset: 0,0

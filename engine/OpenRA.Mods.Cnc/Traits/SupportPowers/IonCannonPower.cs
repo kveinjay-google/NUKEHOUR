@@ -85,7 +85,7 @@ namespace OpenRA.Mods.Cnc.Traits
 			{
 				PlayLaunchSounds();
 				Game.Sound.Play(SoundType.World, info.OnFireSound, target.CenterPosition);
-				w.Add(new IonCannon(self.Owner, info.WeaponInfo, w, self.CenterPosition, target,
+				w.Add(new IonCannon(self.Owner, info.WeaponInfo, w, self.OccupiesSpace?.CenterPosition ?? target.CenterPosition, target,
 					info.Effect, info.EffectSequence, info.EffectPalette, info.WeaponDelay));
 
 				if (info.CameraActor == null)

@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Primitives;
+using OpenRA.Saves;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common.Traits
@@ -169,8 +170,8 @@ namespace OpenRA.Mods.Common.Traits
 			IsValidFaction = info.Factions.Count == 0 || info.Factions.Contains(Faction);
 			Enabled = IsValidFaction;
 
-			allProducibles = Producible.Where(a => a.Value.Buildable || a.Value.Visible).Select(a => a.Key);
-			buildableProducibles = Producible.Where(a => a.Value.Buildable).Select(a => a.Key);
+			allProducibles = SnapshotQuery.WhereSelect(Producible, a => a.Value.Buildable || a.Value.Visible, a => a.Key);
+			buildableProducibles = SnapshotQuery.WhereSelect(Producible, a => a.Value.Buildable, a => a.Key);
 		}
 
 		void INotifyCreated.Created(Actor self)
@@ -182,6 +183,9 @@ namespace OpenRA.Mods.Common.Traits
 
 			productionTraits = self.TraitsImplementing<Production>().Where(p => p.Info.Produces.Contains(Info.Type)).ToArray();
 			CacheProducibles();
+			// Player queues can register after prerequisite actors have notified
+			// the tree. Publish their initial state once creation has completed.
+			self.World.AddFrameEndTask(_ => techTree.Update());
 		}
 
 		protected void ClearQueue()
@@ -236,8 +240,15 @@ namespace OpenRA.Mods.Common.Traits
 			if (!Enabled)
 				return;
 
+			// Resolve per queue, including FactionInit and Sticky after capture.
+			// Skip registration as well as visibility so the tech tree, bots,
+			// order validation and AllTech share the same set of candidates.
+			var excluded = ProductionRoster.ExclusionsFor(Actor.Owner.PlayerActor.Info.TraitInfos<ProductionRosterInfo>(), Faction);
 			foreach (var a in AllBuildables(Info.Type))
 			{
+				if (excluded.Contains(a.Name))
+					continue;
+
 				var bi = a.TraitInfo<BuildableInfo>();
 
 				Producible.Add(a, new ProductionState());
@@ -392,14 +403,34 @@ namespace OpenRA.Mods.Common.Traits
 			}
 		}
 
+		PopulationLimits Population => Actor.World.WorldActor.TraitOrDefault<PopulationLimits>();
+		bool PopulationCanQueue(ActorInfo actor) => Population?.CanQueue(Actor.Owner, actor) ?? true;
+		bool PopulationCanProduce(ActorInfo actor) => Population?.CanProduce(Actor.Owner, actor) ?? true;
+
 		public bool CanQueue(ActorInfo actor, out string notificationAudio, out string notificationText)
 		{
 			notificationAudio = Info.BlockedAudio;
 			notificationText = Info.BlockedTextNotification;
 
-			var bi = actor.TraitInfoOrDefault<BuildableInfo>();
-			if (bi == null)
+			if (!PopulationCanQueue(actor))
+			{
+				notificationText = "population-blocked";
 				return false;
+			}
+
+			var bi = actor.TraitInfoOrDefault<BuildableInfo>();
+			if (bi == null || !Producible.ContainsKey(actor))
+				return false;
+
+			// Buildings and defenses are placement items and must never form a queue. Keep this
+			// guard independent of YAML limits and developer mode so every order source sees the
+			// same behavior.
+			if (actor.HasTraitInfo<BuildingInfo>() && Queue.Count > 0)
+			{
+				notificationAudio = Info.LimitedAudio;
+				notificationText = Info.LimitedTextNotification;
+				return false;
+			}
 
 			if (!developerMode.AllTech)
 			{
@@ -455,15 +486,18 @@ namespace OpenRA.Mods.Common.Traits
 					if (BuildableItems().All(b => b.Name != order.TargetString))
 						return;
 
+					// The shared queue's Enabled flag may still reflect a yard destroyed this tick.
+					if (this is ClassicProductionQueue && unit.HasTraitInfo<BuildingInfo>() && MostLikelyProducer().Actor == null)
+						return;
+
 					// Apply the same batch request to unit and building queues. Unique structures
 					// still respect their BuildLimit instead of silently bypassing game rules.
 					var sameItemCount = Queue.Count(i => i.Item == order.TargetString);
 					var ownedCount = bi.BuildLimit > 0 ? self.Owner.World.ActorsHavingTrait<Buildable>()
 						.Count(a => a.Info.Name == order.TargetString && a.Owner == self.Owner) : 0;
-					var amountToBuild = developerMode.AllTech ?
-						Math.Min((uint)int.MaxValue, order.ExtraData) :
-						(uint)ProductionBatchPolicy.ResolveAcceptedCount(order.ExtraData, Queue.Count, sameItemCount,
-							Info.QueueLimit, Info.ItemLimit, bi.BuildLimit, ownedCount);
+					var amountToBuild = (uint)ProductionBatchPolicy.ResolveOrderCount(
+						order.ExtraData, unit.HasTraitInfo<BuildingInfo>(), developerMode.AllTech,
+						Queue.Count, sameItemCount, Info.QueueLimit, Info.ItemLimit, bi.BuildLimit, ownedCount);
 
 					if (amountToBuild == 0)
 						return;
@@ -472,6 +506,12 @@ namespace OpenRA.Mods.Common.Traits
 					var time = GetBuildTime(unit, bi);
 					for (var n = 0u; n < amountToBuild; n++)
 					{
+						if (!PopulationCanQueue(unit))
+						{
+							TextNotificationsManager.AddTransientLine(self.Owner, "population-blocked");
+							return;
+						}
+
 						if (Info.PayUpFront && cost > playerResources.GetCashAndResources())
 							return;
 						var hasPlayedSound = false;
@@ -489,8 +529,9 @@ namespace OpenRA.Mods.Common.Traits
 							}
 							else if (!isBuilding)
 							{
-								if (BuildUnit(unit))
+								if (PopulationCanProduce(unit) && BuildUnit(unit))
 								{
+									Population?.HoldDelivery(self.Owner, unit);
 									Game.Sound.PlayNotification(rules, self.Owner, "Speech", Info.ReadyAudio, self.Owner.Faction.InternalName);
 									TextNotificationsManager.AddTransientLine(self.Owner, Info.ReadyTextNotification);
 								}
@@ -528,7 +569,10 @@ namespace OpenRA.Mods.Common.Traits
 				.Append(bi.BuildDurationModifier)
 				.Append(Info.BuildDurationModifier);
 
-			return Util.ApplyPercentageModifiers(time, modifiers);
+			var duration = AiDifficultyRuntime.ProductionTime(Util.ApplyPercentageModifiers(time, modifiers), Actor.Owner.AiDifficulty);
+			return ProductionDurationPolicy.Duration(
+				MultiplayerProductionSpeedPolicy.Duration(duration, Actor.World.LobbyInfo.GlobalSettings),
+				Info.Type, Actor.World.LobbyInfo.GlobalSettings);
 		}
 
 		public virtual int GetProductionCost(ActorInfo unit)
@@ -614,7 +658,7 @@ namespace OpenRA.Mods.Common.Traits
 			else
 				Queue.Add(item);
 
-			if (Info.InfiniteBuildLimit < 0)
+			if (Info.InfiniteBuildLimit < 0 || (Population?.Enabled == true && PopulationLimits.Counts(Actor.World.Map.Rules.Actors[item.Item])))
 				return;
 
 			var queued = Queue.FindAll(i => i.Item == item.Item);
@@ -733,6 +777,10 @@ namespace OpenRA.Mods.Common.Traits
 
 		public void Tick(PlayerResources pr)
 		{
+			// Captures may exceed a cap. Hold new work; paid in-progress units finish and wait safely at the exit.
+			if (!Started && !(Queue.Actor.World.WorldActor.TraitOrDefault<PopulationLimits>()?.CanProduce(Queue.Actor.Owner, ai) ?? true))
+				return;
+
 			if (!Started)
 			{
 				var time = Queue.GetBuildTime(ai, bi);
@@ -782,6 +830,19 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			Done = true;
+		}
+
+		public void RefreshBuildTime()
+		{
+			if (!Started || Done)
+				return;
+
+			var time = Math.Max(1, Queue.GetBuildTime(ai, bi));
+			if (time == TotalTime)
+				return;
+
+			RemainingTime = ProductionTimeScaling.RescaleRemainingTime(TotalTime, RemainingTime, time);
+			TotalTime = time;
 		}
 
 		public void Pause(bool paused) { Paused = paused; }

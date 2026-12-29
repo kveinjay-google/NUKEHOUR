@@ -1,0 +1,116 @@
+arch-plant:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/arch/shion.shp
+		Offset: 8,-40,40
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 16
+		Tick: 100
+	damaged-idle:
+		Start: 16
+		Length: 16
+		Tick: 100
+	critical-idle:
+		Start: 16
+		Length: 16
+		Tick: 100
+	build:
+		Start: 0
+		Length: 1
+		Tick: 100
+	damaged-build:
+		Start: 16
+		Length: 1
+		Tick: 100
+	critical-build:
+		Start: 16
+		Length: 1
+		Tick: 100
+	offline:
+		Start: 32
+		Length: 1
+		Tick: 100
+	damaged-offline:
+		Start: 33
+		Length: 1
+		Tick: 100
+	critical-offline:
+		Start: 33
+		Length: 1
+		Tick: 100
+	ground-shadow:
+		Start: 59
+		Length: 16
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 8,-40,1
+		ZOffset: -512
+	damaged-ground-shadow:
+		Start: 75
+		Length: 16
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 8,-40,1
+		ZOffset: -512
+	critical-ground-shadow:
+		Start: 75
+		Length: 16
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 8,-40,1
+		ZOffset: -512
+	offline-shadow:
+		Start: 91
+		Length: 1
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 8,-40,1
+		ZOffset: -512
+	damaged-offline-shadow:
+		Start: 92
+		Length: 1
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 8,-40,1
+		ZOffset: -512
+	critical-offline-shadow:
+		Start: 92
+		Length: 1
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 8,-40,1
+		ZOffset: -512
+	make:
+		Start: 34
+		Length: 25
+		Tick: 80
+	make-shadow:
+		Start: 93
+		Length: 25
+		Tick: 80
+		ZRamp: 1
+		DepthSprite:
+		Offset: 8,-40,1
+		ZOffset: -512
+	return-home:
+		Start: 0
+		Length: 16
+		Tick: 100
+	damaged-return-home:
+		Start: 16
+		Length: 16
+		Tick: 100
+	critical-return-home:
+		Start: 16
+		Length: 16
+		Tick: 100
+	icon:
+		Filename: powricon.shp
+		Offset: 0,0

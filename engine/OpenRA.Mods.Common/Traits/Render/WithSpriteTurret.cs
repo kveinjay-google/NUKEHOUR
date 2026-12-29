@@ -108,6 +108,10 @@ namespace OpenRA.Mods.Common.Traits.Render
 			var recoilDist = 0;
 			foreach (var arm in arms)
 				recoilDist += arm.Recoil.Length;
+
+			if (recoilDist == 0)
+				return t.Position(self);
+
 			var recoil = new WVec(new WDist(-recoilDist), WDist.Zero, WDist.Zero);
 			return t.Position(self) + body.LocalToWorld(recoil.Rotate(t.WorldOrientation));
 		}

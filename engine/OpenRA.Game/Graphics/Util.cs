@@ -105,6 +105,9 @@ namespace OpenRA.Graphics
 		}
 
 		public static void FastCopyIntoChannel(Sprite dest, byte[] src, SpriteFrameType srcType, bool premultiplied = false)
+			=> FastCopyIntoChannel(dest, src.AsSpan(), srcType, premultiplied);
+
+		internal static void FastCopyIntoChannel(Sprite dest, ReadOnlySpan<byte> src, SpriteFrameType srcType, bool premultiplied = false)
 		{
 			var destData = dest.Sheet.GetData();
 			var stride = dest.Sheet.Size.Width;
@@ -139,7 +142,7 @@ namespace OpenRA.Graphics
 		}
 
 		static void CopyIntoRgba(
-			byte[] src, SpriteFrameType srcType, bool premultiplied, byte[] dest, int x, int y, int width, int height, int stride)
+			ReadOnlySpan<byte> src, SpriteFrameType srcType, bool premultiplied, byte[] dest, int x, int y, int width, int height, int stride)
 		{
 			var si = 0;
 			var di = y * stride + x;

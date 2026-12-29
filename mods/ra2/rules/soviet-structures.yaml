@@ -1,4 +1,5 @@
 nacnst:
+	Population:
 	Inherits: ^BaseBuilding
 	Inherits@shape: ^4x4Shape
 	Buildable:
@@ -23,6 +24,7 @@ nacnst:
 		Cost: 3000
 	Production:
 		Produces: Building, Support
+		RequiresCondition: !build-incomplete
 	Tooltip:
 		Name: actor-nacnst.name
 	BaseBuilding:
@@ -75,11 +77,14 @@ nacnst:
 
 napowr:
 	Inherits: ^BaseBuilding
+	Inherits@DISK: ^DiskDrainable
+	DiskDrainTarget:
+		Mode: Power
 	Inherits@shape: ^3x2Shape
 	Buildable:
 		Queue: Building
 		BuildPaletteOrder: 10
-		Prerequisites: ~structures.soviets
+		Prerequisites: ~structures.soviets, ~techlevel.infonly
 		Description: actor-napowr.description
 	Valued:
 		Cost: 600
@@ -103,7 +108,7 @@ napowr:
 		RequiresCondition: !build-incomplete
 	Power:
 		Amount: 150
-		RequiresCondition: !power-outage
+		RequiresCondition: !power-outage && !diskdrain
 	InfiltrateForPowerOutage:
 		Types: SpyInfiltrate
 		InfiltrationNotification: BuildingInfiltratedPowerSabotaged
@@ -126,7 +131,7 @@ nahand:
 	Buildable:
 		Queue: Building
 		BuildPaletteOrder: 20
-		Prerequisites: power, ~structures.soviets
+		Prerequisites: power, ~structures.soviets, ~techlevel.infonly
 		Description: actor-nahand.description
 	Valued:
 		Cost: 500
@@ -155,41 +160,54 @@ nahand:
 	Exit@n1_0:
 		SpawnOffset: 0,0,0
 		ExitCell: -1, 0
+		EgressDirection: -1,0
 	Exit@0_n1:
 		SpawnOffset: 280,-280,0
 		ExitCell: 0, -1
+		EgressDirection: 0,-1
 	Exit@n1_n1:
 		SpawnOffset: 0,0,0
 		ExitCell: -1, -1
+		EgressDirection: -1,-1
 	Exit@1_n1:
 		SpawnOffset: 0,0,0
 		ExitCell: 1, -1
+		EgressDirection: 0,-1
 	Exit@n1_1:
 		SpawnOffset: -410,-140,0
 		ExitCell: -1, 1
+		EgressDirection: -1,0
 	Exit@2_0:
 		SpawnOffset: 410,140,0
 		ExitCell: 2, 0
+		EgressDirection: 1,0
 	Exit@2_n1:
 		SpawnOffset: 0,0,0
 		ExitCell: 2, -1
+		EgressDirection: 1,-1
 	Exit@2_1:
 		SpawnOffset: 0,0,0
 		ExitCell: 2, 1
+		EgressDirection: 1,0
 	Exit@0_2:
 		SpawnOffset: 0,0,0
 		ExitCell: 0, 2
+		EgressDirection: 0,1
 	Exit@n1_2:
 		SpawnOffset: 0,0,0
 		ExitCell: -1, 2
+		EgressDirection: -1,1
 	Exit@1_2:
 		SpawnOffset: -280,280,0
 		ExitCell: 1, 2
+		EgressDirection: 0,1
 	Exit@2_2:
 		SpawnOffset: 0,0,0
 		ExitCell: 2, 2
+		EgressDirection: 1,1
 	Production:
 		Produces: Infantry
+		RequiresCondition: !build-incomplete
 	PrimaryBuilding:
 		PrimaryCondition: primary
 		SelectionNotification: PrimaryBuildingSelected
@@ -222,11 +240,12 @@ nahand:
 
 narefn:
 	Inherits: ^BaseBuilding
+	Inherits@DISK: ^DiskStealable
 	Inherits@shape: ^4x3Shape
 	Buildable:
 		Queue: Building
 		BuildPaletteOrder: 30
-		Prerequisites: power, ~structures.soviets
+		Prerequisites: power, ~structures.soviets, ~techlevel.infonly
 		Description: actor-narefn.description
 	IsometricSelectable:
 		Height: 90
@@ -287,7 +306,7 @@ naradr:
 	Buildable:
 		Queue: Building
 		BuildPaletteOrder: 60
-		Prerequisites: power, narefn, ~structures.soviets
+		Prerequisites: power, narefn, ~structures.soviets, ~techlevel.medium
 		Description: actor-naradr.description
 	Valued:
 		Cost: 1000
@@ -327,6 +346,16 @@ naradr:
 	SpawnSurvivors:
 		DeathTypes: ExplosionDeath, BulletDeath
 		Actors: e2, e2, e2, e2
+	AirstrikePower@spyplane:
+		OrderName: SpyPlaneSpecial
+		Icon: spyplane
+		Prerequisites: ruleset.yuris-revenge
+		ChargeInterval: 6000
+		Name: actor-naradr.spy-plane-name
+		Description: actor-naradr.spy-plane-description
+		UnitType: spyp
+		SelectTargetSpeechNotification: SelectTarget
+	SupportPowerChargeBar:
 
 naweap:
 	Inherits: ^BaseBuilding
@@ -334,7 +363,7 @@ naweap:
 	Buildable:
 		Queue: Building
 		BuildPaletteOrder: 40
-		Prerequisites: refinery, nahand, ~structures.soviets
+		Prerequisites: refinery, nahand, ~structures.soviets, ~techlevel.low
 		Description: actor-naweap.description
 	IsometricSelectable:
 		Height: 90
@@ -359,16 +388,18 @@ naweap:
 	RevealsShroud:
 		Range: 4c0
 	RallyPoint:
-		Path: 6,1
+		Path: 8,1
 		Palette: mouse
 		IsPlayerPalette: false
 		Notification: NewRallyPointEstablished
 	CommandBarBlacklist:
 		DisableStop: false
 	Exit@1:
-		ExitCell: 5,1
+		ExitCell: 4,1
+		EgressDirection: 1,0
 	Production:
 		Produces: Vehicle
+		RequiresCondition: !build-incomplete
 	PrimaryBuilding:
 		PrimaryCondition: primary
 		SelectionNotification: PrimaryBuildingSelected
@@ -430,7 +461,7 @@ nayard:
 	Buildable:
 		Queue: Building
 		BuildPaletteOrder: 50
-		Prerequisites: power, refinery, ~structures.soviets
+		Prerequisites: power, refinery, ~structures.soviets, ~techlevel.low
 		Description: actor-nayard.description
 	Targetable:
 		TargetTypes: Ground, Water, C4
@@ -518,6 +549,7 @@ nayard:
 		ExitCell: 5,5
 	Production:
 		Produces: Ship
+		RequiresCondition: !build-incomplete
 	PrimaryBuilding:
 		PrimaryCondition: primary
 		SelectionNotification: PrimaryBuildingSelected
@@ -555,7 +587,7 @@ nayard:
 	-SpawnActorsOnSell@allies:
 	-SpawnActorsOnSell@soviets:
 	RequiresBuildableArea:
-		Adjacent: 13
+		Adjacent: 26
 
 nadept:
 	Inherits: ^BaseBuilding
@@ -563,7 +595,7 @@ nadept:
 	Buildable:
 		Queue: Building
 		BuildPaletteOrder: 70
-		Prerequisites: naweap, ~structures.soviets
+		Prerequisites: naweap, ~structures.soviets, ~techlevel.medium
 		Description: actor-nadept.description
 	IsometricSelectable:
 		Height: 90
@@ -612,6 +644,9 @@ nadept:
 
 nanrct:
 	Inherits: ^BaseBuilding
+	Inherits@DISK: ^DiskDrainable
+	DiskDrainTarget:
+		Mode: Power
 	Inherits@shape: ^4x4Shape
 	Buildable:
 		Queue: Building
@@ -642,9 +677,10 @@ nanrct:
 		Type: CenterPosition
 		Weapon: NukePayload
 		EmptyWeapon: NukePayload
+		DamageModifier: 50
 	Power:
 		Amount: 2000
-		RequiresCondition: !power-outage
+		RequiresCondition: !power-outage && !diskdrain
 	InfiltrateForPowerOutage:
 		Types: SpyInfiltrate
 		InfiltrationNotification: BuildingInfiltratedPowerSabotaged
@@ -662,18 +698,22 @@ nanrct:
 		Actors: e2, e2, e2, e2, e2
 
 natech:
+	Inherits@force-shield: ^ForceShieldSource
 	Inherits: ^BaseBuilding
 	Inherits@shape: ^3x3Shape
 	Buildable:
 		Queue: Building
 		BuildPaletteOrder: 80
-		Prerequisites: naweap, naradr, ~structures.soviets
+		Prerequisites: naweap, naradr, ~structures.soviets, ~techlevel.unrestricted
 		Description: actor-natech.description
 	Valued:
 		Cost: 2000
 	Tooltip:
 		Name: actor-natech.name
 	ProvidesPrerequisite@default:
+	ProvidesPrerequisite@TECH_EXPANSION:
+		Prerequisite: expansion-tech
+		RequiresCondition: !build-incomplete
 	Building:
 		Footprint: xxx xxx xxx
 		Dimensions: 3,3
@@ -780,6 +820,8 @@ naclon:
 napsis:
 	Inherits: ^BaseBuilding
 	Inherits@shape: ^2x2Shape
+	# Defensive/support structures require a base but must not extend it.
+	-GivesBuildableArea:
 	Buildable:
 		Queue: Support
 		BuildPaletteOrder: 60
@@ -800,9 +842,13 @@ napsis:
 		Type: Wood
 	RevealsShroud:
 		Range: 10c0
+	PsychicSensor:
+		Range: 15c0
+		RequiresCondition: !lowpower && !build-incomplete
 	RenderDetectionCircle:
 	DetectCloaked:
-		Range: 6c0
+		Range: 15c0
+		RequiresCondition: !lowpower && !build-incomplete
 	WithIdleOverlay@spin:
 		Sequence: idle-spin
 		PauseOnCondition: lowpower
@@ -816,13 +862,74 @@ napsis:
 		DeathTypes: ExplosionDeath, BulletDeath
 		Actors: e2, e2, e2
 
+nabnkr:
+	Inherits: ^SupportBuilding
+	Inherits@AUTOTARGET: ^AutoTargetAll
+	Inherits@shape: ^2x2Shape
+	# Defensive/support structures require a base but must not extend it.
+	-GivesBuildableArea:
+	Buildable:
+		Queue: Support
+		BuildPaletteOrder: 40
+		Prerequisites: nahand, ~structures.soviets
+		Description: actor-nabnkr.description
+	Valued:
+		Cost: 500
+	Tooltip:
+		Name: actor-nabnkr.name
+	Building:
+		Footprint: xx xx
+		Dimensions: 2,2
+	IsometricSelectable:
+		Height: 45
+	Health:
+		HP: 600
+	Armor:
+		Type: Steel
+	RevealsShroud:
+		Range: 6c0
+	Cargo:
+		Types: Infantry
+		MaxWeight: 5
+		AfterLoadDelay: 0
+		BeforeUnloadDelay: 0
+		AfterUnloadDelay: 0
+		EjectOnDeath: true
+		LoadedCondition: loaded
+		UnloadVoice: Move
+	WithCargoPipsDecoration:
+		EmptySequence: pip-garrison-empty
+		FullSequence: pip-garrison-yellow
+		Margin: 4, 3
+		PipStride: 4, 2
+		Palette: ra
+		Position: BottomLeft
+		RequiresSelection: true
+	AutoTarget:
+		InitialStance: AttackAnything
+	AttackOpenTopped:
+		Armaments: garrisoned, garrisoned-secondary
+		FallbackArmaments: primary, secondary
+		PortOffsets: 768,0,1024, 448,-682,1024, -448,-682,1024, -768,0,1024, -448,682,1024
+		PauseOnCondition: build-incomplete
+	WithSpriteBody:
+		RequiresCondition: !loaded || build-incomplete
+	WithSpriteBody@GARRISONED:
+		Name: garrisoned
+		Sequence: garrisoned
+		RequiresCondition: loaded && !build-incomplete
+	Power:
+		Amount: 0
+
 nairon:
 	Inherits: ^BaseBuilding
 	Inherits@shape: ^3x3Shape
+	# Defensive/support structures require a base but must not extend it.
+	-GivesBuildableArea:
 	Buildable:
 		Queue: Support
 		BuildPaletteOrder: 80
-		Prerequisites: natech, ~structures.soviets, ~techlevel.unrestricted
+		Prerequisites: natech, ~structures.soviets, ~techlevel.unrestricted, ~!superweapon-ban.iron
 		BuildLimit: 1
 		Description: actor-nairon.description
 	Valued:
@@ -843,7 +950,12 @@ nairon:
 	Power:
 		Amount: -200
 	GrantExternalConditionPower@IRONCURTAIN:
+		EffectImage: explosion
+		EffectSequence: iron_fx
+		EffectPalette: effect
+		AnimateTarget: true
 		Icon: invuln
+		IconLabel: support-power-icon-iron
 		ChargeInterval: 7500
 		Name: actor-nairon.grantexternalconditionpower-ironcurtain-name
 		Description: actor-nairon.grantexternalconditionpower-ironcurtain-description
@@ -875,10 +987,12 @@ nairon:
 namisl:
 	Inherits: ^BaseBuilding
 	Inherits@shape: ^3x3Shape
+	# Defensive/support structures require a base but must not extend it.
+	-GivesBuildableArea:
 	Buildable:
 		Queue: Support
 		BuildPaletteOrder: 90
-		Prerequisites: natech, ~structures.soviets, ~techlevel.unrestricted
+		Prerequisites: natech, ~structures.soviets, ~techlevel.unrestricted, ~!superweapon-ban.nuclear
 		BuildLimit: 1
 		Description: actor-namisl.description
 	Valued:
@@ -909,6 +1023,7 @@ namisl:
 	NukePower:
 		Cursor: nuke
 		Icon: abomb
+		IconLabel: support-power-icon-nuke
 		ChargeInterval: 15000
 		Name: actor-namisl.nukepower-name
 		Description: actor-namisl.nukepower-description
@@ -949,18 +1064,21 @@ nawall:
 	Buildable:
 		Queue: Support
 		BuildPaletteOrder: 10
-		Prerequisites: barracks, ~structures.soviets
+		Prerequisites: barracks, ~structures.soviets, ~techlevel.low
 		Description: actor-nawall.description
 	Tooltip:
 		Name: actor-nawall.name
 
 naflak:
+	Inherits@DISK: ^DiskDrainable
 	Inherits: ^VoxelLighting
 	Inherits@AUTOTARGET: ^AutoTargetAir
+	# Defensive/support structures require a base but must not extend it.
+	-GivesBuildableArea:
 	Buildable:
 		Queue: Support
 		BuildPaletteOrder: 30
-		Prerequisites: barracks, ~structures.soviets
+		Prerequisites: barracks, ~structures.soviets, ~techlevel.low
 		Description: actor-naflak.description
 	Valued:
 		Cost: 1000
@@ -1006,8 +1124,11 @@ naflak:
 		ValidPowerStates: Low, Critical
 
 tesla:
+	Inherits@DISK: ^DiskDrainable
 	Inherits: ^SupportBuilding
 	Inherits@AUTOTARGET: ^AutoTargetGround
+	# Defensive/support structures require a base but must not extend it.
+	-GivesBuildableArea:
 	Buildable:
 		Queue: Support
 		BuildPaletteOrder: 40
@@ -1065,10 +1186,12 @@ tesla:
 nalasr:
 	Inherits: ^VoxelLighting
 	Inherits@AUTOTARGET: ^AutoTargetGround
+	# Defensive/support structures require a base but must not extend it.
+	-GivesBuildableArea:
 	Buildable:
 		Queue: Support
 		BuildPaletteOrder: 20
-		Prerequisites: barracks, ~structures.soviets
+		Prerequisites: barracks, ~structures.soviets, ~techlevel.low
 		Description: actor-nalasr.description
 	Valued:
 		Cost: 500

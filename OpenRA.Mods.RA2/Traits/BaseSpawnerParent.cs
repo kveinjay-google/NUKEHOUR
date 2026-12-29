@@ -153,6 +153,9 @@ namespace OpenRA.Mods.RA2.Traits
 			if (entry.IsValid)
 				throw new InvalidOperationException("Replenish must not be run on a valid entry!");
 
+			if (!PopulationLimits.CanSpawn(self.World, self.Owner, entry.ActorName))
+				return;
+
 			// Some members are missing. Create a new one.
 			var child = self.World.CreateActor(false, entry.ActorName,
 				new TypeDictionary { new OwnerInit(self.Owner) });
@@ -201,13 +204,23 @@ namespace OpenRA.Mods.RA2.Traits
 
 		public virtual void SpawnIntoWorld(Actor self, Actor child, WPos centerPosition)
 		{
+			if (child == null || child.IsDead || child.WillDispose || child.IsInWorld)
+				return;
+
 			var exit = self.RandomExitOrDefault(self.World, null);
 			SetSpawnedFacing(child, exit);
 
 			self.World.AddFrameEndTask(w =>
 			{
-				if (self.IsDead)
+				// A queued spawn can outlive its parent or be requested twice.
+				if (child.IsDead || child.WillDispose || child.IsInWorld)
 					return;
+
+				if (self.IsDead || self.WillDispose || !self.IsInWorld)
+				{
+					child.Dispose();
+					return;
+				}
 
 				var spawnOffset = WVec.Zero;
 				if (exit != null)

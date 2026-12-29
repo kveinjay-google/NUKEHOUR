@@ -55,28 +55,8 @@ namespace OpenRA.Mods.Cnc.FileFormats
 			s.Seek(4 * baseSize, SeekOrigin.Current);
 			var dataStart = s.Position;
 
-			// Count the voxels in this limb
+			// Count voxels as each column is decoded, without a second pass.
 			l.VoxelCount = 0;
-			for (var i = 0; i < baseSize; i++)
-			{
-				// Empty column
-				if (colStart[i] == -1)
-					continue;
-
-				s.Seek(dataStart + colStart[i], SeekOrigin.Begin);
-				var z = 0;
-				do
-				{
-					z += s.ReadUInt8();
-					var count = s.ReadUInt8();
-					z += count;
-					l.VoxelCount += count;
-					s.Seek(2 * count + 1, SeekOrigin.Current);
-				}
-				while (z < l.Size[2]);
-			}
-
-			// Read the data
 			l.VoxelMap = new Dictionary<byte, VxlElement>[l.Size[0], l.Size[1]];
 			for (var i = 0; i < baseSize; i++)
 			{
@@ -88,18 +68,22 @@ namespace OpenRA.Mods.Cnc.FileFormats
 
 				var x = (byte)(i % l.Size[0]);
 				var y = (byte)(i / l.Size[0]);
-				byte z = 0;
+				var z = 0;
 				var voxelMap = new Dictionary<byte, VxlElement>();
 				l.VoxelMap[x, y] = voxelMap;
 				do
 				{
-					z += s.ReadUInt8();
+					var skip = s.ReadUInt8();
 					var count = s.ReadUInt8();
+					if (skip + count == 0 || z + skip + count > l.Size[2])
+						throw new InvalidDataException("Invalid VXL column span.");
+					z += skip;
+					l.VoxelCount += count;
 					voxelMap.EnsureCapacity(voxelMap.Count + count);
 					for (var j = 0; j < count; j++)
 					{
 						var v = new VxlElement(s.ReadUInt8(), s.ReadUInt8());
-						voxelMap.Add(z, v);
+						voxelMap.Add((byte)z, v);
 						z++;
 					}
 
@@ -110,13 +94,17 @@ namespace OpenRA.Mods.Cnc.FileFormats
 			}
 		}
 
-		public VxlReader(Stream s)
+		public VxlReader(Stream s) : this(s, true) { }
+
+		internal VxlReader(Stream s, bool readVoxelData)
 		{
 			if (!s.ReadASCII(16).StartsWith("Voxel Animation", StringComparison.Ordinal))
 				throw new InvalidDataException("Invalid vxl header");
 
 			s.ReadUInt32();
 			LimbCount = s.ReadUInt32();
+			if (LimbCount < 1 || LimbCount > 32)
+				throw new InvalidDataException($"Invalid VXL section count: {LimbCount}.");
 			s.ReadUInt32();
 			bodySize = s.ReadUInt32();
 			s.Seek(770, SeekOrigin.Current);
@@ -134,7 +122,7 @@ namespace OpenRA.Mods.Cnc.FileFormats
 			}
 
 			// Skip to the Limb footers
-			s.Seek(802 + 28 * LimbCount + bodySize, SeekOrigin.Begin);
+			s.Seek(802L + 28 * LimbCount + bodySize, SeekOrigin.Begin);
 
 			var limbDataOffset = new uint[LimbCount];
 			for (var i = 0; i < LimbCount; i++)
@@ -151,9 +139,12 @@ namespace OpenRA.Mods.Cnc.FileFormats
 				Limbs[i].Type = (NormalType)s.ReadUInt8();
 			}
 
+			if (!readVoxelData)
+				return;
+
 			for (var i = 0; i < LimbCount; i++)
 			{
-				s.Seek(802 + 28 * LimbCount + limbDataOffset[i], SeekOrigin.Begin);
+				s.Seek(802L + 28 * LimbCount + limbDataOffset[i], SeekOrigin.Begin);
 				ReadVoxelData(s, Limbs[i]);
 			}
 		}

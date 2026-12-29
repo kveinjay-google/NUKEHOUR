@@ -39,7 +39,7 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new ScaredyCat(init.Self, this); }
 	}
 
-	sealed class ScaredyCat : ITick, INotifyIdle, INotifyDamage, INotifyAttack, ISpeedModifier, ISync, IRenderInfantrySequenceModifier
+	sealed class ScaredyCat : IControlPanic, ITick, INotifyIdle, INotifyDamage, INotifyAttack, ISpeedModifier, ISync, IRenderInfantrySequenceModifier
 	{
 		readonly ScaredyCatInfo info;
 		readonly Mobile mobile;
@@ -71,16 +71,22 @@ namespace OpenRA.Mods.Common.Traits
 			panicStartedTick = self.World.WorldTick;
 		}
 
+		public void Calm()
+		{
+			if (!Panicking)
+				return;
+
+			self.CancelActivity();
+			panicStartedTick = 0;
+		}
+
 		void ITick.Tick(Actor self)
 		{
 			if (!Panicking)
 				return;
 
 			if (self.World.WorldTick >= panicStartedTick + info.PanicDuration)
-			{
-				self.CancelActivity();
-				panicStartedTick = 0;
-			}
+				Calm();
 		}
 
 		void INotifyIdle.TickIdle(Actor self)

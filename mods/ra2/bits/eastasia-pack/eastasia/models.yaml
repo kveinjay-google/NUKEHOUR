@@ -1,0 +1,69 @@
+# Wholly authored geometry; mounted only by East Asia Storm.
+eas-qilin:
+	idle: ra2|bits/eastasia-pack/eastasia/models/qilin-body
+	turret: ra2|bits/eastasia-pack/eastasia/models/qilin-turret
+	barrel: ra2|bits/eastasia-pack/eastasia/models/qilin-barrel
+eas-raijin:
+	idle: ra2|bits/eastasia-pack/eastasia/models/raijin-body
+	turret: ra2|bits/eastasia-pack/eastasia/models/raijin-turret
+	turret-stage1: ra2|bits/eastasia-pack/eastasia/models/raijin-charge1
+	turret-stage2: ra2|bits/eastasia-pack/eastasia/models/raijin-charge2
+	turret-stage3: ra2|bits/eastasia-pack/eastasia/models/raijin-charge3
+eas-vanguard:
+	idle: ra2|bits/eastasia-pack/eastasia/models/vanguard-body
+	turret: ra2|bits/eastasia-pack/eastasia/models/vanguard-turret
+	barrel: ra2|bits/eastasia-pack/eastasia/models/vanguard-barrel
+eas-hayate:
+	idle: ra2|bits/eastasia-pack/eastasia/models/hayate-body
+	turret: ra2|bits/eastasia-pack/eastasia/models/hayate-turret
+	barrel: ra2|bits/eastasia-pack/eastasia/models/hayate-barrel
+eas-longmarch:
+	idle: ra2|bits/eastasia-pack/eastasia/models/longmarch-body
+eas-dawn:
+	idle: ra2|bits/eastasia-pack/eastasia/models/dawn54
+eas-crawler:
+	idle: ra2|bits/eastasia-pack/eastasia/models/crawler-body
+	unload: ra2|bits/eastasia-pack/eastasia/models/crawler-unload
+	turret: ra2|bits/eastasia-pack/eastasia/models/crawler-turret
+eas-hikari:
+	idle: ra2|bits/eastasia-pack/eastasia/models/hikari-body
+	unload: ra2|bits/eastasia-pack/eastasia/models/hikari-unload
+eas-skyguard:
+	idle: ra2|bits/eastasia-pack/eastasia/models/skyguard-body
+	turret: ra2|bits/eastasia-pack/eastasia/models/skyguard-turret
+	barrel: ra2|bits/eastasia-pack/eastasia/models/skyguard-barrel
+eas-kite:
+	idle: ra2|bits/eastasia-pack/eastasia/models/kite-body
+	turret-missile: ra2|bits/eastasia-pack/eastasia/models/kite-missile
+	turret-mg: ra2|bits/eastasia-pack/eastasia/models/kite-mg
+	turret-repair: ra2|bits/eastasia-pack/eastasia/models/kite-repair
+	turret-hitech: ra2|bits/eastasia-pack/eastasia/models/kite-hitech
+eas-longbow:
+	idle: ra2|bits/eastasia-pack/eastasia/models/longbow-body
+	empty: ra2|bits/eastasia-pack/eastasia/models/longbow-empty
+eas-kagero:
+	idle: ra2|bits/eastasia-pack/eastasia/models/kagero-body
+eas-kunpeng:
+	idle: ra2|bits/eastasia-pack/eastasia/models/kunpeng-body
+eas-tsubame:
+	idle: ra2|bits/eastasia-pack/eastasia/models/tsubame-body
+eas-kumo:
+	idle: ra2|bits/eastasia-pack/eastasia/models/kumo-animated
+eas-sea-bridge:
+	idle: ra2|bits/eastasia-pack/eastasia/models/sea-bridge-body
+eas-hailong:
+	idle: ra2|bits/eastasia-pack/eastasia/models/hailong-body
+eas-sea-shield:
+	idle: ra2|bits/eastasia-pack/eastasia/models/sea-shield-body
+eas-longbow-cruiser:
+	idle: ra2|bits/eastasia-pack/eastasia/models/longbow-cruiser-body
+	empty: ra2|bits/eastasia-pack/eastasia/models/longbow-cruiser-empty
+eas-wave-bridge:
+	idle: ra2|bits/eastasia-pack/eastasia/models/wave-bridge-body
+eas-murasame:
+	idle: ra2|bits/eastasia-pack/eastasia/models/murasame-body
+	empty: ra2|bits/eastasia-pack/eastasia/models/murasame-empty
+eas-sky-screen:
+	idle: ra2|bits/eastasia-pack/eastasia/models/sky-screen-body
+eas-akatsuki:
+	idle: ra2|bits/eastasia-pack/eastasia/models/akatsuki-body

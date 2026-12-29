@@ -384,14 +384,16 @@ namespace OpenRA.Mods.Common.Widgets.Logic.Ingame
 		public readonly Size NativePointSize;
 		public readonly Rectangle SafeBounds;
 		public readonly int IconCount;
+		public readonly int HeaderCount;
 		public readonly IosSupportPowerObstacles Obstacles;
 
 		public IosSupportPowerLayoutSignature(
 			Size resolution,
 			IosScreenSnapshot snapshot,
 			int iconCount,
-			IosSupportPowerObstacles obstacles)
+			IosSupportPowerObstacles obstacles, int headerCount = 0)
 		{
+			HeaderCount = headerCount;
 			Resolution = resolution;
 			Snapshot = snapshot;
 			EffectiveSize = snapshot.EffectiveSize;
@@ -405,7 +407,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic.Ingame
 		{
 			return Resolution == other.Resolution && EffectiveSize == other.EffectiveSize &&
 				NativePointSize == other.NativePointSize && SafeBounds == other.SafeBounds &&
-				IconCount == other.IconCount && Obstacles == other.Obstacles;
+				IconCount == other.IconCount && HeaderCount == other.HeaderCount && Obstacles == other.Obstacles;
 		}
 
 		public override bool Equals(object obj)
@@ -421,6 +423,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic.Ingame
 			hash.Add(NativePointSize);
 			hash.Add(SafeBounds);
 			hash.Add(IconCount);
+			hash.Add(HeaderCount);
 			hash.Add(Obstacles);
 			return hash.ToHashCode();
 		}

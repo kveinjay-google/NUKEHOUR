@@ -226,6 +226,17 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			return new Rectangle(x, y, width, height);
 		}
 
+		public static Rectangle PlacePopupAbove(
+			Rectangle anchor, int preferredX, int desiredWidth, int desiredHeight, Rectangle safeBounds)
+		{
+			var width = Math.Min(Math.Max(1, desiredWidth), Math.Max(1, safeBounds.Width));
+			var height = Math.Min(Math.Max(1, desiredHeight), Math.Max(1, safeBounds.Height));
+			var x = Math.Clamp(preferredX, safeBounds.Left, safeBounds.Right - width);
+			var y = anchor.Top - height >= safeBounds.Top ? anchor.Top - height : anchor.Bottom;
+			y = Math.Clamp(y, safeBounds.Top, safeBounds.Bottom - height);
+			return new Rectangle(x, y, width, height);
+		}
+
 		public static Rectangle RelativeToRoot(Rectangle bounds, int2 rootRenderOrigin)
 		{
 			return new Rectangle(

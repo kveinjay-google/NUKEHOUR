@@ -35,6 +35,23 @@ namespace OpenRA
 		static CancellationTokenSource cancellation;
 		static string supportDirectory;
 		static string reportPath;
+		static string pendingSnapshotReason;
+		static IosSessionJournal session;
+
+		public static void RecordSession(string kind) => session?.Record(kind);
+
+		internal static void MapLoaded(World world)
+		{
+			if (!Platform.IsIOS || session == null)
+				return;
+
+			var map = world.Map;
+			var imported = Path.GetFileName(map.Package?.Name)?.StartsWith("third-party-", StringComparison.OrdinalIgnoreCase) == true;
+			var context = $"map={map.Uid} thirdParty={imported} size={map.MapSize.X}x{map.MapSize.Y} " +
+				$"type={world.Type} initialActors={world.Actors.Count()}";
+			State.SetMap(context);
+			session.Record("map-loaded", context);
+		}
 
 		public static void Start(string supportDirectoryOverride = null)
 		{
@@ -43,8 +60,12 @@ namespace OpenRA
 
 			lock (lifecycleSync)
 			{
-				if (watchdogThread != null)
+				if (watchdogThread?.IsAlive == true)
 					return;
+				cancellation?.Dispose();
+				cancellation = null;
+				watchdogThread = null;
+				Interlocked.Exchange(ref pendingSnapshotReason, null);
 
 				try
 				{
@@ -52,6 +73,7 @@ namespace OpenRA
 						Platform.SupportDir : supportDirectoryOverride;
 					var logDirectory = Path.Combine(supportDirectory, "Logs");
 					Directory.CreateDirectory(logDirectory);
+					session ??= new IosSessionJournal(logDirectory);
 					reportPath = Path.Combine(logDirectory, "hang-diagnostic.log");
 					if (File.Exists(reportPath) && new FileInfo(reportPath).Length > 0)
 					{
@@ -77,7 +99,18 @@ namespace OpenRA
 					Name = "OpenRA iOS Hang Watchdog",
 					IsBackground = true
 				};
-				watchdogThread.Start(cancellation.Token);
+				try
+				{
+					watchdogThread.Start(cancellation.Token);
+				}
+				catch (Exception e)
+				{
+					// Optional diagnostics must not abort the game when native thread creation fails.
+					watchdogThread = null;
+					cancellation.Dispose();
+					cancellation = null;
+					Console.WriteLine($"Failed to start iOS hang watchdog: {e}");
+				}
 			}
 		}
 
@@ -89,10 +122,12 @@ namespace OpenRA
 					return;
 
 				cancellation.Cancel();
-				watchdogThread.Join(2000);
+				if (!watchdogThread.Join(2000))
+					return; // Keep the canceled worker and its token alive until it exits.
 				cancellation.Dispose();
 				cancellation = null;
 				watchdogThread = null;
+				Interlocked.Exchange(ref pendingSnapshotReason, null);
 			}
 		}
 
@@ -103,7 +138,12 @@ namespace OpenRA
 			if (!Platform.IsIOS)
 				return;
 
-			ThreadPool.QueueUserWorkItem(_ => WriteReport(State.Snapshot(Clock.ElapsedMilliseconds), reason));
+			// Coalesce requests onto the existing watchdog. Diagnostics must not ask
+			// the runtime to create additional pool threads during resource pressure.
+			lock (lifecycleSync)
+				if (watchdogThread?.IsAlive == true && !cancellation.IsCancellationRequested)
+					Interlocked.Exchange(ref pendingSnapshotReason,
+						string.IsNullOrEmpty(reason) ? "manual" : reason.Substring(0, Math.Min(reason.Length, 128)));
 		}
 
 		public static void Record(string stage)
@@ -131,17 +171,39 @@ namespace OpenRA
 		static void Watch(object value)
 		{
 			var token = (CancellationToken)value;
+			var nextSample = Clock.ElapsedMilliseconds + 10000;
 			while (!token.WaitHandle.WaitOne(1000))
 			{
+				var now = Clock.ElapsedMilliseconds;
+				if (now >= nextSample)
+				{
+					nextSample = now + 10000;
+					var window = State.TakePerformanceWindow(now);
+					if (window != null)
+						session?.Sample(window, IosLoadStageJournal.ResourceSampler);
+				}
+
 				var hasLoadingScope = !DiagnosticTrace.TryIsScopeActive("Game.StartGame", out var scopeActive) ||
 					scopeActive;
-				if (!State.TryCreateReport(Clock.ElapsedMilliseconds, SelectStaleThreshold(hasLoadingScope),
-					RepeatIntervalMilliseconds, out var snapshot))
+				var requestedReason = Interlocked.Exchange(ref pendingSnapshotReason, null);
+				HangDiagnosticsSnapshot snapshot;
+				if (requestedReason != null)
+					snapshot = State.Snapshot(Clock.ElapsedMilliseconds);
+				else if (!State.TryCreateReport(Clock.ElapsedMilliseconds, SelectStaleThreshold(hasLoadingScope),
+					RepeatIntervalMilliseconds, out snapshot))
+				{
+					if (!hasLoadingScope && State.TrySampleHeartbeat(Clock.ElapsedMilliseconds, out var sample))
+					{
+						try { WriteSlowSample(sample, reportPath); }
+						catch (Exception e) { Console.WriteLine($"Slow heartbeat log failed: {e.Message}"); }
+					}
+
 					continue;
+				}
 
 				try
 				{
-					WriteReport(snapshot, "watchdog-hang");
+					WriteReport(snapshot, requestedReason ?? "watchdog-hang");
 				}
 				catch (Exception e)
 				{
@@ -150,8 +212,22 @@ namespace OpenRA
 			}
 		}
 
+		static long TraceNow() => Stopwatch.GetTimestamp() * 1000 / Stopwatch.Frequency;
+
+		static void WriteSlowSample(HangDiagnosticsSnapshot sample, string path)
+		{
+			var trace = DiagnosticTrace.Buffer.ActiveOnly();
+			var now = TraceNow();
+			var scopes = string.Join(" | ", trace.ActiveScopes.Take(8).Select(s =>
+				$"T{s.ThreadId} {s.Path} ({Math.Max(0, now - s.StartedMilliseconds)} ms)"));
+			File.AppendAllText(path, $"SLOW {DateTime.UtcNow:u} heartbeat={sample.HeartbeatStaleMilliseconds} ms " +
+				$"stage={sample.Stage} frame={sample.LogicFrame} tick={sample.TickStatus} trace={trace.Available} " +
+				$"scopes={scopes.Substring(0, Math.Min(scopes.Length, 2048))}{Environment.NewLine}", Encoding.UTF8);
+		}
+
 		static void WriteReport(HangDiagnosticsSnapshot snapshot, string reason)
 		{
+			var sampledAt = TraceNow();
 			var trace = DiagnosticTrace.Snapshot();
 			var reportId = $"hang-{DateTime.UtcNow:yyyyMMdd-HHmmssfff}";
 			if (string.IsNullOrEmpty(supportDirectory) || string.IsNullOrEmpty(reportPath))
@@ -159,6 +235,7 @@ namespace OpenRA
 
 			var pending = Path.Combine(supportDirectory, "Diagnostics", "Pending", reportId + ".oradiag");
 			Directory.CreateDirectory(pending);
+			var resources = IosSessionJournal.Resources(IosLoadStageJournal.ResourceSampler);
 			var summary = new
 			{
 				ReportId = reportId,
@@ -176,11 +253,13 @@ namespace OpenRA
 				snapshot.TickStatus,
 				snapshot.MissingOrderCount,
 				snapshot.FirstMissingClient,
+				MultiplayerTiming = OpenRA.MultiplayerTiming.Enabled ? OpenRA.MultiplayerTiming.Buffer.Snapshot() : null,
+				NativeResources = resources,
 				ManagedMemoryBytes = GC.GetTotalMemory(false),
 				WorkingSetBytes = Environment.WorkingSet,
 				TraceAvailable = trace.Available,
 				trace.DroppedEvents,
-				ActiveScopes = trace.ActiveScopes.Select(s => new { s.ThreadId, s.SpanId, s.StartedMilliseconds, s.Path }),
+				ActiveScopes = trace.ActiveScopes.Select(s => new { s.ThreadId, s.SpanId, s.StartedMilliseconds, ElapsedMilliseconds = Math.Max(0, sampledAt - s.StartedMilliseconds), s.Path }),
 				Heartbeats = trace.Heartbeats.ToDictionary(h => h.Key.ToString(), h => new
 				{
 					h.Value.TimestampMilliseconds,
@@ -213,6 +292,7 @@ namespace OpenRA
 			writer.WriteLine($"MissingOrderCount: {snapshot.MissingOrderCount}");
 			writer.WriteLine($"FirstMissingClient: {snapshot.FirstMissingClient}");
 			writer.WriteLine($"ManagedMemoryBytes: {GC.GetTotalMemory(false)}");
+			writer.WriteLine($"NativeResources: {resources}");
 			writer.WriteLine($"WorkingSetBytes: {Environment.WorkingSet}");
 			writer.WriteLine($"TraceAvailable: {trace.Available}");
 			writer.WriteLine($"TraceDroppedEvents: {trace.DroppedEvents}");
@@ -221,7 +301,7 @@ namespace OpenRA
 				writer.WriteLine(breadcrumb);
 			writer.WriteLine("Active diagnostic scopes:");
 			foreach (var scope in trace.ActiveScopes)
-				writer.WriteLine($"Thread {scope.ThreadId}: {scope.Path}");
+				writer.WriteLine($"Thread {scope.ThreadId}: {scope.Path} ({Math.Max(0, sampledAt - scope.StartedMilliseconds)} ms)");
 
 			writer.Flush();
 			stream.Flush(true);

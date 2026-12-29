@@ -11,6 +11,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common.Traits
@@ -20,6 +21,12 @@ namespace OpenRA.Mods.Common.Traits
 	public class TechTreeInfo : TraitInfo
 	{
 		public override object Create(ActorInitializer init) { return new TechTree(init); }
+	}
+
+	// World-scoped rules can disable a production type without modifying shared ActorInfo.
+	public interface IProductionTechLevel
+	{
+		bool BlocksProduction(Player owner, string actor);
 	}
 
 	public class TechTree
@@ -40,26 +47,78 @@ namespace OpenRA.Mods.Common.Traits
 				Update();
 		}
 
+		// Keep transient dispatch state out of saved world graphs, including restored trees.
+		static readonly ConditionalWeakTable<TechTree, DispatchState> Dispatches = new();
+
+		sealed class DispatchState
+		{
+			public bool Running;
+			public bool Pending;
+			public bool WatchersChanged;
+		}
+
+		void WatchersChanged()
+		{
+			if (Dispatches.TryGetValue(this, out var state) && state.Running)
+				state.WatchersChanged = true;
+		}
+
 		public void Update()
 		{
-			var ownedPrerequisites = GatherOwnedPrerequisites(Owner);
-			foreach (var w in watchers)
-				w.Update(ownedPrerequisites);
+			var state = Dispatches.GetOrCreateValue(this);
+			if (state.Running)
+			{
+				// A condition callback may change prerequisites before its token is committed.
+				state.Pending = true;
+				return;
+			}
+
+			state.Running = true;
+			try
+			{
+				const int MaxPasses = 1024;
+				var passes = 0;
+				do
+				{
+					if (++passes > MaxPasses)
+						throw new System.InvalidOperationException($"Tech tree for {Owner} did not stabilize after {MaxPasses} passes.");
+
+					state.Pending = state.WatchersChanged = false;
+					var ownedPrerequisites = GatherOwnedPrerequisites(Owner);
+					var techLevels = Owner.World.WorldActor?.TraitOrDefault<IProductionTechLevel>();
+					foreach (var w in watchers)
+					{
+						w.Update(ownedPrerequisites, techLevels?.BlocksProduction(Owner, w.Key) == true);
+
+						// Restart before advancing an invalidated enumerator.
+						if (state.WatchersChanged)
+							break;
+					}
+				}
+				while (state.Pending || state.WatchersChanged);
+			}
+			finally
+			{
+				state.Running = false;
+			}
 		}
 
 		public void Add(string key, string[] prerequisites, int limit, ITechTreeElement tte)
 		{
 			watchers.Add(new Watcher(key, prerequisites, limit, tte));
+			WatchersChanged();
 		}
 
 		public void Remove(string key)
 		{
-			watchers.RemoveAll(x => x.Key == key);
+			if (watchers.RemoveAll(x => x.Key == key) != 0)
+				WatchersChanged();
 		}
 
 		public void Remove(ITechTreeElement tte)
 		{
-			watchers.RemoveAll(x => x.RegisteredBy == tte);
+			if (watchers.RemoveAll(x => x.RegisteredBy == tte) != 0)
+				WatchersChanged();
 		}
 
 		public bool HasPrerequisites(IEnumerable<string> prerequisites)
@@ -163,13 +222,13 @@ namespace OpenRA.Mods.Common.Traits
 				return false;
 			}
 
-			public void Update(Dictionary<string, int> ownedPrerequisites)
+			public void Update(Dictionary<string, int> ownedPrerequisites, bool techLevelBlocked)
 			{
 				var hasReachedLimit = limit > 0 && ownedPrerequisites.TryGetValue(Key, out var count) && count >= limit;
 
 				// The '!' annotation inverts prerequisites: "I'm buildable if this prerequisite *isn't* met"
-				var nowHasPrerequisites = !hasReachedLimit && HasPrerequisites(ownedPrerequisites);
-				var nowHidden = IsHidden(ownedPrerequisites);
+				var nowHasPrerequisites = !techLevelBlocked && !hasReachedLimit && HasPrerequisites(ownedPrerequisites);
+				var nowHidden = techLevelBlocked || IsHidden(ownedPrerequisites);
 
 				if (!initialized)
 				{

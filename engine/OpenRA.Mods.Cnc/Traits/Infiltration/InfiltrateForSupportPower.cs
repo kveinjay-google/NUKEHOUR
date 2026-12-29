@@ -71,10 +71,17 @@ namespace OpenRA.Mods.Cnc.Traits
 
 			infiltrator.Owner.PlayerActor.TraitOrDefault<PlayerExperience>()?.GiveExperience(info.PlayerExperience);
 
-			infiltrator.World.AddFrameEndTask(w => w.CreateActor(info.Proxy, new TypeDictionary
+			infiltrator.World.AddFrameEndTask(w =>
 			{
-				new OwnerInit(infiltrator.Owner)
-			}));
+				w.CreateActor(info.Proxy, new TypeDictionary
+				{
+					new OwnerInit(infiltrator.Owner)
+				});
+
+				// ActorAdded normally refreshes the tech tree. Keep this explicit because the proxy is
+				// created at frame end and production palettes may query their queue in the same tick.
+				infiltrator.Owner.PlayerActor.Trait<TechTree>().Update();
+			});
 		}
 	}
 }

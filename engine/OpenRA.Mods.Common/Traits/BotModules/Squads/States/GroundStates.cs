@@ -167,7 +167,11 @@ namespace OpenRA.Mods.Common.Traits.BotModules.Squads
 			var ownUnits = owner.World.FindActorsInCircle(leader.CenterPosition, WDist.FromCells(owner.Units.Count) / 3)
 				.Where(owner.Units.Contains).ToHashSet();
 
-			if (ownUnits.Count < owner.Units.Count)
+			// Advanced bots advance once most of the force has regrouped. A slow or stranded
+			// reinforcement must not hold the entire army in a permanent stop/regroup loop.
+			var advanced = owner.Bot.Player.AiDifficulty is { } profile && AiDifficultyCatalog.TierIndex(profile.BaseDifficulty) >= 3;
+			var required = advanced ? (owner.Units.Count * 3 + 3) / 4 : owner.Units.Count;
+			if (ownUnits.Count < required)
 			{
 				// Since units have different movement speeds, they get separated while approaching the target.
 				// Let them regroup into tighter formation.

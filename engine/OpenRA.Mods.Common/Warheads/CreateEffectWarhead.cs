@@ -209,8 +209,10 @@ namespace OpenRA.Mods.Common.Warheads
 				if (!AffectsParent && victim == firedBy)
 					continue;
 
-				var activeShapes = victim.TraitsImplementing<HitShape>().Where(t => !t.IsTraitDisabled);
-				if (!activeShapes.Any(s => s.DistanceFromEdge(victim, pos).Length <= 0))
+				// Query the live traits in registration order, stopping at the first
+				// enabled shape that contains the impact. Avoid per-candidate iterators.
+				if (!victim.AnyTrait<HitShape, WPos>(pos, static (shape, actor, point) =>
+					!shape.IsTraitDisabled && shape.DistanceFromEdge(actor, point).Length <= 0))
 					continue;
 
 				if (IsValidAgainst(victim, firedBy))

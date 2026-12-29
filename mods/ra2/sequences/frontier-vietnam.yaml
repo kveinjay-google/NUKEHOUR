@@ -1,0 +1,217 @@
+# Shared overlay traits load their sequences at creation even when disabled.
+# The Vietnamese bodies include their own equipment, so the old overlays are transparent.
+vn-barracks:
+	Defaults:
+		Filename: uibits/frontiers/buildings/vn-barracks.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -37, 37
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 100
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 100
+	make:
+		Start: 48
+		Length: 25
+		Tick: 40
+	ground-shadow:
+		Start: 73
+		Length: 24
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0, -37, 1
+		ZOffset: -512
+	damaged-ground-shadow:
+		Start: 97
+		Length: 24
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0, -37, 1
+		ZOffset: -512
+	make-shadow:
+		Start: 121
+		Length: 25
+		Tick: 40
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0, -37, 1
+		ZOffset: -512
+	icon:
+		Filename: handicon.shp
+		Offset: 0,0
+
+vn-power:
+	Defaults:
+		Filename: uibits/frontiers/buildings/vn-power.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -50, 50
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 100
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 100
+	make:
+		Start: 48
+		Length: 26
+		Tick: 40
+	idle-lights:
+		Filename: inviso.shp
+	ground-shadow:
+		Start: 74
+		Length: 24
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0, -50, 1
+		ZOffset: -512
+	damaged-ground-shadow:
+		Start: 98
+		Length: 24
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0, -50, 1
+		ZOffset: -512
+	make-shadow:
+		Start: 122
+		Length: 26
+		Tick: 40
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0, -50, 1
+		ZOffset: -512
+	icon:
+		Filename: npwricon.shp
+		Offset: 0,0
+
+vn-yard:
+	Defaults:
+		Filename: uibits/frontiers/buildings/vn-yard.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -70, 70
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 100
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 100
+	make:
+		Start: 48
+		Length: 31
+		Tick: 40
+	build:
+		Start: 0
+		Length: 21
+		Tick: 150
+	damaged-build:
+		Start: 24
+		Length: 21
+		Tick: 150
+	idle-top:
+		Filename: inviso.shp
+	idle-normal:
+		Filename: inviso.shp
+	ground-shadow:
+		Start: 79
+		Length: 24
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0, -70, 1
+		ZOffset: -512
+	damaged-ground-shadow:
+		Start: 103
+		Length: 24
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0, -70, 1
+		ZOffset: -512
+	make-shadow:
+		Start: 127
+		Length: 31
+		Tick: 40
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0, -70, 1
+		ZOffset: -512
+	build-shadow:
+		Start: 79
+		Length: 21
+		Tick: 150
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0, -70, 1
+		ZOffset: -512
+	damaged-build-shadow:
+		Start: 103
+		Length: 21
+		Tick: 150
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0, -70, 1
+		ZOffset: -512
+	icon:
+		Filename: scnsicon.shp
+		Offset: 0,0
+
+vn-refinery:
+	Defaults:
+		Filename: uibits/frontiers/buildings/vn-refinery.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -66, 66
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 100
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 100
+	make:
+		Start: 48
+		Length: 26
+		Tick: 40
+	idle-bib:
+		Filename: inviso.shp
+	idle-drill:
+		Filename: inviso.shp
+	docking-overlay:
+		Filename: inviso.shp
+	ground-shadow:
+		Start: 74
+		Length: 24
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0, -66, 1
+		ZOffset: -512
+	damaged-ground-shadow:
+		Start: 98
+		Length: 24
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0, -66, 1
+		ZOffset: -512
+	make-shadow:
+		Start: 122
+		Length: 26
+		Tick: 40
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0, -66, 1
+		ZOffset: -512
+	icon:
+		Filename: nreficon.shp
+		Offset: 0,0

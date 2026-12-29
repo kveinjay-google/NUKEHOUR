@@ -1,0 +1,1187 @@
+{
+  "schema": 1,
+  "provenance": "Project-original reference-guided AI-generated artwork; caption-free approved revisions",
+  "review_sha256": "148422e1ce262cd45d22f0ffa578f078408d4d6959d53dda6bfe2800cfa4f3b2",
+  "actors": [
+    {
+      "actor": "aegis",
+      "name": "盟军 · 神盾巡洋舰",
+      "file": "uibits/production-cameos-approved/aegis.png",
+      "sha256": "830baae8f119e64040fa206a8ad30cfdf9d5076b0c15278202661cfcca3bf275",
+      "generated_file": "aegis-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "amcv",
+      "name": "盟军 · 基地车",
+      "file": "uibits/production-cameos-approved/amcv.png",
+      "sha256": "5efacd62c583f9ae7f6b0e15e77c0f3ca1e890e3b1a02672a8f7507fc7f6ba8a",
+      "generated_file": "amcv-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "amradr",
+      "name": "盟军 · 美国空军指挥部",
+      "file": "uibits/production-cameos-approved/gaairc.png",
+      "sha256": "4b019aeec7b7dae4dd153dc41a1576e1dc56b08fc4774f3988965af3f677fbeb",
+      "generated_file": "gaairc-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "apoc",
+      "name": "苏军 · 天启坦克",
+      "file": "uibits/production-cameos-approved/apoc.png",
+      "sha256": "fd963f0322897a97dfe8d3cf42a0520be996a781feb0b5f8691218269c738b79",
+      "generated_file": "apoc-r1-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "atesla",
+      "name": "盟军 · 光棱塔",
+      "file": "uibits/production-cameos-approved/atesla.png",
+      "sha256": "7e75cd8016a5f39b846dc4fb830c3df97315252cc3e2a9676d9b641ca1af3451",
+      "generated_file": "atesla-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "beag",
+      "name": "盟军 · 黑鹰战机",
+      "file": "uibits/production-cameos-approved/beag.png",
+      "sha256": "c36a0e31387e74ce4607f77b55fbfd1e9433cc3e98c22eac29a76678ccda47cd",
+      "generated_file": "beag-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "brute",
+      "name": "尤里阵营 · 狂兽人",
+      "file": "uibits/production-cameos-approved/brute.png",
+      "sha256": "6c5cf0cf2dd78b5f64a0ca8f71ef242267175f22f99f8a42580815b6f0b9d651",
+      "generated_file": "brute-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "bsub",
+      "name": "尤里阵营 · 飞弹潜艇",
+      "file": "uibits/production-cameos-approved/bsub.png",
+      "sha256": "fd0594ce0af3c1ce90db747c5967b9e91009960e0c0146ef7b084033d2802f8d",
+      "generated_file": "bsub-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "caos",
+      "name": "尤里阵营 · 狂乱无人车",
+      "file": "uibits/production-cameos-approved/caos.png",
+      "sha256": "148fc81aa31ab1f8d51300b36a9d9c48bb0cf1bdb2ba45990235b2c86ace5395",
+      "generated_file": "caos-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "carrier",
+      "name": "盟军 · 航空母舰",
+      "file": "uibits/production-cameos-approved/carrier.png",
+      "sha256": "07141eed8032c4abd2e2b9bd35246d64695a84e938b6baf32efd88834b4b98b0",
+      "generated_file": "carrier-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "ccomand",
+      "name": "盟军 · 超时空突击队",
+      "file": "uibits/production-cameos-approved/ccomand.png",
+      "sha256": "c86c40d43140a465274927a7312ea80cc3b00d0c6f7a12e9fb9ce1370024339c",
+      "generated_file": "ccomand-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "civan",
+      "name": "苏军 · 超时空伊文",
+      "file": "uibits/production-cameos-approved/civan.png",
+      "sha256": "999d5de01a12b787d3b5963a1cbb0cf8e06498ea23178ddf87a564cad826488f",
+      "generated_file": "civan-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "cleg",
+      "name": "盟军 · 超时空军团兵",
+      "file": "uibits/production-cameos-approved/cleg.png",
+      "sha256": "d300f61398842d9e327a41b4f0e7711e536068f81e6eaebc7498446bbe0932be",
+      "generated_file": "cleg-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "cmin",
+      "name": "盟军 · 超时空采矿车",
+      "file": "uibits/production-cameos-approved/cmin.png",
+      "sha256": "f222172d85211b1bae10660457bb15a8d48e9cfd989db3b906020732eb05754a",
+      "generated_file": "cmin-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "deso",
+      "name": "苏军 · 辐射工兵",
+      "file": "uibits/production-cameos-approved/deso.png",
+      "sha256": "0663920f0146238960ef93e5acc296164d588f61b8c546b42f689e976d17944a",
+      "generated_file": "deso-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "dest",
+      "name": "盟军 · 驱逐舰",
+      "file": "uibits/production-cameos-approved/dest.png",
+      "sha256": "59f136066a3b4d070cb8a2d5102e9d1e7da024bcd5e440dcb70ea95a1b450407",
+      "generated_file": "dest-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "disk",
+      "name": "尤里阵营 · 漂浮碟",
+      "file": "uibits/production-cameos-approved/disk.png",
+      "sha256": "9355f25c75e5d7c1d6823655370d029f6c71b6fd3bff52a4f2fcd5f1f740524f",
+      "generated_file": "disk-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "dlph",
+      "name": "盟军 · 海豚",
+      "file": "uibits/production-cameos-approved/dlph.png",
+      "sha256": "9a6bf3effc97b2ab0598d7970d59305029a321c474fb95e08598095299fa3a24",
+      "generated_file": "dlph-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "dog",
+      "name": "盟军 · 警犬",
+      "file": "uibits/production-cameos-approved/dog.png",
+      "sha256": "afbc2c0a41513070c410d751539e1e9e6b28196279c5356b412e3a702efb675c",
+      "generated_file": "dog-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "dred",
+      "name": "苏军 · 无畏级战舰",
+      "file": "uibits/production-cameos-approved/dred.png",
+      "sha256": "7548bf50403162c18f70db0155c80fa6ab601caa908ead9607139b7bb1a2aab3",
+      "generated_file": "dred-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "dron",
+      "name": "苏军 · 恐怖机器人",
+      "file": "uibits/production-cameos-approved/dron.png",
+      "sha256": "011f4f93761b896d48818dfb2d630b920ab0c08d458f3c91a638e524c02a17ac",
+      "generated_file": "dron-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "dtruck",
+      "name": "苏军 · 自爆卡车",
+      "file": "uibits/production-cameos-approved/dtruck.png",
+      "sha256": "d1ba34087896ff10cd9c311266bf45c93759048a28de422994ba7588c9a6e318",
+      "generated_file": "dtruck-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "e1",
+      "name": "盟军 · 美国大兵",
+      "file": "uibits/production-cameos-approved/e1.png",
+      "sha256": "48d660489db6cad35be4c891084901650fe7e7340e81fcd8491c5c125bbf56de",
+      "generated_file": "e1-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "e2",
+      "name": "苏军 · 动员兵",
+      "file": "uibits/production-cameos-approved/e2.png",
+      "sha256": "afb1a0f6ae72afb7d3f58ec24a7c27cc43e5cddb0eec21aa988f1f5a81eea9ce",
+      "generated_file": "e2-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "engineer",
+      "name": "盟军 · 工程师",
+      "file": "uibits/production-cameos-approved/engineer.png",
+      "sha256": "be4b53966148eaefa48714270b9fd8d37e1c8897a404c4a6a39123d150953fe4",
+      "generated_file": "engineer-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "flakt",
+      "name": "苏军 · 防空步兵",
+      "file": "uibits/production-cameos-approved/flakt.png",
+      "sha256": "ce32a317b32d8c14d12a93a48ebef4587a82302b6067c80f8e00a107ed343e00",
+      "generated_file": "flakt-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "fv",
+      "name": "盟军 · 多功能步兵车",
+      "file": "uibits/production-cameos-approved/fv.png",
+      "sha256": "d026860c3c47a59c6218ffaf8aad0f182f5d71ccd7d295fb2f4b81960cbc7a53",
+      "generated_file": "fv-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "gaairc",
+      "name": "盟军 · 空军指挥部",
+      "file": "uibits/production-cameos-approved/gaairc.png",
+      "sha256": "4b019aeec7b7dae4dd153dc41a1576e1dc56b08fc4774f3988965af3f677fbeb",
+      "generated_file": "gaairc-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "gacnst",
+      "name": "盟军 · 建造厂",
+      "file": "uibits/production-cameos-approved/gacnst.png",
+      "sha256": "157295ee4159fed1bd6ab0c04b5da228026d4b9b36f42a246cbfed8dcc7cd266",
+      "generated_file": "gacnst-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "gacsph",
+      "name": "盟军 · 超时空传送仪",
+      "file": "uibits/production-cameos-approved/gacsph.png",
+      "sha256": "c92028320d4694f4e982c1ba54d89a1574f9252fa2cc69be3b10bd1f72e5a622",
+      "generated_file": "gacsph-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "gadept",
+      "name": "盟军 · 维修厂",
+      "file": "uibits/production-cameos-approved/gadept.png",
+      "sha256": "3332b9567a9671499626faaa0d63bdac7b477c6c3bdba47068bf14cc657b4e75",
+      "generated_file": "gadept-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "gagap",
+      "name": "盟军 · 裂缝产生器",
+      "file": "uibits/production-cameos-approved/gagap.png",
+      "sha256": "5af844fe122c365e56c190f338c56a61424c30cf66e60d9226aee58031c1ef92",
+      "generated_file": "gagap-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "gaorep",
+      "name": "盟军 · 矿石精炼器",
+      "file": "uibits/production-cameos-approved/gaorep.png",
+      "sha256": "5e84819b5e47f382417f125638490df3eb488b838e618fad02d580a7a0de75af",
+      "generated_file": "gaorep-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "gapile",
+      "name": "盟军 · 兵营",
+      "file": "uibits/production-cameos-approved/gapile.png",
+      "sha256": "83e0b564ffef54a4003e3293580f5a1bf3e2db8f53857142d7743de2ad32868b",
+      "generated_file": "gapile-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "gapill",
+      "name": "盟军 · 机枪碉堡",
+      "file": "uibits/production-cameos-approved/gapill.png",
+      "sha256": "5fe2b3f255675a5f0fc578e48ec72c46f4e281bd57d31b665668d70b390d59c8",
+      "generated_file": "gapill-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "gapowr",
+      "name": "盟军 · 发电厂",
+      "file": "uibits/production-cameos-approved/gapowr.png",
+      "sha256": "544113ccefebbdc15a1065c347a32ec6400e90254e1afeaab6b02a30827a4213",
+      "generated_file": "gapowr-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "garefn",
+      "name": "盟军 · 矿石精炼厂",
+      "file": "uibits/production-cameos-approved/garefn.png",
+      "sha256": "140c70d1835931935351abfa5dcb2f85c91ba6dea49ea951a0f5cc6ebf92e248",
+      "generated_file": "garefn-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "gaspysat",
+      "name": "盟军 · 间谍卫星",
+      "file": "uibits/production-cameos-approved/gaspysat.png",
+      "sha256": "108ccee15e38474bb0de9227ed504e775a3269e476fadbe90b26ab214fc20c27",
+      "generated_file": "gaspysat-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "gatech",
+      "name": "盟军 · 作战实验室",
+      "file": "uibits/production-cameos-approved/gatech.png",
+      "sha256": "c7d79cd8ecdb1ad74ba4a3848d0f4562af6178ec016397ae409eeb02db5c093b",
+      "generated_file": "gatech-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "gawall",
+      "name": "盟军 · 盟军围墙",
+      "file": "uibits/production-cameos-approved/gawall.png",
+      "sha256": "b1789d39a99605ebdb76f009073846fe4e4c04dd9bb2d430af16cf9e3050e50a",
+      "generated_file": "gawall-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "gaweap",
+      "name": "盟军 · 战车工厂",
+      "file": "uibits/production-cameos-approved/gaweap.png",
+      "sha256": "41db7f8600ceccf280c38516fafa9f0d39ccb281a626548eb48a7c9d6c57bee6",
+      "generated_file": "gaweap-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "gaweat",
+      "name": "盟军 · 天气控制器",
+      "file": "uibits/production-cameos-approved/gaweat.png",
+      "sha256": "ff84741e166e461761b243cb386c789cfebe1adb0786106a8a07ca4b2b2d1d08",
+      "generated_file": "gaweat-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "gayard",
+      "name": "盟军 · 海军船坞",
+      "file": "uibits/production-cameos-approved/gayard.png",
+      "sha256": "8ed588eb021597157c111da932ea0bdbed6d8dfcd50c786bf1c4a2cd096597ec",
+      "generated_file": "gayard-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "ghost",
+      "name": "盟军 · 海豹部队",
+      "file": "uibits/production-cameos-approved/ghost.png",
+      "sha256": "bc2a6f6c21da75e7dab343c6f742e5529f645a5778136a56bf44f0da99411c84",
+      "generated_file": "ghost-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "gtgcan",
+      "name": "盟军 · 巨炮",
+      "file": "uibits/production-cameos-approved/gtgcan.png",
+      "sha256": "318ecf57d840251c32d23a25443eaa135b3f823f31110fbbc726822e81a6079f",
+      "generated_file": "gtgcan-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "harv",
+      "name": "苏军 · 武装采矿车",
+      "file": "uibits/production-cameos-approved/harv.png",
+      "sha256": "9b4f9c19daf99761d9d9e3269e3bbb93f9a2071d4f22158fe010b24d6eaa7b0b",
+      "generated_file": "harv-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "htk",
+      "name": "苏军 · 防空履带车",
+      "file": "uibits/production-cameos-approved/htk.png",
+      "sha256": "a2b9d19f1d3b0f5005aa58f9189cd7a97f4afd4260e560cfb3c9781732fef654",
+      "generated_file": "htk-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "htnk",
+      "name": "苏军 · 犀牛坦克",
+      "file": "uibits/production-cameos-approved/htnk.png",
+      "sha256": "fbcc25d30cc95c2b806aa6262e55fb3e55843d03b1673b45b41987a166dfd4ce",
+      "generated_file": "htnk-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "hyd",
+      "name": "苏军 · 海蝎",
+      "file": "uibits/production-cameos-approved/hyd.png",
+      "sha256": "cc249fc94c5484641d153ada72677be68fa62d0a076ebf9ccffe7e2c9eaf9ce4",
+      "generated_file": "hyd-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "init",
+      "name": "尤里阵营 · 新兵",
+      "file": "uibits/production-cameos-approved/init.png",
+      "sha256": "21e5e4318e6007ca68e256ada3c2b9ed171b17f24a92c4f1f89a17d1b408f41e",
+      "generated_file": "init-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "ivan",
+      "name": "苏军 · 疯狂伊文",
+      "file": "uibits/production-cameos-approved/ivan.png",
+      "sha256": "c1f8654eb5c2e4f8f1922af665a90038e44da42a097fe4a42cc3303943fa8cda",
+      "generated_file": "ivan-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "jumpjet",
+      "name": "盟军 · 火箭飞行兵",
+      "file": "uibits/production-cameos-approved/jumpjet.png",
+      "sha256": "2e70713e17d86e2d1f7b506f939d428e418ac468634d420c4a0a43ffb634025d",
+      "generated_file": "jumpjet-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "lcrf",
+      "name": "盟军 · 两栖运输艇",
+      "file": "uibits/production-cameos-approved/lcrf.png",
+      "sha256": "060110efb79dd5be62ac452018e858db7c76924d8af52cfe94cf4c6b4ddae5a5",
+      "generated_file": "lcrf-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "ltnk",
+      "name": "尤里阵营 · 狂风坦克",
+      "file": "uibits/production-cameos-approved/ltnk.png",
+      "sha256": "d6b0bfff72b5597bd62b27809a2c330f44638b8a42159ebe1162472c3ddb9cde",
+      "generated_file": "ltnk-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "mgtk",
+      "name": "盟军 · 幻影坦克",
+      "file": "uibits/production-cameos-approved/mgtk.png",
+      "sha256": "1814e37e6b55f9c0ad8f058082912d442ba3fccfa7a8a0f35a7877b40eaec776",
+      "generated_file": "mgtk-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "mind",
+      "name": "尤里阵营 · 主宰坦克",
+      "file": "uibits/production-cameos-approved/mind.png",
+      "sha256": "5f8d58c1f36dc9470c74d23cc7e1e63d3d8cbf7f6a2ec73d8f61f1c5a2188fbc",
+      "generated_file": "mind-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "mtnk",
+      "name": "盟军 · 灰熊坦克",
+      "file": "uibits/production-cameos-approved/mtnk.png",
+      "sha256": "780421a76490b3ac6bc0bdc08fdb6e66d135d1efaa597b5468493677493c599d",
+      "generated_file": "mtnk-rev-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "naclon",
+      "name": "苏军 · 克隆缸",
+      "file": "uibits/production-cameos-approved/naclon.png",
+      "sha256": "d66bbb209b26cdecb29af3db0ee6338349017d106de0e15d4d1e0c6cecac9a0a",
+      "generated_file": "naclon-r1-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "nacnst",
+      "name": "苏军 · 建造厂",
+      "file": "uibits/production-cameos-approved/nacnst.png",
+      "sha256": "4906ed5497393d5cbcab4a741bd7cf3ca4b08ffb7e7e3b088e3e88742e2147fd",
+      "generated_file": "nacnst-r1-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "nadept",
+      "name": "苏军 · 维修厂",
+      "file": "uibits/production-cameos-approved/nadept.png",
+      "sha256": "f5861ca9ddae0c2fcf8e4fe54e7f285d43cabe03903dd3fa762986824115efc6",
+      "generated_file": "nadept-r1-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "naflak",
+      "name": "苏军 · 防空炮",
+      "file": "uibits/production-cameos-approved/naflak.png",
+      "sha256": "744486dde077994c315713f94ba8049636a3ed67f44d7c1eed19ab7430a27ad1",
+      "generated_file": "naflak-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "nahand",
+      "name": "苏军 · 兵营",
+      "file": "uibits/production-cameos-approved/nahand.png",
+      "sha256": "2acd50a18fb784cda27c344bf68eb40649ebdda56fd927800c95a99c8bf9c607",
+      "generated_file": "nahand-r1-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "nairon",
+      "name": "苏军 · 铁幕装置",
+      "file": "uibits/production-cameos-approved/nairon.png",
+      "sha256": "089048a15d7bee41f5148ae31f9245fa61f5859aba215d4711978153d0cf7135",
+      "generated_file": "nairon-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "nalasr",
+      "name": "苏军 · 哨戒炮",
+      "file": "uibits/production-cameos-approved/nalasr.png",
+      "sha256": "4071bf47dbd3432e6f7f01e39cce16a4769fb6601cf6447ca8af35979aac85ad",
+      "generated_file": "nalasr-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "namisl",
+      "name": "苏军 · 核弹发射井",
+      "file": "uibits/production-cameos-approved/namisl.png",
+      "sha256": "854680305e367df626c90157a18dcb4c75916ffe94f061b03193cc16302dfba8",
+      "generated_file": "namisl-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "nanrct",
+      "name": "苏军 · 核反应堆",
+      "file": "uibits/production-cameos-approved/nanrct.png",
+      "sha256": "b7d6b66137c46c02339dacd2d1f32d2a590e634d78934debef7e1aa65b95be4a",
+      "generated_file": "nanrct-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "napowr",
+      "name": "苏军 · 磁能反应堆",
+      "file": "uibits/production-cameos-approved/napowr.png",
+      "sha256": "14d639fd77842aeee65a5a6e5ad4130b20a1f2706082a010e5e82092acbc5121",
+      "generated_file": "napowr-r1-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "napsis",
+      "name": "苏军 · 心灵探测器",
+      "file": "uibits/production-cameos-approved/napsis.png",
+      "sha256": "efda536d21087e9cea0636088da432b01992e69b6eee7e14d11080b44bea502b",
+      "generated_file": "napsis-r4-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "naradr",
+      "name": "苏军 · 雷达塔",
+      "file": "uibits/production-cameos-approved/naradr.png",
+      "sha256": "b3894d272e217bacfaf524df90c6a8170fc09a9838780210ce3108e37d1a9e8f",
+      "generated_file": "naradr-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "narefn",
+      "name": "苏军 · 矿石精炼厂",
+      "file": "uibits/production-cameos-approved/narefn.png",
+      "sha256": "c9f1220808eb7ad9eb2e20187002428ff17a7b0c4613beb64e4ca74510f85a0d",
+      "generated_file": "narefn-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "nasam",
+      "name": "盟军 · 爱国者导弹",
+      "file": "uibits/production-cameos-approved/nasam.png",
+      "sha256": "93e4caf113c3aa55ce88cb083e49dc86d5337a56fdfff675076baf105f7b0bbb",
+      "generated_file": "nasam-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "natbnk",
+      "name": "尤里阵营 · 坦克碉堡",
+      "file": "uibits/production-cameos-approved/natbnk.png",
+      "sha256": "b64ce2a4d78e247696923d27f43316394e71623b0269c8abcf5e604a95b6f8ee",
+      "generated_file": "natbnk-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "natech",
+      "name": "苏军 · 作战实验室",
+      "file": "uibits/production-cameos-approved/natech.png",
+      "sha256": "659d680525f8fc86e3593764976f9a8c1743c60af25ef6c9cb8e39947575f54c",
+      "generated_file": "natech-r1-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "nawall",
+      "name": "苏军 · 苏联围墙",
+      "file": "uibits/production-cameos-approved/nawall.png",
+      "sha256": "5c1ccbe00c665ae238eb88853e78bfddef613c7c1e490e04bdd84f3c0ef9ecb7",
+      "generated_file": "nawall-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "naweap",
+      "name": "苏军 · 战车工厂",
+      "file": "uibits/production-cameos-approved/naweap.png",
+      "sha256": "93e8547800929a378fe2b8dee265d4553fdd731acd007a7d757c27d9c44b3062",
+      "generated_file": "naweap-r1-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "nayard",
+      "name": "苏军 · 海军船坞",
+      "file": "uibits/production-cameos-approved/nayard.png",
+      "sha256": "a163df94dd72cda6b6ea09e9be0d6384764232f61edab32dad18f64468a70862",
+      "generated_file": "nayard-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "orca",
+      "name": "盟军 · 入侵者战机",
+      "file": "uibits/production-cameos-approved/orca.png",
+      "sha256": "b255aae506c86a40e653f9462387209b8b5cb75c03fa7078be083e97a53172e7",
+      "generated_file": "orca-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "pcv",
+      "name": "尤里阵营 · 机动建设车",
+      "file": "uibits/production-cameos-approved/pcv.png",
+      "sha256": "f1f16978f02b1dc6b6f6329973cf42228226aadbb4bd0d4f4b4e5ce50f9b42ce",
+      "generated_file": "pcv-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "ptroop",
+      "name": "盟军 · 心灵突击队",
+      "file": "uibits/production-cameos-approved/ptroop.png",
+      "sha256": "a3a5a76068ace9fb549155db223bec6844f4964c5309167d588365a5f4d3dfa6",
+      "generated_file": "ptroop-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "sapc",
+      "name": "苏军 · 两栖运输艇",
+      "file": "uibits/production-cameos-approved/sapc.png",
+      "sha256": "9c03d522504b12cd6086415761fdebb1fe81ae1b9b3d2a4fbbec94cef2641f1c",
+      "generated_file": "sapc-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "shad",
+      "name": "盟军 · 夜鹰直升机",
+      "file": "uibits/production-cameos-approved/shad.png",
+      "sha256": "7da831fbd3650b4768ac49b17a73dc8107adb5f02424f400d49b47e3de64cc52",
+      "generated_file": "shad-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "shk",
+      "name": "苏军 · 磁爆步兵",
+      "file": "uibits/production-cameos-approved/shk.png",
+      "sha256": "7975eedf8a74d460bb730bbc42f08dc55821bc791abc4398c60844c0042945af",
+      "generated_file": "shk-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "smcv",
+      "name": "苏军 · 基地车",
+      "file": "uibits/production-cameos-approved/smcv.png",
+      "sha256": "b261f4172b645a218ae73b1b9a2c02b370768398b48e5551fed7348d58325ab2",
+      "generated_file": "smcv-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "smin",
+      "name": "尤里阵营 · 奴隶矿车",
+      "file": "uibits/production-cameos-approved/yarefn.png",
+      "sha256": "c936fe37f6467ffe6a628210e26eb9379fd58541dbf16c5df0b874c0c8d1c16f",
+      "generated_file": "yarefn-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "snipe",
+      "name": "盟军 · 狙击手",
+      "file": "uibits/production-cameos-approved/snipe.png",
+      "sha256": "75b6019e7c05d8f639fb8f606a64494e306ec057dd69d15633e1bfff786459e6",
+      "generated_file": "snipe-profile-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "spy",
+      "name": "盟军 · 间谍",
+      "file": "uibits/production-cameos-approved/spy.png",
+      "sha256": "17275ae625040bf3ce0143f21e03fb10bf990230913df40f9aba8e3e18faca51",
+      "generated_file": "spy-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "sqd",
+      "name": "苏军 · 巨型乌贼",
+      "file": "uibits/production-cameos-approved/sqd.png",
+      "sha256": "4f16c268fb03e4bc370307646c8acee6fbe1ed570f512cd7f2335a68c61ddb2f",
+      "generated_file": "sqd-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "sref",
+      "name": "盟军 · 光棱坦克",
+      "file": "uibits/production-cameos-approved/sref.png",
+      "sha256": "b100b1e9c01efb22674cfce167d69df3f8dc96ed093cf286516df6f1b590a01a",
+      "generated_file": "sref-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "sub",
+      "name": "苏军 · 台风级攻击潜艇",
+      "file": "uibits/production-cameos-approved/sub.png",
+      "sha256": "35d5fae73792c3ae2b34a74bbffddee89ed76639cfd7dc448116c7d603dc7574",
+      "generated_file": "sub-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "tany",
+      "name": "盟军 · 谭雅",
+      "file": "uibits/production-cameos-approved/tany.png",
+      "sha256": "cc3aa4988054afddda1f2994be309183b30c4ec92d08b0000e2927b523d1e5d7",
+      "generated_file": "tany-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "tele",
+      "name": "尤里阵营 · 磁力震慑波",
+      "file": "uibits/production-cameos-approved/tele.png",
+      "sha256": "c1cca229be6541f9f9485fa81db8e96934e3259ff7fea17fabbd0fe68c05ddbc",
+      "generated_file": "tele-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "terror",
+      "name": "苏军 · 恐怖分子",
+      "file": "uibits/production-cameos-approved/terror.png",
+      "sha256": "dbb7d30d578b177ed91cedc370752b32ddd554968221a4ac565ea51f1c8de753",
+      "generated_file": "terror-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "tesla",
+      "name": "苏军 · 磁爆线圈",
+      "file": "uibits/production-cameos-approved/tesla.png",
+      "sha256": "4a83a653aef7272786e81e98efab744641dd01a3a5209ad24442977c6f34fc48",
+      "generated_file": "tesla-r1-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "tnkd",
+      "name": "盟军 · 坦克杀手",
+      "file": "uibits/production-cameos-approved/tnkd.png",
+      "sha256": "b8e6eb573997b741e2569dc8e2fe81b5a44796c440d9e92ef7bf9bd9ab9ec265",
+      "generated_file": "tnkd-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "ttnk",
+      "name": "苏军 · 磁能坦克",
+      "file": "uibits/production-cameos-approved/ttnk.png",
+      "sha256": "6c83176b985f74d43e01701e611c08c84356c15a03316cd91d5e8e537877e651",
+      "generated_file": "ttnk-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "v3",
+      "name": "苏军 · V3 火箭发射车",
+      "file": "uibits/production-cameos-approved/v3.png",
+      "sha256": "aba9e8cf7f4ee754b8721d3a7d924cac4ef02d9cd74a1c6d3db63c2e061d6d32",
+      "generated_file": "v3-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "virus",
+      "name": "尤里阵营 · 病毒狙击手",
+      "file": "uibits/production-cameos-approved/virus.png",
+      "sha256": "ecd6582b7f7f8b3b5407aa63399267c2b1f1c063a28a666631e7b7b046850c1b",
+      "generated_file": "virus-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "yabrck",
+      "name": "尤里阵营 · 兵营",
+      "file": "uibits/production-cameos-approved/yabrck.png",
+      "sha256": "bc432981c12100fe0fd239899cb98f29018f80e34efb8e5f3bee1ceb1dc1ab92",
+      "generated_file": "yabrck-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "yacnst",
+      "name": "尤里阵营 · 建造场",
+      "file": "uibits/production-cameos-approved/yacnst.png",
+      "sha256": "3dad4740c9701551b5cc681c2a29a83da3511a34de498639d20384bf570d54e5",
+      "generated_file": "yacnst-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "yadept",
+      "name": "尤里阵营 · 服务站",
+      "file": "uibits/production-cameos-approved/yadept.png",
+      "sha256": "e31e6a4806797497710f75d96ae325f3c55a67d64d8c8d691d1eeeb1969c5dd5",
+      "generated_file": "yadept-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "yadome",
+      "name": "尤里阵营 · 心灵感应器",
+      "file": "uibits/production-cameos-approved/yadome.png",
+      "sha256": "8f818c78c7fcfeddf3582b1df12f0d0ea05d1fdb8819ec36bd9c348c79166853",
+      "generated_file": "yadome-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "yaggun",
+      "name": "尤里阵营 · 加特林炮台",
+      "file": "uibits/production-cameos-approved/yaggun.png",
+      "sha256": "af610dd0288af5241705d330492af1d2acab46929005f1dd087598c10b2eb0e9",
+      "generated_file": "yaggun-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "yagntc",
+      "name": "尤里阵营 · 基因转化仪",
+      "file": "uibits/production-cameos-approved/yagntc.png",
+      "sha256": "2b3a2c993a293b2ab16ca77002cb751ffaec38343d3cdcfb0d5490df7fb7b24e",
+      "generated_file": "yagntc-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "yagrnd",
+      "name": "尤里阵营 · 粉碎机",
+      "file": "uibits/production-cameos-approved/yagrnd.png",
+      "sha256": "ae31de68578484253240f8a90e1c1f4007976f86d1c946b2004eff725b7cd509",
+      "generated_file": "yagrnd-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "yapowr",
+      "name": "尤里阵营 · 生化反应炉",
+      "file": "uibits/production-cameos-approved/yapowr.png",
+      "sha256": "ec2367c3d124b41fc1e7c78365bbda5a8eba5795cbfd3f814cb8775eceb666a0",
+      "generated_file": "yapowr-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "yappet",
+      "name": "尤里阵营 · 心灵控制器",
+      "file": "uibits/production-cameos-approved/yappet.png",
+      "sha256": "b6da78ac8ca4fd2065afac798d24d0546416b0dfae8f70dacb1276103f9e697d",
+      "generated_file": "yappet-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "yapsyt",
+      "name": "尤里阵营 · 心灵控制塔",
+      "file": "uibits/production-cameos-approved/yapsyt.png",
+      "sha256": "100fe6aff353be2d37f9a9f91085b7fa2a4f8a02a5346919f768d123ae97a949",
+      "generated_file": "yapsyt-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "yarefn",
+      "name": "尤里阵营 · 奴隶矿场",
+      "file": "uibits/production-cameos-approved/yarefn.png",
+      "sha256": "c936fe37f6467ffe6a628210e26eb9379fd58541dbf16c5df0b874c0c8d1c16f",
+      "generated_file": "yarefn-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "yatech",
+      "name": "尤里阵营 · 作战实验室",
+      "file": "uibits/production-cameos-approved/yatech.png",
+      "sha256": "e7e4e3693784d08469401f3f9c21a57407e9d04e16691421940fc3447f741d86",
+      "generated_file": "yatech-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "yawall",
+      "name": "尤里阵营 · 壁垒墙",
+      "file": "uibits/production-cameos-approved/yawall.png",
+      "sha256": "f44a45b2996081ede79be9162ca1e92f41cb7107e8be79f30cc2ffddf0aea57c",
+      "generated_file": "yawall-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "yaweap",
+      "name": "尤里阵营 · 战争工厂",
+      "file": "uibits/production-cameos-approved/yaweap.png",
+      "sha256": "3a5cb08b78506ef28158fec11e03d85e1c62e38952d4ec289685271a78aadeaf",
+      "generated_file": "yaweap-384x192.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "yayard",
+      "name": "尤里阵营 · 船坞",
+      "file": "uibits/production-cameos-approved/yayard.png",
+      "sha256": "2786113299aafbf38417c87c6403bab9d707f1fcf49653a3760650a888552fac",
+      "generated_file": "yayard-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "yhvr",
+      "name": "尤里阵营 · 气垫运输艇",
+      "file": "uibits/production-cameos-approved/yhvr.png",
+      "sha256": "d645fd0f54620a3686e5999a81f45a7400d06beb856441a3d3a91a591c50989f",
+      "generated_file": "yhvr-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "ytnk",
+      "name": "尤里阵营 · 加特林坦克",
+      "file": "uibits/production-cameos-approved/ytnk.png",
+      "sha256": "3b7693c2580c64419bc1fa2590e7a722a7d408dde2ad8fa26d14932d57935f63",
+      "generated_file": "ytnk-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "yuri",
+      "name": "苏军 · 尤里",
+      "file": "uibits/production-cameos-approved/yuri.png",
+      "sha256": "9e14a8945dd64d7402a2614e049ccc330cde598516989aa7b59b629471abc64f",
+      "generated_file": "yuri-r1-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "yuripr",
+      "name": "苏军 · 尤里X",
+      "file": "uibits/production-cameos-approved/yurix.png",
+      "sha256": "d54f203964bd1fbbff067261a1567e5338ec7c282faa1a2953283d06af4df947",
+      "generated_file": "yurix-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "yurix",
+      "name": "尤里阵营 · 尤里X",
+      "file": "uibits/production-cameos-approved/yurix.png",
+      "sha256": "d54f203964bd1fbbff067261a1567e5338ec7c282faa1a2953283d06af4df947",
+      "generated_file": "yurix-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    },
+    {
+      "actor": "zep",
+      "name": "苏军 · 基洛夫空艇",
+      "file": "uibits/production-cameos-approved/zep.png",
+      "sha256": "51e6808c6dc3c0122cc24ff2376d814cde710682904c1c7adb5df7b8a3596857",
+      "generated_file": "zep-r1-wide.png",
+      "width": 384,
+      "height": 192,
+      "caption_free": true
+    }
+  ]
+}

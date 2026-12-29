@@ -1,0 +1,13 @@
+vn-river:
+	idle: ra2|uibits/frontiers/vehicles/vn-river
+in-recovery:
+	idle: ra2|uibits/frontiers/vehicles/in-recovery
+mn-supply:
+	idle: ra2|uibits/frontiers/vehicles/mn-supply
+tr-survey:
+	idle: ra2|uibits/frontiers/vehicles/tr-survey
+
+jp-sidecar:
+	idle: ra2|uibits/frontiers/vehicles/jp-sidecar
+jp-transit:
+	idle: ra2|uibits/frontiers/vehicles/jp-transit

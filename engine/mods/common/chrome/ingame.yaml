@@ -27,6 +27,15 @@ Container@INGAME_ROOT:
 			Children:
 				LogicTicker@DISCONNECT_WATCHER:
 					Logic: DisconnectWatcherLogic
+					Children:
+						Label@RECONNECT_STATUS:
+							X: (WINDOW_WIDTH - 360) / 2
+							Y: 12
+							Width: 360
+							Height: 28
+							Font: Bold
+							Align: Center
+							Contrast: true
 				Label@MISSION_TEXT:
 					X: WINDOW_WIDTH / 2 - 256
 					Y: 23

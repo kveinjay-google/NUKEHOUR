@@ -17,7 +17,7 @@ public static class IosNativeLanguage
 		return new IosNativeLanguageSelection(
 			preference,
 			systemLanguageTag,
-			LanguageSelectionPolicy.Resolve(preference, systemLanguageTag));
+			LanguageSelectionPolicy.Resolve(LanguageSelectionPolicy.SystemPreference, systemLanguageTag));
 	}
 
 	static string ReadPreference(string settingsPath)

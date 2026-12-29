@@ -19,6 +19,12 @@ namespace OpenRA.Mods.Common.Traits
 	[Desc("Controls the game speed, tech level, and short game lobby options.")]
 	public class MapOptionsInfo : TraitInfo, ILobbyOptions, IRulesetLoaded
 	{
+		[Desc("Expose touch-only, mouse/keyboard-only, and unrestricted room input modes.")]
+		public readonly bool InputModeDropdownVisible = false;
+
+		[Desc("Expose the opt-in friendly-fire policy for multiplayer rooms.")]
+		public readonly bool FriendlyFireCheckboxVisible = false;
+
 		[FluentReference]
 		[Desc("Descriptive label for the short game checkbox in the lobby.")]
 		public readonly string ShortGameCheckboxLabel = "checkbox-short-game.label";
@@ -81,6 +87,19 @@ namespace OpenRA.Mods.Common.Traits
 
 		IEnumerable<LobbyOption> ILobbyOptions.LobbyOptions(MapPreview map)
 		{
+			if (InputModeDropdownVisible)
+				yield return new LobbyOption(map, "inputmode", "dropdown-room-input.label", "dropdown-room-input.description",
+					true, 6, new Dictionary<string, string>
+					{
+						{ "any", "room-input-any" },
+						{ "touch", "room-input-touch" },
+						{ "mouse", "room-input-mouse" }
+					}, "any", false);
+
+			if (FriendlyFireCheckboxVisible)
+				yield return new LobbyBooleanOption(map, "friendlyfire",
+					"checkbox-friendly-fire.label", "checkbox-friendly-fire.description", true, 5, false, false);
+
 			yield return new LobbyBooleanOption(map, "shortgame",
 				ShortGameCheckboxLabel, ShortGameCheckboxDescription,
 				ShortGameCheckboxVisible, ShortGameCheckboxDisplayOrder, ShortGameCheckboxEnabled, ShortGameCheckboxLocked);
@@ -117,6 +136,7 @@ namespace OpenRA.Mods.Common.Traits
 	{
 		readonly MapOptionsInfo info;
 
+		public bool ProtectAllies { get; private set; }
 		public bool ShortGame { get; private set; }
 		public string TechLevel { get; private set; }
 
@@ -127,6 +147,7 @@ namespace OpenRA.Mods.Common.Traits
 
 		void INotifyCreated.Created(Actor self)
 		{
+			ProtectAllies = FriendlyFirePolicy.ProtectAllies(self.World.LobbyInfo, info.FriendlyFireCheckboxVisible);
 			ShortGame = self.World.LobbyInfo.GlobalSettings
 				.OptionOrDefault("shortgame", info.ShortGameCheckboxEnabled);
 

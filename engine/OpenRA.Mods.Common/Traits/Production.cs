@@ -11,6 +11,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using OpenRA.Mods.Common.Pathfinder;
 using OpenRA.Primitives;
 using OpenRA.Traits;
 
@@ -32,6 +34,7 @@ namespace OpenRA.Mods.Common.Traits
 	public class Production : PausableConditionalTrait<ProductionInfo>, INotifyOwnerChanged
 	{
 		RallyPoint rp;
+		readonly HashSet<CPos> pendingExits = new HashSet<CPos>();
 
 		public string Faction { get; private set; }
 
@@ -86,12 +89,27 @@ namespace OpenRA.Mods.Common.Traits
 				if (exitinfo != null)
 				{
 					td.Add(new CreationActivityDelayInit(exitinfo.ExitDelay));
+					var mobile = producee.TraitInfoOrDefault<MobileInfo>();
+					if (mobile != null && exitinfo.EgressDirection != CVec.Zero)
+					{
+						var clearance = FindEgressCell(self, mobile, exit, exitinfo.EgressDirection);
+						if (clearance.HasValue)
+						{
+							td.Add(new ProductionEgressInit(clearance.Value));
+							if (exitLocations.Count == 1 && exitLocations[0] == exit)
+								exitLocations = new List<CPos>();
+						}
+					}
 					td.Add(new RallyPointInit(exitLocations.ToArray()));
 				}
 			}
 
+			if (exitinfo != null)
+				pendingExits.Add(exit);
+
 			self.World.AddFrameEndTask(w =>
 			{
+				pendingExits.Remove(exit);
 				var newUnit = self.World.CreateActor(producee.Name, td);
 				if (!self.IsDead)
 					foreach (var t in self.TraitsImplementing<INotifyProduction>())
@@ -101,6 +119,44 @@ namespace OpenRA.Mods.Common.Traits
 				foreach (var notify in notifyOthers)
 					notify.Trait.UnitProducedByOther(notify.Actor, self, newUnit, productionType, td);
 			});
+		}
+
+		static CPos? FindEgressCell(Actor producer, MobileInfo mobile, CPos exit, CVec preferred)
+		{
+			var world = producer.World;
+			var footprint = producer.Info.TraitInfoOrDefault<BuildingInfo>();
+			var locomotor = world.WorldActor.TraitsImplementing<Locomotor>().Single(l => l.Info.Name == mobile.Locomotor);
+			var directions = CVec.Directions.Where(direction => direction.LengthSquared == 1)
+				.OrderBy(direction => (direction - preferred).LengthSquared).ToArray();
+
+			// Search the passable factory apron before choosing open ground outside it.
+			// Cardinal steps cannot cut diagonally through neighboring building corners.
+			foreach (var check in new[] { BlockedByActor.All, BlockedByActor.Immovable })
+			{
+				var visited = new HashSet<CPos> { exit };
+				var pending = new Queue<CPos>();
+				pending.Enqueue(exit);
+				while (pending.Count > 0)
+				{
+					var current = pending.Dequeue();
+					foreach (var direction in directions)
+					{
+						var cell = current + direction;
+						if (!visited.Add(cell) || locomotor.MovementCostToEnterCell(producer, current, cell, check, null) == PathGraph.MovementCostForUnreachableCell)
+							continue;
+
+						if (footprint?.Footprint.ContainsKey(cell - producer.Location) != true)
+						{
+							if (mobile.CanStayInCell(world, cell))
+								return cell;
+						}
+						else
+							pending.Enqueue(cell);
+					}
+				}
+			}
+
+			return null;
 		}
 
 		protected virtual Exit SelectExit(Actor self, ActorInfo producee, string productionType, Func<Exit, bool> p)
@@ -113,7 +169,7 @@ namespace OpenRA.Mods.Common.Traits
 
 		protected Exit SelectExit(Actor self, ActorInfo producee, string productionType)
 		{
-			return SelectExit(self, producee, productionType, e => CanUseExit(self, producee, e.Info));
+			return SelectExit(self, producee, productionType, e => CanUseExit(self, producee, e));
 		}
 
 		public virtual bool Produce(Actor self, ActorInfo producee, string productionType, TypeDictionary inits, int refundableValue)
@@ -132,14 +188,22 @@ namespace OpenRA.Mods.Common.Traits
 			return false;
 		}
 
-		static bool CanUseExit(Actor self, ActorInfo producee, ExitInfo s)
+		bool CanUseExit(Actor self, ActorInfo producee, Exit exit)
 		{
+			if (producee.HasTraitInfo<AircraftInfo>() && !Reservable.IsSlotAvailableFor(self, null, exit))
+				return false;
+
+			var s = exit.Info;
 			var mobileInfo = producee.TraitInfoOrDefault<MobileInfo>();
 
 			self.NotifyBlocker(self.Location + s.ExitCell);
 
-			return mobileInfo == null ||
-				mobileInfo.CanEnterCell(self.World, self, self.Location + s.ExitCell, ignoreActor: self);
+			if (mobileInfo == null)
+				return true;
+
+			var exitCell = self.Location + s.ExitCell;
+			return !pendingExits.Contains(exitCell) && mobileInfo.CanEnterCell(self.World, self, exitCell, ignoreActor: self) &&
+				(s.EgressDirection == CVec.Zero || FindEgressCell(self, mobileInfo, exitCell, s.EgressDirection).HasValue);
 		}
 
 		void INotifyOwnerChanged.OnOwnerChanged(Actor self, Player oldOwner, Player newOwner)
@@ -147,6 +211,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (Info.UpdateFactionOnOwnerChange)
 				Faction = self.Owner.Faction.InternalName;
 		}
+	}
+
+	public sealed class ProductionEgressInit : ValueActorInit<CPos>, ISingleInstanceInit
+	{
+		public ProductionEgressInit(CPos value)
+			: base(value) { }
 	}
 
 	public class RallyPointInit : ValueActorInit<CPos[]>, ISingleInstanceInit

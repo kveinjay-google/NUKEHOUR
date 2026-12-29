@@ -86,7 +86,11 @@ namespace OpenRA.Mods.Common.Traits
 				if (!order.Target.IsValidFor(self))
 					return;
 
-				var cell = self.World.Map.Clamp(self.World.Map.CellContaining(order.Target.CenterPosition));
+				var destination = self.World.Map.CellContaining(order.Target.CenterPosition);
+				var mobile = move as Mobile;
+				var cell = mobile != null && (mobile.Info.LocomotorInfo.UseMapTerrainBounds ||
+					order.IsWorldScript && mobile.Info.LocomotorInfo.AllowOutsidePlayableBounds) &&
+					mobile.Locomotor.ContainsCell(destination) ? destination : self.World.Map.Clamp(destination);
 				if (!Info.MoveIntoShroud && !self.Owner.Shroud.IsExplored(cell))
 					return;
 

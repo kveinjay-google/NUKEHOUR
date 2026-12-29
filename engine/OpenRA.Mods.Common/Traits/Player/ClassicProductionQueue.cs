@@ -17,6 +17,17 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common.Traits
 {
+	public static class ProductionTimeScaling
+	{
+		public static int RescaleRemainingTime(int oldTotal, int oldRemaining, int newTotal)
+		{
+			if (oldTotal <= 0 || newTotal <= 0)
+				return 1;
+
+			return ((int)((long)oldRemaining * newTotal / oldTotal)).Clamp(1, newTotal);
+		}
+	}
+
 	[TraitLocation(SystemActors.Player)]
 	[Desc("Attach this to the player actor (not a building!) to define a new shared build queue.",
 		"Will only work together with the Production: trait on the actor that actually does the production.",
@@ -55,7 +66,7 @@ namespace OpenRA.Mods.Common.Traits
 			var isActive = false;
 			foreach (var x in self.World.ActorsWithTrait<Production>())
 			{
-				if (x.Trait.IsTraitDisabled)
+				if (x.Actor.IsDead || x.Trait.IsTraitDisabled)
 					continue;
 
 				if (x.Actor.Owner != self.Owner || !x.Trait.Info.Produces.Contains(Info.Type))
@@ -69,6 +80,14 @@ namespace OpenRA.Mods.Common.Traits
 				ClearQueue();
 
 			TickInner(self, !isActive);
+		}
+
+		protected override void TickInner(Actor self, bool allProductionPaused)
+		{
+			if (Queue.Count > 0 && !allProductionPaused && info.SpeedUp)
+				Queue[0].RefreshBuildTime();
+
+			base.TickInner(self, allProductionPaused);
 		}
 
 		public override IEnumerable<ActorInfo> AllItems()
@@ -85,7 +104,7 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			var productionActor = self.World.ActorsWithTrait<Production>()
 				.Where(x => x.Actor.Owner == self.Owner
-					&& !x.Trait.IsTraitDisabled && x.Trait.Info.Produces.Contains(Info.Type))
+					&& !x.Actor.IsDead && !x.Trait.IsTraitDisabled && x.Trait.Info.Produces.Contains(Info.Type))
 				.OrderBy(x => x.Trait.IsTraitPaused)
 				.ThenByDescending(x => x.Actor.IsPrimaryBuilding())
 				.ThenByDescending(x => x.Actor.ActorID)

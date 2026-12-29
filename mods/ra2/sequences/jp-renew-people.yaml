@@ -1,0 +1,1209 @@
+jp-snipe:
+	Inherits@MC: ^MindControllable
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-snipe.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	run:
+		Filename: ra2|uibits/frontiers/infantry/jp-snipe.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-snipe.shp
+		Start: 112
+		Length: 7
+		Facings: 8
+		Tick: 70
+		Offset: 0, -20, 16
+	prone-stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-snipe.shp
+		Start: 168
+		Length: 4
+		Facings: 8
+		Tick: 200
+		Offset: 0, -20, 16
+	prone-run:
+		Filename: ra2|uibits/frontiers/infantry/jp-snipe.shp
+		Start: 200
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	prone-shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-snipe.shp
+		Start: 248
+		Length: 6
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	liedown:
+		Filename: ra2|uibits/frontiers/infantry/jp-snipe.shp
+		Start: 296
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	standup:
+		Filename: ra2|uibits/frontiers/infantry/jp-snipe.shp
+		Start: 328
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	idle1:
+		Filename: ra2|uibits/frontiers/infantry/jp-snipe.shp
+		Start: 360
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	idle2:
+		Filename: ra2|uibits/frontiers/infantry/jp-snipe.shp
+		Start: 424
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	cheer:
+		Filename: ra2|uibits/frontiers/infantry/jp-snipe.shp
+		Start: 488
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die1:
+		Filename: ra2|uibits/frontiers/infantry/jp-snipe.shp
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	die2:
+		Filename: ra2|uibits/frontiers/infantry/jp-snipe.shp
+		Start: 600
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	paradrop:
+		Filename: ra2|uibits/frontiers/infantry/jp-snipe.shp
+		Start: 664
+		Length: 2
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	die4:
+		Filename: ra2|uibits/frontiers/infantry/jp-snipe.shp
+		Start: 680
+		Length: 8
+		Facings: 8
+		Tick: 60
+		Offset: 0, -20, 16
+	die5:
+		Filename: ra2|uibits/frontiers/infantry/jp-snipe.shp
+		Start: 744
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	die6:
+		Filename: ra2|uibits/frontiers/infantry/jp-snipe.shp
+		Start: 808
+		Length: 8
+		Facings: 8
+		Tick: 75
+		Offset: 0, -20, 16
+
+jp-medic:
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-medic.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	run:
+		Filename: ra2|uibits/frontiers/infantry/jp-medic.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-medic.shp
+		Start: 112
+		Length: 7
+		Facings: 8
+		Tick: 70
+		Offset: 0, -20, 16
+	prone-stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-medic.shp
+		Start: 168
+		Length: 4
+		Facings: 8
+		Tick: 200
+		Offset: 0, -20, 16
+	prone-run:
+		Filename: ra2|uibits/frontiers/infantry/jp-medic.shp
+		Start: 200
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	prone-shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-medic.shp
+		Start: 248
+		Length: 6
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	liedown:
+		Filename: ra2|uibits/frontiers/infantry/jp-medic.shp
+		Start: 296
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	standup:
+		Filename: ra2|uibits/frontiers/infantry/jp-medic.shp
+		Start: 328
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	idle1:
+		Filename: ra2|uibits/frontiers/infantry/jp-medic.shp
+		Start: 360
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	idle2:
+		Filename: ra2|uibits/frontiers/infantry/jp-medic.shp
+		Start: 424
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	cheer:
+		Filename: ra2|uibits/frontiers/infantry/jp-medic.shp
+		Start: 488
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die1:
+		Filename: ra2|uibits/frontiers/infantry/jp-medic.shp
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	die2:
+		Filename: ra2|uibits/frontiers/infantry/jp-medic.shp
+		Start: 600
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	paradrop:
+		Filename: ra2|uibits/frontiers/infantry/jp-medic.shp
+		Start: 664
+		Length: 2
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	die4:
+		Filename: ra2|uibits/frontiers/infantry/jp-medic.shp
+		Start: 680
+		Length: 8
+		Facings: 8
+		Tick: 60
+		Offset: 0, -20, 16
+	die5:
+		Filename: ra2|uibits/frontiers/infantry/jp-medic.shp
+		Start: 744
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	die6:
+		Filename: ra2|uibits/frontiers/infantry/jp-medic.shp
+		Start: 808
+		Length: 8
+		Facings: 8
+		Tick: 75
+		Offset: 0, -20, 16
+	muzzle:
+		Filename: gunfire.shp
+		Length: *
+		Tick: 30
+
+jp-jumpjet:
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-jumpjet.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	fly:
+		Filename: ra2|uibits/frontiers/infantry/jp-jumpjet.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	idle-air:
+		Filename: ra2|uibits/frontiers/infantry/jp-jumpjet.shp
+		Start: 112
+		Length: 8
+		Facings: 8
+		Tick: 130
+		Offset: 0, -20, 16
+	shoot-air:
+		Filename: ra2|uibits/frontiers/infantry/jp-jumpjet.shp
+		Start: 176
+		Length: 7
+		Facings: 8
+		Tick: 70
+		Offset: 0, -20, 16
+	die-air:
+		Filename: ra2|uibits/frontiers/infantry/jp-jumpjet.shp
+		Start: 232
+		Length: 8
+		Facings: 8
+		Tick: 105
+		Offset: 0, -20, 16
+	shadow:
+		Filename: ra2|uibits/frontiers/infantry/jp-jumpjet.shp
+		Start: 296
+		Offset: 0, -20, 16
+
+jp-jumpjet.husk:
+	idle:
+		Filename: ra2|uibits/frontiers/infantry/jp-jumpjet.shp
+		Start: 232
+		Length: 8
+		Facings: 8
+		Tick: 105
+		Offset: 0, -20, 16
+
+jp-ghost:
+	Inherits@MC: ^MindControllable
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	run:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 112
+		Length: 7
+		Facings: 8
+		Tick: 70
+		Offset: 0, -20, 16
+	prone-stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 168
+		Length: 4
+		Facings: 8
+		Tick: 200
+		Offset: 0, -20, 16
+	prone-run:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 200
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	prone-shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 248
+		Length: 6
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	liedown:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 296
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	standup:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 328
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	idle1:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 360
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	idle2:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 424
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	cheer:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 488
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die1:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	die2:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 600
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	paradrop:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 664
+		Length: 2
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	swim-stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 680
+		Length: 6
+		Facings: 8
+		Tick: 135
+		Offset: 0, -20, 16
+	swim-run:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 728
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	swim-shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 792
+		Length: 7
+		Facings: 8
+		Tick: 70
+		Offset: 0, -20, 16
+	swim-idle1:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 848
+		Length: 8
+		Facings: 8
+		Tick: 145
+		Offset: 0, -20, 16
+	swim-idle2:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 912
+		Length: 8
+		Facings: 8
+		Tick: 145
+		Offset: 0, -20, 16
+	swim-die1:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 976
+		Length: 7
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	swim-die2:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 1032
+		Length: 7
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	swim-cheer:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 1088
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die4:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 1136
+		Length: 8
+		Facings: 8
+		Tick: 60
+		Offset: 0, -20, 16
+	die5:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 1200
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	die6:
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.shp
+		Start: 1264
+		Length: 8
+		Facings: 8
+		Tick: 75
+		Offset: 0, -20, 16
+
+jp-spy:
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-spy.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	run:
+		Filename: ra2|uibits/frontiers/infantry/jp-spy.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	prone-stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-spy.shp
+		Start: 112
+		Length: 4
+		Facings: 8
+		Tick: 200
+		Offset: 0, -20, 16
+	prone-run:
+		Filename: ra2|uibits/frontiers/infantry/jp-spy.shp
+		Start: 144
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	liedown:
+		Filename: ra2|uibits/frontiers/infantry/jp-spy.shp
+		Start: 192
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	standup:
+		Filename: ra2|uibits/frontiers/infantry/jp-spy.shp
+		Start: 224
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	idle1:
+		Filename: ra2|uibits/frontiers/infantry/jp-spy.shp
+		Start: 256
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	idle2:
+		Filename: ra2|uibits/frontiers/infantry/jp-spy.shp
+		Start: 320
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	cheer:
+		Filename: ra2|uibits/frontiers/infantry/jp-spy.shp
+		Start: 384
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die1:
+		Filename: ra2|uibits/frontiers/infantry/jp-spy.shp
+		Start: 432
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	die2:
+		Filename: ra2|uibits/frontiers/infantry/jp-spy.shp
+		Start: 496
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	paradrop:
+		Filename: ra2|uibits/frontiers/infantry/jp-spy.shp
+		Start: 560
+		Length: 2
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	die4:
+		Filename: ra2|uibits/frontiers/infantry/jp-spy.shp
+		Start: 576
+		Length: 8
+		Facings: 8
+		Tick: 60
+		Offset: 0, -20, 16
+	die5:
+		Filename: ra2|uibits/frontiers/infantry/jp-spy.shp
+		Start: 640
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	die6:
+		Filename: ra2|uibits/frontiers/infantry/jp-spy.shp
+		Start: 704
+		Length: 8
+		Facings: 8
+		Tick: 75
+		Offset: 0, -20, 16
+
+jp-warden:
+	Inherits@MC: ^MindControllable
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-warden.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	run:
+		Filename: ra2|uibits/frontiers/infantry/jp-warden.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-warden.shp
+		Start: 112
+		Length: 7
+		Facings: 8
+		Tick: 70
+		Offset: 0, -20, 16
+	prone-stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-warden.shp
+		Start: 168
+		Length: 4
+		Facings: 8
+		Tick: 200
+		Offset: 0, -20, 16
+	prone-run:
+		Filename: ra2|uibits/frontiers/infantry/jp-warden.shp
+		Start: 200
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	prone-shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-warden.shp
+		Start: 248
+		Length: 6
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	liedown:
+		Filename: ra2|uibits/frontiers/infantry/jp-warden.shp
+		Start: 296
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	standup:
+		Filename: ra2|uibits/frontiers/infantry/jp-warden.shp
+		Start: 328
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	idle1:
+		Filename: ra2|uibits/frontiers/infantry/jp-warden.shp
+		Start: 360
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	idle2:
+		Filename: ra2|uibits/frontiers/infantry/jp-warden.shp
+		Start: 424
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	cheer:
+		Filename: ra2|uibits/frontiers/infantry/jp-warden.shp
+		Start: 488
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die1:
+		Filename: ra2|uibits/frontiers/infantry/jp-warden.shp
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	die2:
+		Filename: ra2|uibits/frontiers/infantry/jp-warden.shp
+		Start: 600
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	paradrop:
+		Filename: ra2|uibits/frontiers/infantry/jp-warden.shp
+		Start: 664
+		Length: 2
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	die4:
+		Filename: ra2|uibits/frontiers/infantry/jp-warden.shp
+		Start: 680
+		Length: 8
+		Facings: 8
+		Tick: 60
+		Offset: 0, -20, 16
+	die5:
+		Filename: ra2|uibits/frontiers/infantry/jp-warden.shp
+		Start: 744
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	die6:
+		Filename: ra2|uibits/frontiers/infantry/jp-warden.shp
+		Start: 808
+		Length: 8
+		Facings: 8
+		Tick: 75
+		Offset: 0, -20, 16
+	garrison-muzzle:
+		Filename: uccons.shp
+		Length: *
+		Tick: 80
+
+jp-trail:
+	Inherits@MC: ^MindControllable
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-trail.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	run:
+		Filename: ra2|uibits/frontiers/infantry/jp-trail.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	prone-stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-trail.shp
+		Start: 112
+		Length: 4
+		Facings: 8
+		Tick: 200
+		Offset: 0, -20, 16
+	prone-run:
+		Filename: ra2|uibits/frontiers/infantry/jp-trail.shp
+		Start: 144
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	liedown:
+		Filename: ra2|uibits/frontiers/infantry/jp-trail.shp
+		Start: 192
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	standup:
+		Filename: ra2|uibits/frontiers/infantry/jp-trail.shp
+		Start: 224
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	idle1:
+		Filename: ra2|uibits/frontiers/infantry/jp-trail.shp
+		Start: 256
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	idle2:
+		Filename: ra2|uibits/frontiers/infantry/jp-trail.shp
+		Start: 320
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	cheer:
+		Filename: ra2|uibits/frontiers/infantry/jp-trail.shp
+		Start: 384
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die1:
+		Filename: ra2|uibits/frontiers/infantry/jp-trail.shp
+		Start: 432
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	die2:
+		Filename: ra2|uibits/frontiers/infantry/jp-trail.shp
+		Start: 496
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	paradrop:
+		Filename: ra2|uibits/frontiers/infantry/jp-trail.shp
+		Start: 560
+		Length: 2
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	die4:
+		Filename: ra2|uibits/frontiers/infantry/jp-trail.shp
+		Start: 576
+		Length: 8
+		Facings: 8
+		Tick: 60
+		Offset: 0, -20, 16
+	die5:
+		Filename: ra2|uibits/frontiers/infantry/jp-trail.shp
+		Start: 640
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	die6:
+		Filename: ra2|uibits/frontiers/infantry/jp-trail.shp
+		Start: 704
+		Length: 8
+		Facings: 8
+		Tick: 75
+		Offset: 0, -20, 16
+
+jp-sapper:
+	Inherits@MC: ^MindControllable
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-sapper.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	run:
+		Filename: ra2|uibits/frontiers/infantry/jp-sapper.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	prone-stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-sapper.shp
+		Start: 112
+		Length: 4
+		Facings: 8
+		Tick: 200
+		Offset: 0, -20, 16
+	prone-run:
+		Filename: ra2|uibits/frontiers/infantry/jp-sapper.shp
+		Start: 144
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	liedown:
+		Filename: ra2|uibits/frontiers/infantry/jp-sapper.shp
+		Start: 192
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	standup:
+		Filename: ra2|uibits/frontiers/infantry/jp-sapper.shp
+		Start: 224
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	idle1:
+		Filename: ra2|uibits/frontiers/infantry/jp-sapper.shp
+		Start: 256
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	idle2:
+		Filename: ra2|uibits/frontiers/infantry/jp-sapper.shp
+		Start: 320
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	cheer:
+		Filename: ra2|uibits/frontiers/infantry/jp-sapper.shp
+		Start: 384
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die1:
+		Filename: ra2|uibits/frontiers/infantry/jp-sapper.shp
+		Start: 432
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	die2:
+		Filename: ra2|uibits/frontiers/infantry/jp-sapper.shp
+		Start: 496
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	paradrop:
+		Filename: ra2|uibits/frontiers/infantry/jp-sapper.shp
+		Start: 560
+		Length: 2
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	die4:
+		Filename: ra2|uibits/frontiers/infantry/jp-sapper.shp
+		Start: 576
+		Length: 8
+		Facings: 8
+		Tick: 60
+		Offset: 0, -20, 16
+	die5:
+		Filename: ra2|uibits/frontiers/infantry/jp-sapper.shp
+		Start: 640
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	die6:
+		Filename: ra2|uibits/frontiers/infantry/jp-sapper.shp
+		Start: 704
+		Length: 8
+		Facings: 8
+		Tick: 75
+		Offset: 0, -20, 16
+
+jp-signal:
+	Inherits@MC: ^MindControllable
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-signal.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	run:
+		Filename: ra2|uibits/frontiers/infantry/jp-signal.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	prone-stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-signal.shp
+		Start: 112
+		Length: 4
+		Facings: 8
+		Tick: 200
+		Offset: 0, -20, 16
+	prone-run:
+		Filename: ra2|uibits/frontiers/infantry/jp-signal.shp
+		Start: 144
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	liedown:
+		Filename: ra2|uibits/frontiers/infantry/jp-signal.shp
+		Start: 192
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	standup:
+		Filename: ra2|uibits/frontiers/infantry/jp-signal.shp
+		Start: 224
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	idle1:
+		Filename: ra2|uibits/frontiers/infantry/jp-signal.shp
+		Start: 256
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	idle2:
+		Filename: ra2|uibits/frontiers/infantry/jp-signal.shp
+		Start: 320
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	cheer:
+		Filename: ra2|uibits/frontiers/infantry/jp-signal.shp
+		Start: 384
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die1:
+		Filename: ra2|uibits/frontiers/infantry/jp-signal.shp
+		Start: 432
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	die2:
+		Filename: ra2|uibits/frontiers/infantry/jp-signal.shp
+		Start: 496
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	paradrop:
+		Filename: ra2|uibits/frontiers/infantry/jp-signal.shp
+		Start: 560
+		Length: 2
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	die4:
+		Filename: ra2|uibits/frontiers/infantry/jp-signal.shp
+		Start: 576
+		Length: 8
+		Facings: 8
+		Tick: 60
+		Offset: 0, -20, 16
+	die5:
+		Filename: ra2|uibits/frontiers/infantry/jp-signal.shp
+		Start: 640
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	die6:
+		Filename: ra2|uibits/frontiers/infantry/jp-signal.shp
+		Start: 704
+		Length: 8
+		Facings: 8
+		Tick: 75
+		Offset: 0, -20, 16
+
+jp-marine:
+	Inherits@MC: ^MindControllable
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	run:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 112
+		Length: 7
+		Facings: 8
+		Tick: 70
+		Offset: 0, -20, 16
+	prone-stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 168
+		Length: 4
+		Facings: 8
+		Tick: 200
+		Offset: 0, -20, 16
+	prone-run:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 200
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	prone-shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 248
+		Length: 6
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	liedown:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 296
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	standup:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 328
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	idle1:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 360
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	idle2:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 424
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	cheer:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 488
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die1:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	die2:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 600
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	paradrop:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 664
+		Length: 2
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	swim-stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 680
+		Length: 6
+		Facings: 8
+		Tick: 135
+		Offset: 0, -20, 16
+	swim-run:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 728
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	swim-shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 792
+		Length: 7
+		Facings: 8
+		Tick: 70
+		Offset: 0, -20, 16
+	swim-idle1:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 848
+		Length: 8
+		Facings: 8
+		Tick: 145
+		Offset: 0, -20, 16
+	swim-idle2:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 912
+		Length: 8
+		Facings: 8
+		Tick: 145
+		Offset: 0, -20, 16
+	swim-die1:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 976
+		Length: 7
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	swim-die2:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 1032
+		Length: 7
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	swim-cheer:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 1088
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die4:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 1136
+		Length: 8
+		Facings: 8
+		Tick: 60
+		Offset: 0, -20, 16
+	die5:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 1200
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	die6:
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.shp
+		Start: 1264
+		Length: 8
+		Facings: 8
+		Tick: 75
+		Offset: 0, -20, 16

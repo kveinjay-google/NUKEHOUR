@@ -1,0 +1,83 @@
+vn-relay:
+	Defaults:
+		Filename: uibits/frontiers/buildings/vn-relay.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -37, 37
+	idle:
+		Start: 0
+		Length: 24
+		ShadowStart: 74
+		Tick: 100
+	damaged-idle:
+		Start: 24
+		Length: 24
+		ShadowStart: 98
+		Tick: 100
+	make:
+		Start: 48
+		Length: 26
+		ShadowStart: 122
+		Tick: 40
+
+in-solar:
+	Defaults:
+		Filename: uibits/frontiers/buildings/in-solar.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -37, 37
+	idle:
+		Start: 0
+		Length: 24
+		ShadowStart: 74
+		Tick: 100
+	damaged-idle:
+		Start: 24
+		Length: 24
+		ShadowStart: 98
+		Tick: 100
+	make:
+		Start: 48
+		Length: 26
+		ShadowStart: 122
+		Tick: 40
+
+mn-clinic:
+	Defaults:
+		Filename: uibits/frontiers/buildings/mn-clinic.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -37, 37
+	idle:
+		Start: 0
+		Length: 24
+		ShadowStart: 74
+		Tick: 100
+	damaged-idle:
+		Start: 24
+		Length: 24
+		ShadowStart: 98
+		Tick: 100
+	make:
+		Start: 48
+		Length: 26
+		ShadowStart: 122
+		Tick: 40
+
+tr-works:
+	Defaults:
+		Filename: uibits/frontiers/buildings/tr-works.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -37, 37
+	idle:
+		Start: 0
+		Length: 24
+		ShadowStart: 74
+		Tick: 100
+	damaged-idle:
+		Start: 24
+		Length: 24
+		ShadowStart: 98
+		Tick: 100
+	make:
+		Start: 48
+		Length: 26
+		ShadowStart: 122
+		Tick: 40

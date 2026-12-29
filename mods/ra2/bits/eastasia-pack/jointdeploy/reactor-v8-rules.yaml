@@ -1,0 +1,58 @@
+^BaseWorld:
+	PaletteFromFile@reactor-trial:
+		Name: reactor-trial
+		Filename: ra2|bits/eastasia-pack/jointdeploy/reactor-v8.pal
+		ShadowIndex: 1
+	PlayerColorPalette@reactor-trial:
+		BasePalette: reactor-trial
+		BaseName: reactor-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+
+cn-nanrct:
+	Inherits: nanrct
+	Buildable:
+		Prerequisites: cn-natech, ~eastasia.china, ~techlevel.unrestricted
+		Description: eastasia-cn-nanrct-desc
+		Icon: icon
+	Tooltip:
+		Name: eastasia-cn-nanrct-name
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: cn-nanrct
+	-WithIdleOverlay@lights:
+	RenderSprites:
+		Image: reactor-v8
+		FactionImages:
+			china: reactor-v8
+		PlayerPalette: reactor-player
+	-WithSpriteBody:
+	WithRetainedSpriteBody:
+		RequiresCondition: !(power-outage || diskdrain) || build-incomplete
+		PauseOnCondition: (power-outage || diskdrain) && !build-incomplete
+	WithSynchronizedSpriteBody@ground-shadow:
+		Name: ground-shadow
+		Sequence: ground-shadow
+		RequiresCondition: !(power-outage || diskdrain) || build-incomplete
+		Palette: reactor-trial
+		SequenceMap:
+			make: make-shadow
+		ForceToGround: True
+	WithSynchronizedSpriteBody@offline-shadow:
+		Name: offline-shadow
+		Sequence: offline-shadow
+		RequiresCondition: (power-outage || diskdrain) && !build-incomplete
+		Palette: reactor-trial
+		ForceToGround: True
+	WithSynchronizedSpriteBody@offline:
+		Name: offline
+		Sequence: offline
+		RequiresCondition: (power-outage || diskdrain) && !build-incomplete
+		Palette: reactor-player
+		IsPlayerPalette: True
+	WithIdleOverlay@cooling-near:
+		Sequence: cooling-near
+		Palette: effect50alpha
+		RequiresCondition: !(power-outage || diskdrain) && !build-incomplete
+	WithIdleOverlay@cooling-far:
+		Sequence: cooling-far
+		Palette: effect50alpha
+		RequiresCondition: !(power-outage || diskdrain) && !build-incomplete

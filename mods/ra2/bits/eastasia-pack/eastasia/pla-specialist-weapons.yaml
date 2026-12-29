@@ -1,0 +1,99 @@
+PLAPortableAT:
+	Inherits: MissileLauncher
+	TargetActorCenter: true
+	Burst: 1
+	ReloadDelay: 90
+	Range: 7c0
+	MinRange: 2c0
+	ValidTargets: Vehicle
+	Projectile: Missile
+		Speed: 230
+		Acceleration: 8
+		CruiseAltitude: 2560
+		MinimumLaunchAngle: 160
+		MaximumLaunchAngle: 160
+		HorizontalRateOfTurn: 256
+		VerticalRateOfTurn: 256
+		LockOnProbability: 100
+		LockOnInaccuracy: 0
+		Inaccuracy: 0
+		AirburstAltitude: 128
+		CloseEnough: 180
+		AllowSnapping: true
+		RangeLimit: 14c0
+		TrailImage: smokey2
+		TrailInterval: 2
+	Warhead@1Dam: SpreadDamage
+		Damage: 90
+		ValidTargets: Vehicle
+PLAPortableSAM:
+	Inherits: RedEye2
+	TargetActorCenter: true
+	Burst: 1
+	ReloadDelay: 65
+	Range: 8c0
+	ValidTargets: Air
+	Projectile: Missile
+		CruiseAltitude: 3072
+		MinimumLaunchAngle: 96
+		MaximumLaunchAngle: 96
+		Speed: 260
+		RangeLimit: 12c0
+	Warhead@1Dam: SpreadDamage
+		Damage: 55
+		ValidTargets: Air
+PLASniper:
+	Inherits: awp
+	ReloadDelay: 100
+	Range: 9c0
+PLAFieldHeal:
+	TargetActorCenter: true
+	ReloadDelay: 35
+	Range: 3c0
+	ValidTargets: PLAHeal
+	Projectile: InstantHit
+	Warhead@1Dam: TargetDamage
+		Damage: -18
+		ValidTargets: PLAHeal
+		ValidRelationships: Ally
+
+CavalrySaber:
+	TargetActorCenter: true
+	ReloadDelay: 22
+	Range: 1c0
+	ValidTargets: Infantry
+	InvalidTargets: Air
+	Projectile: InstantHit
+	Warhead@1Dam: TargetDamage
+		Damage: 22
+		ValidTargets: Infantry
+		InvalidTargets: Air
+		DamageTypes: BulletDeath
+CavalryChargeSaber:
+	Inherits: CavalrySaber
+	Warhead@1Dam: TargetDamage
+		Damage: 33
+CavalryGrenade:
+	Inherits: PLAHandGrenade
+	ReloadDelay: 90
+	Range: 4c0
+	MinRange: 0c512
+	ValidTargets: Vehicle, Structure
+	InvalidTargets: Air, Infantry
+	Projectile: Bullet
+		Speed: 130
+		LaunchAngle: 128
+	Warhead@1Dam: SpreadDamage
+		Damage: 60
+		ValidTargets: Vehicle, Structure
+		InvalidTargets: Air, Infantry
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 60
+			Medium: 35
+			Heavy: 15
+			Wood: 70
+			Steel: 40
+			Concrete: 25

@@ -133,9 +133,27 @@ namespace OpenRA.Mods.Common.Traits
 
 			w.SetPlayers(worldPlayers, localPlayer);
 
+			if (SkirmishHeroUnlockPolicy.HasElitePreset(w.LobbyInfo.GlobalSettings))
+				foreach (var player in w.Players)
+					if (player.Playable)
+						ApplyElitePreset(player.PlayerActor);
+
 			foreach (var p in w.Players)
 				foreach (var q in w.Players)
 					SetupPlayerMasks(p, q);
+		}
+
+		public static void ApplyElitePreset(Actor actor)
+		{
+			var lobby = actor.World.LobbyInfo;
+			if (!SkirmishHeroUnlockPolicy.HasElitePreset(lobby.GlobalSettings) || !MultiplayerCheatPolicy.AllowsCheats(lobby))
+				return;
+
+			// Initialize once during player creation, before orders or production.
+			// All subsequent toggles, snapshots and the rank overlay use the same value.
+			var mode = actor.TraitOrDefault<DeveloperMode>();
+			if (mode != null && mode.Enabled && !mode.EliteBuild)
+				mode.ResolveOrder(actor, new Order("DevEliteBuild", actor, false));
 		}
 
 		static void SetupPlayerMasks(Player p, Player q)

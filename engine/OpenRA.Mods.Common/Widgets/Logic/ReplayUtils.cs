@@ -42,29 +42,36 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		static readonly Action DoNothing = () => { };
 
-		public static bool PromptConfirmReplayCompatibility(ReplayMetadata replayMeta, ModData modData, Action onCancel = null)
+		public static bool PromptConfirmReplayCompatibility(ReplayMetadata replayMeta, ModData modData, Action onCancel = null, Action<string, object[]> showInline = null)
 		{
 			onCancel ??= DoNothing;
+			bool Fail(string message, params object[] arguments)
+			{
+				if (showInline == null) return IncompatibleReplayDialog(modData, onCancel, message, arguments);
+				showInline(message, arguments);
+				return false;
+			}
 
 			if (replayMeta == null)
-				return IncompatibleReplayDialog(modData, onCancel, IncompatibleReplayPrompt);
+				return Fail(IncompatibleReplayPrompt);
 
 			var version = replayMeta.GameInfo.Version;
 			if (version == null)
-				return IncompatibleReplayDialog(modData, onCancel, UnknownVersion);
+				return Fail(UnknownVersion);
 
 			var mod = replayMeta.GameInfo.Mod;
 			if (mod == null)
-				return IncompatibleReplayDialog(modData, onCancel, UnknownMod);
+				return Fail(UnknownMod);
 
 			if (!Game.Mods.ContainsKey(mod))
-				return IncompatibleReplayDialog(modData, onCancel, UnvailableMod, "mod", mod);
+				return Fail(UnvailableMod, "mod", mod);
 
-			if (Game.Mods[mod].Metadata.CompatibilityOrVersion != version)
-				return IncompatibleReplayDialog(modData, onCancel, IncompatibleVersion, "version", version);
+			var manifest = modData.Manifest.Id == mod ? modData.Manifest : Game.Mods[mod];
+			if (manifest.Metadata.CompatibilityOrVersion != version)
+				return Fail(IncompatibleVersion, "version", ReplayCompatibilityPresentation.ReadableVersion(replayMeta.GameInfo.ProductVersion, version) ?? FluentProvider.GetMessage("replay-version-legacy"));
 
 			if (replayMeta.GameInfo.MapPreview.Status != MapStatus.Available)
-				return IncompatibleReplayDialog(modData, onCancel, UnvailableMap, "map", replayMeta.GameInfo.MapUid);
+				return Fail(UnvailableMap, "map", replayMeta.GameInfo.MapTitle ?? FluentProvider.GetMessage("replay-map-unknown"));
 
 			return true;
 		}

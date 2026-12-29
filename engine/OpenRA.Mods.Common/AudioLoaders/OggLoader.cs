@@ -65,11 +65,19 @@ namespace OpenRA.Mods.Common.AudioLoaders
 		OggFormat(OggFormat cloneFrom)
 		{
 			stream = SegmentStream.CreateWithoutOwningStream(cloneFrom.stream, 0, (int)cloneFrom.stream.Length);
-			reader = new VorbisReader(stream, false)
+			try
 			{
-				// Tell NVorbis to clip samples so we don't have to range-check during reading.
-				ClipSamples = true
-			};
+				reader = new VorbisReader(stream, true)
+				{
+					// The clone owns its independent input for every music restart.
+					ClipSamples = true
+				};
+			}
+			catch
+			{
+				stream.Dispose();
+				throw;
+			}
 		}
 
 		public class OggStream : Stream

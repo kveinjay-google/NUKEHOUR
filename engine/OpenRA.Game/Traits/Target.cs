@@ -23,6 +23,8 @@ namespace OpenRA.Traits
 		public Actor Actor { get; }
 		public FrozenActor FrozenActor { get; }
 
+		public CPos? TerrainCell => Type == TargetType.Terrain ? cell : null;
+
 		readonly TargetType type;
 		readonly WPos terrainCenterPosition;
 		readonly WPos[] terrainPositions;
@@ -83,10 +85,25 @@ namespace OpenRA.Traits
 		}
 
 		public static Target FromPos(WPos p) { return new Target(p); }
-		public static Target FromTargetPositions(in Target t) { return new Target(t.CenterPosition, t.Positions.ToArray()); }
+		public static Target FromTargetPositions(in Target t) { return new Target(t.CenterPosition, Actor.ReadPositions(t.Positions).ToArray()); }
 		public static Target FromCell(World w, CPos c, SubCell subCell = SubCell.FullCell) { return new Target(w, c, subCell); }
 		public static Target FromActor(Actor a) { return a != null ? new Target(a, a.Generation) : Invalid; }
 		public static Target FromFrozenActor(FrozenActor fa) { return new Target(fa); }
+
+		// Refresh a private last-visible snapshot. Keep the ordinary factory's independent
+		// array identity for all other callers. Never store or overwrite a live shape array.
+		public static Target RefreshTargetPositions(in Target t, in Target previous)
+		{
+			var center = t.CenterPosition;
+			var positions = Actor.ReadPositions(t.Positions);
+			if (t.type == TargetType.Actor && positions is WPos[] points && points.Length == 1 &&
+				previous.type == TargetType.Terrain && previous.cell == null && previous.subCell == null &&
+				previous.terrainCenterPosition == center && previous.terrainPositions.Length == 1 &&
+				previous.terrainPositions != points && previous.terrainPositions[0] == points[0])
+				return previous;
+
+			return new Target(center, positions.ToArray());
+		}
 
 		public TargetType Type
 		{
@@ -199,7 +216,21 @@ namespace OpenRA.Traits
 				return false;
 
 			// Target ranges are calculated in 2D, so ignore height differences
-			return Positions.Any(t => (t - origin).HorizontalLengthSquared <= range.LengthSquared);
+			var positions = Actor.ReadPositions(Positions);
+			if (positions is WPos[] array)
+			{
+				foreach (var position in array)
+					if ((position - origin).HorizontalLengthSquared <= range.LengthSquared)
+						return true;
+			}
+			else
+			{
+				foreach (var position in positions)
+					if ((position - origin).HorizontalLengthSquared <= range.LengthSquared)
+						return true;
+			}
+
+			return false;
 		}
 
 		public override string ToString()

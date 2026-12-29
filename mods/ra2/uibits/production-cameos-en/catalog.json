@@ -1,0 +1,4734 @@
+{
+  "schema": 1,
+  "language": "en",
+  "origin": "English typesetting on existing project-generated approved art; subject pixels unchanged.",
+  "actors": [
+    {
+      "actor": "jumpjet",
+      "name_en": "Rocketeer",
+      "lines": [
+        "Rocketeer"
+      ],
+      "file": "uibits/production-cameos-en/jumpjet.png",
+      "sha256": "06026377da2eca7c44e5e0c235455d67f4ab823317cf3b322bf9065181e4e882",
+      "source": "uibits/classic-remaster/allies/jumpjet.png",
+      "source_sha256": "aa0a8e8cdd27f032b3fdb31a877162f3919ae11f5dddecd854ea9aef32eddd9b",
+      "caption_top": 195,
+      "font_size": 39,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "yuripr",
+      "name_en": "Yuri Prime",
+      "lines": [
+        "Yuri Prime"
+      ],
+      "file": "uibits/production-cameos-en/yuripr.png",
+      "sha256": "a06451e29dd3823a4a70c2d1183131f7f59b31ba770c552b357e9506a4c69469",
+      "source": "uibits/classic-remaster/soviets/yuripr.png",
+      "source_sha256": "1be90a4833b85b917f8b7d15f96d805582e66341e4cc44c951bd3f9f797c1efe",
+      "caption_top": 188,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "mtnk",
+      "name_en": "Grizzly Battle Tank",
+      "lines": [
+        "Grizzly Battle Tank"
+      ],
+      "file": "uibits/production-cameos-en/mtnk.png",
+      "sha256": "8718e498ee38928b4b3e30c27ec6a5712c8e9c82c362f6ab559fbc555105acae",
+      "source": "uibits/classic-remaster/allies/mtnk.png",
+      "source_sha256": "1d0974a159bd5ec7bc937ce4bf90297e7e8ab28d7c4802a26692642184b231a0",
+      "caption_top": 193,
+      "font_size": 40,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "fv",
+      "name_en": "Infantry Fighting Vehicle",
+      "lines": [
+        "Infantry Fighting Vehicle"
+      ],
+      "file": "uibits/production-cameos-en/fv.png",
+      "sha256": "509fecafa8707fdb58e2082f4051082f7818f26657a3dac44cdc653bc3caacb2",
+      "source": "uibits/classic-remaster/allies/fv.png",
+      "source_sha256": "1dc8aa017b5f7bb0749d5e5895d92d868bf8ffd52cd0c631e5d5d066a73573f4",
+      "caption_top": 195,
+      "font_size": 33,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "mgtk",
+      "name_en": "Mirage Tank",
+      "lines": [
+        "Mirage Tank"
+      ],
+      "file": "uibits/production-cameos-en/mgtk.png",
+      "sha256": "b74eb443f4a0ab5f5c91d19dbbf5a3c7e0c143cae845e0e3125bb9300a13ff78",
+      "source": "uibits/classic-remaster/allies/mgtk.png",
+      "source_sha256": "ab7979622e7956598ba7abe5d3a482021340062adb0dd57099d808dbfe79d0b9",
+      "caption_top": 205,
+      "font_size": 33,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "sref",
+      "name_en": "Prism Tank",
+      "lines": [
+        "Prism Tank"
+      ],
+      "file": "uibits/production-cameos-en/sref.png",
+      "sha256": "42c44a88923b0aaa9a7484fd618a6af25b9e7be545125121d168717199328bfd",
+      "source": "uibits/classic-remaster/allies/sref.png",
+      "source_sha256": "6beb767c57da5530ace8a0e50a285272019a87905dd576491ad77923b98246dc",
+      "caption_top": 197,
+      "font_size": 38,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "bfrt",
+      "name_en": "Battle Fortress",
+      "lines": [
+        "Battle Fortress"
+      ],
+      "file": "uibits/production-cameos-en/bfrt.png",
+      "sha256": "1221e48ad1f4905a40cc7b6813d48ebe27662983f238f575e50922e3fc6b3d8e",
+      "source": "uibits/production-cameos-additions/bfrt.png",
+      "source_sha256": "d78b79f6a11a5f92916e755a10f4ae62dee661034435ff27fd362c0a27c062e9",
+      "caption_top": 323,
+      "font_size": 36,
+      "width": 640,
+      "height": 379
+    },
+    {
+      "actor": "amcv",
+      "name_en": "Mobile Construction Vehicle",
+      "lines": [
+        "Mobile Construction Vehicle"
+      ],
+      "file": "uibits/production-cameos-en/amcv.png",
+      "sha256": "c677eceac0b1ce2b60a936d39bce3973509374ac05f84a46ec867bc933ecc30d",
+      "source": "uibits/classic-remaster/allies/amcv.png",
+      "source_sha256": "0e99f5049b6071147dcb56133dc25676117c67cdc78d9542233f8f61541c6686",
+      "caption_top": 194,
+      "font_size": 29,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "lcrf",
+      "name_en": "Amphibious Transport",
+      "lines": [
+        "Amphibious Transport"
+      ],
+      "file": "uibits/production-cameos-en/lcrf.png",
+      "sha256": "0f48d694ce7bc342ec6c898a30029668fbee83155f45d1f7f0dc12d9be00c1e3",
+      "source": "uibits/classic-remaster/allies/lcrf.png",
+      "source_sha256": "f64d2401c03f403b166a13c817450da5e8a8fccfe9e446849335b29b63801a45",
+      "caption_top": 196,
+      "font_size": 37,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "dest",
+      "name_en": "Destroyer",
+      "lines": [
+        "Destroyer"
+      ],
+      "file": "uibits/production-cameos-en/dest.png",
+      "sha256": "3ed137749eb0a95a223fa1ef703a778aacb409d760b78338b8d03bb4280df6ac",
+      "source": "uibits/classic-remaster/allies/dest.png",
+      "source_sha256": "312d05c3aec32a4c5f22741ef8e749e1e45dd79ebabcabc82613bca794d95f45",
+      "caption_top": 199,
+      "font_size": 37,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "aegis",
+      "name_en": "Aegis Cruiser",
+      "lines": [
+        "Aegis Cruiser"
+      ],
+      "file": "uibits/production-cameos-en/aegis.png",
+      "sha256": "4f3d0170c08e2bcaa5dfe49cda01f9e6aa924bbf4a277553516d240fe2ce25ab",
+      "source": "uibits/classic-remaster/allies/aegis.png",
+      "source_sha256": "73f3bc25ec27c40c65ddbbef9bc375a0bd8f9b59ecef0d8871f0574e79ea8b9c",
+      "caption_top": 194,
+      "font_size": 40,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "carrier",
+      "name_en": "Aircraft Carrier",
+      "lines": [
+        "Aircraft Carrier"
+      ],
+      "file": "uibits/production-cameos-en/carrier.png",
+      "sha256": "a7bb1e340e91f1426720c39b6cb9f2836c77f206686215c9fb78b882eadf0005",
+      "source": "uibits/classic-remaster/allies/carrier.png",
+      "source_sha256": "2c92e72fa469dc9dfcc27b8800bb4a29c3be22b68eba3d2d06473fc069de2b24",
+      "caption_top": 194,
+      "font_size": 40,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "robo",
+      "name_en": "Robot Tank",
+      "lines": [
+        "Robot Tank"
+      ],
+      "file": "uibits/production-cameos-en/robo.png",
+      "sha256": "fdfbce632e84497c7dd2d4eae6e962bd9a8060770c0fcfb02519b3d673d98f28",
+      "source": "uibits/production-cameos-additions/robo.png",
+      "source_sha256": "c0263051b564201ce431138b132b46e79b6698a0a3f284430eefa9ab6831c9fb",
+      "caption_top": 323,
+      "font_size": 36,
+      "width": 640,
+      "height": 379
+    },
+    {
+      "actor": "tnkd",
+      "name_en": "Tank Destroyer",
+      "lines": [
+        "Tank Destroyer"
+      ],
+      "file": "uibits/production-cameos-en/tnkd.png",
+      "sha256": "1ab9d5dbfce8b7b24e5110ba0f0ee3f552e885f1097ae38337a7c7e7705322c4",
+      "source": "uibits/classic-remaster/allies/tnkd.png",
+      "source_sha256": "4764c8d585c69151268c07a4bde354bc44ff40c90f56bba3e873f18fe56ee3f3",
+      "caption_top": 189,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "dron",
+      "name_en": "Terror Drone",
+      "lines": [
+        "Terror Drone"
+      ],
+      "file": "uibits/production-cameos-en/dron.png",
+      "sha256": "3edc26cee64d8abec7d257ac2c91586784e61580599762e5460e5e4390d6f778",
+      "source": "uibits/classic-remaster/soviets/dron.png",
+      "source_sha256": "79b1bffed9adbf02f97da4e640e1975866f0085b314d91f28c1526f66d449c19",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "htk",
+      "name_en": "Flak Track",
+      "lines": [
+        "Flak Track"
+      ],
+      "file": "uibits/production-cameos-en/htk.png",
+      "sha256": "17747cbc7873a246409f341d9327509cca34a488e84a5590e0b7a338185dcd06",
+      "source": "uibits/classic-remaster/soviets/htk.png",
+      "source_sha256": "bd5374b64b5b6e2c776e996b8125160e0fe448f00c4a142cab769cfeeae22d6c",
+      "caption_top": 190,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "htnk",
+      "name_en": "Rhino Heavy Tank",
+      "lines": [
+        "Rhino Heavy Tank"
+      ],
+      "file": "uibits/production-cameos-en/htnk.png",
+      "sha256": "eb94fea0eddf0b93ebe0268ff4f117f371a3e4e6a4ca7ba9f70efbc8bbebe17e",
+      "source": "uibits/classic-remaster/soviets/htnk.png",
+      "source_sha256": "d793ba8763924e7c64fbe995df71ccb070e062c65f77420542d1ca3cec1125c6",
+      "caption_top": 189,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "v3",
+      "name_en": "V3 Rocket Launcher",
+      "lines": [
+        "V3 Rocket Launcher"
+      ],
+      "file": "uibits/production-cameos-en/v3.png",
+      "sha256": "a038f4f5f1bd05e01cf85791aedde41ab36ae6cf46a95c717393bf5558fe7df4",
+      "source": "uibits/classic-remaster/soviets/v3.png",
+      "source_sha256": "3ecbda2c6ae8effa2693842de0c0f728a63f1cb98384bcf3b5f759cd878a4b32",
+      "caption_top": 197,
+      "font_size": 38,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "apoc",
+      "name_en": "Apocalypse Tank",
+      "lines": [
+        "Apocalypse Tank"
+      ],
+      "file": "uibits/production-cameos-en/apoc.png",
+      "sha256": "ac0ee53f10253f7dfdf4ed9eb3cfacbd95118fa36dd0df71dfbaa97832ea4f73",
+      "source": "uibits/classic-remaster/soviets/apoc.png",
+      "source_sha256": "4fcde9bd4e6af83f2035b716715ee55942a4d315587aae9ee6d98096159f2a6a",
+      "caption_top": 190,
+      "font_size": 42,
+      "width": 432,
+      "height": 255
+    },
+    {
+      "actor": "smcv",
+      "name_en": "Mobile Construction Vehicle",
+      "lines": [
+        "Mobile Construction Vehicle"
+      ],
+      "file": "uibits/production-cameos-en/smcv.png",
+      "sha256": "0c6f90cf80d7838060849e958338f3e15e995d8f3675d452458d0546a557a10e",
+      "source": "uibits/classic-remaster/soviets/smcv.png",
+      "source_sha256": "94ee22d5329712bcdab4d76dbb2da628d8f0869c69b9241b484f9d7c5f248e61",
+      "caption_top": 194,
+      "font_size": 29,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "sapc",
+      "name_en": "Amphibious Transport",
+      "lines": [
+        "Amphibious Transport"
+      ],
+      "file": "uibits/production-cameos-en/sapc.png",
+      "sha256": "ca9c98fc7b89578d7d945766615d4a808d4e88e8c7e519efa767924a10ece543",
+      "source": "uibits/classic-remaster/soviets/sapc.png",
+      "source_sha256": "b737564b4b923ffb35cbd2d61a4bdb7b4c9a06002fe3efefe1b639367d991194",
+      "caption_top": 194,
+      "font_size": 37,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "hyd",
+      "name_en": "Sea Scorpion",
+      "lines": [
+        "Sea Scorpion"
+      ],
+      "file": "uibits/production-cameos-en/hyd.png",
+      "sha256": "de9ab3caba050b4336b442e607b2661ac07fb85a118dace1f7cf42614b144cbd",
+      "source": "uibits/classic-remaster/soviets/hyd.png",
+      "source_sha256": "ff657893ccf95dfbdea9eecc3e47b5bdec484fbf3b7423a1a0c1846b70f560a8",
+      "caption_top": 196,
+      "font_size": 39,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "sub",
+      "name_en": "Typhoon Attack Sub",
+      "lines": [
+        "Typhoon Attack Sub"
+      ],
+      "file": "uibits/production-cameos-en/sub.png",
+      "sha256": "ece34f3dd6c1a276f3381ea01da90156b0946e1e3d500008e2b3d7d2bb74b72e",
+      "source": "uibits/classic-remaster/soviets/sub.png",
+      "source_sha256": "8797c6b460a7a51c7b512dec6a41af54bad2a562246431954270266b75b90f23",
+      "caption_top": 196,
+      "font_size": 39,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "sqd",
+      "name_en": "Giant Squid",
+      "lines": [
+        "Giant Squid"
+      ],
+      "file": "uibits/production-cameos-en/sqd.png",
+      "sha256": "f96f988f77d12469e6ea260f7f8019936ba81cc0fe0f603bf9ed601b897b8db1",
+      "source": "uibits/classic-remaster/soviets/sqd.png",
+      "source_sha256": "e9c711f5d37eae666906546c733e13f9a4d5ce87d5f70d53cc27f501d87e2862",
+      "caption_top": 196,
+      "font_size": 39,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "dred",
+      "name_en": "Dreadnought",
+      "lines": [
+        "Dreadnought"
+      ],
+      "file": "uibits/production-cameos-en/dred.png",
+      "sha256": "2095f43daeb2ea2906431f48067a4d7345c94367909d86751350c6860e88b05c",
+      "source": "uibits/classic-remaster/soviets/dred.png",
+      "source_sha256": "8d0ea0c44200a8eeb6195a5b48b5a6e9be9842705bcd300f275de5def20fb233",
+      "caption_top": 194,
+      "font_size": 40,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "ttnk",
+      "name_en": "Tesla Tank",
+      "lines": [
+        "Tesla Tank"
+      ],
+      "file": "uibits/production-cameos-en/ttnk.png",
+      "sha256": "4043d9630b670f3f9d6ee5781984fc34f2df82afb19bc903335a205ee49604e5",
+      "source": "uibits/classic-remaster/soviets/ttnk.png",
+      "source_sha256": "542efb5b06e54e607187bf00fb22dccc80b60240ca758184bde8f5f58b948950",
+      "caption_top": 188,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "dtruck",
+      "name_en": "Demolition Truck",
+      "lines": [
+        "Demolition Truck"
+      ],
+      "file": "uibits/production-cameos-en/dtruck.png",
+      "sha256": "c21be1ed969682ba89ae7daea4881d27ea77eb24391d7a9abf75c39941aa90d9",
+      "source": "uibits/classic-remaster/soviets/dtruck.png",
+      "source_sha256": "2fba75cc51e7823e085a3190b934fdae6f321be2a0aabb7df8168b75739d5fc2",
+      "caption_top": 186,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "ltnk",
+      "name_en": "Lasher Light Tank",
+      "lines": [
+        "Lasher Light Tank"
+      ],
+      "file": "uibits/production-cameos-en/ltnk.png",
+      "sha256": "99d52d12d4238a755e603d1179edc760eac2d935e1268a3cfdd651069a3e22d6",
+      "source": "uibits/classic-remaster/yuri/ltnk.png",
+      "source_sha256": "da052b1b403002a35d98c5418948dc0c941fa528c3477620b9a06ccdbb1c9c4e",
+      "caption_top": 187,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "ytnk",
+      "name_en": "Gatling Tank",
+      "lines": [
+        "Gatling Tank"
+      ],
+      "file": "uibits/production-cameos-en/ytnk.png",
+      "sha256": "5498d6aac55c097e82bccaae9f12733ccf9b4214014d14250c94cec9a396c352",
+      "source": "uibits/classic-remaster/yuri/ytnk.png",
+      "source_sha256": "da8f8776e270fb793b0136555f989ee594953783f723f0d5441740bf5bb07c9e",
+      "caption_top": 188,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "tele",
+      "name_en": "Magnetron",
+      "lines": [
+        "Magnetron"
+      ],
+      "file": "uibits/production-cameos-en/tele.png",
+      "sha256": "8633206d5eff5289110ed63f05f8be3db2edae5b027aa6280eb8daf032a80cad",
+      "source": "uibits/classic-remaster/yuri/tele.png",
+      "source_sha256": "e8fda87a09f950e814b0c3a7d716306912c2638543fa38763979c4c6a2f34bb4",
+      "caption_top": 179,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "mind",
+      "name_en": "Mastermind",
+      "lines": [
+        "Mastermind"
+      ],
+      "file": "uibits/production-cameos-en/mind.png",
+      "sha256": "169a406a712df7f2dad04e47b5993e08826144d73a8ba8ef63d77f6ac68d9214",
+      "source": "uibits/classic-remaster/yuri/mind.png",
+      "source_sha256": "8d39e00a2cf3888503955c07b03d28a2e9686c55515ed3f5d65fbe2eae2f5136",
+      "caption_top": 188,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "disk",
+      "name_en": "Floating Disc",
+      "lines": [
+        "Floating Disc"
+      ],
+      "file": "uibits/production-cameos-en/disk.png",
+      "sha256": "e662efdbcb04d084d6f7f5b9e38b5904b48a56ef8e539c4998eaf048a8201246",
+      "source": "uibits/classic-remaster/yuri/disk.png",
+      "source_sha256": "8d9d74ed7ff233369a757280f40fe6f48f15786bc4e535d2ec8af6ef3f771c3a",
+      "caption_top": 196,
+      "font_size": 39,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "caos",
+      "name_en": "Chaos Drone",
+      "lines": [
+        "Chaos Drone"
+      ],
+      "file": "uibits/production-cameos-en/caos.png",
+      "sha256": "51842afa6cf827bebc810a2205a677bafba70d2f4744321285561d9fd6b419b3",
+      "source": "uibits/classic-remaster/yuri/caos.png",
+      "source_sha256": "9fb4828081fdee206e761cfba0a272141297f8ca70d9bda0554b09f2aa5aefa8",
+      "caption_top": 194,
+      "font_size": 40,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pcv",
+      "name_en": "Construction Vehicle",
+      "lines": [
+        "Construction Vehicle"
+      ],
+      "file": "uibits/production-cameos-en/pcv.png",
+      "sha256": "992931fbbfd48939bda8bbd5d99520357c6ee1d492deaa5e51935904e98821b7",
+      "source": "uibits/classic-remaster/yuri/pcv.png",
+      "source_sha256": "f6ee02eadd09da81a75579d33645b390e6215b0a793307f69b9ef4d8439b2f46",
+      "caption_top": 189,
+      "font_size": 40,
+      "width": 432,
+      "height": 255
+    },
+    {
+      "actor": "yhvr",
+      "name_en": "Hover Transport",
+      "lines": [
+        "Hover Transport"
+      ],
+      "file": "uibits/production-cameos-en/yhvr.png",
+      "sha256": "648fbfb2c75f56f31ce39fedfaba201927d5109c4da75c6188878b354b3722c1",
+      "source": "uibits/classic-remaster/yuri/yhvr.png",
+      "source_sha256": "2f14f468ca0241bf09d84456975c95ff393df4584fab985c578d10dbf353e9f4",
+      "caption_top": 194,
+      "font_size": 40,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "bsub",
+      "name_en": "Boomer",
+      "lines": [
+        "Boomer"
+      ],
+      "file": "uibits/production-cameos-en/bsub.png",
+      "sha256": "ba306ad57d151452fa81db82026a4745bb8ffd159b16f23b1481fb816f1a5a85",
+      "source": "uibits/classic-remaster/yuri/bsub.png",
+      "source_sha256": "9fe7f45c8e4732fcf88be434dbd171c1a43d900372c4de64e704048984308228",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "smin",
+      "name_en": "Slave Miner",
+      "lines": [
+        "Slave Miner"
+      ],
+      "file": "uibits/production-cameos-en/smin.png",
+      "sha256": "f53e5dbcbea3a4302a81ca8f45d6ca88b4c47a40fbf55cab02de2d3c43f5098f",
+      "source": "uibits/classic-remaster/yuri/smin.png",
+      "source_sha256": "5956f201e2adfae17382e115d535ee8b83be0c2e1b55df958097bbf645c1e829",
+      "caption_top": 185,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "shad",
+      "name_en": "Night Hawk",
+      "lines": [
+        "Night Hawk"
+      ],
+      "file": "uibits/production-cameos-en/shad.png",
+      "sha256": "7c8009c7347d8c797aff2c221bc1371260c4ffeb52a56adb26e99965781c1543",
+      "source": "uibits/classic-remaster/allies/shad.png",
+      "source_sha256": "34e598cd8d3e8982b8cb2c256f0d16dcf3e6706803fdede0ad18066674c570a1",
+      "caption_top": 201,
+      "font_size": 35,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "orca",
+      "name_en": "Harrier",
+      "lines": [
+        "Harrier"
+      ],
+      "file": "uibits/production-cameos-en/orca.png",
+      "sha256": "b2b1d50dec46a14fb3c05b493a7f0dc82890ae60d8c81fbe8c92aa395947983f",
+      "source": "uibits/classic-remaster/allies/orca.png",
+      "source_sha256": "38f405b1f32d5ba2d7728da1595a1c973e00218f0d7bd4776dd68518c14fa2f3",
+      "caption_top": 211,
+      "font_size": 29,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "beag",
+      "name_en": "Black Eagle",
+      "lines": [
+        "Black Eagle"
+      ],
+      "file": "uibits/production-cameos-en/beag.png",
+      "sha256": "68bb40fd56000179b5f9486bb300c67d5f7fb28c5315bf40dda7fda256e6defe",
+      "source": "uibits/classic-remaster/allies/beag.png",
+      "source_sha256": "1ca23d11dd8876ab41058e78f76bbacd2187c9873a40d04b213620d1a8d7f5dc",
+      "caption_top": 205,
+      "font_size": 33,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "zep",
+      "name_en": "Kirov Airship",
+      "lines": [
+        "Kirov Airship"
+      ],
+      "file": "uibits/production-cameos-en/zep.png",
+      "sha256": "7461f0c5440eff7885d4c261acec992ca0a93e270242d47df4ec5b99fad0a287",
+      "source": "uibits/classic-remaster/soviets/zep.png",
+      "source_sha256": "74f32b47ca01b48d457e0508a0fa80d82721bf81627c065b662b92bde1885367",
+      "caption_top": 204,
+      "font_size": 33,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "naindp",
+      "name_en": "Industrial Plant",
+      "lines": [
+        "Industrial Plant"
+      ],
+      "file": "uibits/production-cameos-en/naindp.png",
+      "sha256": "cc9dfa109ac089628f824c710edbe67ed7728c04594ca676242f559d7370ca18",
+      "source": "uibits/production-cameos-soviet-hd-v2/naindp-hd.png",
+      "source_sha256": "1c47b4b522d1891f6a5d582c265ad5a9b1f09ee5bcc38d8d5cd30b3fc8ca4950",
+      "caption_top": 190,
+      "font_size": 39,
+      "width": 320,
+      "height": 256
+    },
+    {
+      "actor": "schp",
+      "name_en": "Siege Chopper",
+      "lines": [
+        "Siege Chopper"
+      ],
+      "file": "uibits/production-cameos-en/schp.png",
+      "sha256": "c57fdfca596dc1dcd2630e1a4289536f93391b588005ff9213cabe6c99b1733c",
+      "source": "uibits/production-cameos-soviet-hd-v2/schp-hd.png",
+      "source_sha256": "bd673b63cd5141ed4839405c514a5a58f2761e1e5a06d74306ed997a03eb2d49",
+      "caption_top": 188,
+      "font_size": 42,
+      "width": 320,
+      "height": 256
+    },
+    {
+      "actor": "arnd.skirmish",
+      "name_en": "Arnold",
+      "lines": [
+        "Arnold"
+      ],
+      "file": "uibits/production-cameos-en/arnd.skirmish.png",
+      "sha256": "e7b389d280e850a26f74dda3e5b16b88337ea465b71dad28755c9a8c8d9591c1",
+      "source": "uibits/hollywood-heroes-v1/hd/arnd.png",
+      "source_sha256": "ef0a90b15938ca9444847498a746f99664fe7bd2bb68ce8e46ae837b1b1051f8",
+      "caption_top": 205,
+      "font_size": 33,
+      "width": 320,
+      "height": 256
+    },
+    {
+      "actor": "stln.skirmish",
+      "name_en": "Rambo",
+      "lines": [
+        "Rambo"
+      ],
+      "file": "uibits/production-cameos-en/stln.skirmish.png",
+      "sha256": "ea8be2a7fbb795d351a38bca1afcf7f250a3b32915c4192bd227ba9b14e94e64",
+      "source": "uibits/hollywood-heroes-v1/hd/stln.png",
+      "source_sha256": "b0a106e88ba10ee2bc07f2593adc1c4317e0b820ec6f32312e6eb1c13da10b22",
+      "caption_top": 205,
+      "font_size": 33,
+      "width": 320,
+      "height": 256
+    },
+    {
+      "actor": "clnt.skirmish",
+      "name_en": "Clint",
+      "lines": [
+        "Clint"
+      ],
+      "file": "uibits/production-cameos-en/clnt.skirmish.png",
+      "sha256": "fe5a847e3dd231434bb16a8614c0c285044975ab196491a0a615090ecb1b9256",
+      "source": "uibits/hollywood-heroes-v1/hd/clnt.png",
+      "source_sha256": "6f174293fc27398520d4549370fcb8f092b6b48ff6377209526ae8fb961860d5",
+      "caption_top": 205,
+      "font_size": 33,
+      "width": 320,
+      "height": 256
+    },
+    {
+      "actor": "equipment-crate-purchase",
+      "name_en": "Equipment Crate",
+      "lines": [
+        "Equipment Crate"
+      ],
+      "file": "uibits/production-cameos-en/equipment-crate-purchase.png",
+      "sha256": "9eacf7c5451d977dd87961b5fe5338592a5d17f46fe6a4fd8cdc6f19908c3169",
+      "source": "uibits/equipment-crate-cameo.png",
+      "source_sha256": "89ae71ac18f2e31888fabcfbf895687027ca1207a229b342365a4553154ba650",
+      "caption_top": 384,
+      "font_size": 42,
+      "width": 512,
+      "height": 480
+    },
+    {
+      "actor": "engineer",
+      "name_en": "Engineer",
+      "lines": [
+        "Engineer"
+      ],
+      "file": "uibits/production-cameos-en/engineer.png",
+      "sha256": "1db40c077939d5ee70c40758f913289e53765a1162e6a108dcfcb05c28f51747",
+      "source": "uibits/classic-remaster/allies/engineer.png",
+      "source_sha256": "c2b1923270f3599fc372fb8723fe024e3de7a31619b67fd3ac8ceefbd2f71d70",
+      "caption_top": 200,
+      "font_size": 36,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "dog",
+      "name_en": "Attack Dog",
+      "lines": [
+        "Attack Dog"
+      ],
+      "file": "uibits/production-cameos-en/dog.png",
+      "sha256": "7a87b32dc64fd68bfb0f2a0fcb195005e7a68b25280d519874cfd60ac3b3d54b",
+      "source": "uibits/classic-remaster/allies/dog.png",
+      "source_sha256": "fb966a08da01f606e0d89bac36a2f8270f8f7e18a5144f8e1ad777585ae5dbf8",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "e1",
+      "name_en": "G.I.",
+      "lines": [
+        "G.I."
+      ],
+      "file": "uibits/production-cameos-en/e1.png",
+      "sha256": "c86677e5918b7067e5c538e8a9c55194421cce42eaf64d87435fd7ff4c777071",
+      "source": "uibits/classic-remaster/allies/e1.png",
+      "source_sha256": "eed6ed3f849c8d5050a2e62342603d78c03aa097f0466bb45a8084a879baca4d",
+      "caption_top": 200,
+      "font_size": 36,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "ggi",
+      "name_en": "Guardian GI",
+      "lines": [
+        "Guardian GI"
+      ],
+      "file": "uibits/production-cameos-en/ggi.png",
+      "sha256": "2a452c235b88f80a22d9d9a94ec8a264c9d58c39ca9d493de2de42f685a94cef",
+      "source": "uibits/production-cameos-additions/ggi.png",
+      "source_sha256": "a41e31912f655ab15b0f52af3960295635fd3555e28b5cebce23302eabb567b8",
+      "caption_top": 288,
+      "font_size": 42,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "actor": "snipe",
+      "name_en": "Sniper",
+      "lines": [
+        "Sniper"
+      ],
+      "file": "uibits/production-cameos-en/snipe.png",
+      "sha256": "e63629a8e86bd5f43fafd47054d74d25c19a7ec057471c6cc03107ae2e1d9736",
+      "source": "uibits/classic-remaster/allies/snipe.png",
+      "source_sha256": "30dd9a21e366abbc8f2a617fbd0d18e3d8b48090e8d4400ff27b4fe2d8ebba83",
+      "caption_top": 206,
+      "font_size": 32,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "spy",
+      "name_en": "Spy",
+      "lines": [
+        "Spy"
+      ],
+      "file": "uibits/production-cameos-en/spy.png",
+      "sha256": "393d2dc99e441885603282ad340f3ec228525943607142a1ce4dbc40413ea242",
+      "source": "uibits/classic-remaster/allies/spy.png",
+      "source_sha256": "e707fe1e9d8ff21e4f3ca47b99e0b77db4cb7a480676a8c112312e7d4c4d03bf",
+      "caption_top": 187,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "ghost",
+      "name_en": "Navy SEAL",
+      "lines": [
+        "Navy SEAL"
+      ],
+      "file": "uibits/production-cameos-en/ghost.png",
+      "sha256": "46b50e4fb641130f59bbbe8e8bcb99cf6ed7f2c276ce78f6af255b7cef368297",
+      "source": "uibits/classic-remaster/allies/ghost.png",
+      "source_sha256": "885751a0e7378a82accaaea7c0aa204aee7b6284537d2478182a43539a14c199",
+      "caption_top": 187,
+      "font_size": 42,
+      "width": 432,
+      "height": 255
+    },
+    {
+      "actor": "ccomand",
+      "name_en": "Chrono Commando",
+      "lines": [
+        "Chrono Commando"
+      ],
+      "file": "uibits/production-cameos-en/ccomand.png",
+      "sha256": "f436af108633172a9cb7efb5e63d9905313fea42611389f7c8b79214f1efb77d",
+      "source": "uibits/classic-remaster/allies/ccomand.png",
+      "source_sha256": "c13cd71265f5f9ab4f5ee0d38f8a3ff33667071e93c0650b133ce9f934590e62",
+      "caption_top": 186,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "ptroop",
+      "name_en": "Psi Commando",
+      "lines": [
+        "Psi Commando"
+      ],
+      "file": "uibits/production-cameos-en/ptroop.png",
+      "sha256": "2be052d1bc657c3b00a82efefe33481be73fca11b88a03124311063fc3d03c05",
+      "source": "uibits/classic-remaster/allies/ptroop.png",
+      "source_sha256": "e82af1739a852f10b1b7e52eedf53046855359fd9286ef821d195fe82bd153a0",
+      "caption_top": 191,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "tany",
+      "name_en": "Tanya",
+      "lines": [
+        "Tanya"
+      ],
+      "file": "uibits/production-cameos-en/tany.png",
+      "sha256": "06a5338c8c4431adf208bf5ab71cac9ddfc9987754d1ade50f21c0cc41e67f45",
+      "source": "uibits/classic-remaster/allies/tany.png",
+      "source_sha256": "bc3cb9a652b83509e8e668ac6e8a2e4c4ede6553521ef69c878d9b807524ec3f",
+      "caption_top": 186,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cleg",
+      "name_en": "Chrono Legionnaire",
+      "lines": [
+        "Chrono Legionnaire"
+      ],
+      "file": "uibits/production-cameos-en/cleg.png",
+      "sha256": "ae24ba9054981e8e2b38937c4aeae0eba9f69ddd2cbc991f0bd7854382784601",
+      "source": "uibits/classic-remaster/allies/cleg.png",
+      "source_sha256": "bee0fd25959a5fc968bfb86afc82c393d9568df3bf1a80d0a3f1975ee789624c",
+      "caption_top": 190,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "e2",
+      "name_en": "Conscript",
+      "lines": [
+        "Conscript"
+      ],
+      "file": "uibits/production-cameos-en/e2.png",
+      "sha256": "cccdc39a98d8618e7ad103c0c7672323bab3b72bacd62610ce9caad084bc3a2c",
+      "source": "uibits/classic-remaster/soviets/e2.png",
+      "source_sha256": "9dc42cc30f3e5b295f7b0d8aaf4bb164adf0deed01352989780e33b3b47ae5d5",
+      "caption_top": 190,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "flakt",
+      "name_en": "Flak Trooper",
+      "lines": [
+        "Flak Trooper"
+      ],
+      "file": "uibits/production-cameos-en/flakt.png",
+      "sha256": "c9fd04b791087aebf16e08309a0b3b36bd26676d2cbdf888742b5c9c5973e40c",
+      "source": "uibits/classic-remaster/soviets/flakt.png",
+      "source_sha256": "abaf2a33c5079f05f7f8372580a00884a020c86bf0349c9a9bfe7765f759f44f",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "shk",
+      "name_en": "Tesla Trooper",
+      "lines": [
+        "Tesla Trooper"
+      ],
+      "file": "uibits/production-cameos-en/shk.png",
+      "sha256": "3151e60e2a468ef1aba0e801203658c5ab97b4f851359708aadc6b1a57dbf7b3",
+      "source": "uibits/classic-remaster/soviets/shk.png",
+      "source_sha256": "ef9b248936fcff2bc67a139fabf84c3e2509db3d411406a4ec47c5709b201ba0",
+      "caption_top": 190,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "terror",
+      "name_en": "Terrorist",
+      "lines": [
+        "Terrorist"
+      ],
+      "file": "uibits/production-cameos-en/terror.png",
+      "sha256": "7c2f6e367e8e0affb48cb6c06d9e7f00af85d6a089ba8079a489dca968df5b70",
+      "source": "uibits/classic-remaster/soviets/terror.png",
+      "source_sha256": "e9efffd965aa9cac3ad3c51d2a90a876d15e89fa3405f5453e67956209c87530",
+      "caption_top": 191,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "deso",
+      "name_en": "Desolator",
+      "lines": [
+        "Desolator"
+      ],
+      "file": "uibits/production-cameos-en/deso.png",
+      "sha256": "ef0aaab28713bc18747a49ec25beaa5a9bafc51348b359c5da878d88b0037f9d",
+      "source": "uibits/classic-remaster/soviets/deso.png",
+      "source_sha256": "6c41f5f9cf51feff11ed199a71247cbce6b298910b9f5dcf9921205030f0dacd",
+      "caption_top": 187,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "ivan",
+      "name_en": "Crazy Ivan",
+      "lines": [
+        "Crazy Ivan"
+      ],
+      "file": "uibits/production-cameos-en/ivan.png",
+      "sha256": "e95b5828b756537a4d0601c7fff5f996675939e7d1021892d59a5a77a8248f9c",
+      "source": "uibits/classic-remaster/soviets/ivan.png",
+      "source_sha256": "48741e088720f9b0c9fa333cefedc771c5f7d05b3fc784811a7a33cc6405970d",
+      "caption_top": 190,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "civan",
+      "name_en": "Chrono Ivan",
+      "lines": [
+        "Chrono Ivan"
+      ],
+      "file": "uibits/production-cameos-en/civan.png",
+      "sha256": "cf04edc5f0036bbd2b99b66ba9a5bf3cc420f78f2490564cd3a679167b906759",
+      "source": "uibits/classic-remaster/soviets/civan.png",
+      "source_sha256": "ff42a283459e43f97cf3fa864c975817957bf4c905c3d28e174066f15f59de91",
+      "caption_top": 185,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "yuri",
+      "name_en": "Yuri",
+      "lines": [
+        "Yuri"
+      ],
+      "file": "uibits/production-cameos-en/yuri.png",
+      "sha256": "61297cf7edaaec1f29382b9f6e894debbf409d557d19d44e533b6432f8f32c5d",
+      "source": "uibits/classic-remaster/soviets/yuri.png",
+      "source_sha256": "13ebf6f85fc9b60b818236ba0574dd56a738ea0c4fbff5732901f108efb1eaa3",
+      "caption_top": 191,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "boris",
+      "name_en": "Boris",
+      "lines": [
+        "Boris"
+      ],
+      "file": "uibits/production-cameos-en/boris.png",
+      "sha256": "641caae4c28d75276f66ac2cbf25eaebace786c9ad71886715dc391ecfa98af9",
+      "source": "uibits/production-cameos-additions/boris.png",
+      "source_sha256": "5561c3384e0ad7dbd10e2d9d97e84e5145b122145a2d15bcce6245e25e0c7d2f",
+      "caption_top": 280,
+      "font_size": 42,
+      "width": 640,
+      "height": 379
+    },
+    {
+      "actor": "gacnst",
+      "name_en": "Construction Yard",
+      "lines": [
+        "Construction Yard"
+      ],
+      "file": "uibits/production-cameos-en/gacnst.png",
+      "sha256": "196c178b59a7eed393da91162a5ce81a7223e4df4f363b28ec5767488dcfed92",
+      "source": "uibits/classic-remaster/allies/gacnst.png",
+      "source_sha256": "cbb7b02a2ef3a938d42d89c981c1caa2d4a71de44327bf7b01972dcdeaf31893",
+      "caption_top": 196,
+      "font_size": 39,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "gapowr",
+      "name_en": "Power Plant",
+      "lines": [
+        "Power Plant"
+      ],
+      "file": "uibits/production-cameos-en/gapowr.png",
+      "sha256": "cd5f51272dc8d499a57d53e2041c040b7d0c1971f0ff72a40a07a208f8a7d5f8",
+      "source": "uibits/classic-remaster/allies/gapowr.png",
+      "source_sha256": "90434b9a6d6fb18c887618f0cc9bd7d1d41d50dfe3208e884a853bba8848bc95",
+      "caption_top": 197,
+      "font_size": 38,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "gapile",
+      "name_en": "Barracks",
+      "lines": [
+        "Barracks"
+      ],
+      "file": "uibits/production-cameos-en/gapile.png",
+      "sha256": "5d6cd0e9d772f179c20150ffd1987f729605810ce77d3cf822d81a360a9a8474",
+      "source": "uibits/classic-remaster/allies/gapile.png",
+      "source_sha256": "11b1f2756a9e9c05845604fb48cc1d7f593034b439483e6c29e61d13d4624636",
+      "caption_top": 198,
+      "font_size": 37,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "garefn",
+      "name_en": "Ore Refinery",
+      "lines": [
+        "Ore Refinery"
+      ],
+      "file": "uibits/production-cameos-en/garefn.png",
+      "sha256": "8c98012440cd572d27f76a2d55d41a22658b7fa5491f5d6fc3c55ee62c7bad41",
+      "source": "uibits/classic-remaster/allies/garefn.png",
+      "source_sha256": "c0e0759b3bc122b7c45b881e7e2d41a4dfc0a80f2abdf81b8455a9b766bdf9ab",
+      "caption_top": 185,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "gaairc",
+      "name_en": "Airforce Command Headquarters",
+      "lines": [
+        "Airforce Command",
+        "Headquarters"
+      ],
+      "file": "uibits/production-cameos-en/gaairc.png",
+      "sha256": "0ac64232af415fcb125bf5cec2d67fed3147af0a8313a646f577aeef14e2ba1e",
+      "source": "uibits/classic-remaster/allies/gaairc.png",
+      "source_sha256": "00bdac61fec3c4c3b71f06d5ffe7e64ccc03c173eba14da4ee71fa07b7a500d2",
+      "caption_top": 184,
+      "font_size": 28,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "amradr",
+      "name_en": "American Airforce Command Headquarters",
+      "lines": [
+        "American Airforce Command",
+        "Headquarters"
+      ],
+      "file": "uibits/production-cameos-en/amradr.png",
+      "sha256": "420d5ec25f8eff9816d38ff52def9f6d39a798cd1d4eef75306c48fd1d323622",
+      "source": "uibits/classic-remaster/allies/amradr.png",
+      "source_sha256": "c212ec43f847dd6747d9c2ae0cbc21eeb0a5db25ad125c44472699078d17a256",
+      "caption_top": 187,
+      "font_size": 26,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "gaweap",
+      "name_en": "War Factory",
+      "lines": [
+        "War Factory"
+      ],
+      "file": "uibits/production-cameos-en/gaweap.png",
+      "sha256": "a9f6564e2728e66a1e1f3fcca4ce96c04de314a9f9d738b8d1f4fae9036f1500",
+      "source": "uibits/classic-remaster/allies/gaweap.png",
+      "source_sha256": "50b8a7d9855176cf37c5c693ad603feb17bc1bdf7cee82e64916a1fdbf3c84fc",
+      "caption_top": 189,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "gayard",
+      "name_en": "Naval Yard",
+      "lines": [
+        "Naval Yard"
+      ],
+      "file": "uibits/production-cameos-en/gayard.png",
+      "sha256": "074a4d4c98de80b839d2a3dd53a1e8a261f98af4f0f5fa4a7fd682d25acd1b75",
+      "source": "uibits/classic-remaster/allies/gayard.png",
+      "source_sha256": "4471439f7783e173a5cadf81e16490272d41068e0b2b2eb8823b1a634cb1de4e",
+      "caption_top": 201,
+      "font_size": 35,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "gadept",
+      "name_en": "Service Depot",
+      "lines": [
+        "Service Depot"
+      ],
+      "file": "uibits/production-cameos-en/gadept.png",
+      "sha256": "4d33265e4fb5ad567f9453406b75a159d9fe8aed868513bbd4a87a4cce09900d",
+      "source": "uibits/classic-remaster/allies/gadept.png",
+      "source_sha256": "ec5171be0b2b2ae37e2258b3f87c7aba3008c72f8615c59e4d47310de9869708",
+      "caption_top": 189,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "garobo",
+      "name_en": "Robot Control Center",
+      "lines": [
+        "Robot Control Center"
+      ],
+      "file": "uibits/production-cameos-en/garobo.png",
+      "sha256": "f0ce9cf5e5b2dd10a063d08fb36eb380efd34f2ea8cb7bbcf2a546e6005db99b",
+      "source": "uibits/production-cameos-additions/garobo.png",
+      "source_sha256": "4c7334ea727d9cb26d0635705452418ac3d1835d2d9b25ddeb9b771e3a011c0b",
+      "caption_top": 279,
+      "font_size": 42,
+      "width": 640,
+      "height": 379
+    },
+    {
+      "actor": "gatech",
+      "name_en": "Battle Lab",
+      "lines": [
+        "Battle Lab"
+      ],
+      "file": "uibits/production-cameos-en/gatech.png",
+      "sha256": "6c909ac8eb80c4315722bc4e2c3b363227fc0f076abb6985fdd20696638c040b",
+      "source": "uibits/classic-remaster/allies/gatech.png",
+      "source_sha256": "5ddf362f65a70c6211460e26eedd0b9dd57dc083e2575fb8c2061a48236767a6",
+      "caption_top": 193,
+      "font_size": 40,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "gawall",
+      "name_en": "Allied Wall",
+      "lines": [
+        "Allied Wall"
+      ],
+      "file": "uibits/production-cameos-en/gawall.png",
+      "sha256": "af8adefc04bb7ca778f1f4e5b598ac02ed2d84f51fc7d5b4aa8aaa85b949fc04",
+      "source": "uibits/classic-remaster/allies/gawall.png",
+      "source_sha256": "c81e2f9b95173face12aa7513c5c8dbbf08991269e3f72aa294db1324cc1598c",
+      "caption_top": 195,
+      "font_size": 39,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "gapill",
+      "name_en": "Pill Box",
+      "lines": [
+        "Pill Box"
+      ],
+      "file": "uibits/production-cameos-en/gapill.png",
+      "sha256": "2f761c67ac267a19f16f88afa418df630af75ae3cd1d76fc99a9480915776f1a",
+      "source": "uibits/classic-remaster/allies/gapill.png",
+      "source_sha256": "d5100a18b5b1144c467ce483297b4bda43f128e8d5808081ae6b46d1ad2249a6",
+      "caption_top": 188,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "nasam",
+      "name_en": "Patriot Missile System",
+      "lines": [
+        "Patriot Missile System"
+      ],
+      "file": "uibits/production-cameos-en/nasam.png",
+      "sha256": "c86bbb98bd7a441ee0d1eb9f31a4db97a5e1c3438b1c9808df7a7b0553db6c15",
+      "source": "uibits/classic-remaster/allies/nasam.png",
+      "source_sha256": "db320baa502f40940f5022fad35086700ec49118aa57f936e896a7925267dcd9",
+      "caption_top": 194,
+      "font_size": 37,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "gtgcan",
+      "name_en": "Grand Cannon",
+      "lines": [
+        "Grand Cannon"
+      ],
+      "file": "uibits/production-cameos-en/gtgcan.png",
+      "sha256": "272bb564121964b3ac2b1ca6c29f22236c57514028358a318fa6f792be26a55d",
+      "source": "uibits/classic-remaster/allies/gtgcan.png",
+      "source_sha256": "85546500725a801c05fbc6a74d68e795775e7404d701a48f646f6c6fa60f381f",
+      "caption_top": 197,
+      "font_size": 38,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "gaorep",
+      "name_en": "Ore Purifier",
+      "lines": [
+        "Ore Purifier"
+      ],
+      "file": "uibits/production-cameos-en/gaorep.png",
+      "sha256": "9829d8b9d236b7887feff93329b063ea33a30cd76add036123753483673ad2d3",
+      "source": "uibits/classic-remaster/allies/gaorep.png",
+      "source_sha256": "8fb11461515a2e914a57ff931cdac134b68b4b102e65d13f730bf28f255b7829",
+      "caption_top": 199,
+      "font_size": 37,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "gaspysat",
+      "name_en": "Spy Satellite Uplink",
+      "lines": [
+        "Spy Satellite Uplink"
+      ],
+      "file": "uibits/production-cameos-en/gaspysat.png",
+      "sha256": "3187033f09f34046fca0c8ea3176845613647d16ea0e03fedd9752b85f6735f2",
+      "source": "uibits/classic-remaster/allies/gaspysat.png",
+      "source_sha256": "6da441783e0365cc9ea9dfc09cb719470b4212ad136c0f7139fe6e8b4b1faf46",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "gagap",
+      "name_en": "Gap Generator",
+      "lines": [
+        "Gap Generator"
+      ],
+      "file": "uibits/production-cameos-en/gagap.png",
+      "sha256": "83bdffb9d8bf113a2776a5a4300267c826aae1335b6750099d41deac6cc7f293",
+      "source": "uibits/classic-remaster/allies/gagap.png",
+      "source_sha256": "ada12835b83efa48e67ddf0a23b8c201005c3c8f9ec7579303556a68ad82d216",
+      "caption_top": 201,
+      "font_size": 35,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "gaweat",
+      "name_en": "Weather Controller",
+      "lines": [
+        "Weather Controller"
+      ],
+      "file": "uibits/production-cameos-en/gaweat.png",
+      "sha256": "4338913d1771104a4e9e54f778bb595531284fa2d5c8c9caec080efdc8b49947",
+      "source": "uibits/classic-remaster/allies/gaweat.png",
+      "source_sha256": "05967bf6094c3e15720080140e5390a6c1c6481d3c00bc68cafc72efd8d25320",
+      "caption_top": 188,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "gacsph",
+      "name_en": "Chronosphere",
+      "lines": [
+        "Chronosphere"
+      ],
+      "file": "uibits/production-cameos-en/gacsph.png",
+      "sha256": "21535f7547b1c2860791ecc4504e6d8e2619a898a8262f545d5a008dc8bfa17a",
+      "source": "uibits/classic-remaster/allies/gacsph.png",
+      "source_sha256": "e603c65069103144f85c10e5435b837cc5d5ae18209bbf8d28c261d48718abd3",
+      "caption_top": 182,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "atesla",
+      "name_en": "Prism Tower",
+      "lines": [
+        "Prism Tower"
+      ],
+      "file": "uibits/production-cameos-en/atesla.png",
+      "sha256": "58e06086592aa25768942509f11d72169161fc78d56a8769404c721cab1c3fcf",
+      "source": "uibits/classic-remaster/allies/atesla.png",
+      "source_sha256": "1759c2d09ae1dd68acbf4c7a3162987cda36b08f69df65d510bec6e15b5628d6",
+      "caption_top": 193,
+      "font_size": 40,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "nacnst",
+      "name_en": "Construction Yard",
+      "lines": [
+        "Construction Yard"
+      ],
+      "file": "uibits/production-cameos-en/nacnst.png",
+      "sha256": "43d4bea5ae8ab0ef902d78288036eafd8c8b10625f053838861b21feaba204d0",
+      "source": "uibits/classic-remaster/soviets/nacnst.png",
+      "source_sha256": "4bf16ec7bb0ee6030b6b7964a008c3ad350c7ce61c5d6df52d00589b595de730",
+      "caption_top": 207,
+      "font_size": 31,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "napowr",
+      "name_en": "Tesla Reactor",
+      "lines": [
+        "Tesla Reactor"
+      ],
+      "file": "uibits/production-cameos-en/napowr.png",
+      "sha256": "aa56a07ab196799f4f1aa7bb22a3ddfb90fde53c3ce729efcb66a8fe5c4d3424",
+      "source": "uibits/classic-remaster/soviets/napowr.png",
+      "source_sha256": "2ba89c6159e5fe06203a1d843b565477a7952fc525e7d913dc8c3c69b8807915",
+      "caption_top": 196,
+      "font_size": 39,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "nahand",
+      "name_en": "Barracks",
+      "lines": [
+        "Barracks"
+      ],
+      "file": "uibits/production-cameos-en/nahand.png",
+      "sha256": "5649439f1ca710e9b556a5ec2c8114639c65bc7b11901b35f302a34aae81c856",
+      "source": "uibits/classic-remaster/soviets/nahand.png",
+      "source_sha256": "d149b3bbfb7923c18b534902e512f128710a9b7bd7f1c922ff65966a5f916726",
+      "caption_top": 199,
+      "font_size": 37,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "narefn",
+      "name_en": "Ore Refinery",
+      "lines": [
+        "Ore Refinery"
+      ],
+      "file": "uibits/production-cameos-en/narefn.png",
+      "sha256": "153e0e7e1d0188c473371ca1f0c7224be48db77f91e498afb8edbb5919cfbbf9",
+      "source": "uibits/classic-remaster/soviets/narefn.png",
+      "source_sha256": "0044be11104f05ba3da37be7dbd76804fa2de90c776c7d20da81e45a22e0b5de",
+      "caption_top": 189,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "naradr",
+      "name_en": "Radar Tower",
+      "lines": [
+        "Radar Tower"
+      ],
+      "file": "uibits/production-cameos-en/naradr.png",
+      "sha256": "0c4aa84744551daf27d74d7ea59a0e2e6589555eeb687be9bb750def4f2e4dd8",
+      "source": "uibits/classic-remaster/soviets/naradr.png",
+      "source_sha256": "00bd0059419bafa412fd3c85ccfc9a5c50bbd0d75f905abcc97c3c79ea220361",
+      "caption_top": 186,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "naweap",
+      "name_en": "War Factory",
+      "lines": [
+        "War Factory"
+      ],
+      "file": "uibits/production-cameos-en/naweap.png",
+      "sha256": "354748449d0cb4a2a9936096a34fd2e9155a989ae21221d9b6e9dc22dad12a6d",
+      "source": "uibits/classic-remaster/soviets/naweap.png",
+      "source_sha256": "5d9b0054c9a0e8a4567aba7806bd606f5c8791c91507decdc0b0d692d9178904",
+      "caption_top": 190,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "nayard",
+      "name_en": "Naval Yard",
+      "lines": [
+        "Naval Yard"
+      ],
+      "file": "uibits/production-cameos-en/nayard.png",
+      "sha256": "6328f2a4982cc67c5888509ec73665a756b9802cdd538232b4c62e38dc1bb5f9",
+      "source": "uibits/classic-remaster/soviets/nayard.png",
+      "source_sha256": "c6cdcfa9b4d84f106c1ba0c86ff8a617260c91927848c97c0f43cb52099bb3b6",
+      "caption_top": 196,
+      "font_size": 39,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "nadept",
+      "name_en": "Service Depot",
+      "lines": [
+        "Service Depot"
+      ],
+      "file": "uibits/production-cameos-en/nadept.png",
+      "sha256": "9223e78c88fa0f862a94491a677db180f2774748ef277919408f5ce6c4f12c6f",
+      "source": "uibits/classic-remaster/soviets/nadept.png",
+      "source_sha256": "260d69fbe55834c5412cd4cce3d22a0f111888001e00409518d380ac67996fb8",
+      "caption_top": 189,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "nanrct",
+      "name_en": "Nuclear Reactor",
+      "lines": [
+        "Nuclear Reactor"
+      ],
+      "file": "uibits/production-cameos-en/nanrct.png",
+      "sha256": "68f1b4330698db1072bfdadb7a1ab2ce553883f558be7a004e66a151dfdbd576",
+      "source": "uibits/classic-remaster/soviets/nanrct.png",
+      "source_sha256": "89bac286b93cc584070570b142c5520ca8957d539c283fd7f7e02ba9b61f90b5",
+      "caption_top": 191,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "natech",
+      "name_en": "Battle Lab",
+      "lines": [
+        "Battle Lab"
+      ],
+      "file": "uibits/production-cameos-en/natech.png",
+      "sha256": "6f2640147eb4c5615b9a3b5a1a5d5fa82b685b4d92be445f6d50607a9d02473b",
+      "source": "uibits/classic-remaster/soviets/natech.png",
+      "source_sha256": "e332f436186caf8af20eb43b9c544606cbade805d336f7d758cbfb6448319911",
+      "caption_top": 191,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "naclon",
+      "name_en": "Cloning Vats",
+      "lines": [
+        "Cloning Vats"
+      ],
+      "file": "uibits/production-cameos-en/naclon.png",
+      "sha256": "b357f75a24fc683782a2f175fae513c03fc6a72529c22d677f04326f3e281846",
+      "source": "uibits/classic-remaster/soviets/naclon.png",
+      "source_sha256": "da7593e068f5aef12e67b4133491da5a75caf4447a7671af5b7522128c1de5f0",
+      "caption_top": 194,
+      "font_size": 40,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "napsis",
+      "name_en": "Psychic Sensor",
+      "lines": [
+        "Psychic Sensor"
+      ],
+      "file": "uibits/production-cameos-en/napsis.png",
+      "sha256": "ea1db42f284ecda104df20384508e5b1a5afa48d3b000dfa51b0b99fe57a5ecb",
+      "source": "uibits/classic-remaster/soviets/napsis.png",
+      "source_sha256": "2b64eb7f7cac4a38368eb59a772410b593fd8391c4474fc10752dad2467271dd",
+      "caption_top": 187,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "nabnkr",
+      "name_en": "Battle Bunker",
+      "lines": [
+        "Battle Bunker"
+      ],
+      "file": "uibits/production-cameos-en/nabnkr.png",
+      "sha256": "d14cc9c5542e53df8b534553847dcf24b15ac6b68076f960ae18d99c67eb32ec",
+      "source": "uibits/production-cameos-additions/nabnkr.png",
+      "source_sha256": "bf955460bd2b3a8df1ff70398f22d4f0a71ce87784d356d475c979090543dbd7",
+      "caption_top": 279,
+      "font_size": 42,
+      "width": 640,
+      "height": 379
+    },
+    {
+      "actor": "nairon",
+      "name_en": "Iron Curtain Device",
+      "lines": [
+        "Iron Curtain Device"
+      ],
+      "file": "uibits/production-cameos-en/nairon.png",
+      "sha256": "c37bce8d65163453d97cd1b930f443de0bbf9f9c59d7376e36cb6f9a5a578249",
+      "source": "uibits/classic-remaster/soviets/nairon.png",
+      "source_sha256": "b674c7375d8642222ea8ec4e6f5f8e8e51363d13a3eaf3038ef25616faf0f765",
+      "caption_top": 196,
+      "font_size": 39,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "namisl",
+      "name_en": "Nuclear Missile Silo",
+      "lines": [
+        "Nuclear Missile Silo"
+      ],
+      "file": "uibits/production-cameos-en/namisl.png",
+      "sha256": "1d579c4b2d0befce758bb17fe870783f3828ebf5b269b3a6c743fe00436abeca",
+      "source": "uibits/classic-remaster/soviets/namisl.png",
+      "source_sha256": "107c2b8e20859fdcb17a73ab232d413671988d175249a9cb92b2ea65b8ac9fd2",
+      "caption_top": 185,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "nawall",
+      "name_en": "Soviet Wall",
+      "lines": [
+        "Soviet Wall"
+      ],
+      "file": "uibits/production-cameos-en/nawall.png",
+      "sha256": "5e3b350fee191b9b6d7697eb6b5ef63ebfae089dfc9b8dda96e9d590201db86d",
+      "source": "uibits/classic-remaster/soviets/nawall.png",
+      "source_sha256": "6bcdcc30b7dd7e5604b807c8ad461853657fc1ffe747e6c086dd0c2e8509acb5",
+      "caption_top": 188,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "naflak",
+      "name_en": "Flak Cannon",
+      "lines": [
+        "Flak Cannon"
+      ],
+      "file": "uibits/production-cameos-en/naflak.png",
+      "sha256": "391bfe2a58888ef9e71efea493fe5482d1f0c996ac780c44d640e2dff13c3474",
+      "source": "uibits/classic-remaster/soviets/naflak.png",
+      "source_sha256": "d9cd6f48c72f91368bd0c632d1604d5470abd485ba42a7e0f72460617e93e531",
+      "caption_top": 189,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "tesla",
+      "name_en": "Tesla Coil",
+      "lines": [
+        "Tesla Coil"
+      ],
+      "file": "uibits/production-cameos-en/tesla.png",
+      "sha256": "bcf82757c9c89768ebbdd3cc23b925e4190a3c0dd03d48822b069a4ba6a938ad",
+      "source": "uibits/classic-remaster/soviets/tesla.png",
+      "source_sha256": "6261a478311645d80bb2b88444dead6490e3cd6d23b00dc933ffe69bddb5b2da",
+      "caption_top": 195,
+      "font_size": 39,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "nalasr",
+      "name_en": "Sentry Gun",
+      "lines": [
+        "Sentry Gun"
+      ],
+      "file": "uibits/production-cameos-en/nalasr.png",
+      "sha256": "db7d87200dcb83b49397cfc3f23fc4355e707f306695cfb80d4ce0be07f2fc96",
+      "source": "uibits/classic-remaster/soviets/nalasr.png",
+      "source_sha256": "8d423b160edc5b1a812e6342c3b53233d4f597d4171c3414c18c22e59b898bce",
+      "caption_top": 188,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "camach.buildable",
+      "name_en": "Tech Machine Shop",
+      "lines": [
+        "Tech Machine Shop"
+      ],
+      "file": "uibits/production-cameos-en/camach.buildable.png",
+      "sha256": "7dd117e07253a716f41456631aab82fda8302d24cffe0818c594c756bf83a085",
+      "source": "uibits/production-cameos-additions/camach.png",
+      "source_sha256": "27fe11731800de774d5d04f31ff4713b68e6df74936168eb2a77301ec02925e1",
+      "caption_top": 279,
+      "font_size": 42,
+      "width": 640,
+      "height": 379
+    },
+    {
+      "actor": "caslab.buildable",
+      "name_en": "Secret Tech Lab",
+      "lines": [
+        "Secret Tech Lab"
+      ],
+      "file": "uibits/production-cameos-en/caslab.buildable.png",
+      "sha256": "9fd0d9dce51509fbc76193fe77f866382d7feb2958d13372f538b17acb993e46",
+      "source": "uibits/production-cameos-additions/caslab.png",
+      "source_sha256": "eced343669164aa3a314ff041a1551f9f46e043cd873980252ce46935fc593bf",
+      "caption_top": 282,
+      "font_size": 42,
+      "width": 640,
+      "height": 379
+    },
+    {
+      "actor": "capowr.buildable",
+      "name_en": "Tech Power Plant",
+      "lines": [
+        "Tech Power Plant"
+      ],
+      "file": "uibits/production-cameos-en/capowr.buildable.png",
+      "sha256": "5f0c7573429795487997fa818fc0618ed0e9ccab8d2751a7ea5aa1756aea8100",
+      "source": "uibits/production-cameos-additions/capowr.png",
+      "source_sha256": "c9e67e957de4786e7db70a64d42468bdaadcc274d70f18ffd1431cdf5126f8b0",
+      "caption_top": 281,
+      "font_size": 42,
+      "width": 640,
+      "height": 379
+    },
+    {
+      "actor": "capars01.buildable",
+      "name_en": "Eiffel Tower",
+      "lines": [
+        "Eiffel Tower"
+      ],
+      "file": "uibits/production-cameos-en/capars01.buildable.png",
+      "sha256": "ed7e58e3f3e66b0c5191cee807a7792500ee3b2ddd79b2b04f29141ead6af4ef",
+      "source": "uibits/production-cameos-additions/capars01.png",
+      "source_sha256": "36d170580c6af791a5004a48e6084a2321d43319ee786a3f15be1ea09de23f5a",
+      "caption_top": 751,
+      "font_size": 42,
+      "width": 1630,
+      "height": 965
+    },
+    {
+      "actor": "cmin",
+      "name_en": "Chrono Miner",
+      "lines": [
+        "Chrono Miner"
+      ],
+      "file": "uibits/production-cameos-en/cmin.png",
+      "sha256": "d7e4443303bc760e0d232d9e1d3995abefcd0b178ad9fed0f7332f3394c275e1",
+      "source": "uibits/classic-remaster/allies/cmin.png",
+      "source_sha256": "219ee6a121805bf809984cf9c3f5bf08bce29a6b218ff73754bbd9f9043ac80f",
+      "caption_top": 189,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "harv",
+      "name_en": "War Miner",
+      "lines": [
+        "War Miner"
+      ],
+      "file": "uibits/production-cameos-en/harv.png",
+      "sha256": "a4d63174c06276982fbe1cbb661a52d7726801f272607d6843d14d1b78cbf1d0",
+      "source": "uibits/classic-remaster/soviets/harv.png",
+      "source_sha256": "5e869225ccc1ef2ccb7caea8afdb6e473f99bed5e3c83ec102f5cdb852bd9f48",
+      "caption_top": 191,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "init",
+      "name_en": "Initiate",
+      "lines": [
+        "Initiate"
+      ],
+      "file": "uibits/production-cameos-en/init.png",
+      "sha256": "e371947422192c4736552f39b2643405c6f0ac9fe3a68968193c15b359b49ace",
+      "source": "uibits/classic-remaster/yuri/init.png",
+      "source_sha256": "c679bcc5a3aeba760499a59645017ba2917584ea2794b90cf0a2f0b2e5f16e64",
+      "caption_top": 184,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "brute",
+      "name_en": "Brute",
+      "lines": [
+        "Brute"
+      ],
+      "file": "uibits/production-cameos-en/brute.png",
+      "sha256": "5bc33bf6eadb8562c1341ddc3b0d212826bdee371d54fabc73d929498e581b81",
+      "source": "uibits/classic-remaster/yuri/brute.png",
+      "source_sha256": "f2ebd22c4bfa1ecfb6f6cbd7f324f82d51d7fa02e5a97b45a21913d4425dac58",
+      "caption_top": 191,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "virus",
+      "name_en": "Virus",
+      "lines": [
+        "Virus"
+      ],
+      "file": "uibits/production-cameos-en/virus.png",
+      "sha256": "dd3bdda6a0331a7a263047cf9ab6cadd33763ff4006078e107a75f677832a279",
+      "source": "uibits/classic-remaster/yuri/virus.png",
+      "source_sha256": "0e4cf7e255eca0c6bdbd044d3a3cbc51289aec36c6820be9d45aa72fde025132",
+      "caption_top": 184,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "yurix",
+      "name_en": "Yuri Prime",
+      "lines": [
+        "Yuri Prime"
+      ],
+      "file": "uibits/production-cameos-en/yurix.png",
+      "sha256": "f2ba7d84a49167c414623b937528fd10e0ed4d68fff9a3294010dd0a71642f8b",
+      "source": "uibits/classic-remaster/yuri/yurix.png",
+      "source_sha256": "95f6f5e5e5d876c2aafad9674ad145db50871e98c5d74ec0890d472d201114a9",
+      "caption_top": 188,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "yacnst",
+      "name_en": "Construction Yard",
+      "lines": [
+        "Construction Yard"
+      ],
+      "file": "uibits/production-cameos-en/yacnst.png",
+      "sha256": "8ac0727f7bb61da82d538100d51fc8ad9bd12eb1f52f4a5587dfdac665e35564",
+      "source": "uibits/classic-remaster/yuri/yacnst.png",
+      "source_sha256": "25bb5f06f76872577d750e33ed9228de90da01d6ad8d4ddc7ce495940e474efb",
+      "caption_top": 191,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "yapowr",
+      "name_en": "Bio Reactor",
+      "lines": [
+        "Bio Reactor"
+      ],
+      "file": "uibits/production-cameos-en/yapowr.png",
+      "sha256": "a1108d8de2170921c37cac35a6793fec85909e7dfaa7276e2da4047b760db143",
+      "source": "uibits/classic-remaster/yuri/yapowr.png",
+      "source_sha256": "4eed81aa9b17e9ba64c88061a71c4ef6703fe37fdd153ac1e21b5a201fc6c34d",
+      "caption_top": 202,
+      "font_size": 35,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "yabrck",
+      "name_en": "Barracks",
+      "lines": [
+        "Barracks"
+      ],
+      "file": "uibits/production-cameos-en/yabrck.png",
+      "sha256": "21a189a2a8a62da821b178363099de11c3ac7860f268bcea4c570480efb82f02",
+      "source": "uibits/classic-remaster/yuri/yabrck.png",
+      "source_sha256": "3d73a40df4189ae29abb2be3080ef671c7e74692f70c526a323efb6b2ff6c9cc",
+      "caption_top": 191,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "yarefn",
+      "name_en": "Slave Miner",
+      "lines": [
+        "Slave Miner"
+      ],
+      "file": "uibits/production-cameos-en/yarefn.png",
+      "sha256": "9a678edb275ca29eee8a06735779ea265d1f7419d583d0177a7faac01115db31",
+      "source": "uibits/classic-remaster/yuri/yarefn.png",
+      "source_sha256": "bc7f0426b66ad7a7496aad0977aa6383cba85150b2370fbc916de658ddb8abeb",
+      "caption_top": 196,
+      "font_size": 39,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "yaweap",
+      "name_en": "War Factory",
+      "lines": [
+        "War Factory"
+      ],
+      "file": "uibits/production-cameos-en/yaweap.png",
+      "sha256": "0a29ce38144c14d05fcfd145479d771a3de6ff790950b38b81f100be0354dfe8",
+      "source": "uibits/classic-remaster/yuri/yaweap.png",
+      "source_sha256": "90250aeb746bfb958272fe932ea380380279eb4b7a3987dfa19e4810a4b00fff",
+      "caption_top": 188,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "yadome",
+      "name_en": "Psychic Sensor",
+      "lines": [
+        "Psychic Sensor"
+      ],
+      "file": "uibits/production-cameos-en/yadome.png",
+      "sha256": "99ef6db4d20010681c93b68304d3a183da174a0138a894acd2ef4fb8aacc1eab",
+      "source": "uibits/classic-remaster/yuri/yadome.png",
+      "source_sha256": "674f49c38e938bb755075c1db6efb05aee124594b65c5a80259eaccbc8594c99",
+      "caption_top": 189,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "yawall",
+      "name_en": "Fortress Wall",
+      "lines": [
+        "Fortress Wall"
+      ],
+      "file": "uibits/production-cameos-en/yawall.png",
+      "sha256": "d7d8e85e926852348e07bdf333475c5986dc81b652d3c8620d76becfd762769d",
+      "source": "uibits/classic-remaster/yuri/yawall.png",
+      "source_sha256": "83dd15a5c5b278165e5bb489ef507e8236625d60f6dbc332c3c13d15fe96bf46",
+      "caption_top": 197,
+      "font_size": 38,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "yaggun",
+      "name_en": "Gatling Cannon",
+      "lines": [
+        "Gatling Cannon"
+      ],
+      "file": "uibits/production-cameos-en/yaggun.png",
+      "sha256": "e8c52bc9a91eeb83f7d83154c9f9a9d11a8a0e846102ab734d627a30b9db08e3",
+      "source": "uibits/classic-remaster/yuri/yaggun.png",
+      "source_sha256": "fb77bf5e24d402e3adddff8a7471fc341c5c8c5cc24a09451686606a4522af1c",
+      "caption_top": 181,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "yatech",
+      "name_en": "Battle Lab",
+      "lines": [
+        "Battle Lab"
+      ],
+      "file": "uibits/production-cameos-en/yatech.png",
+      "sha256": "76b33e99973faa74e705c4c63814cafcb52aae0fa55cac39d441ead1194b529c",
+      "source": "uibits/classic-remaster/yuri/yatech.png",
+      "source_sha256": "0662f220da2869e523194b5487dfc68f50c432c9df319e193dc0be1c4280f236",
+      "caption_top": 196,
+      "font_size": 39,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "yagrnd",
+      "name_en": "Grinder",
+      "lines": [
+        "Grinder"
+      ],
+      "file": "uibits/production-cameos-en/yagrnd.png",
+      "sha256": "13198e791476bfdc007080f87778597d33c00c10e35a18cc8b925454fd0f6c29",
+      "source": "uibits/classic-remaster/yuri/yagrnd.png",
+      "source_sha256": "14941081b90ee5ec935e3e328dec4dc784e4a9ef9280bf60449cb81cfb534c53",
+      "caption_top": 197,
+      "font_size": 38,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "yadept",
+      "name_en": "Service Depot",
+      "lines": [
+        "Service Depot"
+      ],
+      "file": "uibits/production-cameos-en/yadept.png",
+      "sha256": "50780402b27234558fff70e5ee9bc6c0a26ce4fcb5c8ae6296ab9d7dab03d3c9",
+      "source": "uibits/classic-remaster/yuri/yadept.png",
+      "source_sha256": "81f6cf1ef52e143cbdae46410a7753d6b4803cf7ce60db820a41316420fb23be",
+      "caption_top": 190,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "yayard",
+      "name_en": "Naval Yard",
+      "lines": [
+        "Naval Yard"
+      ],
+      "file": "uibits/production-cameos-en/yayard.png",
+      "sha256": "fb86fbfbb58beb8f580fad7196d3e3b8d2555002164c7d09490e475b1fec481e",
+      "source": "uibits/classic-remaster/yuri/yayard.png",
+      "source_sha256": "33402110d0056410bfd9871c3730a9fb718e9ab416daca3ccbf974dc26b724e2",
+      "caption_top": 185,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "yapsyt",
+      "name_en": "Psychic Tower",
+      "lines": [
+        "Psychic Tower"
+      ],
+      "file": "uibits/production-cameos-en/yapsyt.png",
+      "sha256": "3a31978fca238ffe34ed6c890ef65e900201da43419130e6c848050a5783829b",
+      "source": "uibits/classic-remaster/yuri/yapsyt.png",
+      "source_sha256": "f4eb28a72b56c32cfe3ee312eee8d0ea876bd1cf8e0c6c6e2d45a1a27cf5696f",
+      "caption_top": 191,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "natbnk",
+      "name_en": "Tank Bunker",
+      "lines": [
+        "Tank Bunker"
+      ],
+      "file": "uibits/production-cameos-en/natbnk.png",
+      "sha256": "0deb22d8f7214533fe70f7d32f480fcb4b6cbd284025d4b75699703f544f1441",
+      "source": "uibits/classic-remaster/yuri/natbnk.png",
+      "source_sha256": "c479ae9fccba22b905a72a2a4176f8542f223a6127f973180178de53c32c45b9",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "yagntc",
+      "name_en": "Genetic Mutator",
+      "lines": [
+        "Genetic Mutator"
+      ],
+      "file": "uibits/production-cameos-en/yagntc.png",
+      "sha256": "5a84140fcc8c08e73b4636560cf140b59e5dfaa1de0c999ca8a8c922abd87486",
+      "source": "uibits/classic-remaster/yuri/yagntc.png",
+      "source_sha256": "04d50d4460f9513d9f48517e924a178af6c818df1b056de707f43f6dba8c904b",
+      "caption_top": 193,
+      "font_size": 40,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "yappet",
+      "name_en": "Psychic Dominator",
+      "lines": [
+        "Psychic Dominator"
+      ],
+      "file": "uibits/production-cameos-en/yappet.png",
+      "sha256": "5c84e5513a5dd7d4cf4ed2bc1955fc0ff50094eccc62bd20c18f6b5c2baa626e",
+      "source": "uibits/classic-remaster/yuri/yappet.png",
+      "source_sha256": "c965fce873cd8f769a9dfac29add484de1f63a1c40146a629090c10be8389c30",
+      "caption_top": 190,
+      "font_size": 42,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "dlph",
+      "name_en": "Dolphin",
+      "lines": [
+        "Dolphin"
+      ],
+      "file": "uibits/production-cameos-en/dlph.png",
+      "sha256": "ff24ccfbbf33f3bd4771bd16827458af5324d936383c4a0031ec74d2fa838bb6",
+      "source": "uibits/classic-remaster/allies/dlph.png",
+      "source_sha256": "acb0162e3f9e7faf76404acb9ba570a4571a1b5b571ca01c60814d37877cf0a3",
+      "caption_top": 197,
+      "font_size": 38,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-nairon",
+      "name_en": "Shield Array",
+      "lines": [
+        "Shield Array"
+      ],
+      "file": "uibits/production-cameos-en/cn-nairon.png",
+      "sha256": "818a9e6440efa4fb691be1c88307b093cdf4cb0793de442513a3cb9076cb634a",
+      "source": "uibits/eastasia/zh/cn-nairon.png",
+      "source_sha256": "21cebb92ac8c7e01e8524caa458b45a82c1d2c142de7b8bb5516f677b6560d45",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-naclon",
+      "name_en": "Recruitment",
+      "lines": [
+        "Recruitment"
+      ],
+      "file": "uibits/production-cameos-en/cn-naclon.png",
+      "sha256": "2fd655b4a5a04615745ea685c298d6e514e425e111bd34eee2d23807391c51fb",
+      "source": "uibits/eastasia/zh/cn-naclon.png",
+      "source_sha256": "691228b3c8c7c63185e40d5092cc835dd240c6e7da66447bde6e30c790757544",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-nanrct",
+      "name_en": "Nuclear Plant",
+      "lines": [
+        "Nuclear Plant"
+      ],
+      "file": "uibits/production-cameos-en/cn-nanrct.png",
+      "sha256": "827d7e87d4a9e95cd5c02332dbc9fd21e7e59d50c8b7b2c985c45083779ed9e3",
+      "source": "uibits/eastasia/zh/cn-nanrct.png",
+      "source_sha256": "1afcf67a6800f7a28bf70939837d9bd38e9a587d075f0ec46623772696a6f57c",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-smcv",
+      "name_en": "Changzheng MCV",
+      "lines": [
+        "Changzheng MCV"
+      ],
+      "file": "uibits/production-cameos-en/cn-smcv.png",
+      "sha256": "91af55ace387793b379bcb315520fc5a2f684c3955a9bc6f4d6373ce1da87c0a",
+      "source": "uibits/eastasia/zh/cn-smcv.png",
+      "source_sha256": "ceb07cc1081918aca85b59df2d7e1781def2830ea019c3713f82b15b400abce0",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-nacnst",
+      "name_en": "Command HQ",
+      "lines": [
+        "Command HQ"
+      ],
+      "file": "uibits/production-cameos-en/cn-nacnst.png",
+      "sha256": "00e4fe767d0460474617be8fdea61bcc5a73dacafa02976b50fb3646e87227c2",
+      "source": "uibits/eastasia/zh/cn-nacnst.png",
+      "source_sha256": "0c16f329349ae12efe9f186525e4ec2c01330ff9faa7e7b3758119ef7d038a9c",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-napowr",
+      "name_en": "Thermal Plant",
+      "lines": [
+        "Thermal Plant"
+      ],
+      "file": "uibits/production-cameos-en/cn-napowr.png",
+      "sha256": "91baf6a1fb8bd6697104fa6377e60bab99ab79b4b817b0281513289432868dcc",
+      "source": "uibits/eastasia/zh/cn-napowr.png",
+      "source_sha256": "3797bf3ffa5a341cdf1b6a89fb70261d46aa2b2c67978cd3146f06249928b5ab",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-nahand",
+      "name_en": "Barracks",
+      "lines": [
+        "Barracks"
+      ],
+      "file": "uibits/production-cameos-en/cn-nahand.png",
+      "sha256": "4cab5740ec7408cdeba1e3c582910b011c33bedf964be0f47dd9f5d0d4c405d2",
+      "source": "uibits/eastasia/zh/cn-nahand.png",
+      "source_sha256": "964b6ba210006471a70c07ced5318cc88c30364d52532a912d55277b1060f74c",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-narefn",
+      "name_en": "Ore Refinery",
+      "lines": [
+        "Ore Refinery"
+      ],
+      "file": "uibits/production-cameos-en/cn-narefn.png",
+      "sha256": "8692c577794240b7cdd8b0a5b1f4a1981cd0781f5efe5f157895a20cfdcaecd5",
+      "source": "uibits/eastasia/zh/cn-narefn.png",
+      "source_sha256": "8f99a0e3b9ea9806296d74df005b84c48422a8291c10ba24ebb5966165d61903",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-naweap",
+      "name_en": "Armor Factory",
+      "lines": [
+        "Armor Factory"
+      ],
+      "file": "uibits/production-cameos-en/cn-naweap.png",
+      "sha256": "236710b2fcc2c91a365bb5f7d2b8c9f473ec3245636c45cdf4651e3bc6274003",
+      "source": "uibits/eastasia/zh/cn-naweap.png",
+      "source_sha256": "85cfbc094ecdc25c0598f3f79963746be948619101b301869183cb078e3c6ae3",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-naradr",
+      "name_en": "Intel Center",
+      "lines": [
+        "Intel Center"
+      ],
+      "file": "uibits/production-cameos-en/cn-naradr.png",
+      "sha256": "0662c417c1863f24187fa2e3372b164b0c2079fc691f8b6dc33caab8edaf18a7",
+      "source": "uibits/eastasia/zh/cn-naradr.png",
+      "source_sha256": "ea01aa735d7814629f530db20ca76cd7daa16f83c3c9b5d0a60886dcbd4c428e",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-nadept",
+      "name_en": "Field Depot",
+      "lines": [
+        "Field Depot"
+      ],
+      "file": "uibits/production-cameos-en/cn-nadept.png",
+      "sha256": "e29a3aec6d8f602399ff29c7c3bbbbb72966c7afdd110fe6da9b69c5f603588c",
+      "source": "uibits/eastasia/zh/cn-nadept.png",
+      "source_sha256": "b447bf8186111bc42c8b722b31aec6d22e80a7253fa7a6b48a79e2fc01e153eb",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-natech",
+      "name_en": "Systems Lab",
+      "lines": [
+        "Systems Lab"
+      ],
+      "file": "uibits/production-cameos-en/cn-natech.png",
+      "sha256": "70a3097b8b56da32e60a68a8a16558c62adc27737883aa848f9ed0279fa65937",
+      "source": "uibits/eastasia/zh/cn-natech.png",
+      "source_sha256": "d8d60e30eceb7ca5c540fc7bfe139e27258c6a95dcda83c0357f2f48fc34c0e6",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-nayard",
+      "name_en": "Naval Yard",
+      "lines": [
+        "Naval Yard"
+      ],
+      "file": "uibits/production-cameos-en/cn-nayard.png",
+      "sha256": "9520740747f08c7f89129f7887be3daabf10bdfe77d4b9824e1bf2cbcf62d2f2",
+      "source": "uibits/eastasia/zh/cn-nayard.png",
+      "source_sha256": "360a0f9a5e7dae674a7bf0c82b6b7ea092d50ec66ed775a118bf28bb9ca2da1b",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-nalasr",
+      "name_en": "Sentry Post",
+      "lines": [
+        "Sentry Post"
+      ],
+      "file": "uibits/production-cameos-en/cn-nalasr.png",
+      "sha256": "84f17904be9f686be1e2eb09526c22b9233212240f7d054c6907dab8be5ddc75",
+      "source": "uibits/eastasia/zh/cn-nalasr.png",
+      "source_sha256": "451474025ab8f5357b2ce9c77927c1a6d9721e8543a5117a05130048e0d2c8c6",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-naflak",
+      "name_en": "Skyshield AA",
+      "lines": [
+        "Skyshield AA"
+      ],
+      "file": "uibits/production-cameos-en/cn-naflak.png",
+      "sha256": "f2c5ffc4b718ce78b8ea62dfca390ceb3ef1b41eed5de7fda981e091e4e1483a",
+      "source": "uibits/eastasia/zh/cn-naflak.png",
+      "source_sha256": "4679d7a86dec7dea00a37d8b50acfadee27e062d147a95c3d15a50dbf14bc408",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-tesla",
+      "name_en": "Railgun",
+      "lines": [
+        "Railgun"
+      ],
+      "file": "uibits/production-cameos-en/cn-tesla.png",
+      "sha256": "c3551be5efb6c29787ef213b28b27f0cc8c84b2d14a6592cd088d7e06d1d6e30",
+      "source": "uibits/eastasia/zh/cn-tesla.png",
+      "source_sha256": "7f66c23a4f60510484bd00351c9076cef61c42b668e9ebcedecdeacd7db7a1de",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-namisl",
+      "name_en": "Longbow Silo",
+      "lines": [
+        "Longbow Silo"
+      ],
+      "file": "uibits/production-cameos-en/cn-namisl.png",
+      "sha256": "00663e6ebfcafcb581719c22ebfb17eac1aa8a347e8718e377889001d0855098",
+      "source": "uibits/eastasia/zh/cn-namisl.png",
+      "source_sha256": "7733d552a915d717b2be3071d45555dc9970c7cc3c8836430425edcb74b01e9e",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-harv",
+      "name_en": "Ore Miner",
+      "lines": [
+        "Ore Miner"
+      ],
+      "file": "uibits/production-cameos-en/cn-harv.png",
+      "sha256": "1d6a6769370b9846273323ee8c0d7892d6f07c77779749f452b231e021445073",
+      "source": "uibits/eastasia/zh/cn-harv.png",
+      "source_sha256": "609234c3aba6d95f4ff187be42a5f58eef018817b00cbdc3e493694345b2abb7",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-e2",
+      "name_en": "Border Guard",
+      "lines": [
+        "Border Guard"
+      ],
+      "file": "uibits/production-cameos-en/cn-e2.png",
+      "sha256": "dbc874f72566fc2c7fbe5f21afe0edfa999053756db9ba5bd48c47379dfe6a14",
+      "source": "uibits/eastasia/zh/cn-e2.png",
+      "source_sha256": "04403ab01bc452547f5f741b92695215d5e02c0557651adb2ef1bf4ff9128f04",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-flakt",
+      "name_en": "Skywatch",
+      "lines": [
+        "Skywatch"
+      ],
+      "file": "uibits/production-cameos-en/cn-flakt.png",
+      "sha256": "161c9bc25e511a992faece8b0e2020ea107d93503dc13d15b105109c17e6b70d",
+      "source": "uibits/eastasia/zh/cn-flakt.png",
+      "source_sha256": "2499caeed512540b4327d46dbd7c39b9146cb9661c4591be7c513a86ee4ea76e",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-engineer",
+      "name_en": "Engineer",
+      "lines": [
+        "Engineer"
+      ],
+      "file": "uibits/production-cameos-en/cn-engineer.png",
+      "sha256": "8b8e88ec68aafac0ce01cdbbf822e0146bbd0d3a23a2447a6e6fc0ef7501d977",
+      "source": "uibits/eastasia/zh/cn-engineer.png",
+      "source_sha256": "2a2b9a96e1133d5a21a65e7f2095ca1b15e5f821206128476b0b4442672359b5",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-dog",
+      "name_en": "Scout Dog",
+      "lines": [
+        "Scout Dog"
+      ],
+      "file": "uibits/production-cameos-en/cn-dog.png",
+      "sha256": "3ec4d7164d997bf9d647ecca2664d1017967b7dff143f3e93e5d16197b71478e",
+      "source": "uibits/eastasia/zh/cn-dog.png",
+      "source_sha256": "1f2c30ad0633008a736397f251e7e078e2f470836186e986456b0fe0a097e7e4",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-htnk",
+      "name_en": "Vanguard",
+      "lines": [
+        "Vanguard"
+      ],
+      "file": "uibits/production-cameos-en/cn-htnk.png",
+      "sha256": "3814880e36df3034e47d88a48a22d4b605e31e8f0fd08bc477bf8ae26dea601f",
+      "source": "uibits/eastasia/zh/cn-htnk.png",
+      "source_sha256": "990946bb43126bc24f86f93c881d6191cf81fb35aa615c0d5ed79944c00eddae",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-apoc",
+      "name_en": "Qilin Tank",
+      "lines": [
+        "Qilin Tank"
+      ],
+      "file": "uibits/production-cameos-en/cn-apoc.png",
+      "sha256": "11608a0af3ff10b1796b16196419bb81498570095b037d31bbd9e96e4896d07d",
+      "source": "uibits/eastasia/zh/cn-apoc.png",
+      "source_sha256": "16f0887d3d6ccd6b27252ad52642e534204e9e3c80c9fb018e3250b087f0a0a1",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-v3",
+      "name_en": "Longbow MLRS",
+      "lines": [
+        "Longbow MLRS"
+      ],
+      "file": "uibits/production-cameos-en/cn-v3.png",
+      "sha256": "2d1109247148fb3e885971db523a4afbb201f3e690676d5c23fa199a48a0a4e1",
+      "source": "uibits/eastasia/zh/cn-v3.png",
+      "source_sha256": "4da97cb7264deacc8851a2bd7abe6e179154e14ba8e4c61ff732f1d34c1a5dfc",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-htk",
+      "name_en": "Skyshield APC",
+      "lines": [
+        "Skyshield APC"
+      ],
+      "file": "uibits/production-cameos-en/cn-htk.png",
+      "sha256": "2d6dc48b5dee2cbc0a054744c27af0d10ed0fe9348cafc1b8ccfecc3000955cd",
+      "source": "uibits/eastasia/zh/cn-htk.png",
+      "source_sha256": "dc687a9202b0c2856c880ce9a60beebb0c8fb9253b84f66df0b5bb7af6e9e432",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-zep",
+      "name_en": "Kunpeng",
+      "lines": [
+        "Kunpeng"
+      ],
+      "file": "uibits/production-cameos-en/cn-zep.png",
+      "sha256": "f6bd0f8ea7eddb0baff29b7dfd54c9ddcf74f592b02d0f4abc0d3fb353d251f6",
+      "source": "uibits/eastasia/zh/cn-zep.png",
+      "source_sha256": "ef948fc6021a04a1ca61c34b988f68799e7dff78ef3f380f6f38d8509861d70f",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-sapc",
+      "name_en": "Sea Bridge",
+      "lines": [
+        "Sea Bridge"
+      ],
+      "file": "uibits/production-cameos-en/cn-sapc.png",
+      "sha256": "c864ae60518d9438082dba5f3919ea6baeb84933a2753eff7df84babfa6ac562",
+      "source": "uibits/eastasia/zh/cn-sapc.png",
+      "source_sha256": "7721db3b6dc0358ae701760aabfc91d6190266a010930d33fe8ee3c7069bd50a",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-sub",
+      "name_en": "Sea Dragon",
+      "lines": [
+        "Sea Dragon"
+      ],
+      "file": "uibits/production-cameos-en/cn-sub.png",
+      "sha256": "243b4284025db5806d3c6b6311efbb69f28a7aad431d01bdc59aae1cbc7d2396",
+      "source": "uibits/eastasia/zh/cn-sub.png",
+      "source_sha256": "52e55c2283decca8b1dd2732bb89f372f7e90d0c6f0865891c3538c55a15e824",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-hyd",
+      "name_en": "Sea Shield",
+      "lines": [
+        "Sea Shield"
+      ],
+      "file": "uibits/production-cameos-en/cn-hyd.png",
+      "sha256": "475b364e9a468f69f7329988d621b2d1a63b9b98aa81dcbd8d86763bceaa6a6d",
+      "source": "uibits/eastasia/zh/cn-hyd.png",
+      "source_sha256": "6e8bd819323b949da407b930472368c9124ace01f2703761cf4cb2421be19220",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-dred",
+      "name_en": "Longbow Ship",
+      "lines": [
+        "Longbow Ship"
+      ],
+      "file": "uibits/production-cameos-en/cn-dred.png",
+      "sha256": "3b675ce530f2714dfac30b10b8a3dcb8e2a8e11be9a3f678f24ed4e15318fd88",
+      "source": "uibits/eastasia/zh/cn-dred.png",
+      "source_sha256": "fc40fb819c21c54269ddc203a2312d5f96ed8fe749acb171756652de9de1b863",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-amcv",
+      "name_en": "Yui MCV",
+      "lines": [
+        "Yui MCV"
+      ],
+      "file": "uibits/production-cameos-en/jp-amcv.png",
+      "sha256": "7c65524e264ef6def7929a22f9a2e0b33e221e4a0be6500d919eb86f03b2dcd7",
+      "source": "uibits/eastasia/zh/jp-amcv.png",
+      "source_sha256": "8b0b214fdd317e2631c80dfddcee610fe3e8fa9c7b87546e89630c3e4aad3b6f",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-gacnst",
+      "name_en": "Yui Yard",
+      "lines": [
+        "Yui Yard"
+      ],
+      "file": "uibits/production-cameos-en/jp-gacnst.png",
+      "sha256": "8f581e7b459a9aec135cadc1a169c3d778cc90734f9260bba28a0636152a326f",
+      "source": "uibits/eastasia/zh/jp-gacnst.png",
+      "source_sha256": "c0bbeea91449877f3abcc6bcab9dfbfd18017b7a2c8f2170c78efa1f2d096230",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-gapowr",
+      "name_en": "Geo Plant",
+      "lines": [
+        "Geo Plant"
+      ],
+      "file": "uibits/production-cameos-en/jp-gapowr.png",
+      "sha256": "fd056c7b10b22a674fb1586d395086db766382623115357551278861471e421c",
+      "source": "uibits/eastasia/zh/jp-gapowr.png",
+      "source_sha256": "10c481ba747a7710767f9aca7f3ff0dfc9526c5843add3d7c1f0b91d968eff5b",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-gapile",
+      "name_en": "Training Camp",
+      "lines": [
+        "Training Camp"
+      ],
+      "file": "uibits/production-cameos-en/jp-gapile.png",
+      "sha256": "e8e672b4527f792c544d3e86520548f559d66bb2e837c53ce5a5ed5af5ff8e21",
+      "source": "uibits/eastasia/zh/jp-gapile.png",
+      "source_sha256": "5699f763291601e78d93e0363b9b129fdafb5c598975b3dbc0aee9a9628ab6b6",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-garefn",
+      "name_en": "Refinery",
+      "lines": [
+        "Refinery"
+      ],
+      "file": "uibits/production-cameos-en/jp-garefn.png",
+      "sha256": "dac585bf2afc8946b5b78ae1922bb2f853b0263f60a85e23ba570ca2b3175e21",
+      "source": "uibits/eastasia/zh/jp-garefn.png",
+      "source_sha256": "747f745a44a8cd0532506f2968e5d2e2f8847c4f088575d08bdb6a607be3144a",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-gaweap",
+      "name_en": "Shiomi Works",
+      "lines": [
+        "Shiomi Works"
+      ],
+      "file": "uibits/production-cameos-en/jp-gaweap.png",
+      "sha256": "d47c9bee54865d0f57984364a3da58de4acfa90f182edb69f91ecbc56e11c86d",
+      "source": "uibits/eastasia/zh/jp-gaweap.png",
+      "source_sha256": "6ce4d785f30edfcbc23792348c93451e3af6c72b7692b48a4be640d4eda04fde",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-gaairc",
+      "name_en": "Air Command",
+      "lines": [
+        "Air Command"
+      ],
+      "file": "uibits/production-cameos-en/jp-gaairc.png",
+      "sha256": "66db8c122c8e135dabd63cf43038d11869b59c3d38a052856a71c5922d5481af",
+      "source": "uibits/eastasia/zh/jp-gaairc.png",
+      "source_sha256": "2244a2c5d7050c2aafc9deb71e2d8de809583bf1cbd16b3fea92233a59b69b73",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-gadept",
+      "name_en": "Repair Depot",
+      "lines": [
+        "Repair Depot"
+      ],
+      "file": "uibits/production-cameos-en/jp-gadept.png",
+      "sha256": "f13d3777bd234bdae3090b70c2bf69120ee7a10a7358902263510109d01491ca",
+      "source": "uibits/eastasia/zh/jp-gadept.png",
+      "source_sha256": "8411b7832d2111c2840126a09ef944439c24f620bfc799507198cecd758d6da0",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-gatech",
+      "name_en": "Hoshimi Lab",
+      "lines": [
+        "Hoshimi Lab"
+      ],
+      "file": "uibits/production-cameos-en/jp-gatech.png",
+      "sha256": "16112fd44f4cc13ecc977aecaced51927fb04bfacc875c9f0d94789f590db480",
+      "source": "uibits/eastasia/zh/jp-gatech.png",
+      "source_sha256": "b0f21c530c7c09d3417c5a050e84c91894c40e315799de1fd7a4ff2d17d7411e",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-gayard",
+      "name_en": "Tidal Docks",
+      "lines": [
+        "Tidal Docks"
+      ],
+      "file": "uibits/production-cameos-en/jp-gayard.png",
+      "sha256": "7517311ce864253edf4ee4d528159eb96f132c231e88379f06c146e1794979d8",
+      "source": "uibits/eastasia/zh/jp-gayard.png",
+      "source_sha256": "18ecc79a529780bc44efa51de203036d6643f6d39347f4ce7b7de0d12a180492",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-gapill",
+      "name_en": "Sentry Gun",
+      "lines": [
+        "Sentry Gun"
+      ],
+      "file": "uibits/production-cameos-en/jp-gapill.png",
+      "sha256": "d8e9e84b523f4e6aaa83717ef453bb662591ead7fda61f47d0086212cff70a81",
+      "source": "uibits/eastasia/zh/jp-gapill.png",
+      "source_sha256": "457696cd8d2048fb6de4f414f42d86a923139669200d432ead4292aa534133c1",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-nasam",
+      "name_en": "Skyvault SAM",
+      "lines": [
+        "Skyvault SAM"
+      ],
+      "file": "uibits/production-cameos-en/jp-nasam.png",
+      "sha256": "a4e99fe98a5ded53773aa8a0ef3616beabdfe384ffaa3cb4953e77ec459b5027",
+      "source": "uibits/eastasia/zh/jp-nasam.png",
+      "source_sha256": "d354c898458502906bffed35df2d5767efc44aa645e979bc1d52cae5f04d1fcb",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-gtgcan",
+      "name_en": "Coastal Gun",
+      "lines": [
+        "Coastal Gun"
+      ],
+      "file": "uibits/production-cameos-en/jp-gtgcan.png",
+      "sha256": "823ed86ab1e7d5aeb741f198712453bb2c11bd287f556171c7f7d3aa29b083bd",
+      "source": "uibits/eastasia/zh/jp-gtgcan.png",
+      "source_sha256": "c7969e18858313c53089721d61184c448e4692d70f4d34725e8edf3062983709",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-gaweat",
+      "name_en": "Arashi",
+      "lines": [
+        "Arashi"
+      ],
+      "file": "uibits/production-cameos-en/jp-gaweat.png",
+      "sha256": "bd6ecf3791e19f9b6a6167c1371df3531d88be7e203dd441ad912b59f2ffee6e",
+      "source": "uibits/eastasia/zh/jp-gaweat.png",
+      "source_sha256": "c43ba9f70ce43610b298d576df5840208cce5320b3b3461b568984937a03ef11",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-cmin",
+      "name_en": "Prism Miner",
+      "lines": [
+        "Prism Miner"
+      ],
+      "file": "uibits/production-cameos-en/jp-cmin.png",
+      "sha256": "f581c9ad13177b967833b7fdeb0793eefd8e34b67b6c14a11225774a5f5a9e0b",
+      "source": "uibits/eastasia/zh/jp-cmin.png",
+      "source_sha256": "a015e5f03f4e48e5883db141846cf7a4794348e1ea6f096dd7311f9e9ff95a8e",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-e1",
+      "name_en": "Cape Marine",
+      "lines": [
+        "Cape Marine"
+      ],
+      "file": "uibits/production-cameos-en/jp-e1.png",
+      "sha256": "116940b4a212b63c7b2e7f5f4cfefb72228536d7fdde6b15f3e455696243d17d",
+      "source": "uibits/eastasia/zh/jp-e1.png",
+      "source_sha256": "f70153f320092cbc169f0a39ab9ad60aea5a3dd712bb967e78d9ae420851b44d",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-ggi",
+      "name_en": "Alpine Guard",
+      "lines": [
+        "Alpine Guard"
+      ],
+      "file": "uibits/production-cameos-en/jp-ggi.png",
+      "sha256": "b1329408d08c4a9b900e909a45c92505b5bc418b6d174e81dd634c8a134f7921",
+      "source": "uibits/eastasia/zh/jp-ggi.png",
+      "source_sha256": "97a42ef376a9f472764fc0a222a4e4fcc252abf8ac936f41a1e4465eb626412b",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-engineer",
+      "name_en": "Technician",
+      "lines": [
+        "Technician"
+      ],
+      "file": "uibits/production-cameos-en/jp-engineer.png",
+      "sha256": "2f0f90086745c1a67383b608e49bf09d8e8cc865809e3786e25b5f25c347cc7a",
+      "source": "uibits/eastasia/zh/jp-engineer.png",
+      "source_sha256": "a619f0e8ddac6af6a202efdc2231b6185368040f84f1b7b55733b1190df1a816",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-dog",
+      "name_en": "Akita",
+      "lines": [
+        "Akita"
+      ],
+      "file": "uibits/production-cameos-en/jp-dog.png",
+      "sha256": "e6fd7b9763eafd05be51bdc7bcbcec0e82b2b6168c23fc22e889b4b57e512f14",
+      "source": "uibits/eastasia/zh/jp-dog.png",
+      "source_sha256": "916cdc5418417edbfcbc0c24d27999cca506e9bb58615e8dbbd5ab040ad3362d",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-mtnk",
+      "name_en": "Hayate",
+      "lines": [
+        "Hayate"
+      ],
+      "file": "uibits/production-cameos-en/jp-mtnk.png",
+      "sha256": "3b60ad33d91e1f6c7b53b1af22e1e27c950c0a3d7fb8c267bb06db386cafbe5b",
+      "source": "uibits/eastasia/zh/jp-mtnk.png",
+      "source_sha256": "d06aae61945385fa77ebabe9671e06c5546c56bcbe015a85d5499fcbdb1dd9c6",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-sref",
+      "name_en": "Raijin",
+      "lines": [
+        "Raijin"
+      ],
+      "file": "uibits/production-cameos-en/jp-sref.png",
+      "sha256": "0927249394dae5cedf71b2d2f2c7613f4969cace7e4730c6aa831142cd50894e",
+      "source": "uibits/eastasia/zh/jp-sref.png",
+      "source_sha256": "67e27132d5d6dbae2777ee843feceff07e7ee8922861bcb9bc115c0879451f45",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-tnkd",
+      "name_en": "Kage",
+      "lines": [
+        "Kage"
+      ],
+      "file": "uibits/production-cameos-en/jp-tnkd.png",
+      "sha256": "bb6f24046efcdcdfc4ed3b5c7781a05a6856d0240d769a9815711bdb9a2c1c06",
+      "source": "uibits/eastasia/zh/jp-tnkd.png",
+      "source_sha256": "4f6b2eb4097fe9d6c18d0014a9eff3fa65c6c7c10de5116798e800e4e3197295",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-fv",
+      "name_en": "Kite",
+      "lines": [
+        "Kite"
+      ],
+      "file": "uibits/production-cameos-en/jp-fv.png",
+      "sha256": "682e3b4d2d067551756f4314ee7a6d475ec0f051503f03202a30572ba9827235",
+      "source": "uibits/eastasia/zh/jp-fv.png",
+      "source_sha256": "94c11676377d3e2df49bc73bf95cd8cbcf6aee290da71d54419ba31c13997a5a",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-beag",
+      "name_en": "Swallow",
+      "lines": [
+        "Swallow"
+      ],
+      "file": "uibits/production-cameos-en/jp-beag.png",
+      "sha256": "d59bd5753f04f80bed945d1b8963c8e28f21f9b2603df7776c946e80b33767dd",
+      "source": "uibits/eastasia/zh/jp-beag.png",
+      "source_sha256": "abcce8b85addfccc7c439bf8acfcad6691308740f459685619eda0bbcb2268e1",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-shad",
+      "name_en": "Kumo",
+      "lines": [
+        "Kumo"
+      ],
+      "file": "uibits/production-cameos-en/jp-shad.png",
+      "sha256": "ae62ec850737402e61a8edf61af889754ff9c480c85d517757b9940843da1ea9",
+      "source": "uibits/eastasia/zh/jp-shad.png",
+      "source_sha256": "ad47ecc788bcbfabddee6edc3cd4b2aaa23591205ed3082a4b0b3b919fd05454",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-lcrf",
+      "name_en": "Hovercraft",
+      "lines": [
+        "Hovercraft"
+      ],
+      "file": "uibits/production-cameos-en/jp-lcrf.png",
+      "sha256": "46b0c8a960a23b57e807636825470cf30e0264a915a02f7150031fb285246be8",
+      "source": "uibits/eastasia/zh/jp-lcrf.png",
+      "source_sha256": "e427bd624998742d5840d0b472079fd6131b9c92030bd3b962d2fbd0244ed14e",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-dest",
+      "name_en": "Murasame",
+      "lines": [
+        "Murasame"
+      ],
+      "file": "uibits/production-cameos-en/jp-dest.png",
+      "sha256": "866fb6625e70ae085e7fb5407a6468d13243fa9747b88d265730aec8f6c950a1",
+      "source": "uibits/eastasia/zh/jp-dest.png",
+      "source_sha256": "600f2de46d11900d7aadb070538c4cd75ffd36103f11ef819ddc6ff2475349c3",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-aegis",
+      "name_en": "Skyveil",
+      "lines": [
+        "Skyveil"
+      ],
+      "file": "uibits/production-cameos-en/jp-aegis.png",
+      "sha256": "2ef815296f56f4be4b5eab451ae47045b8a648ed645d82ea153a239db15739ac",
+      "source": "uibits/eastasia/zh/jp-aegis.png",
+      "source_sha256": "be8ad1b8e95e5a286ffb8dcbae1cd0532603766dfa0f058a35b222a572c49f03",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-carrier",
+      "name_en": "Akatsuki",
+      "lines": [
+        "Akatsuki"
+      ],
+      "file": "uibits/production-cameos-en/jp-carrier.png",
+      "sha256": "014a5470e27236729ed29ebe263a59de63fc4b98bee23018a503b663b3093f08",
+      "source": "uibits/eastasia/zh/jp-carrier.png",
+      "source_sha256": "a7890df963271169fbeac035b13a4a8015fc2ad17fd426326ce13f8abd2c11a4",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-ztz96a",
+      "name_en": "96A Tank",
+      "lines": [
+        "96A Tank"
+      ],
+      "file": "uibits/production-cameos-en/pla-ztz96a.png",
+      "sha256": "65339572f1f378a16c4555bb4ce0045dc1ae0952da071198128c2f972de2d44a",
+      "source": "uibits/eastasia/zh/pla-ztz96a.png",
+      "source_sha256": "caf5268802dfeb224b8002db984c901b58ae3be198cc887b0a60d85a540c0589",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-ztz99a",
+      "name_en": "99A Tank",
+      "lines": [
+        "99A Tank"
+      ],
+      "file": "uibits/production-cameos-en/pla-ztz99a.png",
+      "sha256": "ab69e163c41e6c3eb2ab0811344f07c601dc9a3e2fd0cab8582cba333dbe780c",
+      "source": "uibits/eastasia/zh/pla-ztz99a.png",
+      "source_sha256": "c238aac8e46a1cf48a4888d069de0920acee4797fcd2b6c6597705232ec4353b",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-zbl08",
+      "name_en": "08 IFV",
+      "lines": [
+        "08 IFV"
+      ],
+      "file": "uibits/production-cameos-en/pla-zbl08.png",
+      "sha256": "c3820f9da09f5c2a6d7bfcdb40a6738f08f37bafd3a46965b0324868c0bdaeda",
+      "source": "uibits/eastasia/zh/pla-zbl08.png",
+      "source_sha256": "dfa334ef8c6dddb86044bd81388ee33157ee53e981a4e727cc399a4797399b8e",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-zbd04a",
+      "name_en": "04A APC",
+      "lines": [
+        "04A APC"
+      ],
+      "file": "uibits/production-cameos-en/pla-zbd04a.png",
+      "sha256": "f801c782ac895c0a5fe764b98d19621e08541749d941080127bc0db897130499",
+      "source": "uibits/eastasia/zh/pla-zbd04a.png",
+      "source_sha256": "cfdcdcdd73cd1073023d455daf78e3807d42bf8de6564f6f2f38485543286b76",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-hq17a",
+      "name_en": "HQ-17A",
+      "lines": [
+        "HQ-17A"
+      ],
+      "file": "uibits/production-cameos-en/pla-hq17a.png",
+      "sha256": "6ad02ce40813ab326ee620260d9223fac7b64253ec726523fba901b0cdd68dd2",
+      "source": "uibits/eastasia/zh/pla-hq17a.png",
+      "source_sha256": "fc10c9cce109ce3ada9d0190f2ff597488d3bd43ebd166cf5433f51d11560691",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-ztq15",
+      "name_en": "15 Light Tank",
+      "lines": [
+        "15 Light Tank"
+      ],
+      "file": "uibits/production-cameos-en/pla-ztq15.png",
+      "sha256": "1009fbaa5fa56ca4c9749134c2dee74689fc37856bc877f28e2e33ba2338b2b2",
+      "source": "uibits/eastasia/zh/pla-ztq15.png",
+      "source_sha256": "ae6752b3a9e9c6954e678375f175af7b4f803f6aba84f63231be9b5c071cbba9",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-supply",
+      "name_en": "Supply Truck",
+      "lines": [
+        "Supply Truck"
+      ],
+      "file": "uibits/production-cameos-en/pla-supply.png",
+      "sha256": "f4c0b985b337e8f39f29f5ea96641b726eb800a6c2a819b16b96c822828875e1",
+      "source": "uibits/eastasia/zh/pla-supply.png",
+      "source_sha256": "8e8cc689cefe8663137b0760c82e661f933433ed5468c9043257ef6cf857df23",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-plz05",
+      "name_en": "05 Howitzer",
+      "lines": [
+        "05 Howitzer"
+      ],
+      "file": "uibits/production-cameos-en/pla-plz05.png",
+      "sha256": "9203ff699bb03a68cf84eee1d65598b29cde28dbf6c7ce6a01792ec884986ba7",
+      "source": "uibits/eastasia/zh/pla-plz05.png",
+      "source_sha256": "25765d614388495de67188a3fde102b2caa2759388353ceab5ac1ea77fea0e94",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-recovery",
+      "name_en": "Recovery Rig",
+      "lines": [
+        "Recovery Rig"
+      ],
+      "file": "uibits/production-cameos-en/pla-recovery.png",
+      "sha256": "ce2dfebf2c5e40ee3983c0959f3b9af6e9aa0fb69fc91966dfbecb50b90e4046",
+      "source": "uibits/eastasia/zh/pla-recovery.png",
+      "source_sha256": "4343f15767435c2046c90ebe07dfc54d50ab6ddbcf4a4df4fc3f7c256c219fbc",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-ztd05",
+      "name_en": "05 Amphibian",
+      "lines": [
+        "05 Amphibian"
+      ],
+      "file": "uibits/production-cameos-en/pla-ztd05.png",
+      "sha256": "359c966163cf4b1390ff6ebbb45a36d9edeec4b27e471e168194d76242510cfc",
+      "source": "uibits/eastasia/zh/pla-ztd05.png",
+      "source_sha256": "d396c1ea944f3d71fa676a4f2953c010e2b0b3d8fa0b162c513cd96a2942f355",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-pgz09",
+      "name_en": "09 AA Gun",
+      "lines": [
+        "09 AA Gun"
+      ],
+      "file": "uibits/production-cameos-en/pla-pgz09.png",
+      "sha256": "a9d43b5cbdb9e8e7aefabf07662df18891b00a013c99b4f23724de225a47075b",
+      "source": "uibits/eastasia/zh/pla-pgz09.png",
+      "source_sha256": "137737f6b4e3af67feb129e1e8a9af2aacd4073aa45cbc059423ee3bb6205f6d",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-usv",
+      "name_en": "Drone Boat",
+      "lines": [
+        "Drone Boat"
+      ],
+      "file": "uibits/production-cameos-en/pla-usv.png",
+      "sha256": "30c83dc6a986352fb96a5c48905f79a381452bd5eef97508e41a3e85e78e1eeb",
+      "source": "uibits/eastasia/zh/pla-usv.png",
+      "source_sha256": "ac1439718145cd17171290f242ac0c8cff9d707f95895340099f056440679ecb",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-type055",
+      "name_en": "055 Destroyer",
+      "lines": [
+        "055 Destroyer"
+      ],
+      "file": "uibits/production-cameos-en/pla-type055.png",
+      "sha256": "d2cf4ae06783b75cd758530ca46c3cd2b0dccd07e0e4e2b8dd6ee057db20f819",
+      "source": "uibits/eastasia/zh/pla-type055.png",
+      "source_sha256": "9af17d771cef27dd2a7f51bffc184da2e8a7a9dc6af48076424807a676f8799d",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-type056a",
+      "name_en": "056A Corvette",
+      "lines": [
+        "056A Corvette"
+      ],
+      "file": "uibits/production-cameos-en/pla-type056a.png",
+      "sha256": "f957acd1fea686a2b0e7cec7c21fa40a148f955178cbff701cf1d42a7642edff",
+      "source": "uibits/eastasia/zh/pla-type056a.png",
+      "source_sha256": "807c60f90a14a11ab0bc74dabc6b59d9e1ccf5578caecb96781b0e62228ced2b",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-fujian",
+      "name_en": "Fujian",
+      "lines": [
+        "Fujian"
+      ],
+      "file": "uibits/production-cameos-en/pla-fujian.png",
+      "sha256": "2cf06077d09c85c8d4ee83df84bb54471d1895f330ce1785c1617641efdcee69",
+      "source": "uibits/eastasia/zh/pla-fujian.png",
+      "source_sha256": "cc4ce42f1870bcacf819d49faf9f76845f10c06b1f7098774cb40dc0f9dcc190",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-type054a",
+      "name_en": "054A Frigate",
+      "lines": [
+        "054A Frigate"
+      ],
+      "file": "uibits/production-cameos-en/pla-type054a.png",
+      "sha256": "5102bd49521d710e491d46bb07ce0240d20ed454d4a50818b1047a1fcd65de28",
+      "source": "uibits/eastasia/zh/pla-type054a.png",
+      "source_sha256": "1a32f8f0a338684b06716a27a7dc1cb9d8810a22f5d0284914e4678e7a24da09",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-type071",
+      "name_en": "071 LPD",
+      "lines": [
+        "071 LPD"
+      ],
+      "file": "uibits/production-cameos-en/pla-type071.png",
+      "sha256": "ee2ae56d8bb4b4a5b25b40ff86bbc360e450b014dbb0170a7dd6bad2e1798285",
+      "source": "uibits/eastasia/zh/pla-type071.png",
+      "source_sha256": "200082532be734db42af4b95df89173ceab61b0fccf1b46909692b7ff7d00212",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-type075",
+      "name_en": "075 LHD",
+      "lines": [
+        "075 LHD"
+      ],
+      "file": "uibits/production-cameos-en/pla-type075.png",
+      "sha256": "fc1d1f78ff2efc619e02758e366936b3d2511fd5c54791ad40d9e0674113e11c",
+      "source": "uibits/eastasia/zh/pla-type075.png",
+      "source_sha256": "456e58b93dc86c35f491e0887958113c066ab54469efe557137ec9d69c8b0850",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-type052d",
+      "name_en": "052D DDG",
+      "lines": [
+        "052D DDG"
+      ],
+      "file": "uibits/production-cameos-en/pla-type052d.png",
+      "sha256": "03829d9efa494fe58ccc4c86939f010096adbddc2173348e2afef25a72889b2b",
+      "source": "uibits/eastasia/zh/pla-type052d.png",
+      "source_sha256": "f189104c9baaa6025ae58ed3faa2f5ed0fc2fd706491a99fd302e6af93a0bc49",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-type039b",
+      "name_en": "039B Sub",
+      "lines": [
+        "039B Sub"
+      ],
+      "file": "uibits/production-cameos-en/pla-type039b.png",
+      "sha256": "22b3b52e30d5a8392221a1f0a5f449d101f48dd2257171429cd5e9988c2bfc43",
+      "source": "uibits/eastasia/zh/pla-type039b.png",
+      "source_sha256": "9f563e670496ff4ce03244ae3449d7d442d03f504a3c87bde536c544999d49c2",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-gaairc",
+      "name_en": "Air HQ",
+      "lines": [
+        "Air HQ"
+      ],
+      "file": "uibits/production-cameos-en/cn-gaairc.png",
+      "sha256": "bf30a79f10edea52995cefafd0b5d01cd6dcfda1bcc67390c3262c725dfc68ae",
+      "source": "uibits/eastasia/zh/cn-gaairc.png",
+      "source_sha256": "f2e0346dd4ee19b787e7dc203e1f4343eab717f526f5329589fc5633036421a4",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-h6k",
+      "name_en": "H-6K",
+      "lines": [
+        "H-6K"
+      ],
+      "file": "uibits/production-cameos-en/pla-h6k.png",
+      "sha256": "4093db68e247950ac5c5600cdaf70e735853ddb98445a7c110991debb8f3ee12",
+      "source": "uibits/eastasia/zh/pla-h6k.png",
+      "source_sha256": "344ecc535ccb2512662cc7b3ab755b3018ebc8d060e24f976617c67f56293be6",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-kj500",
+      "name_en": "KJ-500",
+      "lines": [
+        "KJ-500"
+      ],
+      "file": "uibits/production-cameos-en/pla-kj500.png",
+      "sha256": "0f9710239af86738e8b69b6da771603578585e975c348c34356dc5e9a80f9282",
+      "source": "uibits/eastasia/zh/pla-kj500.png",
+      "source_sha256": "6906c14c7f2c3b743e27bbcca1c3274450738da512e95bfbc3a89f368af5a611",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-j20",
+      "name_en": "J-20",
+      "lines": [
+        "J-20"
+      ],
+      "file": "uibits/production-cameos-en/pla-j20.png",
+      "sha256": "be666482bf320474e5eea70f180fd6eca02da4a505831a11b9748b2dc92e93df",
+      "source": "uibits/eastasia/zh/pla-j20.png",
+      "source_sha256": "75e94b3ab4616f263aba32c2bb27804e94f6f9d7b66c61dff23e4a75c8a3dd0d",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-j16",
+      "name_en": "J-16",
+      "lines": [
+        "J-16"
+      ],
+      "file": "uibits/production-cameos-en/pla-j16.png",
+      "sha256": "8d6ad09f2cd4f29b16c420bdac3a1c6ef2659fb26ae897b7827d46cb7837c805",
+      "source": "uibits/eastasia/zh/pla-j16.png",
+      "source_sha256": "05426ddcef008a01845f3bb59ba520b8d2ce62a3b9534d06793ac3f3f34abee1",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-j10c",
+      "name_en": "J-10C",
+      "lines": [
+        "J-10C"
+      ],
+      "file": "uibits/production-cameos-en/pla-j10c.png",
+      "sha256": "ec15e5480f4685aa7619daf6fda352d4c4f436cea2ba84be848ed03b331d0169",
+      "source": "uibits/eastasia/zh/pla-j10c.png",
+      "source_sha256": "456e4b5fb229da29af0dec20161c7e1740fe9723fc1a2427410d1de81ae5fce2",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-z20",
+      "name_en": "Z-20",
+      "lines": [
+        "Z-20"
+      ],
+      "file": "uibits/production-cameos-en/pla-z20.png",
+      "sha256": "a83ee3e3fd9ec63b7e9af01985ecc0135ce48cc9a2c4e93a166f6a421f0deda6",
+      "source": "uibits/eastasia/zh/pla-z20.png",
+      "source_sha256": "e15ba030624443e056eb444e5f7a69f89690d88a4842ca9b1eebd1a650e07462",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-j35a",
+      "name_en": "J-35A",
+      "lines": [
+        "J-35A"
+      ],
+      "file": "uibits/production-cameos-en/pla-j35a.png",
+      "sha256": "9d8b7b999198aec0137ef7f6761bb01ae81eb778417ee194562806d0f62aa27d",
+      "source": "uibits/eastasia/zh/pla-j35a.png",
+      "source_sha256": "920b4cf52310f301fac9fd5dfa8b3d37335f8c04d7145ab8ac6bc6969891097f",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-gj2",
+      "name_en": "GJ-2",
+      "lines": [
+        "GJ-2"
+      ],
+      "file": "uibits/production-cameos-en/pla-gj2.png",
+      "sha256": "c58dea396edcf3c0c06ba2fbdac8b4b154e1b6216c75df468f478f7147469cca",
+      "source": "uibits/eastasia/zh/pla-gj2.png",
+      "source_sha256": "2f96e2ad976858de2de561ddcaced136591c89d976996a6189088fdd77adfd27",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-z10",
+      "name_en": "Z-10",
+      "lines": [
+        "Z-10"
+      ],
+      "file": "uibits/production-cameos-en/pla-z10.png",
+      "sha256": "655fd2b7000a78f4cae64e2f7cb8c327f4d9d8c0302152fcabaea44c424099ca",
+      "source": "uibits/eastasia/zh/pla-z10.png",
+      "source_sha256": "73481d65e3d7eec79031b04e779f45d76121ea0215bf958f0b60e42a8b44faaa",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-machinegun",
+      "name_en": "Gunner",
+      "lines": [
+        "Gunner"
+      ],
+      "file": "uibits/production-cameos-en/pla-machinegun.png",
+      "sha256": "c8bbb141371d5ccf0af518c787ff3daf8806eb3c205beccc3dae0e4ba2c82972",
+      "source": "uibits/eastasia/zh/pla-machinegun.png",
+      "source_sha256": "e32c1aca5160639e79d664e2bb4fcba91b0e4f37a2f287e00298a80fb5118d72",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-antitank",
+      "name_en": "AT Trooper",
+      "lines": [
+        "AT Trooper"
+      ],
+      "file": "uibits/production-cameos-en/pla-antitank.png",
+      "sha256": "037213ff63af7c57c4f8d7db5522f22081fd902b8e9e721e4d1b71c41fc24aa5",
+      "source": "uibits/eastasia/zh/pla-antitank.png",
+      "source_sha256": "c8b13dec8cd0a38ab83646b5bdd5bca931492b4c1a6ffe50448d9437f79e5edb",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-airdefense",
+      "name_en": "AA Trooper",
+      "lines": [
+        "AA Trooper"
+      ],
+      "file": "uibits/production-cameos-en/pla-airdefense.png",
+      "sha256": "c6adc6642066b5a54feb658c55f8bba20bc5ca8eed268f339ce9643ccb16ff6c",
+      "source": "uibits/eastasia/zh/pla-airdefense.png",
+      "source_sha256": "ed5cf003766a512e8038845cd6fb117b738390bde48488a3a5bb2dff954f7939",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-medic",
+      "name_en": "Medic",
+      "lines": [
+        "Medic"
+      ],
+      "file": "uibits/production-cameos-en/pla-medic.png",
+      "sha256": "e853a54b7ad4b52e5b0ab2fe394c45e5ef5e93f74ea080ed511bac916f035303",
+      "source": "uibits/eastasia/zh/pla-medic.png",
+      "source_sha256": "afc8e6c09bee3a1cadd3688ee9f24853bd96906d5bb80a4588a64a86b2e28674",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-sniper",
+      "name_en": "Sniper",
+      "lines": [
+        "Sniper"
+      ],
+      "file": "uibits/production-cameos-en/pla-sniper.png",
+      "sha256": "251841ac5536c645bab2c38630087d06769ce5ab5fd309a16241e972a3d819b7",
+      "source": "uibits/eastasia/zh/pla-sniper.png",
+      "source_sha256": "c6c0882d61d1940f82a5b7231e2908aedc6a9c686d25030195f782f18ed31746",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-specialforces",
+      "name_en": "Commando",
+      "lines": [
+        "Commando"
+      ],
+      "file": "uibits/production-cameos-en/pla-specialforces.png",
+      "sha256": "9c06363841ed63ddf851fc6952570734b6e1c8866b97f91b26d6e128ac5737f3",
+      "source": "uibits/eastasia/zh/pla-specialforces.png",
+      "source_sha256": "bc36cf1ccd29849023663285bc89096e873d7592c05af85238e929dafa155437",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-arc",
+      "name_en": "Arc Trooper",
+      "lines": [
+        "Arc Trooper"
+      ],
+      "file": "uibits/production-cameos-en/pla-arc.png",
+      "sha256": "6ada45103b4cd068330ffb7e224eb3aea6b855a3b5cab5a47f26afcd20772a72",
+      "source": "uibits/eastasia/zh/pla-arc.png",
+      "source_sha256": "b5646b2bd150e18a6e931ea4edf7d132ed1348dc60b1a201b939ad542ca44d6c",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-zone",
+      "name_en": "Flare Guard",
+      "lines": [
+        "Flare Guard"
+      ],
+      "file": "uibits/production-cameos-en/pla-zone.png",
+      "sha256": "6193830d713ccfb46fcf8f6ef20f0655b255492c981a9f49321ec46c774bb2fa",
+      "source": "uibits/eastasia/zh/pla-zone.png",
+      "source_sha256": "bb1fbdbf259d0221ea0db706fa2275c3500d0510778922a48e3aa8b3d982b718",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-sapper",
+      "name_en": "Sapper",
+      "lines": [
+        "Sapper"
+      ],
+      "file": "uibits/production-cameos-en/pla-sapper.png",
+      "sha256": "e3b12a5105dd3fd30361d35cd76ca63e37c51a6dd64844dc2840e370d4c7e01d",
+      "source": "uibits/eastasia/zh/pla-sapper.png",
+      "source_sha256": "bcbc78bab7ddfe6c0f8903f7cc8a78be4c71fdb030ed3772f36ab25c46870a8f",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-controller",
+      "name_en": "Neural Jammer",
+      "lines": [
+        "Neural Jammer"
+      ],
+      "file": "uibits/production-cameos-en/pla-controller.png",
+      "sha256": "ab5cbfb45c2ca4171e3526f73e4492acbd547f3a0a15a6ba66a1e55902b79213",
+      "source": "uibits/eastasia/zh/pla-controller.png",
+      "source_sha256": "3738d56108ae4478524b1a16ff6e1b5eae5746a3ddde918dc09ee4105bb91537",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-breacher",
+      "name_en": "Breach Bot",
+      "lines": [
+        "Breach Bot"
+      ],
+      "file": "uibits/production-cameos-en/pla-breacher.png",
+      "sha256": "1b94402fb9d01ac31b3b8a5ec7e1ebd4d77f2518a298f04e66083e1f3d2abee0",
+      "source": "uibits/eastasia/zh/pla-breacher.png",
+      "source_sha256": "c9980ab99598b8f76f59a3b1d137b3f0697165f1eb884fda238ef5f385b0c28e",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-pathfinder",
+      "name_en": "Falcon Eye",
+      "lines": [
+        "Falcon Eye"
+      ],
+      "file": "uibits/production-cameos-en/pla-pathfinder.png",
+      "sha256": "e340e2c3df3d2352dea8b0bfb17b153dcc769b57498a1dff7451d274ec329fb4",
+      "source": "uibits/eastasia/zh/pla-pathfinder.png",
+      "source_sha256": "ad85fb28e1cf34733cd09fb45ceb7b0c771b69facf63ea63b9810acacc5afcb8",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-cavalry",
+      "name_en": "Cavalry",
+      "lines": [
+        "Cavalry"
+      ],
+      "file": "uibits/production-cameos-en/pla-cavalry.png",
+      "sha256": "9d45adfe9cf081011e36264b9e48a62cb3fe41c5c7306a1ddbb2addde7684e73",
+      "source": "uibits/eastasia/zh/pla-cavalry.png",
+      "source_sha256": "4d136cd7d1ffabaab4ed9e722933f6f73e38c5f833a203c6ac9676859dc93031",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-robot-dog",
+      "name_en": "Robo Hound",
+      "lines": [
+        "Robo Hound"
+      ],
+      "file": "uibits/production-cameos-en/pla-robot-dog.png",
+      "sha256": "334a473762689b8819dacc631c3157d7190723cdd0ac5948510492933ce0b4bb",
+      "source": "uibits/eastasia/zh/pla-robot-dog.png",
+      "source_sha256": "f1b14c502475de9e58e9798ff58eaa6beffc791d52778c65548fb39990a6358b",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "pla-recon-drone",
+      "name_en": "Recon Drone",
+      "lines": [
+        "Recon Drone"
+      ],
+      "file": "uibits/production-cameos-en/pla-recon-drone.png",
+      "sha256": "cbd29fea7622715119da9f5fc83dfd243806a63634f364b0493e423328fe06ba",
+      "source": "uibits/eastasia/zh/pla-recon-drone.png",
+      "source_sha256": "c7befb6bfcb1f26adb132be384a3a76b7d7c2b570789d89c38254cc4f8330705",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-bunker",
+      "name_en": "Twin Battery",
+      "lines": [
+        "Twin Battery"
+      ],
+      "file": "uibits/production-cameos-en/cn-bunker.png",
+      "sha256": "8e4882c52e0c0a501adc839f3bcf73b41a989e2d7f92f9a643e63ec7270b1ae1",
+      "source": "uibits/eastasia/zh/cn-bunker.png",
+      "source_sha256": "f4e10d3923f058621b246b0ea7477dbee6f5fedd7ffd9905f100926c899515cc",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-sense56",
+      "name_en": "Lingxi Sensor",
+      "lines": [
+        "Lingxi Sensor"
+      ],
+      "file": "uibits/production-cameos-en/cn-sense56.png",
+      "sha256": "c1d11b4441d8aacc7a3dac17be593e259143356b4e504d3f3ddd8454f302989b",
+      "source": "uibits/eastasia/zh/cn-sense56.png",
+      "source_sha256": "1db6a3b3d69b6f2e5d72f6fc742dec9c1990a86ee4cb5e6a2a6140e78792f6e1",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-shelter56",
+      "name_en": "Garrison",
+      "lines": [
+        "Garrison"
+      ],
+      "file": "uibits/production-cameos-en/cn-shelter56.png",
+      "sha256": "0a077ace078c583b96a7b952b94fbce8f9bad54cfd83d8abca5fbf47f35e67b6",
+      "source": "uibits/eastasia/zh/cn-shelter56.png",
+      "source_sha256": "050cbc3ae5200b6c40e587fcbe0b1f9fcbd9341a7c0db17d2273a725eca64a1b",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "cn-nawall",
+      "name_en": "Modular Wall",
+      "lines": [
+        "Modular Wall"
+      ],
+      "file": "uibits/production-cameos-en/cn-nawall.png",
+      "sha256": "b75ef20b028547c7fc043298ff88b5070bb05e27980e2e4c6a747007f9648178",
+      "source": "uibits/eastasia/zh/cn-nawall.png",
+      "source_sha256": "beec3114b5f2551c80bea08fefb30690c7c2c055a6e397c6aef7ba4c486f0ca2",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-medic",
+      "name_en": "Tide Medic",
+      "lines": [
+        "Tide Medic"
+      ],
+      "file": "uibits/production-cameos-en/jp-medic.png",
+      "sha256": "4a031e0e3260bce58c8cb0e2e30b6aaa46055027de41f02117735ae9d4293116",
+      "source": "uibits/eastasia/zh/jp-medic.png",
+      "source_sha256": "3ffa7f7ce1c6d298b38c52237bb477dbd35afd5ef7258aaec4bd97e8a20f7430",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-snipe",
+      "name_en": "Alpine Sniper",
+      "lines": [
+        "Alpine Sniper"
+      ],
+      "file": "uibits/production-cameos-en/jp-snipe.png",
+      "sha256": "a1dba51f23b58a28c87ccf7f2ab3cdb7129b73f885d1be6dd02d1fc24844ffeb",
+      "source": "uibits/eastasia/zh/jp-snipe.png",
+      "source_sha256": "fbfa7f5a4014bee9e55e0d2abb14da6701fe5c162a2a96afd0e374c5ef3477c1",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-jumpjet",
+      "name_en": "Sky Patrol",
+      "lines": [
+        "Sky Patrol"
+      ],
+      "file": "uibits/production-cameos-en/jp-jumpjet.png",
+      "sha256": "168dcd8709dd5f3f35a131418985d69141e2b1cd648ba75456809d5184efc28c",
+      "source": "uibits/eastasia/zh/jp-jumpjet.png",
+      "source_sha256": "12ada5c067a7bc7d9e3662a38676ea3f8e2fcc867ba0ab7a397eee0ba2bbeb12",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-ghost",
+      "name_en": "Mist Diver",
+      "lines": [
+        "Mist Diver"
+      ],
+      "file": "uibits/production-cameos-en/jp-ghost.png",
+      "sha256": "52df77938aa401410661768c9453fa73cb905ad0651fe10b47826f0c8f98cf27",
+      "source": "uibits/eastasia/zh/jp-ghost.png",
+      "source_sha256": "37a38ad2faaf70b58e210d39bb5251ef52f6e079693a657b5b7a883d45357d94",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-spy",
+      "name_en": "Haze Agent",
+      "lines": [
+        "Haze Agent"
+      ],
+      "file": "uibits/production-cameos-en/jp-spy.png",
+      "sha256": "29afc9176cf65ab5f9f7e63a15bfc298390f67b7df1b57ab93f465a0ff39456d",
+      "source": "uibits/eastasia/zh/jp-spy.png",
+      "source_sha256": "26d59ae489debacbd5b665cf5341058bcf03da6f2910cdcb894378c4b818b005",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-robo",
+      "name_en": "Tide Drone",
+      "lines": [
+        "Tide Drone"
+      ],
+      "file": "uibits/production-cameos-en/jp-robo.png",
+      "sha256": "1c41d0c5e9678d6ffaff3ece1320624bb761a0fca29679ea77bd4205ef9ccd1d",
+      "source": "uibits/eastasia/zh/jp-robo.png",
+      "source_sha256": "ff45481357ed4e928e1fcc81d5e3295dca9156bdc72287c823a764d2383087db",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-bfrt",
+      "name_en": "Citadel",
+      "lines": [
+        "Citadel"
+      ],
+      "file": "uibits/production-cameos-en/jp-bfrt.png",
+      "sha256": "6a834cae90885ca5605796512efa84c99e053d9bc12e8da90389f44af67f86d6",
+      "source": "uibits/eastasia/zh/jp-bfrt.png",
+      "source_sha256": "3946698fa0bdde9c6d0e77bdbc9f37a8fc3513b1cd547bbfb0fe69aae011a692",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-mgtk",
+      "name_en": "Grove Mirage",
+      "lines": [
+        "Grove Mirage"
+      ],
+      "file": "uibits/production-cameos-en/jp-mgtk.png",
+      "sha256": "c109f38e5e1903cbf517bca4585aa373c3631012832a386da755b44efd2e793d",
+      "source": "uibits/eastasia/zh/jp-mgtk.png",
+      "source_sha256": "97ad19af227da82707af2067807d030d3e9c8c231b0db40446aa34179a34f45b",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-scout",
+      "name_en": "Petrel Scout",
+      "lines": [
+        "Petrel Scout"
+      ],
+      "file": "uibits/production-cameos-en/jp-scout.png",
+      "sha256": "03621d658465e3de9a10af34a3fb1c45cf5b0b013330238e65c4c8e92a1cc3c8",
+      "source": "uibits/eastasia/zh/jp-scout.png",
+      "source_sha256": "22a0d5e4bd6971fa75f40082e34a846c53a24e005cb5d398f49cbfe744fc3f82",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-dlph",
+      "name_en": "Ripple Submersible",
+      "source": "uibits/eastasia/zh/jp-dlph.png",
+      "source_sha256": "c949d69bdf96cdd72d14018b7a7ac888b74c04bf037863c4e839c42a6b7afbc2",
+      "lines": [
+        "Ripple Submersible"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-dlph.png",
+      "sha256": "ac6a75da39cc0b963b01daa43e3df946927482a36cfa2600a2ff6e0c3ac0b0fd",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-garobo",
+      "name_en": "Tide Control",
+      "source": "uibits/eastasia/zh/jp-garobo.png",
+      "source_sha256": "a8a30fa3cd9c48bf2817548b03352d368e55a44b55b61a1d27e5911309f8e600",
+      "lines": [
+        "Tide Control"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-garobo.png",
+      "sha256": "0f36f81ddd7f5dd3d65a51efb01f0cab483e402a012da1391862db902e0069be",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-gaorep",
+      "name_en": "Amber Purifier",
+      "source": "uibits/eastasia/zh/jp-gaorep.png",
+      "source_sha256": "a185244290675b3849eefcd4d720d1e4c3cd9c813591e6f00f5b597db1966a67",
+      "lines": [
+        "Amber Purifier"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-gaorep.png",
+      "sha256": "f260a13eee0d4a5df31027ed78fd082c330ef76da608161b2225fa3b3d6558f7",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-gawall",
+      "name_en": "Ivory Wall",
+      "source": "uibits/eastasia/zh/jp-gawall.png",
+      "source_sha256": "c56ff6a6225c1d0b2b56fc44ef50ad4c5faa39486f80bc197d24a09a7182d792",
+      "lines": [
+        "Ivory Wall"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-gawall.png",
+      "sha256": "c335c5b383ecf1d5c8b4dfac060dae78a0617d6c093014481bcea7136687d5e6",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-atesla",
+      "name_en": "Crystal Tower",
+      "source": "uibits/eastasia/zh/jp-atesla.png",
+      "source_sha256": "0a7d488bca1c9782b73d080124c1a311fa5ce3cf00dfa18786b2d1f03a074319",
+      "lines": [
+        "Crystal Tower"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-atesla.png",
+      "sha256": "515c0844f85323be5e8c11b209cf915382ba5cbc6c03e57595c1d22746dda62d",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-gagap",
+      "name_en": "Mist Generator",
+      "source": "uibits/eastasia/zh/jp-gagap.png",
+      "source_sha256": "b3fc381a385cf673b5ed44555db02e1ee56e9dd4298403dcc8802cab17654bce",
+      "lines": [
+        "Mist Generator"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-gagap.png",
+      "sha256": "116769d7a72f4be9590318217c305f53910b38203eb3e84a09ae03f27e12b8e8",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-gaspysat",
+      "name_en": "Sky Mirror",
+      "source": "uibits/eastasia/zh/jp-gaspysat.png",
+      "source_sha256": "5afee6c71dff2e6ae82e4078ee155db861ac056109e26a93c1b3b6a3c66ac59f",
+      "lines": [
+        "Sky Mirror"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-gaspysat.png",
+      "sha256": "a0adfdabcd75f6f5fce91488a4c33a77c6a06aa2d95fbedcb48ec52b29405c19",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "vn-pathfinder",
+      "name_en": "Pathfinder",
+      "source": "uibits/frontiers/zh/vn-pathfinder.png",
+      "source_sha256": "2605fc08217bd14f33ec2aeca9ca0bb66a1b989ad821f9edae370887bf1e455a",
+      "lines": [
+        "Pathfinder"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/vn-pathfinder.png",
+      "sha256": "03537c739eca5cb4b21c70da1af9c979af0e6ddd8dab0ebf2c9b9641a11b1fe5",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "vn-river",
+      "name_en": "River Carrier",
+      "source": "uibits/frontiers/zh/vn-river.png",
+      "source_sha256": "e1288c441618a0e939bfaacae7c726242323de769fd3053a5f28573c5b87cef7",
+      "lines": [
+        "River Carrier"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/vn-river.png",
+      "sha256": "292d30cfff915063960c366fed6c3e3395385b781fa2c48a052aca4f6ea1fb89",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "vn-relay",
+      "name_en": "Hill Relay",
+      "source": "uibits/frontiers/zh/vn-relay.png",
+      "source_sha256": "d66969664bcead874542dc514c00772a54e6945bd7bbe0ae534535e63569a872",
+      "lines": [
+        "Hill Relay"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/vn-relay.png",
+      "sha256": "6926a69ddf80128459bb3626f2e601786c213ec9e786057b5468ca82f9bbbce0",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "in-medic",
+      "name_en": "Field Medic",
+      "source": "uibits/frontiers/zh/in-medic.png",
+      "source_sha256": "f0e1fa0f74919e2dd86556043d7f8a15c58af839dd5b678376024a32374c14d0",
+      "lines": [
+        "Field Medic"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/in-medic.png",
+      "sha256": "9772666cfff778a37d5dd3d5b74c467636e470e61eb2479cb54875675e92d55e",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "in-recovery",
+      "name_en": "Recovery Tractor",
+      "source": "uibits/frontiers/zh/in-recovery.png",
+      "source_sha256": "107293b797d65d70edfede938d9d5c141b10bc03ed535466b1e52aeb7874e4fa",
+      "lines": [
+        "Recovery Tractor"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/in-recovery.png",
+      "sha256": "724424504f6391993f35306b249bf1b7674dc8038b7f2cea0f712f881f387b05",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "in-solar",
+      "name_en": "Solar Tower",
+      "source": "uibits/frontiers/zh/in-solar.png",
+      "source_sha256": "4a6633472a9a77cf708a55814b1ecba771832cd3b9ea7c150651e211b8150aa8",
+      "lines": [
+        "Solar Tower"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/in-solar.png",
+      "sha256": "76ebe703e0313ac7e73b9207f10c5d114f2d818a5d1eb3dddac0c835ecf49721",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "mn-rider",
+      "name_en": "Steppe Rider",
+      "source": "uibits/frontiers/zh/mn-rider.png",
+      "source_sha256": "f387796451f0b7df089add6696059df2c5882b45b8fb6988f310c427530136ed",
+      "lines": [
+        "Steppe Rider"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/mn-rider.png",
+      "sha256": "fb4e012ba5f772968a90b5bfd9fc46dc119e5fe319adca3ed74e87b3bcc71e1f",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "mn-supply",
+      "name_en": "Supply Truck",
+      "source": "uibits/frontiers/zh/mn-supply.png",
+      "source_sha256": "96652c967737cb240e46cad7751bedc6961b5086b8779f724c0923f1cea8385f",
+      "lines": [
+        "Supply Truck"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/mn-supply.png",
+      "sha256": "688a1d686c79fe6086aea5b09155854e6a721206c2967d0c1b59114dd19e17b0",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "mn-clinic",
+      "name_en": "Steppe Clinic",
+      "source": "uibits/frontiers/zh/mn-clinic.png",
+      "source_sha256": "5ca34ebb553077ffe27a5c67de6a2dc55b590c88513bfa22624ee828bf8992e2",
+      "lines": [
+        "Steppe Clinic"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/mn-clinic.png",
+      "sha256": "fdf942f93358a7bd0ad3091b42510c9be3afd1511a9d78681b690f4cc005b049",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "tr-warden",
+      "name_en": "Warden",
+      "source": "uibits/frontiers/zh/tr-warden.png",
+      "source_sha256": "a3af4b7a50ced706c0fb901715f7b855ef3db1f75abc1d701e216b16e4ae7e06",
+      "lines": [
+        "Warden"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/tr-warden.png",
+      "sha256": "d3535c8274b3a8974105db8eabbdfd95bdbb739efd4225cee60d3b8d8b835287",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "tr-survey",
+      "name_en": "Survey Rover",
+      "source": "uibits/frontiers/zh/tr-survey.png",
+      "source_sha256": "ec5096da9487faa12195a7f6a68a52179cd55601edb1a74ae3a34cc823952521",
+      "lines": [
+        "Survey Rover"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/tr-survey.png",
+      "sha256": "b761076b2401a87c6ad798fa25ed787b9b18785d9b37213d9d429910b41ffb8b",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "tr-works",
+      "name_en": "Motor Works",
+      "source": "uibits/frontiers/zh/tr-works.png",
+      "source_sha256": "c23712829a01e0a0f69142f2cd120efded9952651cb9965a69691a7ac6a34c8c",
+      "lines": [
+        "Motor Works"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/tr-works.png",
+      "sha256": "105be39c65b2fc3d82e5491971b43f5f1cb4fc700902b0302cfb9f15c62ece19",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-sidecar",
+      "name_en": "Sidecar Patrol",
+      "lines": [
+        "Sidecar Patrol"
+      ],
+      "file": "uibits/production-cameos-en/jp-sidecar.png",
+      "sha256": "a3294272886738c7185236040a28035e708a2efa623fa74779af3f106c95082e",
+      "source": "uibits/eastasia/zh/jp-sidecar.png",
+      "source_sha256": "e143dc574e9fba535d6728f03a1d9dff893dad7816c38568c800c32873922b70",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-transit",
+      "name_en": "Troop Truck",
+      "lines": [
+        "Troop Truck"
+      ],
+      "file": "uibits/production-cameos-en/jp-transit.png",
+      "sha256": "5ffb661a8bb989477c772cfcbeef955a27bee10a54c1f06cbddc550a83459800",
+      "source": "uibits/eastasia/zh/jp-transit.png",
+      "source_sha256": "f80e7a97bd552f1583e50afc2e9d1a777d68f8222ba87026a9f173ee361c64bb",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-runner",
+      "name_en": "Field Runner",
+      "lines": [
+        "Field Runner"
+      ],
+      "file": "uibits/production-cameos-en/jp-runner.png",
+      "sha256": "0ceb24be574f738f5884d89ba3c9fff125d23ae5a933bfe71172ea3b60c6e5bb",
+      "source": "uibits/eastasia/zh/jp-runner.png",
+      "source_sha256": "8fa0f8ce6ff2492d973e530c49ab0dbcd8f2ab0749fc7a01923b4e0a190d003e",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-fitter",
+      "name_en": "Field Mechanic",
+      "lines": [
+        "Field Mechanic"
+      ],
+      "file": "uibits/production-cameos-en/jp-fitter.png",
+      "sha256": "06a0e04efab88417e8b77a1adad79f9c15a1eb24b8a7a7a99409b45020ad255f",
+      "source": "uibits/eastasia/zh/jp-fitter.png",
+      "source_sha256": "7ebdfcdb47ef11636c92e6134f21f02c5f56838506d29d43a045e5d0e8cccecf",
+      "caption_top": 192,
+      "font_size": 41,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-warden",
+      "name_en": "Garrison Guard",
+      "source": "uibits/eastasia/zh/jp-warden.png",
+      "source_sha256": "2243a86c28f763f55e5704b876f3544ef196f0d1796336985b4b8c1ff6602ef7",
+      "lines": [
+        "Garrison Guard"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-warden.png",
+      "sha256": "7afce0f11c9c8f068f10ce9cc93c6c94fbf3fec1cd01c95cdbe02e632ad699ac",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-trail",
+      "name_en": "Mountain Scout",
+      "source": "uibits/eastasia/zh/jp-trail.png",
+      "source_sha256": "7705fb5274c8a29b2482d180db54e618c0fe642d975f2be9795b68ec903a35f5",
+      "lines": [
+        "Mountain Scout"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-trail.png",
+      "sha256": "b0ffad336358003811b853cf1d2619df5010a529245b6544ce25049b8d3211f2",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-sapper",
+      "name_en": "Field Engineer",
+      "source": "uibits/eastasia/zh/jp-sapper.png",
+      "source_sha256": "656ddb527fdbf162e890e07d6910a7e43a40f5442353e07cf2b5345b6df90712",
+      "lines": [
+        "Field Engineer"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-sapper.png",
+      "sha256": "4d20a4976189843eeeb2158ed0adffef43c90cbacc755d16272ed5056665a817",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-signal",
+      "name_en": "Signalman",
+      "source": "uibits/eastasia/zh/jp-signal.png",
+      "source_sha256": "9ccab46c4a0604b0a52e3cae33da69f5ccd09bc7a6ceb7dfadcdc1fcb3abb7f7",
+      "lines": [
+        "Signalman"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-signal.png",
+      "sha256": "c6c8ade495147c24b44109c446081b3935335feb608f75a8ab79925bca2067e4",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-marine",
+      "name_en": "Coastal Patrol",
+      "source": "uibits/eastasia/zh/jp-marine.png",
+      "source_sha256": "fe3b0c235dedaae0cc4853d1c3d688d1e3ae59d2058a4efe32677f3520f856d3",
+      "lines": [
+        "Coastal Patrol"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-marine.png",
+      "sha256": "decb711f9e61b4b3e95c171b4055efe3da845df7dd030366742ffe0648ac4040",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-hauler",
+      "name_en": "Heavy Ore Hauler",
+      "source": "uibits/eastasia/zh/jp-hauler.png",
+      "source_sha256": "81dc2069224a8cffadf0a85e9afc5d443a83d98af392f9da9e41411676364252",
+      "lines": [
+        "Heavy Ore Hauler"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-hauler.png",
+      "sha256": "ba636bae6467aa141c3e37455f51865df3657bc098e6df9bf2edfdf52e674e22",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-ambulance",
+      "name_en": "Field Ambulance",
+      "source": "uibits/eastasia/zh/jp-ambulance.png",
+      "source_sha256": "b5d8312245175b2ad543bab347f7baa57c128e320d4061b2f9a83ae32b61ab5f",
+      "lines": [
+        "Field Ambulance"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-ambulance.png",
+      "sha256": "c7b955941e2aa46bbedd6db8958c5f3718b5a14d1e714b42239876bbb2caadf6",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-tender",
+      "name_en": "Repair Tender",
+      "source": "uibits/eastasia/zh/jp-tender.png",
+      "source_sha256": "207ac1db699c3328bf040dadebf094c952ba1f9a44a9164a2eebe25db5e8e4cf",
+      "lines": [
+        "Repair Tender"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-tender.png",
+      "sha256": "bacbad3acab09c98bcd48f9bc1620af8886dded2a7371d7a934b88f7d3efe871",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-cutter",
+      "name_en": "Coastal Cutter",
+      "source": "uibits/eastasia/zh/jp-cutter.png",
+      "source_sha256": "c7c5245f01ced43fc3f8772d9d21135d3b07658eea98fe8c2c29aa315b67d97c",
+      "lines": [
+        "Coastal Cutter"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-cutter.png",
+      "sha256": "8043cd1b59ce5a6fa1b95fe5c23d452b54f3f054041af4f2b77c2a0ed2ccf7ec",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-courier",
+      "name_en": "Light Scout Plane",
+      "source": "uibits/eastasia/zh/jp-courier.png",
+      "source_sha256": "1a994cc3b6c5fa97af48d6f24a5de82853e57d8c62751afe2578e0b3a45c4eb5",
+      "lines": [
+        "Light Scout Plane"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-courier.png",
+      "sha256": "01b85566bc2affc7f049988f8685b793165c7fdc3c5854c971eed6e41f1be8e8",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-tankette",
+      "name_en": "Scout Tankette",
+      "source": "uibits/eastasia/zh/jp-tankette.png",
+      "source_sha256": "a58648ee348d10ff5206e50d60342cb921618643f25db93c682892b0d5dbe814",
+      "lines": [
+        "Scout Tankette"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-tankette.png",
+      "sha256": "11b9a743e0cc81b1ee186e25513fe6e824cc2ea6f741b9f3506c95f229411a86",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-clinic",
+      "name_en": "Field Hospital",
+      "source": "uibits/eastasia/zh/jp-clinic.png",
+      "source_sha256": "d755cbe3329a750721abf7bb954c4c9a788fdc345e5976c31e2cc6a2a923b982",
+      "lines": [
+        "Field Hospital"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-clinic.png",
+      "sha256": "2c39fa2009ca942286265515757e71684ae89df8de3e8f319c52a43aa57fe9e3",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-lookout",
+      "name_en": "Coastal Lookout",
+      "source": "uibits/eastasia/zh/jp-lookout.png",
+      "source_sha256": "24cb4361abd19c5ca49f1f51ba246ca824874c6265ff4049a08ffa45ba4e7572",
+      "lines": [
+        "Coastal Lookout"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-lookout.png",
+      "sha256": "91b4e186f45e6c5f7ba2e48086f5234bdf1af55ea1e1dc6d78fb68e1fc9a2d92",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-dynamo",
+      "name_en": "Twin Generator",
+      "source": "uibits/eastasia/zh/jp-dynamo.png",
+      "source_sha256": "6bb8fbe5ce7042339e377ea3694700d962ef46dd3b20c3634f61838b317d19c1",
+      "lines": [
+        "Twin Generator"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-dynamo.png",
+      "sha256": "f87798fa99fec1e7c3ac28531d70c8a2ba330d104cb1475d83c7332c5bae6967",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-outpost",
+      "name_en": "Expansion Post",
+      "source": "uibits/eastasia/zh/jp-outpost.png",
+      "source_sha256": "dc75b5bc6c74d9234bee275d71cc88bb6782c24a782d9361ca64a1d8807204c5",
+      "lines": [
+        "Expansion Post"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-outpost.png",
+      "sha256": "127557cd20f156097a0a56510c203022753676766448d8815574761808c3da9d",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-dojo",
+      "name_en": "Army Academy",
+      "source": "uibits/eastasia/zh/jp-dojo.png",
+      "source_sha256": "227b0d936171e39e7091db939ab967602c6606b360ca9f522bbbc023937a0c60",
+      "lines": [
+        "Army Academy"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-dojo.png",
+      "sha256": "802fe42aa17989c6e553c59b746255be4951bd45ea38df813fd4adab8c138663",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-depot",
+      "name_en": "Supply Depot",
+      "source": "uibits/eastasia/zh/jp-depot.png",
+      "source_sha256": "d191372e8e28dd73851b7d10ddea1e60e9669c7e14cc1350c3fe2546adb4c258",
+      "lines": [
+        "Supply Depot"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-depot.png",
+      "sha256": "704ed2f25af947e8afcee1c9c674cbbac29de3c345d41d96f4b933e0c64922c0",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-kite",
+      "name_en": "Shiokaze Liaison",
+      "source": "uibits/eastasia/zh/jp-kite.png",
+      "source_sha256": "9b30e585ecfc4c2aebdb71ff868ff9c26d75c7e9a9a37a5bcab7d4d0252527a7",
+      "lines": [
+        "Shiokaze Liaison"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-kite.png",
+      "sha256": "97c603af5f045a66011dbd49e18ecd5231911ef3740f63bcffe0c56b8cdc8374",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-crane",
+      "name_en": "White Crane Transport",
+      "source": "uibits/eastasia/zh/jp-crane.png",
+      "source_sha256": "8fcb21f784c3768134fca035f6d948aaeab1ac7ad58035f79d566c1f09565b64",
+      "lines": [
+        "White Crane Transport"
+      ],
+      "font_size": 36,
+      "file": "uibits/production-cameos-en/jp-crane.png",
+      "sha256": "d0335d49c701a898649d699a5e57619b3b2573f2293ae62e1d93d0369d398bbd",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-ibis",
+      "name_en": "Ibis Air Ambulance",
+      "source": "uibits/eastasia/zh/jp-ibis.png",
+      "source_sha256": "565cc4c7fdbd74ff82eacb05784d170e1f86fac8b79e28e82711e67d9ed2c5aa",
+      "lines": [
+        "Ibis Air Ambulance"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-ibis.png",
+      "sha256": "cf27d4990dbdb7d0fa3ec236f8a4b0d2a2172d77d01b6734650c3414aaaa4654",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-heron",
+      "name_en": "Heron Seaplane",
+      "source": "uibits/eastasia/zh/jp-heron.png",
+      "source_sha256": "2fd91d71e7e60574b70c0b0ec9c5105045b4e705f13fc5e935279c5b84e2893a",
+      "lines": [
+        "Heron Seaplane"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-heron.png",
+      "sha256": "dcc463384e12f10dee4ca03d9c78d63648003c540b0b93afa7fd01c996ccc193",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-hibari",
+      "name_en": "Hibari Airship",
+      "source": "uibits/eastasia/zh/jp-hibari.png",
+      "source_sha256": "5deaadf9cec6830260f45aa3e3cfa63a8e31e3c93432e6725099236eebad0656",
+      "lines": [
+        "Hibari Airship"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-hibari.png",
+      "sha256": "8ae4728892dba0067eb2b6b501482b248cc0f144fe427032f0b605da2256445b",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-petrel",
+      "name_en": "Petrel Express",
+      "source": "uibits/eastasia/zh/jp-petrel.png",
+      "source_sha256": "8eaea8f6d3953503f04922d6f7d771ad7fa775253c1d2f0d9566c72d33dc6d61",
+      "lines": [
+        "Petrel Express"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-petrel.png",
+      "sha256": "f9f75921e081cdd8307a4bd3b8f3e13ef35d0bf36c5da4d523260295db44e45c",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-skiff",
+      "name_en": "Reed Skiff",
+      "source": "uibits/eastasia/zh/jp-skiff.png",
+      "source_sha256": "ea72dcf0809f92d142d9a63d296f34a41ef1ebc84531d4e09c89250b54f6d252",
+      "lines": [
+        "Reed Skiff"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-skiff.png",
+      "sha256": "66ac60020e308c0446d230475d2fa793b1f22a9248676e4890a90088dd230ebf",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-barge",
+      "name_en": "Shioji Barge",
+      "source": "uibits/eastasia/zh/jp-barge.png",
+      "source_sha256": "422f89ad9db80f08f0398743f63feadd80808fe3e45aacb50963f196a5674555",
+      "lines": [
+        "Shioji Barge"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-barge.png",
+      "sha256": "f751ca4afb7b236498fd6a3e2cc7bb67bcdfeff268f4e8d89a1689ee88606225",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-tug",
+      "name_en": "Rivet Repair Tug",
+      "source": "uibits/eastasia/zh/jp-tug.png",
+      "source_sha256": "00f102d4eb8ba9ec2e2ac35c605ba35288ca697fa3a284f7002347032b390121",
+      "lines": [
+        "Rivet Repair Tug"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-tug.png",
+      "sha256": "cd151f093c63aa3dd0d0be2acfc3bc007e24ec18902e5a4b07608470b26f522f",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-hosp",
+      "name_en": "Fukumi Hospital Ship",
+      "source": "uibits/eastasia/zh/jp-hosp.png",
+      "source_sha256": "f282eab3fb6e0518dbe4d99422b674efbd97c28f46c9cd33a9eab210ea8f8b6e",
+      "lines": [
+        "Fukumi Hospital Ship"
+      ],
+      "font_size": 39,
+      "file": "uibits/production-cameos-en/jp-hosp.png",
+      "sha256": "8ddf01024de52fa5b315ca42d31b7c93fcfc81a553c438a4941ac6b439701c5f",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-beacon",
+      "name_en": "Tomoshima Beacon",
+      "source": "uibits/eastasia/zh/jp-beacon.png",
+      "source_sha256": "9232e2103c885ebdf2b8c395cb98b881f0c4b93f3baa01bcad4c315455efa87d",
+      "lines": [
+        "Tomoshima Beacon"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-beacon.png",
+      "sha256": "e82bbea53c55d6d2771cf451554c302d91761d65f86ce4de303957064a8c01b5",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-ferry",
+      "name_en": "Mizuho Hoverferry",
+      "source": "uibits/eastasia/zh/jp-ferry.png",
+      "source_sha256": "51d1cac291bab1020f5d8f7f024b7826d8377ac0e01b6a206fd10fec985033fb",
+      "lines": [
+        "Mizuho Hoverferry"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-ferry.png",
+      "sha256": "bda7d870ccf9da608f4f7a570213033c8a74dc7e1c45d18e489aad9f6ad796d7",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-survey",
+      "name_en": "Deep Blue Submersible",
+      "source": "uibits/eastasia/zh/jp-survey.png",
+      "source_sha256": "9ca15e239cb22cd2e1b26c49ccb9ff890d63afdc5da8cd68a176621d7e694672",
+      "lines": [
+        "Deep Blue Submersible"
+      ],
+      "font_size": 36,
+      "file": "uibits/production-cameos-en/jp-survey.png",
+      "sha256": "fb7bdc456d1f2a2459ea530e1baae304414001883de6c4db035ccd722f622bea",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-kasumi",
+      "name_en": "Mist Weaver",
+      "source": "uibits/eastasia/zh/jp-kasumi.png",
+      "source_sha256": "098b6d0be2231a9620e87b08c66cf415051650abd6a0817cdaaf32f7c03b6744",
+      "lines": [
+        "Mist Weaver"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-kasumi.png",
+      "sha256": "c61a66df2b7b577a5ac8d8580631efa804ccf738658d2596d77e70976f373fc2",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-sora",
+      "name_en": "Sky Warden",
+      "source": "uibits/eastasia/zh/jp-sora.png",
+      "source_sha256": "6bb5b00767ac8112885ca0cbf84c20495175923d33df46b679b3cd212d4ce7e1",
+      "lines": [
+        "Sky Warden"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-sora.png",
+      "sha256": "5c761775627e01a0950e28425bb0b0ecfd0881822c762647563b101231d27fba",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-oni",
+      "name_en": "Crimson Guardian",
+      "source": "uibits/eastasia/zh/jp-oni.png",
+      "source_sha256": "a663f5e08a824e7acc0b5030c6f2c91b577fe308cb4246599192ef692d181364",
+      "lines": [
+        "Crimson Guardian"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-oni.png",
+      "sha256": "14c084ae76a4fb49ca639abb0e447aa510211e5973993f969106851561aff7bf",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-hata",
+      "name_en": "Hatamoto",
+      "source": "uibits/eastasia/zh/jp-hata.png",
+      "source_sha256": "1a40f04e54e85b1b456058a97b099428592f490963aa4e9e816ae0c4b8bbffb7",
+      "lines": [
+        "Hatamoto"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-hata.png",
+      "sha256": "dd2038b637b33331a7be0c34263f16f9391f024d6c78e9a9a6d3f3933b8f0022",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-isuzu",
+      "name_en": "Suzukawa Supply",
+      "source": "uibits/eastasia/zh/jp-isuzu.png",
+      "source_sha256": "7c5ec8a90c37dac4f13be9f71db390151f9a4366d51d370d1401115d95ff2bc7",
+      "lines": [
+        "Suzukawa Supply"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-isuzu.png",
+      "sha256": "0a2f66fa7fe5252130a2045b97063279ebcaa89c5904e227fc7b924ccf688b43",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-raicho",
+      "name_en": "Raicho Skywatch",
+      "source": "uibits/eastasia/zh/jp-raicho.png",
+      "source_sha256": "694bbffbc24a9456f9d8ebd50a430b181384d17a063fc81681a4dd0bf082bc6c",
+      "lines": [
+        "Raicho Skywatch"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-raicho.png",
+      "sha256": "afe5d42c27d527db2a403a18749f736caf20b71ff142156710bbaba643e857af",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-kame",
+      "name_en": "Kame Heavy",
+      "source": "uibits/eastasia/zh/jp-kame.png",
+      "source_sha256": "609c7ca26397799df5883be0c0b74d70f938ec2b9efe918e0a8c4df1f822c96d",
+      "lines": [
+        "Kame Heavy"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-kame.png",
+      "sha256": "516fe96787c1314a80353aeeb2b65bc596d44582dc55083a6e3f2ef271ba301a",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-yama",
+      "name_en": "Yamabiko",
+      "source": "uibits/eastasia/zh/jp-yama.png",
+      "source_sha256": "f0c342cb5a47217f0ab48847ab9a8528efc2d14c7a1eb1864ed3c5af639d3c6a",
+      "lines": [
+        "Yamabiko"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-yama.png",
+      "sha256": "a9184de2a73522a375339a2e3224a1dbd07cfa56bfd6ee43ccc1af702f79cd5e",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-hotaru",
+      "name_en": "Hotaru Light",
+      "source": "uibits/eastasia/zh/jp-hotaru.png",
+      "source_sha256": "aa5ec5f5e37869f398f32f87f9c39d1ed84bdad3078f836f9df77b9f2b827243",
+      "lines": [
+        "Hotaru Light"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-hotaru.png",
+      "sha256": "698d350e124100c2f9ebdbd0b96e993b7407875f7edd38e275bbeb583db37f44",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    },
+    {
+      "actor": "jp-nami",
+      "name_en": "Namikoshi APC",
+      "source": "uibits/eastasia/zh/jp-nami.png",
+      "source_sha256": "41f8f25e90a3a4e2fc5e30de8072ab5f895d26c745a4e8399683e623762a7a28",
+      "lines": [
+        "Namikoshi APC"
+      ],
+      "font_size": 41,
+      "file": "uibits/production-cameos-en/jp-nami.png",
+      "sha256": "d7dd90a64694cd971cd4454145beb7c0157dc0fa615be7f014ee38132c7f64fe",
+      "caption_top": 192,
+      "width": 432,
+      "height": 256
+    }
+  ]
+}

@@ -33,11 +33,13 @@ namespace OpenRA.Mods.Common.Activities
 			if (IsCanceling)
 				return true;
 
-			if (mobile != null && (mobile.IsTraitDisabled || mobile.IsTraitPaused))
-				return false;
-
+			// A completed turn must not block the following activity while movement is
+			// paused (e.g. a robot tank being dragged out of its factory without power).
 			if (desiredFacing == facing.Facing)
 				return true;
+
+			if (mobile != null && (mobile.IsTraitDisabled || mobile.IsTraitPaused))
+				return false;
 
 			facing.Facing = Util.TickFacing(facing.Facing, desiredFacing, facing.TurnSpeed);
 

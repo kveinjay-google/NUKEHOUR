@@ -31,7 +31,6 @@ namespace OpenRA.Mods.Common.Server
 
 		const int PingInterval = 5000; // Ping every 5 seconds
 		const int ConnReportInterval = 20000; // Report every 20 seconds
-		const int ConnTimeout = 60000; // Drop unresponsive clients after 60 seconds
 
 		long lastPing = 0;
 		long lastConnReport = 0;
@@ -39,6 +38,9 @@ namespace OpenRA.Mods.Common.Server
 
 		public void Tick(S server)
 		{
+			int ResponseTimeout(Connection connection) => ConnectionHealth.ResponseTimeout(
+				server.LobbyInfo.GlobalSettings.ReconnectionEnabled, server.State == ServerState.GameStarted,
+				connection.LastOrdersFrame, server.OrderLatency);
 			if ((Game.RunTime - lastPing > PingInterval) || isInitialPing)
 			{
 				isInitialPing = false;
@@ -64,7 +66,7 @@ namespace OpenRA.Mods.Common.Server
 							continue;
 						}
 
-						if (c.TimeSinceLastResponse < ConnTimeout)
+						if (c.TimeSinceLastResponse < ResponseTimeout(c))
 						{
 							if (!c.TimeoutMessageShown && c.TimeSinceLastResponse > PingInterval * 2)
 							{
@@ -84,7 +86,7 @@ namespace OpenRA.Mods.Common.Server
 						lastConnReport = Game.RunTime;
 
 						var timeouts = server.Conns
-							.Where(c => c.Validated && c.TimeSinceLastResponse > ConnReportInterval && c.TimeSinceLastResponse < ConnTimeout)
+							.Where(c => c.Validated && c.TimeSinceLastResponse > ConnReportInterval && c.TimeSinceLastResponse < ResponseTimeout(c))
 							.OrderBy(c => c.TimeSinceLastResponse);
 
 						foreach (var c in timeouts)
@@ -92,7 +94,7 @@ namespace OpenRA.Mods.Common.Server
 							var client = server.GetClient(c);
 							if (client != null)
 							{
-								var timeout = (ConnTimeout - c.TimeSinceLastResponse) / 1000;
+								var timeout = (ResponseTimeout(c) - c.TimeSinceLastResponse) / 1000;
 								server.SendFluentMessage(TimeoutIn, "player", client.Name, "timeout", timeout);
 							}
 						}

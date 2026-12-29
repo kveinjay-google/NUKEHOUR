@@ -18,6 +18,8 @@ options-starting-units =
 
 ## ai.yaml
 actor-player-modularbot-testai-name = Test AI
+bot-campaign-ai =
+    .name = Campaign AI
 
 ## aircraft.yaml
 actor-shad =
@@ -47,6 +49,9 @@ actor-pdplanehusk-name = Cargo Plane
 actor-hornet-name = Hornet
 actor-hornethusk-name = Hornet
 actor-asw-name = Osprey
+actor-spyp-name = Spy Plane
+actor-bpln-name = MiG
+actor-bplnhusk-name = MiG
 
 actor-aswhusk =
     .name = Osprey
@@ -122,11 +127,19 @@ actor-tany =
     Elite commando infantry, armed with
     dual pistols and C4.
       Strong vs Infantry, Buildings
-      Weak vs Vehicles, Aircraft
-    Special Ability: Destroy Building with C4
+      Weak vs Aircraft
+    C4 destroys buildings and ships.
+    RA2: Cannot demolish tanks. YR: Can demolish tanks.
 
     Maximum 1 can be trained.
+    A cloning vat can produce one additional clone.
     .name = Tanya
+
+dropdown-ra2-game-rules =
+    .label = Tanya Rules
+    .description = RA2 or Yuri's Revenge Tanya demolition rules. Base-only imports use RA2; importing both Yuri's Revenge archives unlocks this choice. The host selects one rule for all players.
+    .original = Red Alert 2
+    .yuri = Yuri's Revenge
 
 actor-jumpjet =
     .description =
@@ -209,7 +222,7 @@ actor-amradr =
     .name = American Airforce Command Headquarters
     .paratrooperspower-paratroopers-name = American Paratroopers
     .paratrooperspower-paratroopers-description =
-    A Cargo Plane drops eight GIs
+    A Cargo Plane drops thirteen GIs
     anywhere on the map.
 
 actor-gaweap =
@@ -225,6 +238,10 @@ actor-gayard =
 actor-gadept =
     .description = Repairs vehicles and removes Terror Drones (for a price).
     .name = Service Depot
+
+actor-garobo =
+    .description = Keeps Robot Tanks active while the structure has power.
+    .name = Robot Control Center
 
 actor-gatech =
     .description = Allows deployment of advanced units.
@@ -267,6 +284,8 @@ actor-gaweat =
     .name = Weather Controller
     .weathercontrolsupportpower-lightningstorm-name = Weather Storm
     .weathercontrolsupportpower-lightningstorm-description = Control the weather to destroy enemy forces.
+
+script-chronowarp-name = Chrono Warp
 
 actor-gacsph =
     .description = Allows teleporting units in a 3x3 array.
@@ -324,6 +343,20 @@ actor-fv =
       Strong vs Infantry, Aircraft
       Weak vs Vehicles, Ships
     Special Ability: Armament depends on passenger.
+
+actor-robo =
+    .name = Robot Tank
+    .description =
+    Fast amphibious combat vehicle.
+      Strong vs Vehicles, Ships
+      Weak without a powered Robot Control Center
+
+actor-bfrt =
+    .name = Battle Fortress
+    .description =
+    Heavy assault transport.
+      Carries five infantry
+      Passengers can fire from inside
 
 actor-sref =
     .description =
@@ -632,6 +665,18 @@ actor-yuripr =
     Maximum 1 can be trained.
     .name = Yuri Prime
 
+actor-boris =
+    .description =
+    Soviet hero armed with a powerful assault rifle.
+    Sustains laser guidance for two MiGs (four when elite).
+    Moving or stopping cancels the airstrike.
+      Strong vs Infantry, Vehicles, Buildings
+      Weak vs Aircraft
+
+    Maximum 1 can be trained.
+    .name = Boris
+
+
 ## soviet-naval.yaml
 actor-sapc =
     .description =
@@ -684,6 +729,8 @@ actor-narefn =
 actor-naradr =
     .description = Provides radar.
     .name = Radar Tower
+    .spy-plane-name = Spy Plane
+    .spy-plane-description = Calls in a flyover to reveal unexplored terrain along its flight path.
 
 actor-naweap =
     .description = Produces vehicles.
@@ -711,6 +758,7 @@ actor-naclon =
     .description = Clones most trained infantry.
     .name = Cloning Vats
 
+actor-napsyb-name = Psychic Beacon
 actor-napsis =
     .description = Detects enemy units and strikepoints
     .name = Psychic Sensor
@@ -746,6 +794,12 @@ actor-nawall =
 actor-naflak =
     .description = Automated anti-aircraft defense.
     .name = Flak Cannon
+
+actor-nabnkr =
+    .description =
+    Soviet infantry defense with five firing ports.
+    Infantry can enter and fire from inside.
+    .name = Battle Bunker
 
 actor-tesla =
     .description =
@@ -817,11 +871,11 @@ actor-caairp =
     .name = Tech Airport
     .paratrooperspower-allies-name = Allied Paratroopers
     .paratrooperspower-allies-description =
-    A Cargo Plane drops six GIs
+    A Cargo Plane drops eleven GIs
     anywhere on the map.
     .paratrooperspower-soviets-name = Soviet Paratroopers
     .paratrooperspower-soviets-description =
-    A Cargo Plane drops nine conscripts
+    A Cargo Plane drops fourteen conscripts
     anywhere on the map.
 
 actor-cahosp-name = Civilian Hospital
@@ -834,11 +888,11 @@ meta-baseworld =
     .faction-random-description =
     Random Country
     A random country will be chosen when the game starts.
-    .faction-allies-name = Allies
+    .faction-allies-name = Random Allies
     .faction-allies-description =
     Random Allied Country
     A random Allied country will be chosen when the game starts.
-    .faction-soviets-name = Soviets
+    .faction-soviets-name = Random Soviets
     .faction-soviets-description =
     Random Soviet Country
     A random Soviet country will be chosen when the game starts.
@@ -877,9 +931,9 @@ meta-baseworld =
     .faction-8-description =
     Iraq
     Special Infantry: Desolator
-    .faction-9-name = Russia
+    .faction-9-name = Soviets
     .faction-9-description =
-    Russia
+    Soviets
     Special Vehicle: Tesla Tank
 actor-v3 =
     .name = V3 Rocket Launcher
@@ -915,6 +969,7 @@ actor-yapowr =
     .name = Bio Reactor
     .description =
     Provides power for other structures.
+    Garrison up to five infantry to add 100 power each.
     Power output scales with health.
 
 actor-yabrck =
@@ -934,6 +989,8 @@ actor-yaweap =
 actor-yadome =
     .name = Psychic Sensor
     .description = Provides radar and unlocks advanced units.
+    .psychic-reveal-name = Psychic Reveal
+    .psychic-reveal-description = Reveals unexplored terrain around a chosen location.
 
 actor-yawall =
     .name = Fortress Wall
@@ -1085,3 +1142,103 @@ actor-bsub =
 
 actor-bmisl =
     .name = Boomer Missile
+
+dropdown-starting-cash =
+    .label = Starting Cash
+    .description = The amount of cash that players start with.
+
+actor-camach =
+    .name = Tech Machine Shop
+
+actor-caslab =
+    .name = Secret Tech Lab
+
+actor-capowr =
+    .name = Tech Power Plant
+
+
+actor-camach-buildable =
+    .description = Automatically repairs your mechanical units. Limit: one. Requires a Battle Lab.
+
+actor-caslab-buildable =
+    .description = Unlocks one random foreign specialty unit. Limit: one. Requires a Battle Lab.
+
+actor-capowr-buildable =
+    .description = Provides 200 power. Limit: one. Requires a Battle Lab.
+
+actor-ggi =
+    .name = Guardian GI
+    .description = Heavy infantry that deploys an anti-armor and anti-air missile launcher.
+
+faction-china-name = Dragon
+
+actor-hollywood-arnd =
+    .name = Arnold
+    .description = Rapid machine gun fire against infantry.
+
+actor-hollywood-stln =
+    .name = Rambo
+    .description = Machine gun against infantry; grenade launcher against buildings.
+
+actor-hollywood-clnt =
+    .name = Clint
+    .description = Rapid pistol fire against infantry.
+
+production-duration-label = Build / production time
+production-duration-description = Global duration multiplier. Lower values finish sooner; vehicle base duration is reduced by 30%. The host selects this setting in multiplayer.
+production-duration-50 = 50%
+production-duration-60 = 60%
+production-duration-70 = 70%
+production-duration-80 = 80%
+production-duration-90 = 90%
+production-duration-100 = 100%
+
+actor-schp =
+    .name = Siege Chopper
+    .description = Combat helicopter with an airborne machine gun.\nDeploy on land to use long-range artillery.\n  Strong vs Infantry, Buildings\n  Cannot attack Aircraft
+
+actor-naindp =
+    .name = Industrial Plant
+    .description = Reduces vehicle and naval production costs by 25% while powered.\n  Maximum one per player
+
+oil-income = Oil income
+    .label = Oil income
+    .description = Oil derrick cash per payout. Default: 200% (double).
+ore-regrowth = Ore regeneration
+    .label = Ore regeneration
+    .description = Ore mine regeneration speed. Default: 130% (+30%).
+gems-regrowth = Gem regeneration
+    .label = Gem regeneration
+    .description = Gem deposit regeneration speed. Default: 130% (+30%).
+
+economy-rate-100 = 100%
+economy-rate-130 = 130%
+economy-rate-150 = 150%
+economy-rate-200 = 200%
+economy-rate-250 = 250%
+economy-rate-300 = 300%
+economy-rate-400 = 400%
+
+republic-production-pla = Chinese Infantry
+republic-production-caarmr = Training Center
+
+actor-capars01-buildable =
+    .description = Super Tesla defense with a 30-cell range.\nStrong vs ground targets. Requires power.\nConsumes 300 power. Build limit 1.
+
+actor-howi-name = Howitzer
+
+checkbox-ai-repair-buildings =
+    .label = Repair buildings
+    .description = Allow computer players to repair buildings.
+
+checkbox-ai-capture-tech =
+    .label = Capture tech structures
+    .description = Allow computer players to capture tech structures.
+
+checkbox-ai-superweapons =
+    .label = Use superweapons
+    .description = Allow computer players to use superweapons.
+
+checkbox-ai-expand-base =
+    .label = Expand bases
+    .description = Allow computer players to expand bases.

@@ -77,7 +77,8 @@ namespace OpenRA.Mods.Common.Activities
 
 			// We've reached the required range - if the target is visible and valid then we wait
 			// otherwise if it is hidden or dead we give up
-			if (checkTarget.IsInRange(pos, maxRange) && !checkTarget.IsInRange(pos, minRange))
+			if (checkTarget.IsInRange(pos, maxRange)
+				&& (minRange.Length == 0 || !checkTarget.IsInRange(pos, minRange)))
 			{
 				if (!aircraft.Info.CanHover)
 					Fly.FlyTick(self, aircraft, aircraft.Facing, aircraft.Info.CruiseAltitude);

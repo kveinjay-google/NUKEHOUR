@@ -51,6 +51,14 @@ namespace OpenRA.Mods.Common.Traits
 
 		Beacon playerBeacon;
 		RadarPing playerRadarPing;
+		public bool AwaitingMessage { get; private set; }
+		public static string SanitizeMessage(string text)
+		{
+			if (string.IsNullOrWhiteSpace(text)) return "";
+			var normalized = text.Replace('\r', ' ').Replace('\n', ' ').Trim();
+			if (normalized.Length <= 128) return normalized;
+			return normalized.Substring(0, char.IsHighSurrogate(normalized[127]) ? 127 : 128);
+		}
 
 		public PlaceBeacon(Actor self, PlaceBeaconInfo info)
 		{
@@ -58,10 +66,42 @@ namespace OpenRA.Mods.Common.Traits
 			this.info = info;
 		}
 
+		public bool CanCancelAt(Actor self, CPos cell)
+		{
+			return playerBeacon != null && !playerBeacon.IsExpired &&
+				self.World.Map.CellContaining(playerBeacon.Position) == cell;
+		}
+
 		public void ResolveOrder(Actor self, Order order)
 		{
+			if (order.OrderString == "SetBeaconText")
+			{
+				if (order.Subject != self || !AwaitingMessage) return;
+				var text = SanitizeMessage(order.TargetString);
+				AwaitingMessage = false;
+				self.World.AddFrameEndTask(w => { if (playerBeacon != null && !playerBeacon.IsExpired) playerBeacon.Text = text; });
+				return;
+			}
+
+			if (order.OrderString == "RemoveBeacon")
+			{
+				AwaitingMessage = false;
+				self.World.AddFrameEndTask(w =>
+				{
+					if (playerBeacon != null)
+						w.Remove(playerBeacon);
+					playerBeacon = null;
+					if (playerRadarPing != null)
+						radarPings?.Remove(playerRadarPing);
+					playerRadarPing = null;
+				});
+				return;
+			}
+
 			if (order.OrderString != "PlaceBeacon")
 				return;
+
+			AwaitingMessage = true;
 
 			self.World.AddFrameEndTask(w =>
 			{

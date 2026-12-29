@@ -11,10 +11,13 @@
 
 using System;
 using System.Collections.Generic;
+using OpenRA.Graphics;
+using OpenRA.Mods.Cnc.Graphics;
 using OpenRA.Mods.Common;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Primitives;
 using OpenRA.Traits;
+using Util = OpenRA.Mods.Common.Util;
 
 namespace OpenRA.Mods.RA2.Traits
 {
@@ -45,7 +48,7 @@ namespace OpenRA.Mods.RA2.Traits
 		public override object Create(ActorInitializer init) { return new Infectable(init.Self, this); }
 	}
 
-	public class Infectable : ConditionalTrait<InfectableInfo>, ISync, ITick, INotifyCreated, INotifyDamage, INotifyKilled, IRemoveInfector
+	public class Infectable : ConditionalTrait<InfectableInfo>, ISync, ITick, INotifyCreated, INotifyDamage, INotifyKilled, IRemoveInfector, IRenderModifier
 	{
 		readonly Health health;
 
@@ -54,7 +57,7 @@ namespace OpenRA.Mods.RA2.Traits
 
 		public int[] FirepowerMultipliers = Array.Empty<int>();
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashTicks))]
 		public int Ticks;
 
 		int beingInfectedToken = Actor.InvalidConditionToken;
@@ -70,6 +73,9 @@ namespace OpenRA.Mods.RA2.Traits
 
 		public bool TryStartInfecting(Actor self, Actor infector)
 		{
+			if (infector != null && enteringInfector == infector)
+				return true;
+
 			if (infector != null && enteringInfector == null)
 			{
 				enteringInfector = infector;
@@ -114,35 +120,45 @@ namespace OpenRA.Mods.RA2.Traits
 			}
 		}
 
+		void ClearInfector(Actor self)
+		{
+			RevokeCondition(self);
+			Infector = null;
+			AttackInfect = null;
+			Ticks = 0;
+			FirepowerMultipliers = Array.Empty<int>();
+		}
+
 		void RemoveInfector(Actor self, bool kill, AttackInfo info)
 		{
-			if (Infector != null && !Infector.IsDead)
+			// Detach immediately: multiple repair hits in one frame must not queue
+			// the same drone twice, or leave one last damage/render tick behind.
+			var infector = Infector;
+			ClearInfector(self);
+			if (infector == null || infector.IsDead || infector.Disposed)
+				return;
+
+			var positionable = infector.TraitOrDefault<IPositionable>();
+			positionable?.SetPosition(infector, self.CenterPosition);
+
+			self.World.AddFrameEndTask(w =>
 			{
-				var positionable = Infector.TraitOrDefault<IPositionable>();
-				positionable?.SetPosition(Infector, self.CenterPosition);
+				if (infector.IsDead || infector.Disposed)
+					return;
 
-				self.World.AddFrameEndTask(w =>
+				if (!infector.IsInWorld)
+					w.Add(infector);
+
+				if (kill)
 				{
-					if (Infector == null || Infector.IsDead)
-						return;
-
-					w.Add(Infector);
-
-					if (kill)
-					{
-						if (info != null)
-							Infector.Kill(info.Attacker, info.Damage.DamageTypes);
-						else
-							Infector.Kill(self);
-					}
+					if (info != null)
+						infector.Kill(info.Attacker, info.Damage.DamageTypes);
 					else
-						Infector.QueueActivity(false, new Nudge(Infector));
-
-					RevokeCondition(self);
-					Infector = null;
-					FirepowerMultipliers = Array.Empty<int>();
-				});
-			}
+						infector.Kill(self);
+				}
+				else
+					infector.QueueActivity(false, new Nudge(infector));
+			});
 		}
 
 		void INotifyDamage.Damaged(Actor self, AttackInfo e)
@@ -168,19 +184,48 @@ namespace OpenRA.Mods.RA2.Traits
 
 		void ITick.Tick(Actor self)
 		{
-			if (!IsTraitDisabled && Infector != null && --Ticks < 0)
+			if (Infector != null && (Infector.IsDead || Infector.Disposed))
+				ClearInfector(self);
+
+			if (!self.IsDead && !IsTraitDisabled && Infector != null && --Ticks < 0)
 			{
 				var info = AttackInfect.InfectInfo;
 				var damage = Util.ApplyPercentageModifiers(info.Damage, FirepowerMultipliers);
 				health.InflictDamage(self, Infector, new Damage(damage, info.DamageTypes), false);
 
-				Ticks = info.DamageInterval;
+				Ticks = Infector != null ? info.DamageInterval : 0;
 			}
+		}
+
+		IEnumerable<IRenderable> IRenderModifier.ModifyRender(Actor self, WorldRenderer wr, IEnumerable<IRenderable> renderables)
+		{
+			if (IsTraitDisabled || self.IsDead || Infector == null || Infector.IsDead || Infector.Disposed)
+				return renderables;
+
+			// Retail Parasite has Rocker=yes. Derive a small visual roll/pitch from
+			// the existing damage clock: no RNG, cached state or gameplay orientation.
+			var phase = new WAngle((Ticks % 8) * 128);
+			var rotation = new WRot(new WAngle(16 * phase.Sin() / 1024),
+				new WAngle(8 * phase.Cos() / 1024), WAngle.Zero);
+			return RockModels(renderables, rotation);
+		}
+
+		static IEnumerable<IRenderable> RockModels(IEnumerable<IRenderable> renderables, WRot rotation)
+		{
+			foreach (var renderable in renderables)
+				yield return renderable is ModelRenderable model ? model.WithRotation(rotation) : renderable;
+		}
+
+		IEnumerable<Rectangle> IRenderModifier.ModifyScreenBounds(Actor self, WorldRenderer wr, IEnumerable<Rectangle> bounds)
+		{
+			return bounds;
 		}
 
 		void IRemoveInfector.RemoveInfector(Actor self, bool kill, AttackInfo e)
 		{
 			RemoveInfector(self, kill, e);
 		}
+
+		static int HashTicks(object trait) => ((Infectable)trait).Ticks;
 	}
 }

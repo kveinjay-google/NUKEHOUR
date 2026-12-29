@@ -9,8 +9,10 @@
  */
 #endregion
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using OpenRA.Activities;
 using OpenRA.Graphics;
 using OpenRA.Mods.Cnc.Activities;
 using OpenRA.Mods.Common.Graphics;
@@ -26,8 +28,22 @@ namespace OpenRA.Mods.Cnc.Traits
 		[Desc("Cooldown in ticks until the unit can teleport.")]
 		public readonly int ChargeDelay = 500;
 
+		[Desc("Use the retail infantry distance-based phase-in delay instead of a fixed recharge.")]
+		public readonly bool DistanceBasedCharge = false;
+
+		[Desc("Retail leptons per charge tick (one OpenRA cell is 256 leptons).")]
+		public readonly int ChronoDistanceFactor = 48;
+
+		public readonly int ChronoMinimumDelay = 16;
+
+		[GrantedConditionReference]
+		public readonly string ChargeCondition = null;
+
 		[Desc("Can the unit teleport only a certain distance?")]
 		public readonly bool HasDistanceLimit = true;
+
+		[Desc("Use teleport for ordinary move orders instead of requiring a force-move modifier.")]
+		public readonly bool UseForNormalMove = false;
 
 		[Desc("The maximum distance in cells this unit can teleport (only used if HasDistanceLimit = true).")]
 		public readonly int MaxDistance = 12;
@@ -78,25 +94,30 @@ namespace OpenRA.Mods.Cnc.Traits
 		public override object Create(ActorInitializer init) { return new PortableChrono(init.Self, this); }
 	}
 
-	sealed class PortableChrono : PausableConditionalTrait<PortableChronoInfo>, IIssueOrder, IResolveOrder, ITick, ISelectionBar, IOrderVoice, ISync
+	sealed class PortableChrono : PausableConditionalTrait<PortableChronoInfo>, IIssueOrder, IResolveOrder, ITick, ISelectionBar, IOrderVoice, ISync, IAttackDisabled, IProductionMoveOverride, IMobileMoveOverride
 	{
 		readonly IMove move;
 		[Sync]
 		int chargeTick = 0;
+		int chargeDuration;
+		int chargeStartedTick = -1;
+		int chargeConditionToken = Actor.InvalidConditionToken;
+		readonly Actor self;
 
 		public PortableChrono(Actor self, PortableChronoInfo info)
 			: base(info)
 		{
+			this.self = self;
 			move = self.Trait<IMove>();
 		}
 
 		void ITick.Tick(Actor self)
 		{
-			if (IsTraitDisabled || IsTraitPaused)
+			if (IsTraitDisabled || IsTraitPaused || self.World.WorldTick == chargeStartedTick)
 				return;
 
-			if (chargeTick > 0)
-				chargeTick--;
+			if (chargeTick > 0 && --chargeTick == 0)
+				RevokeChargeCondition();
 		}
 
 		public IEnumerable<IOrderTargeter> Orders
@@ -106,7 +127,7 @@ namespace OpenRA.Mods.Cnc.Traits
 				if (IsTraitDisabled)
 					yield break;
 
-				yield return new PortableChronoOrderTargeter(Info.TargetCursor);
+				yield return new PortableChronoOrderTargeter(Info.TargetCursor, Info.UseForNormalMove);
 				yield return new DeployOrderTargeter("PortableChronoDeploy", 5,
 					() => CanTeleport ? Info.DeployCursor : Info.DeployBlockedCursor);
 			}
@@ -139,11 +160,19 @@ namespace OpenRA.Mods.Cnc.Traits
 					self.CancelActivity();
 
 				var cell = self.World.Map.CellContaining(order.Target.CenterPosition);
+				if (Info.UseForNormalMove)
+				{
+					self.QueueActivity(move.MoveTo(cell, evaluateNearestMovableCell: true, targetLineColor: Info.TargetLineColor));
+					self.ShowTargetLines();
+					return;
+				}
+
 				if (maxDistance != null)
 					self.QueueActivity(move.MoveWithinRange(order.Target, WDist.FromCells(maxDistance.Value), targetLineColor: Info.TargetLineColor));
 
 				self.QueueActivity(new Teleport(self, cell, maxDistance, Info.KillCargo, Info.FlashScreen, Info.ChronoshiftSound));
-				self.QueueActivity(move.MoveTo(cell, 5, targetLineColor: Info.TargetLineColor));
+				if (!Info.UseForNormalMove)
+					self.QueueActivity(move.MoveTo(cell, 5, targetLineColor: Info.TargetLineColor));
 				self.ShowTargetLines();
 			}
 		}
@@ -153,10 +182,105 @@ namespace OpenRA.Mods.Cnc.Traits
 			return order.OrderString == "PortableChronoTeleport" ? Info.Voice : null;
 		}
 
-		public void ResetChargeTime()
+		public void ResetChargeTime(WPos origin, WPos destination)
 		{
-			chargeTick = Info.ChargeDelay;
+			chargeStartedTick = self.World.WorldTick;
+			chargeDuration = chargeTick = Info.DistanceBasedCharge
+				? ChronoInfantryTiming.ChargeTicks((destination - origin).Length,
+					Info.ChronoDistanceFactor, Info.ChronoMinimumDelay)
+				: Math.Max(0, Info.ChargeDelay);
+			if (chargeTick > 0 && chargeConditionToken == Actor.InvalidConditionToken && !string.IsNullOrEmpty(Info.ChargeCondition))
+				chargeConditionToken = self.GrantCondition(Info.ChargeCondition);
 		}
+
+		void RevokeChargeCondition()
+		{
+			if (chargeConditionToken != Actor.InvalidConditionToken)
+				chargeConditionToken = self.RevokeCondition(chargeConditionToken);
+		}
+
+		bool IAttackDisabled.AttackDisabled => Info.UseForNormalMove && chargeTick > 0;
+
+		Activity IProductionMoveOverride.GetProductionMoveActivity(Actor self, int delay, CPos[] rallyPoint)
+		{
+			if (!Info.UseForNormalMove || IsTraitDisabled)
+				return null;
+
+			var destinations = rallyPoint.Length > 0 ? rallyPoint : new[] { self.Location };
+			Activity activity = new ProductionTeleport(this, delay, destinations[0]);
+			foreach (var cell in destinations.Skip(1))
+				activity.Queue(move.MoveTo(cell, evaluateNearestMovableCell: true, targetLineColor: Info.TargetLineColor));
+			return activity;
+		}
+
+		// A production exit must restore a physical cell position even if a Stop order
+		// arrives during the creation delay. Cancellation drops the rally route but
+		// still teleports to the reserved exit, matching Mobile's exit guarantee.
+		sealed class ProductionTeleport : Activity
+		{
+			readonly PortableChrono chrono;
+			readonly CPos destination;
+			int delay;
+			bool exitOnly;
+			bool rallyStarted;
+
+			public ProductionTeleport(PortableChrono chrono, int delay, CPos destination)
+			{
+				this.chrono = chrono;
+				this.delay = Math.Max(0, delay);
+				this.destination = destination;
+				IsInterruptible = false;
+			}
+
+			public override void Cancel(Actor self, bool keepQueue = false)
+			{
+				exitOnly = true;
+				ChildActivity?.Cancel(self);
+				base.Cancel(self, keepQueue);
+			}
+
+			public override bool Tick(Actor self)
+			{
+				if (rallyStarted)
+				{
+					if (exitOnly)
+						QueueChild(chrono.move.ReturnToCell(self));
+					return true;
+				}
+
+				if (delay > 0)
+				{
+					delay--;
+					return false;
+				}
+
+				if (!chrono.CanTeleport)
+					return false;
+
+				if (exitOnly)
+				{
+					QueueChild(chrono.move.ReturnToCell(self));
+					return true;
+				}
+
+				QueueChild(chrono.move.MoveTo(destination,
+					evaluateNearestMovableCell: true, targetLineColor: chrono.Info.TargetLineColor));
+				rallyStarted = true;
+				// Stay active so cancellation of a blocked rally child can still
+				// restore the reserved physical exit before replacement orders run.
+				return false;
+			}
+		}
+
+		bool IMobileMoveOverride.OverridesMovement => Info.UseForNormalMove;
+
+		Activity IMobileMoveOverride.GetMoveActivity(Actor self, MobileMoveRequest request)
+			=> Info.UseForNormalMove ? new ChronoMove(self, this, request) : null;
+
+		int? IMobileMoveOverride.EstimatedMoveDuration(WPos from, WPos to)
+			=> Info.UseForNormalMove ? (int)Math.Min(int.MaxValue, (long)chargeTick +
+				(Info.DistanceBasedCharge ? ChronoInfantryTiming.ChargeTicks((to - from).Length,
+					Info.ChronoDistanceFactor, Info.ChronoMinimumDelay) : Math.Max(0, Info.ChargeDelay))) : null;
 
 		public bool CanTeleport => !IsTraitDisabled && !IsTraitPaused && chargeTick <= 0;
 
@@ -165,7 +289,7 @@ namespace OpenRA.Mods.Cnc.Traits
 			if (IsTraitDisabled)
 				return 0f;
 
-			return (float)(Info.ChargeDelay - chargeTick) / Info.ChargeDelay;
+			return chargeTick <= 0 || chargeDuration <= 0 ? 0 : (float)(chargeDuration - chargeTick) / chargeDuration;
 		}
 
 		Color ISelectionBar.GetColor() { return Color.Magenta; }
@@ -174,26 +298,39 @@ namespace OpenRA.Mods.Cnc.Traits
 		protected override void TraitDisabled(Actor self)
 		{
 			chargeTick = 0;
+			RevokeChargeCondition();
 		}
 	}
 
 	sealed class PortableChronoOrderTargeter : IOrderTargeter
 	{
 		readonly string targetCursor;
+		readonly bool useForNormalMove;
 
-		public PortableChronoOrderTargeter(string targetCursor)
+		public PortableChronoOrderTargeter(string targetCursor, bool useForNormalMove)
 		{
 			this.targetCursor = targetCursor;
+			this.useForNormalMove = useForNormalMove;
 		}
 
 		public string OrderID => "PortableChronoTeleport";
 		public int OrderPriority => 5;
 		public bool IsQueued { get; private set; }
-		public bool TargetOverridesSelection(Actor self, in Target target, List<Actor> actorsAt, CPos xy, TargetModifiers modifiers) { return true; }
+		public bool TargetOverridesSelection(Actor self, in Target target, List<Actor> actorsAt, CPos xy, TargetModifiers modifiers)
+		{
+			if (!useForNormalMove || target.Type != TargetType.Actor)
+				return true;
+
+			return target.Actor.Owner != self.Owner || self.World.Selection.Contains(target.Actor) ||
+				modifiers.HasModifier(TargetModifiers.ForceMove);
+		}
 
 		public bool CanTarget(Actor self, in Target target, ref TargetModifiers modifiers, ref string cursor)
 		{
-			if (modifiers.HasModifier(TargetModifiers.ForceMove))
+			if (useForNormalMove && target.Type == TargetType.Actor && !modifiers.HasModifier(TargetModifiers.ForceMove))
+				return false;
+
+			if (useForNormalMove || modifiers.HasModifier(TargetModifiers.ForceMove))
 			{
 				var xy = self.World.Map.CellContaining(target.CenterPosition);
 

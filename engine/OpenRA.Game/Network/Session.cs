@@ -114,6 +114,36 @@ namespace OpenRA.Network
 			get { return Clients.Where(c => c.Bot == null && c.Slot != null); }
 		}
 
+		bool IsEligibleBotController(Client client) =>
+			client != null && !client.IsBot && client.State != ClientState.Disconnected;
+
+		public int ResolveBotControllerClientIndex(int requestedIndex)
+		{
+			var requested = ClientWithIndex(requestedIndex);
+			if (IsEligibleBotController(requested))
+				return requestedIndex;
+
+			var fallback = Clients.FirstOrDefault(c => c.IsAdmin && IsEligibleBotController(c))
+				?? Clients.FirstOrDefault(IsEligibleBotController);
+			return fallback?.Index ?? -1;
+		}
+
+		public int RepairBotControllerAssignments()
+		{
+			var repaired = 0;
+			foreach (var bot in Clients.Where(c => c.IsBot))
+			{
+				var resolved = ResolveBotControllerClientIndex(bot.BotControllerClientIndex);
+				if (resolved < 0 || resolved == bot.BotControllerClientIndex)
+					continue;
+
+				bot.BotControllerClientIndex = resolved;
+				repaired++;
+			}
+
+			return repaired;
+		}
+
 		public enum ClientState { NotReady, Invalid, Ready, Disconnected = 1000 }
 		public enum ClientMapPhase
 		{
@@ -182,6 +212,7 @@ namespace OpenRA.Network
 			public int Handicap;
 			public string Slot; // Slot ID, or null for observer
 			public string Bot; // Bot type, null for real clients
+			public string BotDifficulty = ""; // Frozen, normalized per-slot difficulty snapshot
 			public int BotControllerClientIndex; // who added the bot to the slot
 			public bool IsAdmin;
 			public bool IsReady => State == ClientState.Ready;
@@ -255,7 +286,13 @@ namespace OpenRA.Network
 			public bool EnableSingleplayer;
 			public bool EnableSyncReports;
 			public bool Dedicated;
+			public bool Skirmish;
+
+			// Only a local/skirmish server may explicitly enable single-player cheats.
+			public bool Multiplayer = true;
 			public bool GameSavesEnabled;
+			public bool ReconnectionEnabled;
+			public bool AITakeoverEnabled = true;
 
 			// 120ms network frame interval for 40ms local tick
 			public int NetFrameInterval = 3;
@@ -298,6 +335,21 @@ namespace OpenRA.Network
 					return option.Value;
 
 				return def;
+			}
+
+			public LobbyOptionState OptionStateOrDefault(string id, string defaultValue)
+			{
+				if (LobbyOptions.TryGetValue(id, out var option))
+					return option;
+
+				// A client may know about a newer map option than the remote server.
+				// Show the local default but lock it so no unsupported order is sent.
+				return new LobbyOptionState
+				{
+					Value = defaultValue,
+					PreferredValue = defaultValue,
+					IsLocked = true
+				};
 			}
 		}
 

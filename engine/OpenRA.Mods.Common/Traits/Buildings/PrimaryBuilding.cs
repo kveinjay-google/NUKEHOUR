@@ -55,6 +55,7 @@ namespace OpenRA.Mods.Common.Traits
 	public class PrimaryBuilding : ConditionalTrait<PrimaryBuildingInfo>, IIssueOrder, IResolveOrder
 	{
 		const string OrderID = "PrimaryProducer";
+		public const string SetPrimaryOrder = "SetPrimaryProducer";
 
 		int primaryToken = Actor.InvalidConditionToken;
 
@@ -87,7 +88,7 @@ namespace OpenRA.Mods.Common.Traits
 			if (order.OrderString == OrderID)
 				SetPrimaryProducer(self, !IsPrimary);
 
-			if (RallyPoint.IsForceSet(order) && !IsPrimary)
+			if ((RallyPoint.IsForceSet(order) || (order.OrderString == SetPrimaryOrder && !IsTraitDisabled)) && !IsPrimary)
 				SetPrimaryProducer(self, true);
 		}
 

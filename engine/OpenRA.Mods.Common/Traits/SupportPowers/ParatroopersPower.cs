@@ -78,14 +78,34 @@ namespace OpenRA.Mods.Common.Traits
 
 		public override void Activate(Actor self, Order order, SupportPowerManager manager)
 		{
+			if (!CanActivate(self))
+			{
+				TextNotificationsManager.AddTransientLine(self.Owner, "population-blocked");
+				return;
+			}
+
 			base.Activate(self, order, manager);
 
 			var facing = info.UseDirectionalTarget && order.ExtraData != uint.MaxValue ? (WAngle?)WAngle.FromFacing((int)order.ExtraData) : null;
 			SendParatroopers(self, order.Target.CenterPosition, facing);
 		}
 
+		public override bool CanActivate(Actor self)
+		{
+			var limits = self.World.WorldActor.TraitOrDefault<PopulationLimits>();
+			if (limits == null || !limits.Enabled)
+				return true;
+			var count = info.DropItems.Count(a => PopulationLimits.Counts(self.World.Map.Rules.Actors[a.ToLowerInvariant()]));
+			if (PopulationLimits.Counts(self.World.Map.Rules.Actors[info.UnitType.ToLowerInvariant()]))
+				count += info.SquadSize;
+			return limits.Snapshot(self.Owner).CanAdd(limits.PlayerLimit, limits.TotalLimit, count);
+		}
+
 		public (Actor[] Aircraft, Actor[] Units) SendParatroopers(Actor self, WPos target, WAngle? facing = null)
 		{
+			if (!CanActivate(self))
+				return (Array.Empty<Actor>(), Array.Empty<Actor>());
+
 			var aircraft = new List<Actor>();
 			var units = new List<Actor>();
 
@@ -216,7 +236,8 @@ namespace OpenRA.Mods.Common.Traits
 					var cargo = a.Trait<Cargo>();
 					foreach (var unit in units.Skip(added).Take(passengersPerPlane))
 					{
-						cargo.Load(a, unit);
+						if (!cargo.Load(a, unit))
+							unit.Dispose();
 						added++;
 					}
 

@@ -1,0 +1,63 @@
+^BaseWorld:
+	PaletteFromFile@service-depot-trial:
+		Name: service-depot-trial
+		Filename: ra2|bits/eastasia-pack/jointdeploy/shop214.pal
+		ShadowIndex: 1
+	PlayerColorPalette@service-depot-player:
+		BasePalette: service-depot-trial
+		BaseName: service-depot-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+
+cn-nadept:
+	ServiceLane:
+	RallyPoint:
+		Path: 6,1
+	RepairsUnits:
+		DockOffset: 362,362,0
+	Building:
+		Footprint: xxxx xx== xxxx
+	RenderSprites:
+		Image: service-depot-trial
+		FactionImages:
+			china: service-depot-trial
+		PlayerPalette: service-depot-player
+	WithIdleOverlay@trial-shadow:
+		RequiresCondition: !build-incomplete
+		Sequence: ground-shadow
+		Palette: service-depot-trial
+
+cn-smcv:
+	-Repairable:
+	LaneRepairable:
+		Voice: Move
+		RepairActors: gadept, nadept, yadept, caoutp, cn-nadept
+
+cn-harv:
+	-Repairable:
+	LaneRepairable:
+		Voice: Move
+		RepairActors: gadept, nadept, yadept, caoutp, cn-nadept
+
+cn-htnk:
+	-Repairable:
+	LaneRepairable:
+		Voice: Move
+		RepairActors: gadept, nadept, yadept, caoutp, cn-nadept
+
+cn-htk:
+	-Repairable:
+	LaneRepairable:
+		Voice: Move
+		RepairActors: gadept, nadept, yadept, caoutp, cn-nadept
+
+cn-apoc:
+	-Repairable:
+	LaneRepairable:
+		Voice: Move
+		RepairActors: gadept, nadept, yadept, caoutp, cn-nadept
+
+cn-v3:
+	-Repairable:
+	LaneRepairable:
+		Voice: Move
+		RepairActors: gadept, nadept, yadept, caoutp, cn-nadept

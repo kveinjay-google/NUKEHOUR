@@ -19,7 +19,12 @@ namespace OpenRA.Mods.Common.Traits
 	[Desc("Handle demolitions from C4 explosives.")]
 	public class DemolishableInfo : ConditionalTraitInfo, IDemolishableInfo
 	{
-		public bool IsValidTarget(ActorInfo actorInfo, Actor saboteur) { return true; }
+		[ActorReference]
+		[Desc("Optional saboteur actor whitelist. Empty allows every demolition unit.")]
+		public readonly HashSet<string> AllowedSaboteurs = new();
+
+		public bool IsValidTarget(ActorInfo actorInfo, Actor saboteur)
+			=> AllowedSaboteurs.Count == 0 || AllowedSaboteurs.Contains(saboteur.Info.Name);
 
 		[GrantedConditionReference]
 		[Desc("Condition to grant during demolition countdown.")]
@@ -67,12 +72,12 @@ namespace OpenRA.Mods.Common.Traits
 
 		bool IDemolishable.IsValidTarget(Actor self, Actor saboteur)
 		{
-			return !IsTraitDisabled;
+			return !IsTraitDisabled && Info.IsValidTarget(self.Info, saboteur);
 		}
 
 		void IDemolishable.Demolish(Actor self, Actor saboteur, int delay, BitSet<DamageType> damageTypes)
 		{
-			if (IsTraitDisabled)
+			if (IsTraitDisabled || !Info.IsValidTarget(self.Info, saboteur))
 				return;
 
 			var token = self.GrantCondition(Info.Condition);

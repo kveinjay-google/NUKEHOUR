@@ -25,6 +25,10 @@ namespace OpenRA.Mods.Common.Traits
 		[Desc("Automatically acquire and fire on targets of opportunity when not actively attacking.")]
 		public readonly bool OpportunityFire = true;
 
+		[Desc("Recheck automatic opportunity targets using AutoTarget's scan interval while already aiming.",
+			"Use with AutoTarget.ScanOnIdle disabled; explicit attack orders retain precedence.")]
+		public readonly bool RescanWhileAttacking = false;
+
 		[Desc("Keep firing on targets even after attack order is cancelled")]
 		public readonly bool PersistentTargeting = true;
 
@@ -34,6 +38,9 @@ namespace OpenRA.Mods.Common.Traits
 		[Desc("Does this actor cancel its attack activity when it needs to resupply? Setting this to 'false' will make the actor resume attack after reloading.")]
 		public readonly bool AbortOnResupply = true;
 
+		[Desc("Continue an active attack with an enabled attack trait if this trait becomes disabled.")]
+		public readonly bool ContinueWithEnabledAttackOnDisable = false;
+
 		public override object Create(ActorInitializer init) { return new AttackFollow(init.Self, this); }
 	}
 
@@ -42,6 +49,7 @@ namespace OpenRA.Mods.Common.Traits
 		public new readonly AttackFollowInfo Info;
 		public Target RequestedTarget { get; private set; }
 		public Target OpportunityTarget { get; private set; }
+		public override bool IsForceAttacking => RequestedTarget.Type != TargetType.Invalid ? requestedForceAttack : opportunityForceAttack;
 
 		Mobile mobile;
 		AutoTarget autoTarget;
@@ -92,9 +100,12 @@ namespace OpenRA.Mods.Common.Traits
 				return false;
 
 			var pos = self.CenterPosition;
-			var armaments = ChooseArmamentsForTarget(target, forceAttack);
-			foreach (var a in armaments)
-				if (target.IsInRange(pos, a.MaxRange()) &&
+			var candidate = target;
+			if (!TryGetArmamentTargetOwner(candidate, forceAttack, out var owner))
+				return false;
+
+			foreach (var a in CurrentArmaments())
+				if (CanUseArmament(a, candidate, owner, forceAttack) && target.IsInRange(pos, a.MaxRange()) &&
 					(a.Weapon.MinRange == WDist.Zero || !target.IsInRange(pos, a.Weapon.MinRange)) &&
 					TargetInFiringArc(self, target, Info.FacingTolerance))
 					return true;
@@ -141,15 +152,20 @@ namespace OpenRA.Mods.Common.Traits
 				if (OpportunityTarget.IsValidFor(self))
 					IsAiming = CanAimAtTarget(self, OpportunityTarget, opportunityForceAttack);
 
-				if (!IsAiming && Info.OpportunityFire && autoTarget != null &&
+				if ((!IsAiming || Info.RescanWhileAttacking) && (!Info.RescanWhileAttacking || !IsTraitPaused) &&
+					Info.OpportunityFire && autoTarget != null &&
 					!autoTarget.IsTraitDisabled && autoTarget.Stance >= UnitStance.Defend)
 				{
-					OpportunityTarget = autoTarget.ScanForTarget(self, false, false);
-					opportunityForceAttack = false;
-					opportunityTargetIsPersistentTarget = false;
-
-					if (OpportunityTarget.IsValidFor(self))
-						IsAiming = CanAimAtTarget(self, OpportunityTarget, opportunityForceAttack);
+					var scannedTarget = autoTarget.ScanForTarget(self, false, false);
+					// A throttled scan returns Invalid. Keep aiming at the existing target between scans.
+					if (!Info.RescanWhileAttacking || scannedTarget.IsValidFor(self))
+					{
+						OpportunityTarget = scannedTarget;
+						opportunityForceAttack = false;
+						opportunityTargetIsPersistentTarget = false;
+						if (OpportunityTarget.IsValidFor(self))
+							IsAiming = CanAimAtTarget(self, OpportunityTarget, opportunityForceAttack);
+					}
 				}
 
 				if (IsAiming)
@@ -159,6 +175,11 @@ namespace OpenRA.Mods.Common.Traits
 			base.Tick(self);
 		}
 
+		// Movement range may differ from acquisition/firing range for multi-weapon carriers.
+		public virtual WDist GetApproachRange(in Target target) => GetMaximumRangeVersusTarget(target);
+
+		protected virtual Activity GetCrushApproach(Actor self, in Target target) => null;
+
 		public override Activity GetAttackActivity(
 			Actor self, AttackSource source, in Target newTarget, bool allowMove, bool forceAttack, Color? targetLineColor = null)
 		{
@@ -166,7 +187,7 @@ namespace OpenRA.Mods.Common.Traits
 			if (opportunityTargetIsPersistentTarget && opportunityForceAttack && newTarget == OpportunityTarget)
 				forceAttack = true;
 
-			return new AttackActivity(self, source, newTarget, allowMove, forceAttack, targetLineColor);
+			return new AttackActivity(self, this, source, newTarget, allowMove, forceAttack, targetLineColor);
 		}
 
 		public override void OnResolveAttackOrder(Actor self, Activity activity, in Target target, bool queued, bool forceAttack)
@@ -175,6 +196,24 @@ namespace OpenRA.Mods.Common.Traits
 			// the last order (usually a move) and setting the target immediately
 			if (!queued)
 				SetRequestedTarget(target, forceAttack, activity);
+		}
+
+		public override void OnReplaceAttackOrder(Actor self)
+		{
+			// A new movement/deployment command ends explicit force targeting, including
+			// the persistent fallback retained after the previous attack activity ends.
+			if (requestedForceAttack)
+			{
+				RequestedTarget = Target.Invalid;
+				requestedTargetPresetForActivity = null;
+				requestedForceAttack = false;
+			}
+
+			if (opportunityForceAttack)
+			{
+				OpportunityTarget = Target.Invalid;
+				opportunityForceAttack = opportunityTargetIsPersistentTarget = false;
+			}
 		}
 
 		public override void OnStopOrder(Actor self)
@@ -250,9 +289,9 @@ namespace OpenRA.Mods.Common.Traits
 			bool hasTicked;
 			bool returnToBase = false;
 
-			public AttackActivity(Actor self, AttackSource source, in Target target, bool allowMove, bool forceAttack, Color? targetLineColor = null)
+			public AttackActivity(Actor self, AttackFollow controller, AttackSource source, in Target target, bool allowMove, bool forceAttack, Color? targetLineColor = null)
 			{
-				attack = self.Trait<AttackFollow>();
+				attack = controller;
 				move = allowMove ? self.TraitOrDefault<IMove>() : null;
 				revealsShroud = self.TraitsImplementing<RevealsShroud>().ToArray();
 				rearmable = self.TraitOrDefault<Rearmable>();
@@ -270,7 +309,7 @@ namespace OpenRA.Mods.Common.Traits
 					|| target.Type == TargetType.FrozenActor || target.Type == TargetType.Terrain)
 				{
 					lastVisibleTarget = Target.FromPos(target.CenterPosition);
-					lastVisibleMaximumRange = attack.GetMaximumRangeVersusTarget(target);
+					lastVisibleMaximumRange = attack.GetApproachRange(target);
 					lastVisibleMinimumRange = attack.GetMinimumRangeVersusTarget(target);
 
 					if (target.Type == TargetType.Actor)
@@ -293,6 +332,21 @@ namespace OpenRA.Mods.Common.Traits
 				if (IsCanceling)
 					return true;
 
+				if (attack.IsTraitDisabled && attack.Info.ContinueWithEnabledAttackOnDisable)
+				{
+					var currentTarget = target.Recalculate(self.Owner, out var hidden);
+					if (!hidden && currentTarget.IsValidFor(self))
+					{
+						var replacement = self.TraitsImplementing<AttackBase>()
+							.FirstOrDefault(a => a != attack && !a.IsTraitDisabled &&
+								a.ChooseArmamentsForTarget(currentTarget, forceAttack).Any());
+						if (replacement != null)
+							QueueChild(replacement.GetAttackActivity(self, source, currentTarget, move != null, forceAttack, targetLineColor));
+					}
+
+					return true;
+				}
+
 				// Check that AttackFollow hasn't cancelled the target by modifying attack.Target
 				// Having both this and AttackFollow modify that field is a horrible hack.
 				if (hasTicked && attack.RequestedTarget.Type == TargetType.Invalid)
@@ -307,8 +361,8 @@ namespace OpenRA.Mods.Common.Traits
 
 				if (!targetIsHiddenActor && target.Type == TargetType.Actor)
 				{
-					lastVisibleTarget = Target.FromTargetPositions(target);
-					lastVisibleMaximumRange = attack.GetMaximumRangeVersusTarget(target);
+					lastVisibleTarget = Target.RefreshTargetPositions(target, lastVisibleTarget);
+					lastVisibleMaximumRange = attack.GetApproachRange(target);
 					lastVisibleMinimumRange = attack.GetMinimumRange();
 					lastVisibleOwner = target.Actor.Owner;
 					lastVisibleTargetTypes = target.Actor.GetEnabledTargetTypes();
@@ -328,7 +382,7 @@ namespace OpenRA.Mods.Common.Traits
 				else if (target.Type == TargetType.FrozenActor && !lastVisibleTarget.IsValidFor(self))
 				{
 					lastVisibleTarget = Target.FromTargetPositions(target);
-					lastVisibleMaximumRange = attack.GetMaximumRangeVersusTarget(target);
+					lastVisibleMaximumRange = attack.GetApproachRange(target);
 					lastVisibleOwner = target.FrozenActor.Owner;
 					lastVisibleTargetTypes = target.FrozenActor.TargetTypes;
 				}
@@ -392,6 +446,15 @@ namespace OpenRA.Mods.Common.Traits
 
 				var pos = self.CenterPosition;
 				var checkTarget = useLastVisibleTarget ? lastVisibleTarget : target;
+
+				// Keep weapon ticks active while driving onto an eligible crushing target.
+				var crushApproach = move != null && !useLastVisibleTarget ? attack.GetCrushApproach(self, target) : null;
+				if (crushApproach != null)
+				{
+					moveCooldownHelper.NotifyMoveQueued();
+					QueueChild(crushApproach);
+					return false;
+				}
 
 				// We've reached the required range - if the target is visible and valid then we wait
 				// otherwise if it is hidden or dead we give up

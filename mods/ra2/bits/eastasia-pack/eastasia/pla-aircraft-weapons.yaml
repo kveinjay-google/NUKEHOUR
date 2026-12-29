@@ -1,0 +1,42 @@
+PLAH6Missile:
+	Inherits: Maverick
+	Range: 8c0
+	Warhead@1Dam:
+		Damage: 240
+
+PLAJ20AirMissile:
+	Inherits: Medusa
+	Range: 7c0
+	ReloadDelay: 30
+
+PLAJ16Strike:
+	Inherits: Maverick
+	Range: 7c0
+	ReloadDelay: 22
+	Warhead@1Dam:
+		Damage: 210
+
+PLAJ35DeckStrike:
+	Inherits: HornetBomb
+
+PLAJ10CAirMissile:
+	Inherits: PLAJ20AirMissile
+	Range: 6c0
+	Warhead@1Dam:
+		Damage: 75
+
+PLAGJ2Strike:
+	Inherits: Maverick
+	ValidTargets: Ground
+	Warhead@1Dam:
+		Damage: 85
+
+PLAZ10ChinCannon:
+	Inherits: BlackHawkCannon
+	ValidTargets: Ground
+	ReloadDelay: 22
+	Warhead@1Dam:
+		Damage: 42
+		Versus:
+			Medium: 85
+			Heavy: 85

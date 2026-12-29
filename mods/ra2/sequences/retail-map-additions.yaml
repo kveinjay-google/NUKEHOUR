@@ -1,0 +1,2578 @@
+# References installed user-owned original art; no replacement imagery.
+
+cabarr01:
+	Defaults:
+		Filename: ctbarr01.shp
+		TilesetFilenames:
+			TEMPERATE: ctbarr01.shp
+			SNOW: cabarr01.shp
+			URBAN: cubarr01.shp
+			DESERT: cdbarr01.shp
+			NEWURBAN: cnbarr01.shp
+			LUNAR: cgbarr01.shp
+		Offset: 0, -15, 15
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 2
+	damaged-idle:
+		Start: 1
+		ShadowStart: 3
+
+cabarr02:
+	Defaults:
+		Filename: ctbarr02.shp
+		TilesetFilenames:
+			TEMPERATE: ctbarr02.shp
+			SNOW: cabarr02.shp
+			URBAN: cubarr02.shp
+			DESERT: cdbarr02.shp
+			NEWURBAN: cnbarr02.shp
+			LUNAR: cgbarr02.shp
+		Offset: 0, -15, 15
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 2
+	damaged-idle:
+		Start: 1
+		ShadowStart: 3
+
+cabunk03:
+	Defaults:
+		Filename: ctbunk03.shp
+		TilesetFilenames:
+			TEMPERATE: ctbunk03.shp
+			SNOW: cabunk03.shp
+			URBAN: cubunk03.shp
+			DESERT: cdbunk03.shp
+			NEWURBAN: cnbunk03.shp
+			LUNAR: cgbunk03.shp
+		Offset: 0, -30, 30
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+cabunk04:
+	Defaults:
+		Filename: ctbunk04.shp
+		TilesetFilenames:
+			TEMPERATE: ctbunk04.shp
+			SNOW: cabunk04.shp
+			URBAN: cubunk04.shp
+			DESERT: cdbunk04.shp
+			NEWURBAN: cnbunk04.shp
+			LUNAR: cgbunk04.shp
+		Offset: 0, -30, 30
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+caeast01:
+	Defaults:
+		Filename: cteast01.shp
+		TilesetFilenames:
+			TEMPERATE: cteast01.shp
+			SNOW: caeast01.shp
+			URBAN: cueast01.shp
+			DESERT: cdeast01.shp
+			NEWURBAN: cneast01.shp
+			LUNAR: cleast01.shp
+		Offset: 0, -30, 30
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+caeast02:
+	Defaults:
+		Filename: cgeast02.shp
+		TilesetFilenames:
+			TEMPERATE: cgeast02.shp
+			SNOW: caeast02.shp
+			URBAN: cueast02.shp
+			DESERT: cgeast02.shp
+			NEWURBAN: cneast02.shp
+			LUNAR: cgeast02.shp
+		Offset: 0, -30, 30
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+caegyp01:
+	Defaults:
+		Filename: cgegyp01.shp
+		TilesetFilenames:
+			TEMPERATE: cgegyp01.shp
+			SNOW: caegyp01.shp
+			URBAN: cgegyp01.shp
+			DESERT: cgegyp01.shp
+			NEWURBAN: cgegyp01.shp
+			LUNAR: cgegyp01.shp
+		Offset: 0, -60, 60
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+caegyp02:
+	Defaults:
+		Filename: cgegyp02.shp
+		TilesetFilenames:
+			TEMPERATE: cgegyp02.shp
+			SNOW: caegyp02.shp
+			URBAN: cgegyp02.shp
+			DESERT: cgegyp02.shp
+			NEWURBAN: cgegyp02.shp
+			LUNAR: cgegyp02.shp
+		Offset: 0, -60, 60
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+caegyp03:
+	Defaults:
+		Filename: cgegyp03.shp
+		TilesetFilenames:
+			TEMPERATE: cgegyp03.shp
+			SNOW: caegyp03.shp
+			URBAN: cgegyp03.shp
+			DESERT: cgegyp03.shp
+			NEWURBAN: cgegyp03.shp
+			LUNAR: cgegyp03.shp
+		Offset: -30, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+caegyp04:
+	Defaults:
+		Filename: cgegyp04.shp
+		TilesetFilenames:
+			TEMPERATE: cgegyp04.shp
+			SNOW: cgegyp04.shp
+			URBAN: cgegyp04.shp
+			DESERT: cgegyp04.shp
+			NEWURBAN: cgegyp04.shp
+			LUNAR: cgegyp04.shp
+		Offset: 0, -60, 60
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+caegyp05:
+	Defaults:
+		Filename: cgegyp05.shp
+		TilesetFilenames:
+			TEMPERATE: cgegyp05.shp
+			SNOW: cgegyp05.shp
+			URBAN: cgegyp05.shp
+			DESERT: cgegyp05.shp
+			NEWURBAN: cgegyp05.shp
+			LUNAR: cgegyp05.shp
+		Offset: 0, -60, 60
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+caegyp06:
+	Defaults:
+		Filename: cgegyp06.shp
+		TilesetFilenames:
+			TEMPERATE: cgegyp06.shp
+			SNOW: cgegyp06.shp
+			URBAN: cgegyp06.shp
+			DESERT: cgegyp06.shp
+			NEWURBAN: cgegyp06.shp
+			LUNAR: cgegyp06.shp
+		Offset: 0, -60, 60
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+cala01:
+	Defaults:
+		Filename: cgla01.shp
+		TilesetFilenames:
+			TEMPERATE: cgla01.shp
+			SNOW: cala01.shp
+			URBAN: cula01.shp
+			DESERT: cgla01.shp
+			NEWURBAN: cnla01.shp
+			LUNAR: clla01.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+cala02:
+	Defaults:
+		Filename: cgla02.shp
+		TilesetFilenames:
+			TEMPERATE: cgla02.shp
+			SNOW: cala02.shp
+			URBAN: cula02.shp
+			DESERT: cgla02.shp
+			NEWURBAN: cnla02.shp
+			LUNAR: clla02.shp
+		Offset: 0, -15, 15
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+cala03:
+	Defaults:
+		Filename: cgla03.shp
+		TilesetFilenames:
+			TEMPERATE: cgla03.shp
+			SNOW: cala03.shp
+			URBAN: cula03.shp
+			DESERT: cgla03.shp
+			NEWURBAN: cnla03.shp
+			LUNAR: cgla03.shp
+		Offset: -30, -30, 30
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+cala04:
+	Defaults:
+		Filename: cgla04.shp
+		TilesetFilenames:
+			TEMPERATE: cgla04.shp
+			SNOW: cala04.shp
+			URBAN: cula04.shp
+			DESERT: cgla04.shp
+			NEWURBAN: cnla04.shp
+			LUNAR: cgla04.shp
+		Offset: 0, -60, 60
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+cala05:
+	Defaults:
+		Filename: cgla05.shp
+		TilesetFilenames:
+			TEMPERATE: cgla05.shp
+			SNOW: cala05.shp
+			URBAN: cula05.shp
+			DESERT: cgla05.shp
+			NEWURBAN: cnla05.shp
+			LUNAR: cgla05.shp
+		Offset: 0, -60, 60
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+cala06:
+	Defaults:
+		Filename: cgla06.shp
+		TilesetFilenames:
+			TEMPERATE: cgla06.shp
+			SNOW: cgla06.shp
+			URBAN: cgla06.shp
+			DESERT: cgla06.shp
+			NEWURBAN: cgla06.shp
+			LUNAR: cgla06.shp
+		Offset: 15, -37, 37
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+cala07:
+	Defaults:
+		Filename: cgla07.shp
+		TilesetFilenames:
+			TEMPERATE: cgla07.shp
+			SNOW: cala07.shp
+			URBAN: cula07.shp
+			DESERT: cgla07.shp
+			NEWURBAN: cgla07.shp
+			LUNAR: cgla07.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+cala08:
+	Defaults:
+		Filename: cgla08.shp
+		TilesetFilenames:
+			TEMPERATE: cgla08.shp
+			SNOW: cala08.shp
+			URBAN: cgla08.shp
+			DESERT: cgla08.shp
+			NEWURBAN: cgla08.shp
+			LUNAR: cgla08.shp
+		Offset: -30, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+cala09:
+	Defaults:
+		Filename: cgla09.shp
+		TilesetFilenames:
+			TEMPERATE: cgla09.shp
+			SNOW: cala09.shp
+			URBAN: cula09.shp
+			DESERT: cgla09.shp
+			NEWURBAN: cnla09.shp
+			LUNAR: cgla09.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+cala10:
+	Defaults:
+		Filename: cgla10.shp
+		TilesetFilenames:
+			TEMPERATE: cgla10.shp
+			SNOW: cala10.shp
+			URBAN: cgla10.shp
+			DESERT: cgla10.shp
+			NEWURBAN: cnla10.shp
+			LUNAR: cgla10.shp
+		Offset: 30, -30, 30
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+cala11:
+	Defaults:
+		Filename: cgla11.shp
+		TilesetFilenames:
+			TEMPERATE: cgla11.shp
+			SNOW: cgla11.shp
+			URBAN: cula11.shp
+			DESERT: cgla11.shp
+			NEWURBAN: cnla11.shp
+			LUNAR: cgla11.shp
+		Offset: 15, -52, 52
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+cala12:
+	Defaults:
+		Filename: cgla12.shp
+		TilesetFilenames:
+			TEMPERATE: cgla12.shp
+			SNOW: cgla12.shp
+			URBAN: cula12.shp
+			DESERT: cgla12.shp
+			NEWURBAN: cnla12.shp
+			LUNAR: cgla12.shp
+		Offset: 15, -52, 52
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+cala13:
+	Defaults:
+		Filename: cgla13.shp
+		TilesetFilenames:
+			TEMPERATE: cgla13.shp
+			SNOW: cgla13.shp
+			URBAN: cula13.shp
+			DESERT: cgla13.shp
+			NEWURBAN: cnla13.shp
+			LUNAR: cgla13.shp
+		Offset: -30, -30, 30
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+cala14:
+	Defaults:
+		Filename: ctla14.shp
+		TilesetFilenames:
+			TEMPERATE: ctla14.shp
+			SNOW: cala14.shp
+			URBAN: cula14.shp
+			DESERT: cala14.shp
+			NEWURBAN: cnla14.shp
+			LUNAR: cala14.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+cala15:
+	Defaults:
+		Filename: ctla15.shp
+		TilesetFilenames:
+			TEMPERATE: ctla15.shp
+			SNOW: cala15.shp
+			URBAN: cula15.shp
+			DESERT: cala15.shp
+			NEWURBAN: cnla15.shp
+			LUNAR: cala15.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+calond01:
+	Defaults:
+		Filename: cglond01.shp
+		TilesetFilenames:
+			TEMPERATE: cglond01.shp
+			SNOW: calond01.shp
+			URBAN: cglond01.shp
+			DESERT: cglond01.shp
+			NEWURBAN: cnlond01.shp
+			LUNAR: cglond01.shp
+		Offset: 15, -37, 37
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+calond02:
+	Defaults:
+		Filename: ctlond02.shp
+		TilesetFilenames:
+			TEMPERATE: ctlond02.shp
+			SNOW: calond02.shp
+			URBAN: calond02.shp
+			DESERT: cdlond02.shp
+			NEWURBAN: cnlond02.shp
+			LUNAR: cllond02.shp
+		Offset: 0, -15, 15
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+calond03:
+	Defaults:
+		Filename: cglond03.shp
+		TilesetFilenames:
+			TEMPERATE: cglond03.shp
+			SNOW: calond03.shp
+			URBAN: cglond03.shp
+			DESERT: cglond03.shp
+			NEWURBAN: cglond03.shp
+			LUNAR: cglond03.shp
+		Offset: 15, -37, 37
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+calond04:
+	Defaults:
+		Filename: cglond04.shp
+		TilesetFilenames:
+			TEMPERATE: cglond04.shp
+			SNOW: calond04.shp
+			URBAN: cglond04.shp
+			DESERT: cglond04.shp
+			NEWURBAN: cnlond04.shp
+			LUNAR: cglond04.shp
+		Offset: -30, -75, 75
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+calond05:
+	Defaults:
+		Filename: calond05.shp
+		TilesetFilenames:
+			TEMPERATE: calond05.shp
+			SNOW: calond05.shp
+			URBAN: calond05.shp
+			DESERT: calond05.shp
+			NEWURBAN: cnlond05.shp
+			LUNAR: calond05.shp
+		Offset: 0, -15, 15
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+calond06:
+	Defaults:
+		Filename: ctlond06.shp
+		TilesetFilenames:
+			TEMPERATE: ctlond06.shp
+			SNOW: calond06.shp
+			URBAN: cglond06.shp
+			DESERT: cglond06.shp
+			NEWURBAN: cglond06.shp
+			LUNAR: cglond06.shp
+		Offset: 0, -60, 60
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+calunr01:
+	Defaults:
+		Filename: calunr01.shp
+		TilesetFilenames:
+			TEMPERATE: calunr01.shp
+			SNOW: calunr01.shp
+			URBAN: calunr01.shp
+			DESERT: calunr01.shp
+			NEWURBAN: calunr01.shp
+			LUNAR: cllunr01.shp
+		Offset: 0, -30, 30
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 3
+	damaged-idle:
+		Start: 1
+		ShadowStart: 4
+
+calunr02:
+	Defaults:
+		Filename: calunr02.shp
+		TilesetFilenames:
+			TEMPERATE: calunr02.shp
+			SNOW: calunr02.shp
+			URBAN: calunr02.shp
+			DESERT: calunr02.shp
+			NEWURBAN: calunr02.shp
+			LUNAR: cllunr02.shp
+		Offset: 0, -15, 15
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 3
+	damaged-idle:
+		Start: 1
+		ShadowStart: 4
+
+camorr01:
+	Defaults:
+		Filename: cgmorr01.shp
+		TilesetFilenames:
+			TEMPERATE: cgmorr01.shp
+			SNOW: camorr01.shp
+			URBAN: cgmorr01.shp
+			DESERT: cgmorr01.shp
+			NEWURBAN: cgmorr01.shp
+			LUNAR: cgmorr01.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+camorr02:
+	Defaults:
+		Filename: cgmorr02.shp
+		TilesetFilenames:
+			TEMPERATE: cgmorr02.shp
+			SNOW: camorr02.shp
+			URBAN: cgmorr02.shp
+			DESERT: cgmorr02.shp
+			NEWURBAN: cgmorr02.shp
+			LUNAR: cgmorr02.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+camorr03:
+	Defaults:
+		Filename: cgmorr03.shp
+		TilesetFilenames:
+			TEMPERATE: cgmorr03.shp
+			SNOW: camorr03.shp
+			URBAN: cgmorr03.shp
+			DESERT: cgmorr03.shp
+			NEWURBAN: cgmorr03.shp
+			LUNAR: cgmorr03.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+camorr04:
+	Defaults:
+		Filename: cgmorr04.shp
+		TilesetFilenames:
+			TEMPERATE: cgmorr04.shp
+			SNOW: cgmorr04.shp
+			URBAN: cgmorr04.shp
+			DESERT: cgmorr04.shp
+			NEWURBAN: cgmorr04.shp
+			LUNAR: cgmorr04.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+camorr05:
+	Defaults:
+		Filename: cgmorr05.shp
+		TilesetFilenames:
+			TEMPERATE: cgmorr05.shp
+			SNOW: camorr05.shp
+			URBAN: cumorr05.shp
+			DESERT: cgmorr05.shp
+			NEWURBAN: cgmorr05.shp
+			LUNAR: cgmorr05.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+camorr06:
+	Defaults:
+		Filename: cgmorr06.shp
+		TilesetFilenames:
+			TEMPERATE: cgmorr06.shp
+			SNOW: camorr06.shp
+			URBAN: cgmorr06.shp
+			DESERT: cgmorr06.shp
+			NEWURBAN: cgmorr06.shp
+			LUNAR: cgmorr06.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+camorr07:
+	Defaults:
+		Filename: cgmorr07.shp
+		TilesetFilenames:
+			TEMPERATE: cgmorr07.shp
+			SNOW: cgmorr07.shp
+			URBAN: cgmorr07.shp
+			DESERT: cgmorr07.shp
+			NEWURBAN: cgmorr07.shp
+			LUNAR: cgmorr07.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+camorr08:
+	Defaults:
+		Filename: cgmorr08.shp
+		TilesetFilenames:
+			TEMPERATE: cgmorr08.shp
+			SNOW: cgmorr08.shp
+			URBAN: cgmorr08.shp
+			DESERT: cgmorr08.shp
+			NEWURBAN: cgmorr08.shp
+			LUNAR: cgmorr08.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+camorr09:
+	Defaults:
+		Filename: cgmorr09.shp
+		TilesetFilenames:
+			TEMPERATE: cgmorr09.shp
+			SNOW: cgmorr09.shp
+			URBAN: cgmorr09.shp
+			DESERT: cgmorr09.shp
+			NEWURBAN: cgmorr09.shp
+			LUNAR: cgmorr09.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+camorr10:
+	Defaults:
+		Filename: cgmorr10.shp
+		TilesetFilenames:
+			TEMPERATE: cgmorr10.shp
+			SNOW: cgmorr10.shp
+			URBAN: cgmorr10.shp
+			DESERT: cgmorr10.shp
+			NEWURBAN: cgmorr10.shp
+			LUNAR: cgmorr10.shp
+		Offset: 0, -30, 30
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+camsc12a:
+	Defaults:
+		Filename: ctmsc12.shp
+		TilesetFilenames:
+			TEMPERATE: ctmsc12.shp
+			SNOW: camsc12.shp
+			URBAN: cumsc12.shp
+			DESERT: cdmsc12.shp
+			NEWURBAN: cnmsc12.shp
+			LUNAR: clmsc12.shp
+		Offset: 0, -15, 15
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 3
+	damaged-idle:
+		Start: 1
+		ShadowStart: 4
+
+capark04:
+	Defaults:
+		Filename: cgpark04.shp
+		TilesetFilenames:
+			TEMPERATE: cgpark04.shp
+			SNOW: capark04.shp
+			URBAN: cgpark04.shp
+			DESERT: cgpark04.shp
+			NEWURBAN: cgpark04.shp
+			LUNAR: cgpark04.shp
+		Offset: 0, -15, 15
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 1
+	damaged-idle:
+		Start: 0
+		ShadowStart: 1
+
+capark05:
+	Defaults:
+		Filename: cgpark05.shp
+		TilesetFilenames:
+			TEMPERATE: cgpark05.shp
+			SNOW: capark05.shp
+			URBAN: cgpark05.shp
+			DESERT: cgpark05.shp
+			NEWURBAN: cgpark05.shp
+			LUNAR: cgpark05.shp
+		Offset: 0, -15, 15
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 1
+	damaged-idle:
+		Start: 0
+		ShadowStart: 1
+
+capark06:
+	Defaults:
+		Filename: cgpark06.shp
+		TilesetFilenames:
+			TEMPERATE: cgpark06.shp
+			SNOW: capark06.shp
+			URBAN: cgpark06.shp
+			DESERT: cgpark06.shp
+			NEWURBAN: cgpark06.shp
+			LUNAR: cgpark06.shp
+		Offset: 0, -15, 15
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 1
+	damaged-idle:
+		Start: 0
+		ShadowStart: 1
+
+casanf01:
+	Defaults:
+		Filename: ctsanf01.shp
+		TilesetFilenames:
+			TEMPERATE: ctsanf01.shp
+			SNOW: casanf01.shp
+			URBAN: cusanf01.shp
+			DESERT: cgsanf01.shp
+			NEWURBAN: cnsanf01.shp
+			LUNAR: clsanf01.shp
+		Offset: 15, -37, 37
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+casanf02:
+	Defaults:
+		Filename: ctsanf02.shp
+		TilesetFilenames:
+			TEMPERATE: ctsanf02.shp
+			SNOW: casanf02.shp
+			URBAN: cusanf02.shp
+			DESERT: cgsanf02.shp
+			NEWURBAN: cnsanf02.shp
+			LUNAR: clsanf02.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+casanf03:
+	Defaults:
+		Filename: ctsanf03.shp
+		TilesetFilenames:
+			TEMPERATE: ctsanf03.shp
+			SNOW: casanf03.shp
+			URBAN: cusanf03.shp
+			DESERT: cgsanf03.shp
+			NEWURBAN: cnsanf03.shp
+			LUNAR: clsanf03.shp
+		Offset: 15, -37, 37
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+casanf04:
+	Defaults:
+		Filename: cgsanf04.shp
+		TilesetFilenames:
+			TEMPERATE: ctsanf04.shp
+			SNOW: casanf04.shp
+			URBAN: cusanf04.shp
+			LUNAR: clsanf04.shp
+		Offset: 30, -60, 60
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 3
+	damaged-idle:
+		Start: 1
+		ShadowStart: 4
+
+casanf05:
+	Defaults:
+		Filename: ctsanf05.shp
+		TilesetFilenames:
+			TEMPERATE: ctsanf05.shp
+			SNOW: casanf05.shp
+			URBAN: cusanf05.shp
+			DESERT: casanf05.shp
+			NEWURBAN: cnsanf05.shp
+			LUNAR: casanf05.shp
+		Offset: -30, -75, 75
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+casanf06:
+	Defaults:
+		Filename: ctsanf06.shp
+		TilesetFilenames:
+			TEMPERATE: ctsanf06.shp
+			SNOW: casanf06.shp
+			URBAN: cusanf06.shp
+			DESERT: cgsanf06.shp
+			NEWURBAN: cnsanf06.shp
+			LUNAR: clsanf06.shp
+		Offset: -15, -37, 37
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+casanf07:
+	Defaults:
+		Filename: ctsanf07.shp
+		TilesetFilenames:
+			TEMPERATE: ctsanf07.shp
+			SNOW: casanf07.shp
+			URBAN: cusanf07.shp
+			DESERT: cgsanf07.shp
+			NEWURBAN: cnsanf07.shp
+			LUNAR: clsanf07.shp
+		Offset: -15, -37, 37
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+casanf08:
+	Defaults:
+		Filename: ctsanf08.shp
+		TilesetFilenames:
+			TEMPERATE: ctsanf08.shp
+			SNOW: casanf08.shp
+			URBAN: cusanf08.shp
+			DESERT: cgsanf08.shp
+			NEWURBAN: cnsanf08.shp
+			LUNAR: clsanf08.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+casanf09:
+	Defaults:
+		Filename: ctsanf09.shp
+		TilesetFilenames:
+			TEMPERATE: ctsanf09.shp
+			SNOW: casanf09.shp
+			URBAN: cusanf09.shp
+			DESERT: cgsanf09.shp
+			NEWURBAN: cnsanf09.shp
+			LUNAR: clsanf09.shp
+		Offset: 30, -60, 60
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 3
+	damaged-idle:
+		Start: 1
+		ShadowStart: 4
+
+casanf10:
+	Defaults:
+		Filename: ctsanf10.shp
+		TilesetFilenames:
+			TEMPERATE: ctsanf10.shp
+			SNOW: casanf10.shp
+			URBAN: cusanf10.shp
+			DESERT: cgsanf10.shp
+			NEWURBAN: cgsanf10.shp
+			LUNAR: clsanf10.shp
+		Offset: 30, -60, 60
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 3
+	damaged-idle:
+		Start: 1
+		ShadowStart: 4
+
+casanf11:
+	Defaults:
+		Filename: ctsanf11.shp
+		TilesetFilenames:
+			TEMPERATE: ctsanf11.shp
+			SNOW: casanf11.shp
+			URBAN: cusanf11.shp
+			DESERT: cgsanf11.shp
+			NEWURBAN: cgsanf11.shp
+			LUNAR: clsanf11.shp
+		Offset: 30, -60, 60
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 3
+	damaged-idle:
+		Start: 1
+		ShadowStart: 4
+
+casanf12:
+	Defaults:
+		Filename: ctsanf12.shp
+		TilesetFilenames:
+			TEMPERATE: ctsanf12.shp
+			SNOW: casanf12.shp
+			URBAN: cusanf12.shp
+			DESERT: cgsanf12.shp
+			NEWURBAN: cgsanf12.shp
+			LUNAR: clsanf12.shp
+		Offset: 30, -60, 60
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 3
+	damaged-idle:
+		Start: 1
+		ShadowStart: 4
+
+casanf13:
+	Defaults:
+		Filename: ctsanf13.shp
+		TilesetFilenames:
+			TEMPERATE: ctsanf13.shp
+			SNOW: casanf13.shp
+			URBAN: cusanf13.shp
+			DESERT: cgsanf13.shp
+			NEWURBAN: cgsanf13.shp
+			LUNAR: clsanf13.shp
+		Offset: 30, -60, 60
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 3
+	damaged-idle:
+		Start: 1
+		ShadowStart: 4
+
+casanf14:
+	Defaults:
+		Filename: ctsanf14.shp
+		TilesetFilenames:
+			TEMPERATE: ctsanf14.shp
+			SNOW: casanf14.shp
+			URBAN: cusanf14.shp
+			DESERT: cgsanf14.shp
+			NEWURBAN: cgsanf14.shp
+			LUNAR: clsanf14.shp
+		Offset: 30, -60, 60
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 3
+	damaged-idle:
+		Start: 1
+		ShadowStart: 4
+
+casanf15:
+	Defaults:
+		Filename: ctsanf15.shp
+		TilesetFilenames:
+			TEMPERATE: ctsanf15.shp
+			SNOW: casanf15.shp
+			URBAN: cusanf15.shp
+			DESERT: casanf15.shp
+			NEWURBAN: cnsanf15.shp
+			LUNAR: casanf15.shp
+		Offset: 0, -15, 15
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+casanf16:
+	Defaults:
+		Filename: ctsanf16.shp
+		TilesetFilenames:
+			TEMPERATE: ctsanf16.shp
+			SNOW: casanf16.shp
+			URBAN: cusanf16.shp
+			DESERT: casanf16.shp
+			NEWURBAN: cnsanf16.shp
+			LUNAR: casanf16.shp
+		Offset: 0, -15, 15
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+casanf17:
+	Defaults:
+		Filename: ctsanf17.shp
+		TilesetFilenames:
+			TEMPERATE: ctsanf17.shp
+			SNOW: casanf17.shp
+			URBAN: cusanf17.shp
+			DESERT: casanf17.shp
+			NEWURBAN: cnsanf17.shp
+			LUNAR: casanf17.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+casanf18:
+	Defaults:
+		Filename: ctsanf18.shp
+		TilesetFilenames:
+			TEMPERATE: ctsanf18.shp
+			SNOW: casanf18.shp
+			URBAN: cusanf18.shp
+			DESERT: casanf18.shp
+			NEWURBAN: cnsanf18.shp
+			LUNAR: casanf18.shp
+		Offset: 45, -52, 52
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+caseat01:
+	Defaults:
+		Filename: ctseat01.shp
+		TilesetFilenames:
+			TEMPERATE: ctseat01.shp
+			SNOW: caseat01.shp
+			URBAN: cuseat01.shp
+			DESERT: cdseat01.shp
+			NEWURBAN: cnseat01.shp
+			LUNAR: clseat01.shp
+		Offset: 0, -30, 30
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+caseat02:
+	Defaults:
+		Filename: ctseat02.shp
+		TilesetFilenames:
+			TEMPERATE: ctseat02.shp
+			SNOW: caseat02.shp
+			URBAN: caseat02.shp
+			DESERT: caseat02.shp
+			NEWURBAN: cnseat02.shp
+			LUNAR: caseat02.shp
+		Offset: 0, -60, 60
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+casin03e:
+	Defaults:
+		Filename: ctsin03e.shp
+		TilesetFilenames:
+			TEMPERATE: ctsin03e.shp
+			SNOW: casin03e.shp
+			URBAN: cusin03e.shp
+			DESERT: cdsin03e.shp
+			NEWURBAN: cnsin03e.shp
+			LUNAR: cgsin03e.shp
+		Offset: 0, -15, 15
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 2
+	damaged-idle:
+		Start: 1
+		ShadowStart: 3
+
+casin03s:
+	Defaults:
+		Filename: ctsin03s.shp
+		TilesetFilenames:
+			TEMPERATE: ctsin03s.shp
+			SNOW: casin03s.shp
+			URBAN: cusin03s.shp
+			DESERT: cdsin03s.shp
+			NEWURBAN: cnsin03s.shp
+			LUNAR: cgsin03s.shp
+		Offset: 0, -15, 15
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 2
+	damaged-idle:
+		Start: 1
+		ShadowStart: 3
+
+casydn01:
+	Defaults:
+		Filename: ctsydn01.shp
+		TilesetFilenames:
+			TEMPERATE: ctsydn01.shp
+			SNOW: casydn01.shp
+			URBAN: cusydn01.shp
+			DESERT: cdsydn01.shp
+			NEWURBAN: cnsydn01.shp
+			LUNAR: clsydn01.shp
+		Offset: 0, -15, 15
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+casydn02:
+	Defaults:
+		Filename: ctsydn02.shp
+		TilesetFilenames:
+			TEMPERATE: ctsydn02.shp
+			SNOW: casydn02.shp
+			URBAN: cusydn02.shp
+			DESERT: cdsydn02.shp
+			NEWURBAN: cnsydn02.shp
+			LUNAR: clsydn02.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+casydn03:
+	Defaults:
+		Filename: ctsydn03.shp
+		TilesetFilenames:
+			TEMPERATE: ctsydn03.shp
+			SNOW: casydn03.shp
+			URBAN: cusydn03.shp
+			DESERT: cdsydn03.shp
+			NEWURBAN: cnsydn03.shp
+			LUNAR: clsydn03.shp
+		Offset: -30, -75, 75
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+catime01:
+	Defaults:
+		Filename: cgtime01.shp
+		TilesetFilenames:
+			TEMPERATE: cgtime01.shp
+			SNOW: catime01.shp
+			URBAN: cgtime01.shp
+			DESERT: cgtime01.shp
+			NEWURBAN: cgtime01.shp
+			LUNAR: cgtime01.shp
+		Offset: -15, -52, 52
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 3
+	damaged-idle:
+		Start: 1
+		ShadowStart: 4
+
+catime02:
+	Defaults:
+		Filename: cgtime02.shp
+		TilesetFilenames:
+			TEMPERATE: cgtime02.shp
+			SNOW: catime02.shp
+			URBAN: cgtime02.shp
+			DESERT: cgtime02.shp
+			NEWURBAN: cgtime02.shp
+			LUNAR: cgtime02.shp
+		Offset: -15, -52, 52
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 3
+	damaged-idle:
+		Start: 1
+		ShadowStart: 4
+
+catran01:
+	Defaults:
+		Filename: cttran01.shp
+		TilesetFilenames:
+			TEMPERATE: cttran01.shp
+			SNOW: catran01.shp
+			URBAN: catran01.shp
+			DESERT: catran01.shp
+			NEWURBAN: cntran01.shp
+			LUNAR: catran01.shp
+		Offset: 0, -30, 30
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+catran02:
+	Defaults:
+		Filename: cttran02.shp
+		TilesetFilenames:
+			TEMPERATE: cttran02.shp
+			SNOW: catran02.shp
+			URBAN: catran02.shp
+			DESERT: catran02.shp
+			NEWURBAN: cntran02.shp
+			LUNAR: catran02.shp
+		Offset: 0, -30, 30
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+	garrisoned:
+		Start: 2
+		ShadowStart: 6
+
+catran03:
+	Defaults:
+		Filename: cttran03.shp
+		TilesetFilenames:
+			TEMPERATE: cttran03.shp
+			SNOW: catran03.shp
+			URBAN: catran03.shp
+			DESERT: cdtran03.shp
+			NEWURBAN: cntran03.shp
+			LUNAR: cltran03.shp
+		Offset: 0, -60, 60
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+caurb01:
+	Defaults:
+		Filename: cturb01.shp
+		TilesetFilenames:
+			TEMPERATE: cturb01.shp
+			SNOW: caurb01.shp
+			URBAN: cuurb01.shp
+			DESERT: cdurb01.shp
+			NEWURBAN: cnurb01.shp
+			LUNAR: cgurb01.shp
+		Offset: 0, -15, 15
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 2
+	damaged-idle:
+		Start: 1
+		ShadowStart: 3
+
+caurb02:
+	Defaults:
+		Filename: cturb02.shp
+		TilesetFilenames:
+			TEMPERATE: cturb02.shp
+			SNOW: caurb02.shp
+			URBAN: cuurb02.shp
+			DESERT: cdurb02.shp
+			NEWURBAN: cnurb02.shp
+			LUNAR: cgurb02.shp
+		Offset: 0, -15, 15
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 2
+	damaged-idle:
+		Start: 1
+		ShadowStart: 3
+
+caurb03:
+	Defaults:
+		Filename: cturb03.shp
+		TilesetFilenames:
+			TEMPERATE: cturb03.shp
+			SNOW: caurb03.shp
+			URBAN: cuurb03.shp
+			DESERT: caurb03.shp
+			NEWURBAN: caurb03.shp
+			LUNAR: caurb03.shp
+		Offset: 0, -15, 15
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 2
+	damaged-idle:
+		Start: 1
+		ShadowStart: 3
+
+gafwll:
+	Inherits: ^Wall
+	Defaults:
+		Filename: ggfwll.shp
+		TilesetFilenames:
+			TEMPERATE: ggfwll.shp
+			SNOW: gafwll.shp
+			URBAN: ggfwll.shp
+			DESERT: ggfwll.shp
+			NEWURBAN: ggfwll.shp
+			LUNAR: ggfwll.shp
+
+mayan:
+	Defaults:
+		Filename: ctmex01.shp
+		TilesetFilenames:
+			TEMPERATE: ctmex01.shp
+			SNOW: camex01.shp
+			URBAN: cumex01.shp
+			DESERT: cdmex01.shp
+			NEWURBAN: cnmex01.shp
+			LUNAR: clmex01.shp
+		Offset: -15, -37, 37
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+naindp:
+	Inherits: ^Structure
+	Defaults:
+		Filename: ngindp.shp
+		TilesetFilenames:
+			TEMPERATE: ngindp.shp
+			SNOW: naindp.shp
+			URBAN: ngindp.shp
+			DESERT: ngindp.shp
+			NEWURBAN: ngindp.shp
+			LUNAR: ngindp.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -45, 45
+	idle:
+		ShadowStart: 3
+	damaged-idle:
+		Start: 1
+		ShadowStart: 4
+
+	make:
+		Filename: ngindpmk.shp
+		TilesetFilenames:
+			TEMPERATE: ngindpmk.shp
+			SNOW: naindpmk.shp
+			URBAN: ngindpmk.shp
+			DESERT: ngindpmk.shp
+			NEWURBAN: ngindpmk.shp
+			LUNAR: ngindpmk.shp
+		Length: 26
+		ShadowStart: 26
+	idle-animation:
+		Filename: ngindp_a.shp
+		TilesetFilenames:
+			TEMPERATE: ngindp_a.shp
+			SNOW: naindp_a.shp
+			URBAN: ngindp_a.shp
+			DESERT: ngindp_a.shp
+			NEWURBAN: ngindp_a.shp
+			LUNAR: ngindp_a.shp
+		Length: 13
+		ShadowStart: 26
+		Tick: 100
+	damaged-idle-animation:
+		Filename: ngindp_a.shp
+		TilesetFilenames:
+			TEMPERATE: ngindp_a.shp
+			SNOW: naindp_a.shp
+			URBAN: ngindp_a.shp
+			DESERT: ngindp_a.shp
+			NEWURBAN: ngindp_a.shp
+			LUNAR: ngindp_a.shp
+		Start: 13
+		Length: 13
+		ShadowStart: 39
+		Tick: 100
+	icon:
+		Filename: cameomd|indpicon.shp
+		TilesetFilenames:
+		Offset: 0, 0
+
+napsya:
+	Defaults:
+		Filename: ntpsya.shp
+		TilesetFilenames:
+			TEMPERATE: ntpsya.shp
+			SNOW: napsya.shp
+			URBAN: nupsya.shp
+			DESERT: ndpsya.shp
+			NEWURBAN: nnpsya.shp
+			LUNAR: nlpsya.shp
+		Offset: 0, -60, 60
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 3
+	damaged-idle:
+		Start: 1
+		ShadowStart: 4
+
+napsyb:
+	Defaults:
+		Filename: ngpsyb.shp
+		TilesetFilenames:
+			TEMPERATE: ngpsyb.shp
+			SNOW: napsyb.shp
+			URBAN: ngpsyb.shp
+			DESERT: ngpsyb.shp
+			NEWURBAN: ngpsyb.shp
+			LUNAR: ngpsyb.shp
+		Offset: 0, -30, 30
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 3
+	damaged-idle:
+		Start: 1
+		ShadowStart: 4
+
+tree29:
+	Defaults:
+		Filename: tree29.des
+		TilesetFilenames:
+			DESERT: tree29.des
+			NEWURBAN: tree29.ubn
+			LUNAR: tree29.lun
+		Offset: -1, -16, 16
+	idle:
+		ShadowStart: 1
+
+tree30:
+	Defaults:
+		Filename: tree30.des
+		TilesetFilenames:
+			DESERT: tree30.des
+			NEWURBAN: tree30.ubn
+			LUNAR: tree30.lun
+		Offset: -1, -16, 16
+	idle:
+		ShadowStart: 1
+
+tree31:
+	Defaults:
+		Filename: tree31.des
+		TilesetFilenames:
+			DESERT: tree31.des
+			NEWURBAN: tree31.ubn
+			LUNAR: tree31.lun
+		Offset: -1, -16, 16
+	idle:
+		ShadowStart: 1
+
+tree32:
+	Defaults:
+		Filename: tree32.des
+		TilesetFilenames:
+			DESERT: tree32.des
+			NEWURBAN: tree32.ubn
+			LUNAR: tree32.lun
+		Offset: -1, -16, 16
+	idle:
+		ShadowStart: 1
+
+tree33:
+	Defaults:
+		Filename: tree33.des
+		TilesetFilenames:
+			DESERT: tree33.des
+			NEWURBAN: tree33.ubn
+			LUNAR: tree33.lun
+		Offset: -1, -16, 16
+	idle:
+		ShadowStart: 1
+
+tree34:
+	Defaults:
+		Filename: tree34.des
+		TilesetFilenames:
+			DESERT: tree34.des
+			NEWURBAN: tree34.ubn
+			LUNAR: tree34.lun
+		Offset: -1, -16, 16
+	idle:
+		ShadowStart: 1
+
+tree35:
+	Defaults:
+		Filename: tree35.des
+		TilesetFilenames:
+			DESERT: tree35.des
+			NEWURBAN: tree35.ubn
+			LUNAR: tree35.lun
+		Offset: -1, -16, 16
+	idle:
+		ShadowStart: 1
+
+tree36:
+	Defaults:
+		Filename: tree36.des
+		TilesetFilenames:
+			DESERT: tree36.des
+			NEWURBAN: tree36.ubn
+			LUNAR: tree36.lun
+		Offset: -1, -16, 16
+	idle:
+		ShadowStart: 1
+
+tstlamp:
+	Defaults:
+		Filename: gglite.shp
+		TilesetFilenames:
+			TEMPERATE: gglite.shp
+			SNOW: galite.shp
+			URBAN: gglite.shp
+			DESERT: gglite.shp
+			NEWURBAN: gglite.shp
+			LUNAR: gglite.shp
+		Offset: 0, -15, 15
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 2
+	damaged-idle:
+		Start: 1
+		ShadowStart: 3
+
+yacomd:
+	Defaults:
+		Filename: yacomd.shp
+		TilesetFilenames:
+			TEMPERATE: yacomd.shp
+			SNOW: yacomd.shp
+			URBAN: yacomd.shp
+			DESERT: yacomd.shp
+			NEWURBAN: yacomd.shp
+			LUNAR: yacomd.shp
+		Offset: 0, -60, 60
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 4
+	damaged-idle:
+		Start: 1
+		ShadowStart: 5
+
+yapppt:
+	Defaults:
+		Filename: yapppt.shp
+		TilesetFilenames:
+			TEMPERATE: yapppt.shp
+			SNOW: yapppt.shp
+			URBAN: yapppt.shp
+			DESERT: yapppt.shp
+			NEWURBAN: yapppt.shp
+			LUNAR: yapppt.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 3
+	damaged-idle:
+		Start: 1
+		ShadowStart: 4
+
+yarock:
+	Defaults:
+		Filename: yarock.shp
+		TilesetFilenames:
+			TEMPERATE: yarock.shp
+			SNOW: yarock.shp
+			URBAN: yarock.shp
+			DESERT: yarock.shp
+			NEWURBAN: yarock.shp
+			LUNAR: yarock.shp
+		Offset: 0, -45, 45
+		DepthSprite: isodepth.shp
+	idle:
+		ShadowStart: 3
+	damaged-idle:
+		Start: 1
+		ShadowStart: 4
+
+caml:
+	Defaults:
+		Filename: caml.shp
+		Offset: 0, 0, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	idle1:
+		Start: 56
+		Length: 15
+		Tick: 100
+	idle2:
+		Start: 71
+		Length: 15
+		Tick: 100
+	die1:
+		Start: 86
+		Length: 15
+		Tick: 100
+	die2:
+		Start: 101
+		Length: 15
+		Tick: 100
+	shoot:
+		Start: 116
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	paradrop:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	die4:
+		Filename: nukedie.shp
+		Length: *
+	die5:
+		Filename: yuridie.shp
+		Length: *
+	die6:
+		Filename: electro.shp
+		Length: *
+	icon:
+		Filename: xxicon.shp
+
+dnoa:
+	Defaults:
+		Filename: dnoa.shp
+		Offset: 0, 0, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	idle1:
+		Start: 56
+		Length: 15
+		Tick: 100
+	idle2:
+		Start: 71
+		Length: 15
+		Tick: 100
+	die1:
+		Start: 86
+		Length: 15
+		Tick: 100
+	die2:
+		Start: 101
+		Length: 15
+		Tick: 100
+	shoot:
+		Start: 116
+		Length: 12
+		Facings: 8
+		Stride: 12
+		Tick: 100
+	paradrop:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	die4:
+		Filename: nukedie.shp
+		Length: *
+	die5:
+		Filename: yuridie.shp
+		Length: *
+	die6:
+		Filename: electro.shp
+		Length: *
+	icon:
+		Filename: xxicon.shp
+
+dnob:
+	Defaults:
+		Filename: dnob.shp
+		Offset: 0, 0, 16
+	stand:
+		Start: 0
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	run:
+		Start: 48
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	idle1:
+		Start: 96
+		Length: 40
+		Tick: 100
+	idle2:
+		Start: 136
+		Length: 40
+		Tick: 100
+	die1:
+		Start: 176
+		Length: 40
+		Tick: 100
+	die2:
+		Start: 216
+		Length: 35
+		Tick: 100
+	shoot:
+		Start: 116
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	paradrop:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	die4:
+		Filename: nukedie.shp
+		Length: *
+	die5:
+		Filename: yuridie.shp
+		Length: *
+	die6:
+		Filename: electro.shp
+		Length: *
+	icon:
+		Filename: xxicon.shp
+
+mumy:
+	Defaults:
+		Filename: mumy.shp
+		Offset: 0, 0, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	idle1:
+		Start: 56
+		Length: 15
+		Tick: 100
+	idle2:
+		Start: 71
+		Length: 15
+		Tick: 100
+	die1:
+		Start: 86
+		Length: 15
+		Tick: 100
+	die2:
+		Start: 101
+		Length: 15
+		Tick: 100
+	shoot:
+		Start: 116
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	paradrop:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	die4:
+		Filename: nukedie.shp
+		Length: *
+	die5:
+		Filename: yuridie.shp
+		Length: *
+	die6:
+		Filename: electro.shp
+		Length: *
+	icon:
+		Filename: xxicon.shp
+
+eins:
+	Defaults:
+		Filename: eins.shp
+		Offset: 0, 0, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	run:
+		Start: 133
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	idle1:
+		Start: 56
+		Length: 15
+		Tick: 100
+	idle2:
+		Start: 71
+		Length: 15
+		Tick: 100
+	die1:
+		Start: 118
+		Length: 15
+		Tick: 100
+	die2:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	shoot:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	paradrop:
+		Start: 0
+		Length: 1
+		Tick: 100
+	die4:
+		Filename: nukedie.shp
+		Length: *
+	die5:
+		Filename: yuridie.shp
+		Length: *
+	die6:
+		Filename: electro.shp
+		Length: *
+	icon:
+		Filename: xxicon.shp
+
+rmnv:
+	Defaults:
+		Filename: rmnv.shp
+		Offset: 0, 0, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	idle1:
+		Start: 56
+		Length: 15
+		Tick: 100
+	idle2:
+		Start: 71
+		Length: 15
+		Tick: 100
+	die1:
+		Start: 134
+		Length: 15
+		Tick: 100
+	die2:
+		Start: 149
+		Length: 15
+		Tick: 100
+	shoot:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	paradrop:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	die4:
+		Filename: nukedie.shp
+		Length: *
+	die5:
+		Filename: yuridie.shp
+		Length: *
+	die6:
+		Filename: electro.shp
+		Length: *
+	icon:
+		Filename: xxicon.shp
+
+stln:
+	Inherits@MC: ^MindControllable
+	Defaults:
+		Filename: stln.shp
+		Offset: 0, 0, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	prone-stand:
+		Start: 86
+		Length: 1
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	prone-run:
+		Start: 86
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	idle1:
+		Start: 56
+		Length: 15
+		Tick: 100
+	idle2:
+		Start: 71
+		Length: 15
+		Tick: 100
+	die1:
+		Start: 134
+		Length: 15
+		Tick: 100
+	die2:
+		Start: 149
+		Length: 15
+		Tick: 100
+	shoot:
+		Start: 164
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	prone-shoot:
+		Start: 212
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	cheer:
+		Start: 71
+		Length: 15
+		Tick: 100
+	paradrop:
+		Start: 292
+		Length: 1
+		Tick: 100
+	panic-run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	panic-stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	panic-shoot:
+		Start: 164
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	down:
+		Start: 260
+		Length: 2
+		Facings: 8
+		Stride: 2
+		Tick: 100
+	up:
+		Start: 276
+		Length: 2
+		Facings: 8
+		Stride: 2
+		Tick: 100
+	die4:
+		Filename: nukedie.shp
+		Length: *
+	die5:
+		Filename: yuridie.shp
+		Length: *
+	die6:
+		Filename: electro.shp
+		Length: *
+	icon:
+		Filename: shkicon.shp
+
+clnt:
+	Inherits@MC: ^MindControllable
+	Defaults:
+		Filename: civc.shp
+		Offset: 0, 0, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	prone-stand:
+		Start: 182
+		Length: 1
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	prone-run:
+		Start: 182
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	idle1:
+		Start: 56
+		Length: 15
+		Tick: 100
+	idle2:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	die1:
+		Start: 71
+		Length: 15
+		Tick: 100
+	die2:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	shoot:
+		Start: 86
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	prone-shoot:
+		Start: 86
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	cheer:
+		Start: 56
+		Length: 15
+		Tick: 100
+	paradrop:
+		Start: 0
+		Length: 1
+		Tick: 100
+	panic-run:
+		Start: 134
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	panic-stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	panic-shoot:
+		Start: 86
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	down:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	up:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	die4:
+		Filename: nukedie.shp
+		Length: *
+	die5:
+		Filename: yuridie.shp
+		Length: *
+	die6:
+		Filename: electro.shp
+		Length: *
+	icon:
+		Filename: shkicon.shp
+
+lunr:
+	Inherits: jumpjet
+	Defaults:
+		Filename: lunr.shp
+	icon:
+		Filename: cameomd|lunricon.shp
+
+lunr.husk:
+	Inherits: jumpjet.husk
+	idle:
+		Filename: lunr.shp
+
+arnd:
+	Inherits@MC: ^MindControllable
+	Defaults:
+		Filename: arnd.shp
+		Offset: 0, 0, 16
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	prone-stand:
+		Start: 86
+		Length: 1
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	prone-run:
+		Start: 86
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	idle1:
+		Start: 56
+		Length: 15
+		Tick: 100
+	idle2:
+		Start: 71
+		Length: 15
+		Tick: 100
+	die1:
+		Start: 134
+		Length: 15
+		Tick: 100
+	die2:
+		Start: 149
+		Length: 15
+		Tick: 100
+	shoot:
+		Start: 164
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	prone-shoot:
+		Start: 212
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	cheer:
+		Start: 56
+		Length: 15
+		Tick: 100
+	paradrop:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	panic-run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	panic-stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Stride: 1
+		Tick: 100
+	panic-shoot:
+		Start: 164
+		Length: 6
+		Facings: 8
+		Stride: 6
+		Tick: 100
+	down:
+		Start: 260
+		Length: 2
+		Facings: 8
+		Stride: 2
+		Tick: 100
+	up:
+		Start: 276
+		Length: 2
+		Facings: 8
+		Stride: 2
+		Tick: 100
+	die4:
+		Filename: nukedie.shp
+		Length: *
+	die5:
+		Filename: yuridie.shp
+		Length: *
+	die6:
+		Filename: electro.shp
+		Length: *
+	icon:
+		Filename: shkicon.shp
+
+schp:
+	artillery-muzzle:
+		Filename: gunfire.shp
+		Length: *
+	Inherits@MC: ^MindControllable
+	Inherits@Muzzle: ^WithMachineGunMuzzle
+	icon:
+		Filename: schpicon.shp
+	muzzle:
+		Filename: shad.shp
+	deploy:
+		Filename: schpdepl.shp
+		Length: 11
+		ShadowStart: 11
+		Tick: 100

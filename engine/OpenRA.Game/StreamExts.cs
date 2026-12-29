@@ -181,13 +181,51 @@ namespace OpenRA
 				if (s.CanSeek)
 					return s.ReadBytes((int)(s.Length - s.Position));
 
-				var bytes = new List<byte>();
-				var buffer = new byte[1024];
-				int count;
-				while ((count = s.Read(buffer, 0, buffer.Length)) > 0)
-					bytes.AddRange(buffer.Take(count));
+				// Decoded audio streams cannot seek. Growing a List<byte> repeatedly
+				// copies the entire recording and creates an iterator for every read.
+				// Keep pooled chunks until the exact output length is known instead.
+				const int chunkSize = 64 * 1024;
+				var chunks = new List<(byte[] Buffer, int Count)>();
+				byte[] buffer = null;
+				var length = 0;
+				try
+				{
+					while (true)
+					{
+						buffer = ArrayPool<byte>.Shared.Rent(chunkSize);
+						var count = 0;
+						while (count < chunkSize)
+						{
+							var read = s.Read(buffer, count, chunkSize - count);
+							if (read == 0)
+								break;
+							count += read;
+						}
 
-				return bytes.ToArray();
+						length = checked(length + count);
+						chunks.Add((buffer, count));
+						buffer = null;
+						if (count < chunkSize)
+							break;
+					}
+
+					var bytes = new byte[length];
+					var offset = 0;
+					foreach (var chunk in chunks)
+					{
+						Buffer.BlockCopy(chunk.Buffer, 0, bytes, offset, chunk.Count);
+						offset += chunk.Count;
+					}
+
+					return bytes;
+				}
+				finally
+				{
+					if (buffer != null)
+						ArrayPool<byte>.Shared.Return(buffer);
+					foreach (var chunk in chunks)
+						ArrayPool<byte>.Shared.Return(chunk.Buffer);
+				}
 			}
 		}
 

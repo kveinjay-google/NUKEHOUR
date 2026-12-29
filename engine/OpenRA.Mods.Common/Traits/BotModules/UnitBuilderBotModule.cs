@@ -91,8 +91,11 @@ namespace OpenRA.Mods.Common.Traits
 
 		void IBotTick.BotTick(IBot bot)
 		{
-			if (AiLoadSheddingPolicy.HasReachedUnitLimit(
-				unitsToBuild.Actors.Count(a => !a.IsDead), Info.MaximumUnitCount))
+			// The owner index includes actors awaiting removal. Its count is an upper
+			// bound, so only scan for live actors when the limit can actually apply.
+			if (Info.MaximumUnitCount > 0 && unitsToBuild.Actors.Count >= Info.MaximumUnitCount &&
+				AiLoadSheddingPolicy.HasReachedUnitLimit(
+					unitsToBuild.Actors.Count(a => !a.IsDead), Info.MaximumUnitCount))
 				return;
 
 			// PERF: We shouldn't be queueing new units when we're low on cash
@@ -101,7 +104,7 @@ namespace OpenRA.Mods.Common.Traits
 
 			ticks++;
 
-			var interval = Math.Max(5, Info.UnitProductionInterval);
+			var interval = AiDifficultyRuntime.DecisionInterval(player.AiDifficulty, Info.UnitProductionInterval);
 			if (ticks % interval == 0)
 			{
 				ILookup<string, ProductionQueue> queuesByCategory = null;
@@ -114,7 +117,9 @@ namespace OpenRA.Mods.Common.Traits
 					queuedBuildRequests.Remove(buildRequest);
 				}
 
-				if (Info.IdleBaseUnitsMaximum <= 0 || Info.IdleBaseUnitsMaximum > idleUnitCount)
+				var idleMaximum = player.AiDifficulty == null ? Info.IdleBaseUnitsMaximum
+					: Math.Max(Info.IdleBaseUnitsMaximum, player.AiDifficulty.WaveSize + AiDifficultyRuntime.DefenseReserve(player.AiDifficulty) + 1);
+				if (idleMaximum <= 0 || idleMaximum > idleUnitCount)
 				{
 					queuesByCategory ??= AIUtils.FindQueuesByCategory(player);
 					for (var i = 0; i < Info.UnitQueues.Length; i++)
@@ -210,9 +215,13 @@ namespace OpenRA.Mods.Common.Traits
 				if (Info.UnitLimits != null && Info.UnitLimits.TryGetValue(unit.Name, out var count) && unitCount >= count)
 					continue;
 
+				share = AiDifficultyRuntime.UnitShare(player.AiDifficulty, share, unit.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0);
 				var error = allUnits.Length > 0 ? unitCount * 100 / allUnits.Length - share : -1;
+				if (!HasAdequateAirUnitReloadBuildings(unit))
+					continue;
+
 				if (error < 0)
-					return HasAdequateAirUnitReloadBuildings(unit) ? unit : null;
+					return unit;
 
 				if (error < desiredError)
 				{

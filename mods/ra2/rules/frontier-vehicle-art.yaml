@@ -1,0 +1,93 @@
+^BaseWorld:
+	PaletteFromFile@frontier-vn-river:
+		Name: frontier-vn-river
+		Filename: ra2|uibits/frontiers/vehicles/vn-river.pal
+		ShadowIndex: 1
+	PlayerColorPalette@frontier-vn-river:
+		BasePalette: frontier-vn-river
+		BaseName: frontier-vn-river
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@frontier-in-recovery:
+		Name: frontier-in-recovery
+		Filename: ra2|uibits/frontiers/vehicles/in-recovery.pal
+		ShadowIndex: 1
+	PlayerColorPalette@frontier-in-recovery:
+		BasePalette: frontier-in-recovery
+		BaseName: frontier-in-recovery
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@frontier-mn-supply:
+		Name: frontier-mn-supply
+		Filename: ra2|uibits/frontiers/vehicles/mn-supply.pal
+		ShadowIndex: 1
+	PlayerColorPalette@frontier-mn-supply:
+		BasePalette: frontier-mn-supply
+		BaseName: frontier-mn-supply
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@frontier-tr-survey:
+		Name: frontier-tr-survey
+		Filename: ra2|uibits/frontiers/vehicles/tr-survey.pal
+		ShadowIndex: 1
+	PlayerColorPalette@frontier-tr-survey:
+		BasePalette: frontier-tr-survey
+		BaseName: frontier-tr-survey
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+
+vn-river:
+	RenderVoxels:
+		Image: vn-river
+		PlayerPalette: frontier-vn-river
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: True
+
+in-recovery:
+	RenderVoxels:
+		Image: in-recovery
+		PlayerPalette: frontier-in-recovery
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: True
+
+mn-supply:
+	RenderVoxels:
+		Image: mn-supply
+		PlayerPalette: frontier-mn-supply
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: True
+
+tr-survey:
+	RenderVoxels:
+		Image: tr-survey
+		PlayerPalette: frontier-tr-survey
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: True

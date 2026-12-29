@@ -212,7 +212,9 @@ namespace OpenRA.Graphics
 
 		public void Tick()
 		{
-			if (paused == null || !paused())
+			// A conditional body can be paused before its first sequence is enabled.
+			// Its pause callback may inspect that sequence.
+			if (CurrentSequence != null && (paused == null || !paused()))
 				Tick(40); // tick one frame
 		}
 

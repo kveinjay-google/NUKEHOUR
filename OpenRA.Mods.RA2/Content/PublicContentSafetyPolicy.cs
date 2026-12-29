@@ -27,7 +27,7 @@ namespace OpenRA.Mods.RA2.Content
 	{
 		static readonly HashSet<string> AcceptedDataExtensions = new(StringComparer.OrdinalIgnoreCase)
 		{
-			".aud", ".bag", ".idx", ".map", ".mix", ".mpr", ".oramap", ".wav", ".yrm",
+			".aud", ".bag", ".idx", ".map", ".mix", ".mpr", ".oramap", ".orasav", ".wav", ".yrm", ".zip",
 		};
 
 		static readonly HashSet<string> ExecutableExtensions = new(StringComparer.OrdinalIgnoreCase)
@@ -40,6 +40,15 @@ namespace OpenRA.Mods.RA2.Content
 			"assemblies", "mods", "rules", "scripts", "weapons",
 		};
 
+		public static bool IsSupportedDataFileName(string name)
+		{
+			if (string.IsNullOrWhiteSpace(name))
+				return false;
+
+			var extension = Path.GetExtension(name);
+			return AcceptedDataExtensions.Contains(extension) && !ExecutableExtensions.Contains(extension);
+		}
+
 		public static ContentSafetyViolation ValidateImportFile(string path)
 		{
 			if (string.IsNullOrEmpty(path) || !File.Exists(path))
@@ -49,7 +58,7 @@ namespace OpenRA.Mods.RA2.Content
 			if (ExecutableExtensions.Contains(extension) || HasExecutableMagic(path))
 				return ContentSafetyViolation.ExecutableContent;
 
-			return AcceptedDataExtensions.Contains(extension)
+			return IsSupportedDataFileName(path)
 				? ContentSafetyViolation.None
 				: ContentSafetyViolation.UnsupportedFile;
 		}

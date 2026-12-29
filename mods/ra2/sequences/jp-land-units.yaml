@@ -1,0 +1,505 @@
+jp-kasumi:
+	Inherits@MC: ^MindControllable
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-kasumi.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	run:
+		Filename: ra2|uibits/frontiers/infantry/jp-kasumi.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-kasumi.shp
+		Start: 112
+		Length: 7
+		Facings: 8
+		Tick: 70
+		Offset: 0, -20, 16
+	prone-stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-kasumi.shp
+		Start: 168
+		Length: 4
+		Facings: 8
+		Tick: 200
+		Offset: 0, -20, 16
+	prone-run:
+		Filename: ra2|uibits/frontiers/infantry/jp-kasumi.shp
+		Start: 200
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	prone-shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-kasumi.shp
+		Start: 248
+		Length: 6
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	liedown:
+		Filename: ra2|uibits/frontiers/infantry/jp-kasumi.shp
+		Start: 296
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	standup:
+		Filename: ra2|uibits/frontiers/infantry/jp-kasumi.shp
+		Start: 328
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	idle1:
+		Filename: ra2|uibits/frontiers/infantry/jp-kasumi.shp
+		Start: 360
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	idle2:
+		Filename: ra2|uibits/frontiers/infantry/jp-kasumi.shp
+		Start: 424
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	cheer:
+		Filename: ra2|uibits/frontiers/infantry/jp-kasumi.shp
+		Start: 488
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die1:
+		Filename: ra2|uibits/frontiers/infantry/jp-kasumi.shp
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	die2:
+		Filename: ra2|uibits/frontiers/infantry/jp-kasumi.shp
+		Start: 600
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	paradrop:
+		Filename: ra2|uibits/frontiers/infantry/jp-kasumi.shp
+		Start: 664
+		Length: 2
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	die4:
+		Filename: ra2|uibits/frontiers/infantry/jp-kasumi.shp
+		Start: 680
+		Length: 8
+		Facings: 8
+		Tick: 60
+		Offset: 0, -20, 16
+	die5:
+		Filename: ra2|uibits/frontiers/infantry/jp-kasumi.shp
+		Start: 744
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	die6:
+		Filename: ra2|uibits/frontiers/infantry/jp-kasumi.shp
+		Start: 808
+		Length: 8
+		Facings: 8
+		Tick: 75
+		Offset: 0, -20, 16
+
+jp-sora:
+	Inherits@MC: ^MindControllable
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-sora.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	run:
+		Filename: ra2|uibits/frontiers/infantry/jp-sora.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-sora.shp
+		Start: 112
+		Length: 7
+		Facings: 8
+		Tick: 70
+		Offset: 0, -20, 16
+	prone-stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-sora.shp
+		Start: 168
+		Length: 4
+		Facings: 8
+		Tick: 200
+		Offset: 0, -20, 16
+	prone-run:
+		Filename: ra2|uibits/frontiers/infantry/jp-sora.shp
+		Start: 200
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	prone-shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-sora.shp
+		Start: 248
+		Length: 6
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	liedown:
+		Filename: ra2|uibits/frontiers/infantry/jp-sora.shp
+		Start: 296
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	standup:
+		Filename: ra2|uibits/frontiers/infantry/jp-sora.shp
+		Start: 328
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	idle1:
+		Filename: ra2|uibits/frontiers/infantry/jp-sora.shp
+		Start: 360
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	idle2:
+		Filename: ra2|uibits/frontiers/infantry/jp-sora.shp
+		Start: 424
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	cheer:
+		Filename: ra2|uibits/frontiers/infantry/jp-sora.shp
+		Start: 488
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die1:
+		Filename: ra2|uibits/frontiers/infantry/jp-sora.shp
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	die2:
+		Filename: ra2|uibits/frontiers/infantry/jp-sora.shp
+		Start: 600
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	paradrop:
+		Filename: ra2|uibits/frontiers/infantry/jp-sora.shp
+		Start: 664
+		Length: 2
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	die4:
+		Filename: ra2|uibits/frontiers/infantry/jp-sora.shp
+		Start: 680
+		Length: 8
+		Facings: 8
+		Tick: 60
+		Offset: 0, -20, 16
+	die5:
+		Filename: ra2|uibits/frontiers/infantry/jp-sora.shp
+		Start: 744
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	die6:
+		Filename: ra2|uibits/frontiers/infantry/jp-sora.shp
+		Start: 808
+		Length: 8
+		Facings: 8
+		Tick: 75
+		Offset: 0, -20, 16
+
+jp-oni:
+	Inherits@MC: ^MindControllable
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-oni.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	run:
+		Filename: ra2|uibits/frontiers/infantry/jp-oni.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-oni.shp
+		Start: 112
+		Length: 7
+		Facings: 8
+		Tick: 70
+		Offset: 0, -20, 16
+	prone-stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-oni.shp
+		Start: 168
+		Length: 4
+		Facings: 8
+		Tick: 200
+		Offset: 0, -20, 16
+	prone-run:
+		Filename: ra2|uibits/frontiers/infantry/jp-oni.shp
+		Start: 200
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	prone-shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-oni.shp
+		Start: 248
+		Length: 6
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	liedown:
+		Filename: ra2|uibits/frontiers/infantry/jp-oni.shp
+		Start: 296
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	standup:
+		Filename: ra2|uibits/frontiers/infantry/jp-oni.shp
+		Start: 328
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	idle1:
+		Filename: ra2|uibits/frontiers/infantry/jp-oni.shp
+		Start: 360
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	idle2:
+		Filename: ra2|uibits/frontiers/infantry/jp-oni.shp
+		Start: 424
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	cheer:
+		Filename: ra2|uibits/frontiers/infantry/jp-oni.shp
+		Start: 488
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die1:
+		Filename: ra2|uibits/frontiers/infantry/jp-oni.shp
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	die2:
+		Filename: ra2|uibits/frontiers/infantry/jp-oni.shp
+		Start: 600
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	paradrop:
+		Filename: ra2|uibits/frontiers/infantry/jp-oni.shp
+		Start: 664
+		Length: 2
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	die4:
+		Filename: ra2|uibits/frontiers/infantry/jp-oni.shp
+		Start: 680
+		Length: 8
+		Facings: 8
+		Tick: 60
+		Offset: 0, -20, 16
+	die5:
+		Filename: ra2|uibits/frontiers/infantry/jp-oni.shp
+		Start: 744
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	die6:
+		Filename: ra2|uibits/frontiers/infantry/jp-oni.shp
+		Start: 808
+		Length: 8
+		Facings: 8
+		Tick: 75
+		Offset: 0, -20, 16
+
+jp-hata:
+	Inherits@MC: ^MindControllable
+	stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-hata.shp
+		Start: 0
+		Length: 6
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	run:
+		Filename: ra2|uibits/frontiers/infantry/jp-hata.shp
+		Start: 48
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-hata.shp
+		Start: 112
+		Length: 7
+		Facings: 8
+		Tick: 70
+		Offset: 0, -20, 16
+	prone-stand:
+		Filename: ra2|uibits/frontiers/infantry/jp-hata.shp
+		Start: 168
+		Length: 4
+		Facings: 8
+		Tick: 200
+		Offset: 0, -20, 16
+	prone-run:
+		Filename: ra2|uibits/frontiers/infantry/jp-hata.shp
+		Start: 200
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	prone-shoot:
+		Filename: ra2|uibits/frontiers/infantry/jp-hata.shp
+		Start: 248
+		Length: 6
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	liedown:
+		Filename: ra2|uibits/frontiers/infantry/jp-hata.shp
+		Start: 296
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	standup:
+		Filename: ra2|uibits/frontiers/infantry/jp-hata.shp
+		Start: 328
+		Length: 4
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	idle1:
+		Filename: ra2|uibits/frontiers/infantry/jp-hata.shp
+		Start: 360
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	idle2:
+		Filename: ra2|uibits/frontiers/infantry/jp-hata.shp
+		Start: 424
+		Length: 8
+		Facings: 8
+		Tick: 140
+		Offset: 0, -20, 16
+	cheer:
+		Filename: ra2|uibits/frontiers/infantry/jp-hata.shp
+		Start: 488
+		Length: 6
+		Facings: 8
+		Tick: 100
+		Offset: 0, -20, 16
+	die1:
+		Filename: ra2|uibits/frontiers/infantry/jp-hata.shp
+		Start: 536
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	die2:
+		Filename: ra2|uibits/frontiers/infantry/jp-hata.shp
+		Start: 600
+		Length: 8
+		Facings: 8
+		Tick: 90
+		Offset: 0, -20, 16
+	paradrop:
+		Filename: ra2|uibits/frontiers/infantry/jp-hata.shp
+		Start: 664
+		Length: 2
+		Facings: 8
+		Tick: 180
+		Offset: 0, -20, 16
+	die4:
+		Filename: ra2|uibits/frontiers/infantry/jp-hata.shp
+		Start: 680
+		Length: 8
+		Facings: 8
+		Tick: 60
+		Offset: 0, -20, 16
+	die5:
+		Filename: ra2|uibits/frontiers/infantry/jp-hata.shp
+		Start: 744
+		Length: 8
+		Facings: 8
+		Tick: 80
+		Offset: 0, -20, 16
+	die6:
+		Filename: ra2|uibits/frontiers/infantry/jp-hata.shp
+		Start: 808
+		Length: 8
+		Facings: 8
+		Tick: 75
+		Offset: 0, -20, 16
+
+jp-isuzu:
+	Inherits@MC: ^MindControllable
+
+jp-raicho:
+	Inherits@MC: ^MindControllable
+
+jp-kame:
+	Inherits@MC: ^MindControllable
+
+jp-yama:
+	Inherits@MC: ^MindControllable
+
+jp-hotaru:
+	Inherits@MC: ^MindControllable
+
+jp-nami:
+	Inherits@MC: ^MindControllable

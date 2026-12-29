@@ -153,6 +153,11 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		readonly bool hasError;
 		bool leaving;
 		bool hideMenu;
+		IngameCommandLayout commandLayout;
+		IosScreenSnapshot commandScreen;
+		readonly bool sovietConsole;
+		bool commandDisposed;
+		int commandStructureSignature;
 
 		static bool lastGameEditor = false;
 
@@ -191,6 +196,19 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			buttonTemplate = buttonContainer.Get<ButtonWidget>("BUTTON_TEMPLATE");
 			buttonContainer.RemoveChild(buttonTemplate);
 			buttonContainer.IsVisible = () => !hideMenu;
+			var commandNavigation = menu.GetOrNull("MENU_NAV");
+			if (commandNavigation != null)
+				commandNavigation.IsVisible = () => !hideMenu;
+			var commandTitle = menu.GetOrNull("SHELL_TITLE");
+			if (commandTitle != null)
+				commandTitle.IsVisible = () => !hideMenu;
+			var shell = menu.GetOrNull("INGAME_SOVIET_SHELL");
+			sovietConsole = shell != null && world.Type != WorldType.Editor && LobbyPosterArt.SovietConsole;
+			var commandBrand = menu.GetOrNull("SHELL_BRAND");
+			if (commandBrand != null)
+				commandBrand.IsVisible = () => !hideMenu && !sovietConsole;
+			if (sovietConsole)
+				shell.AddChild(new BackgroundWidget { Id = "COMMAND_TITLE_BAR", IsVisible = () => !hideMenu });
 
 			if (logicArgs.TryGetValue("ButtonStride", out var buttonStrideNode))
 				buttonStride = FieldLoader.GetValue<int2>("ButtonStride", buttonStrideNode.Value);
@@ -229,6 +247,67 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 				gameInfoPanel.IsVisible = () => !hideMenu;
 			}
+
+			if (menu.GetOrNull("INGAME_SOVIET_SHELL") != null)
+				ApplyCommandLayout();
+		}
+
+		IosScreenSnapshot CurrentCommandScreen() =>
+			IosScreenMetrics.SnapshotFor(Game.Renderer.Resolution, forTouchControls: sovietConsole && Platform.IsTouchFirst);
+
+		void ApplyCommandLayout()
+		{
+			var screen = CurrentCommandScreen();
+			if (commandLayout == null || !commandScreen.Equals(screen))
+			{
+				commandLayout?.RestoreTextBindings();
+				commandScreen = screen;
+				commandLayout = new IngameCommandLayout(screen, sovietConsole, Platform.IsTouchFirst);
+			}
+			commandLayout.Apply(menu, modData);
+			commandStructureSignature = CommandStructureSignature(menu);
+		}
+
+		public override void Tick()
+		{
+			if (commandLayout == null || hideMenu)
+				return;
+
+			var screen = CurrentCommandScreen();
+			var signature = CommandStructureSignature(menu);
+			if (signature == commandStructureSignature && commandScreen.Equals(screen))
+				return;
+
+			// Info/stat rows can be rebuilt by their original logic. Reflow only
+			// when the widget structure changes, never while a stable page scrolls.
+			commandStructureSignature = signature;
+			Game.RunAfterTick(() => { if (!commandDisposed) ApplyCommandLayout(); });
+		}
+
+		static int CommandStructureSignature(Widget root)
+		{
+			HashCode hash = default;
+			Add(root);
+			return hash.ToHashCode();
+
+			void Add(Widget widget)
+			{
+				hash.Add(widget.Id);
+				hash.Add(widget.GetType());
+				hash.Add(widget.Children.Count);
+				if (widget.Id != null && (widget.Id.StartsWith("TAB_CONTAINER_", StringComparison.Ordinal) ||
+					widget.Id.EndsWith("_PANEL", StringComparison.Ordinal)))
+					hash.Add(widget.IsVisible());
+
+				foreach (var child in widget.Children)
+					Add(child);
+			}
+		}
+
+		protected override void Dispose(bool disposing)
+		{
+			commandDisposed = true;
+			base.Dispose(disposing);
 		}
 
 		public static void OnQuit(World world)
@@ -274,6 +353,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				if (!Game.IsCurrentWorld(world))
 					return;
 
+				MainMenuLogic.RememberSkirmishRoom(world);
 				Game.Disconnect();
 				Ui.ResetAll();
 				Game.LoadShellMap();
@@ -318,9 +398,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			if (world.Type != WorldType.Regular)
 				return;
 
-			var button = AddButton("ABORT_MISSION", world.IsGameOver
-				? FluentProvider.GetMessage(Leave)
-				: FluentProvider.GetMessage(AbortMission));
+			var button = AddButton("ABORT_MISSION", world.IsGameOver ? Leave : AbortMission);
 
 			button.OnClick = () =>
 			{
@@ -332,13 +410,14 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 					onConfirm: () => { OnQuit(world); leaving = true; },
 					confirmText: LeaveMissionAccept,
 					onCancel: ShowMenu,
-					cancelText: LeaveMissionCancel);
+					cancelText: LeaveMissionCancel,
+					hideTitle: true);
 			};
 		}
 
 		void CreateRestartButton()
 		{
-			if (world.Type != WorldType.Regular || !isSinglePlayer)
+			if (world.Type != WorldType.Regular || !isSinglePlayer || world.IsReplay)
 				return;
 
 			var iop = world.WorldActor.TraitsImplementing<IObjectivesPanel>().FirstOrDefault();
@@ -444,11 +523,35 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			button.OnClick = () =>
 			{
 				hideMenu = true;
-				Ui.OpenWindow("MUSIC_PANEL", new WidgetArgs()
+				var music = Ui.OpenWindow("MUSIC_PANEL", new WidgetArgs()
 				{
 					{ "onExit", () => hideMenu = false },
 					{ "world", world }
 				});
+				if (commandLayout != null)
+				{
+					commandLayout.ApplyMusic(music, menu.Get("INGAME_SOVIET_SHELL"), modData);
+					var musicLayoutSignature = CommandStructureSignature(music);
+					var watcher = music.Get<LogicTickerWidget>("SONG_WATCHER");
+					var originalTick = watcher.OnTick;
+					watcher.OnTick = () =>
+					{
+						originalTick?.Invoke();
+						var screen = CurrentCommandScreen();
+						var signature = CommandStructureSignature(music);
+						if (signature == musicLayoutSignature && commandScreen.Equals(screen)) return;
+						musicLayoutSignature = signature;
+						Game.RunAfterTick(() =>
+						{
+							if (!commandDisposed && Ui.CurrentWindow() == music)
+							{
+								ApplyCommandLayout();
+								commandLayout.ApplyMusic(music, menu.Get("INGAME_SOVIET_SHELL"), modData);
+								musicLayoutSignature = CommandStructureSignature(music);
+							}
+						});
+					};
+				}
 			};
 		}
 

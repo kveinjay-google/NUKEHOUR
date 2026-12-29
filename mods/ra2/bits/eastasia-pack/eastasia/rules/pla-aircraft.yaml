@@ -1,0 +1,606 @@
+cn-gaairc:
+	Inherits: gaairc
+	Tooltip:
+		Name: eastasia-cn-gaairc-name
+	Buildable:
+		Prerequisites: cn-narefn, cn-naradr, ~eastasia.china, ~techlevel.medium
+		Description: eastasia-cn-gaairc-desc
+	ProvidesPrerequisite@default:
+		Prerequisite: cn-gaairc
+	-ProvidesPrerequisite@allies:
+	-ProvidesPrerequisite@harrier:
+	-ProvidesPrerequisite@korea:
+	RenderSprites:
+		Image: gaairc
+	SpawnSurvivors:
+		Actors: cn-e2, cn-e2
+
+pla-h6k:
+	Inherits: orca
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	Tooltip:
+		Name: eastasia-pla-h6k-name
+	Buildable:
+		BuildPaletteOrder: 32
+		Prerequisites: ~cn-gaairc, cn-natech
+		Icon: eas-pla-h6k-icon
+		Description: eastasia-pla-h6k-desc
+	Valued:
+		Cost: 2200
+	Health:
+		HP: 320
+	Aircraft:
+		Speed: 165
+		TurnSpeed: 10
+	Armament:
+		Weapon: PLAH6Missile
+		LocalOffset: 300,-700,-160, 300,700,-160
+	AmmoPool:
+		Ammo: 2
+	Rearmable:
+		RearmActors: cn-gaairc
+	RenderSprites:
+		Image: falc
+	RenderVoxels:
+		LightAmbientColor: 0.05,0.05,0.05
+		LightDiffuseColor: 0.65,0.65,0.65
+		Image: pla-h6k
+		PlayerPalette: pla-air-gray
+		NormalsPalette: normals
+	SpawnActorOnDeath:
+		Actor: pla-h6k-husk
+
+pla-h6k-husk:
+	Inherits: orcahusk
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	RenderVoxels:
+		LightAmbientColor: 0.05,0.05,0.05
+		LightDiffuseColor: 0.65,0.65,0.65
+		Image: pla-h6k
+		PlayerPalette: pla-air-gray
+		NormalsPalette: normals
+
+pla-kj500:
+	Inherits: orca
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	Tooltip:
+		Name: eastasia-pla-kj500-name
+	Buildable:
+		BuildPaletteOrder: 33
+		Prerequisites: ~cn-gaairc, cn-naradr
+		Icon: eas-pla-kj500-icon
+		Description: eastasia-pla-kj500-desc
+	Valued:
+		Cost: 1800
+	Health:
+		HP: 260
+	Aircraft:
+		Speed: 135
+		TurnSpeed: 12
+	RevealsShroud:
+		Range: 16c0
+	-Armament:
+	-AttackAircraft:
+	-AutoTarget:
+	-WithAmmoPipsDecoration:
+	Rearmable:
+		RearmActors: cn-gaairc
+	RenderSprites:
+		Image: falc
+	RenderVoxels:
+		LightAmbientColor: 0.05,0.05,0.05
+		LightDiffuseColor: 0.55,0.55,0.55
+		Image: pla-kj500
+		PlayerPalette: pla-air-light
+		NormalsPalette: normals
+	SpawnActorOnDeath:
+		Actor: pla-kj500-husk
+
+pla-kj500-husk:
+	Inherits: orcahusk
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	RenderVoxels:
+		LightAmbientColor: 0.05,0.05,0.05
+		LightDiffuseColor: 0.55,0.55,0.55
+		Image: pla-kj500
+		PlayerPalette: pla-air-light
+		NormalsPalette: normals
+
+^BaseWorld:
+	PaletteFromFile@pla-j20:
+		Name: pla-j20
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-j20.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-j20:
+		BasePalette: pla-j20
+		BaseName: pla-j20
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@pla-j16:
+		Name: pla-j16
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-j16.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-j16:
+		BasePalette: pla-j16
+		BaseName: pla-j16
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@pla-j15t:
+		Name: pla-j15t
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-j15t.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-j15t:
+		BasePalette: pla-j15t
+		BaseName: pla-j15t
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@pla-j35:
+		Name: pla-j35
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-j35.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-j35:
+		BasePalette: pla-j35
+		BaseName: pla-j35
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@pla-j10c:
+		Name: pla-j10c
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-j10c.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-j10c:
+		BasePalette: pla-j10c
+		BaseName: pla-j10c
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@pla-y20:
+		Name: pla-y20
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-y20.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-y20:
+		BasePalette: pla-y20
+		BaseName: pla-y20
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@pla-wz7:
+		Name: pla-wz7
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-wz7.pal
+		ShadowIndex: 1
+	PaletteFromFile@pla-z20:
+		Name: pla-z20
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-z20.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-z20:
+		BasePalette: pla-z20
+		BaseName: pla-z20
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+
+^PLAJ20Visual:
+	RenderVoxels:
+		Image: pla-j20
+		PlayerPalette: pla-j20
+		NormalsPalette: normals
+		Scale: 8
+		LightAmbientColor: 0.05,0.05,0.05
+		LightDiffuseColor: 0.65,0.65,0.65
+
+pla-j20:
+	Inherits: orca
+	Inherits@AIR_TARGET: ^AutoTargetAir
+	Inherits@VISUAL: ^PLAJ20Visual
+	Tooltip:
+		Name: eastasia-pla-j20-name
+	Buildable:
+		BuildPaletteOrder: 34
+		Prerequisites: ~cn-gaairc, cn-natech
+		Icon: eas-pla-j20-icon
+		Description: eastasia-pla-j20-desc
+	Valued:
+		Cost: 2300
+	Health:
+		HP: 260
+	Aircraft:
+		Speed: 235
+		TurnSpeed: 15
+	Armament:
+		Weapon: PLAJ20AirMissile
+	AmmoPool:
+		Ammo: 2
+	Rearmable:
+		RearmActors: cn-gaairc
+	Cloak:
+		RequiresCondition: cruising
+		InitialDelay: 100
+		CloakDelay: 100
+		UncloakOn: Attack, Damage, Dock
+	SpawnActorOnDeath:
+		Actor: pla-j20-husk
+
+pla-j20-husk:
+	Inherits: orcahusk
+	Inherits@VISUAL: ^PLAJ20Visual
+
+^PLAJ16Visual:
+	RenderVoxels:
+		Image: pla-j16
+		PlayerPalette: pla-j16
+		NormalsPalette: normals
+		LightAmbientColor: 0,0,0
+		LightDiffuseColor: 0.65,0.65,0.65
+
+pla-j16:
+	Inherits: orca
+	Inherits@VISUAL: ^PLAJ16Visual
+	Tooltip:
+		Name: eastasia-pla-j16-name
+	Buildable:
+		BuildPaletteOrder: 35
+		Prerequisites: ~cn-gaairc, cn-naradr
+		Icon: eas-pla-j16-icon
+		Description: eastasia-pla-j16-desc
+	Valued:
+		Cost: 1800
+	Health:
+		HP: 280
+	Aircraft:
+		Speed: 180
+		TurnSpeed: 11
+	Armament:
+		Weapon: PLAJ16Strike
+		LocalOffset: -84,-374,120, -84,374,120
+	AmmoPool:
+		Ammo: 2
+		ReloadDelay: 90
+	Rearmable:
+		RearmActors: cn-gaairc
+	SpawnActorOnDeath:
+		Actor: pla-j16-husk
+
+pla-j16-husk:
+	Inherits: orcahusk
+	Inherits@VISUAL: ^PLAJ16Visual
+
+pla-j35:
+	Inherits: orca
+	-Buildable:
+	-AutoTarget:
+	-Rearmable:
+	-SpawnActorOnDeath:
+	Tooltip:
+		Name: eastasia-pla-j35-name
+	Health:
+		HP: 220
+	Aircraft:
+		Speed: 180
+		CruiseAltitude: 2560
+		LandAltitude: 1250
+		IdleBehavior: None
+		Repulsable: false
+		VTOL: true
+	CarrierChild:
+		DeckParkedCondition: deck-parked
+		DamageTypes: DefaultDeath
+	Armament:
+		Weapon: PLAJ35DeckStrike
+	AttackAircraft:
+		RequiresCondition: !deck-parked
+	RenderVoxels:
+		Image: pla-j35
+		PlayerPalette: pla-j35
+		Scale: 11.7
+		LightAmbientColor: 0,0,0
+		LightDiffuseColor: 0.65,0.65,0.65
+		DepthOffset: 6144
+		DepthOffsetCondition: deck-parked
+
+pla-j15t:
+	Inherits: pla-j35
+	Tooltip:
+		Name: eastasia-pla-j15t-name
+	RenderVoxels:
+		Image: pla-j15t
+		PlayerPalette: pla-j15t
+		NormalsPalette: normals
+
+^PLAJ10CVisual:
+	RenderVoxels:
+		Image: pla-j10c
+		PlayerPalette: pla-j10c
+		NormalsPalette: normals
+		LightAmbientColor: 0.05,0.05,0.05
+		LightDiffuseColor: 0.55,0.55,0.55
+
+pla-j10c:
+	Inherits: orca
+	Inherits@AIR_TARGET: ^AutoTargetAir
+	Inherits@VISUAL: ^PLAJ10CVisual
+	Tooltip:
+		Name: eastasia-pla-j10c-name
+	Buildable:
+		BuildPaletteOrder: 31
+		Prerequisites: ~cn-gaairc
+		Icon: eas-pla-j10c-icon
+		Description: eastasia-pla-j10c-desc
+	Valued:
+		Cost: 1200
+	Health:
+		HP: 170
+	Aircraft:
+		Speed: 200
+		TurnSpeed: 14
+	Armament:
+		Weapon: PLAJ10CAirMissile
+	AmmoPool:
+		Ammo: 2
+	Rearmable:
+		RearmActors: cn-gaairc
+	SpawnActorOnDeath:
+		Actor: pla-j10c-husk
+
+pla-j10c-husk:
+	Inherits: orcahusk
+	Inherits@VISUAL: ^PLAJ10CVisual
+
+^PLAY20Visual:
+	RenderVoxels:
+		Image: pla-y20
+		PlayerPalette: pla-y20
+		NormalsPalette: normals
+		LightAmbientColor: 0.08,0.08,0.08
+		LightDiffuseColor: 0.72,0.72,0.72
+
+pla-y20:
+	Inherits: pdplane
+	Inherits@VISUAL: ^PLAY20Visual
+	Tooltip:
+		Name: eastasia-pla-y20-name
+	SpawnActorOnDeath:
+		Actor: pla-y20-husk
+
+pla-y20-husk:
+	Inherits: pdplanehusk
+	Inherits@VISUAL: ^PLAY20Visual
+	Tooltip:
+		Name: eastasia-pla-y20-name
+
+^PLAWZ7Visual:
+	RenderVoxels:
+		Image: pla-wz7
+		Palette: pla-wz7
+		NormalsPalette: normals
+		LightAmbientColor: 0.05,0.05,0.05
+		LightDiffuseColor: 0.65,0.65,0.65
+
+pla-wz7:
+	Inherits: ^NeutralAircraft
+	Inherits@VISUAL: ^PLAWZ7Visual
+	-Selectable:
+	Interactable:
+		Bounds: 1800,2400
+	RejectsOrders:
+	Tooltip:
+		Name: eastasia-pla-wz7-name
+	Aircraft:
+		Repulsable: false
+		CruiseAltitude: 5600
+		Speed: 280
+	Health:
+		HP: 180
+	Armor:
+		Type: Light
+	HitShape:
+	RenderSprites:
+		Image: pdplane
+	WithVoxelBody:
+	AttackBomber:
+	RevealsShroud:
+		Range: 9c0
+		Type: CenterPosition
+	SpawnActorOnDeath:
+		Actor: pla-wz7-husk
+
+pla-wz7-husk:
+	Inherits: pdplanehusk
+	Inherits@VISUAL: ^PLAWZ7Visual
+	Tooltip:
+		Name: eastasia-pla-wz7-name
+
+^PLAZ20Visual:
+	RenderVoxels:
+		Image: pla-z20
+		PlayerPalette: pla-z20
+		NormalsPalette: normals
+		LightAmbientColor: 0,0,0
+		LightDiffuseColor: 0.65,0.65,0.65
+
+pla-z20:
+	Inherits: shad
+	Inherits@VISUAL: ^PLAZ20Visual
+	Tooltip:
+		Name: eastasia-pla-z20-name
+	Buildable:
+		Queue: Aircraft
+		BuildPaletteOrder: 35
+		Prerequisites: ~cn-gaairc
+		Icon: eas-pla-z20-icon
+		Description: eastasia-pla-z20-desc
+	Valued:
+		Cost: 1200
+	-AttackAircraft:
+	-Armament:
+	-WithMuzzleOverlay:
+	-AutoTarget:
+	-AutoTargetPriority@DEFAULT:
+	-AutoTargetPriority@ATTACKANYTHING:
+	Cargo:
+		MaxWeight: 8
+	RenderSprites:
+		Image: shad
+	WithVoxelBody:
+	WithVoxelHelicopterBody:
+		Sequence: rotor
+		TickRate: 1
+	WithVoxelHelicopterBody@tail:
+		Sequence: tail
+		TickRate: 1
+	SpawnActorOnDeath:
+		Actor: pla-z20-husk
+
+pla-z20-deck:
+	Inherits: pla-z20
+	-Buildable:
+	-IdleAircraftLanding:
+	Aircraft:
+		IdleBehavior: None
+		Repulsable: false
+	CarrierChild:
+		DeckParkedCondition: deck-parked
+		DeckTransport: true
+		NearDeckCondition: near-deck
+	RenderVoxels:
+		DepthOffset: 6144
+		DepthOffsetCondition: deck-parked || near-deck
+
+pla-z20-husk:
+	Inherits: shadhusk
+	Inherits@VISUAL: ^PLAZ20Visual
+	Tooltip:
+		Name: eastasia-pla-z20-name
+
+World:
+	PaletteFromFile@pla-j35a:
+		Name: pla-j35a
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-j35a.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-j35a:
+		BasePalette: pla-j35a
+		BaseName: pla-j35a
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+
+^PLAJ35AVisual:
+	RenderVoxels:
+		Image: pla-j35a
+		PlayerPalette: pla-j35a
+		NormalsPalette: normals
+		Scale: 8
+		LightAmbientColor: 0.05,0.05,0.05
+		LightDiffuseColor: 0.55,0.55,0.55
+
+pla-j35a:
+	Inherits: pla-j20
+	Inherits@VISUAL: ^PLAJ35AVisual
+	Tooltip:
+		Name: eastasia-pla-j35a-name
+	Buildable:
+		BuildPaletteOrder: 36
+		Icon: eas-pla-j35a-icon
+		Description: eastasia-pla-j35a-desc
+	Valued:
+		Cost: 2100
+	Armament@ground:
+		Name: secondary
+		Weapon: PLAJ16Strike
+		PauseOnCondition: !ammo
+	SpawnActorOnDeath:
+		Actor: pla-j35a-husk
+
+pla-j35a-husk:
+	Inherits: orcahusk
+	Inherits@VISUAL: ^PLAJ35AVisual
+
+^PLAGJ2Visual:
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	RenderVoxels:
+		LightAmbientColor: 0.05,0.05,0.05
+		LightDiffuseColor: 0.55,0.55,0.55
+		Image: pla-gj2
+		PlayerPalette: pla-air-gray
+		NormalsPalette: normals
+
+pla-gj2:
+	Inherits: orca
+	Inherits@VISUAL: ^PLAGJ2Visual
+	Tooltip:
+		Name: eastasia-pla-gj2-name
+	Buildable:
+		BuildPaletteOrder: 34
+		Prerequisites: ~cn-gaairc, cn-naradr
+		Icon: eas-pla-gj2-icon
+		Description: eastasia-pla-gj2-desc
+	Valued:
+		Cost: 1100
+	Health:
+		HP: 120
+	Aircraft:
+		Speed: 150
+		TurnSpeed: 12
+	RevealsShroud:
+		Range: 12c0
+	Armament:
+		Weapon: PLAGJ2Strike
+		LocalOffset: 845, -700, -140, 845, 700, -140
+	AmmoPool:
+		Ammo: 2
+	Rearmable:
+		RearmActors: cn-gaairc
+	-WithVoxelBody:
+	WithVoxelHelicopterBody:
+		TickRate: 2
+	SpawnActorOnDeath:
+		Actor: pla-gj2-husk
+
+pla-gj2-husk:
+	Inherits: orcahusk
+	Inherits@VISUAL: ^PLAGJ2Visual
+
+^PLAZ10Visual:
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	RenderVoxels:
+		Image: pla-z10
+		PlayerPalette: pla-air-gray
+		NormalsPalette: normals
+
+pla-z10:
+	Inherits: shad
+	Inherits@VISUAL: ^PLAZ10Visual
+	Tooltip:
+		Name: eastasia-pla-z10-name
+	Buildable:
+		Queue: Aircraft
+		BuildPaletteOrder: 36
+		Prerequisites: ~cn-gaairc, cn-naradr
+		Icon: eas-pla-z10-icon
+		Description: eastasia-pla-z10-desc
+	Valued:
+		Cost: 1400
+	Health:
+		HP: 190
+	-Cargo:
+	-WithCargoPipsDecoration:
+	-AttackAircraft:
+	AttackTurreted:
+		Turrets: chin-housing
+		Voice: Attack
+		WaitForFacingBeforeAttack: true
+	Turreted@chin-collar:
+		Turret: chin-collar
+		TurnSpeed: 16
+	WithVoxelTurret@chin-collar:
+		Turret: chin-collar
+		Sequence: collar
+	Turreted@chin-housing:
+		Turret: chin-housing
+		TurnSpeed: 24
+		Offset: 737,0,101
+	WithVoxelTurret@chin-housing:
+		Turret: chin-housing
+		Sequence: housing
+	WithVoxelHelicopterBody:
+		TickRate: 2
+	Armament:
+		Turret: chin-housing
+		Weapon: PLAZ10ChinCannon
+		LocalOffset: 84,0,-24
+	RenderSprites:
+		Image: shad
+	SpawnActorOnDeath:
+		Actor: pla-z10-husk
+
+pla-z10-husk:
+	Inherits: shadhusk
+	Inherits@VISUAL: ^PLAZ10Visual
+	Tooltip:
+		Name: eastasia-pla-z10-name

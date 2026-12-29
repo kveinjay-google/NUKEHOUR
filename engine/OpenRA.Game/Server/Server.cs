@@ -18,7 +18,10 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
+using System.Text;
+using System.Text.Json;
 using System.Threading;
+using System.Threading.Tasks;
 using OpenRA;
 using OpenRA.FileFormats;
 using OpenRA.Network;
@@ -43,7 +46,7 @@ namespace OpenRA.Server
 		Dedicated = 3
 	}
 
-	public sealed class Server
+	public sealed partial class Server
 	{
 		[FluentReference]
 		const string CustomRules = "notification-custom-rules";
@@ -78,6 +81,9 @@ namespace OpenRA.Server
 		[FluentReference]
 		const string RequiresAuthentication = "notification-requires-authentication";
 
+		[FluentReference]
+		const string NoPermission = "notification-no-permission-to-join";
+
 		[FluentReference("command")]
 		const string UnknownServerCommand = "notification-unknown-server-command";
 
@@ -104,6 +110,7 @@ namespace OpenRA.Server
 
 		public readonly MersenneTwister Random = new();
 		public readonly ServerType Type;
+		public readonly bool RestoringSave;
 		public bool IsMultiplayer => Type == ServerType.Dedicated || Type == ServerType.Multiplayer;
 
 		public readonly List<Connection> Conns = new();
@@ -115,7 +122,7 @@ namespace OpenRA.Server
 
 		// Managed by LobbyCommands
 		public MapPreview Map;
-		public readonly MapStatusCache MapStatusCache;
+		public MapStatusCache MapStatusCache;
 		public GameSave GameSave;
 		public HashSet<string> MapPool;
 
@@ -124,9 +131,17 @@ namespace OpenRA.Server
 
 		readonly int randomSeed;
 		readonly List<TcpListener> listeners = new();
+		readonly bool useLocalSocketPair;
+		internal bool UsesLocalSocketPair => useLocalSocketPair;
+		Socket localClientSocket;
 		readonly TypeDictionary serverTraits = new();
+		PlayerDatabase playerDatabase;
+		readonly ClientKeyAdmissionPolicy clientKeyAdmissionPolicy;
+		readonly RankedServerWorker rankedServer;
 
 		OrderBuffer orderBuffer;
+		readonly RoomMapTransferServer roomMapTransfer = new();
+		RoomModServer roomMods;
 
 		volatile ServerState internalState = ServerState.WaitingPlayers;
 
@@ -136,10 +151,30 @@ namespace OpenRA.Server
 
 		public int ValidatedConnectionCount => Volatile.Read(ref validatedConnectionCount);
 
+		bool UsesGuestAdmission => Type == ServerType.Dedicated && rankedServer == null &&
+			Settings.OnlineLobbyDeluxeBuilds.Length > 0;
+
+		public bool GuestAdmissionOpen
+		{
+			get
+			{
+				lock (LobbyInfo)
+					return UsesGuestAdmission && State == ServerState.WaitingPlayers &&
+						Conns.Any(c => c.Validated && c.OpensGuestAdmission);
+			}
+		}
+		public bool IsRanked => rankedServer != null;
+		public DateTime? GameStartTimeUtc => gameInfo?.StartTimeUtc;
+
 		ReplayRecorder recorder;
 		GameInformation gameInfo;
+		bool desynced;
 		readonly List<GameInformation.Player> worldPlayers = new();
 		readonly Stopwatch pingUpdated = Stopwatch.StartNew();
+		readonly Stopwatch latencyUpdated = Stopwatch.StartNew();
+		readonly Dictionary<int, (int Milliseconds, long SampledAt)> latencySamples = new();
+		readonly ClientConnectionTelemetry clientTelemetry = new();
+		public IReadOnlyList<ClientConnectionSnapshot> ClientConnections => clientTelemetry.Snapshot();
 
 		public readonly VoteKickTracker VoteKickTracker;
 		readonly PlayerMessageTracker playerMessageTracker;
@@ -172,13 +207,91 @@ namespace OpenRA.Server
 			State = ServerState.ShuttingDown;
 		}
 
+		T RunControlAction<T>(Func<T> action)
+		{
+			T result = default;
+			Exception failure = null;
+			using var completed = new ManualResetEventSlim();
+			events.Add(new CallbackEvent(() =>
+			{
+				try { result = action(); }
+				catch (Exception e) { failure = e; }
+				finally { completed.Set(); }
+			}));
+			if (!completed.Wait(TimeSpan.FromSeconds(5)))
+				throw new DedicatedServerControlException("timeout");
+			if (failure != null)
+				throw failure;
+			return result;
+		}
+
+		public object HandleDedicatedControl(string operation, JsonElement arguments)
+		{
+			if (operation == "observation-status" || operation == "observation-read" || operation == "observation-map")
+				return HandleObservationControl(operation, arguments);
+			if (operation == "status")
+				return new { state = State.ToString(), players = ValidatedConnectionCount };
+
+			if (operation == "players")
+				lock (LobbyInfo)
+					return LobbyInfo.Clients.Where(client => client.Bot == null).Select(client => new
+					{
+						client_id = client.Index,
+						name = client.Name,
+						fingerprint = client.Fingerprint,
+						state = client.State.ToString(),
+						is_admin = client.IsAdmin
+					}).ToArray();
+
+			if (operation == "broadcast")
+			{
+				var message = arguments.GetProperty("message").GetString();
+				if (string.IsNullOrWhiteSpace(message) || message.Length > 512)
+					throw new DedicatedServerControlException("invalid_argument");
+				return RunControlAction(() => { SendMessage(message); return new { delivered = true }; });
+			}
+
+			if (operation == "kick" || operation == "ban")
+			{
+				if (!arguments.TryGetProperty("client_id", out var clientElement) || !clientElement.TryGetInt32(out var clientId))
+					throw new DedicatedServerControlException("invalid_argument");
+				return RunControlAction(() =>
+				{
+					var connection = Conns.FirstOrDefault(candidate => candidate.Validated && candidate.PlayerIndex == clientId);
+					if (connection == null)
+						throw new DedicatedServerControlException("not_found");
+					if (operation == "ban" && connection.EndPoint is IPEndPoint endpoint && !TempBans.Contains(endpoint.Address.ToString()))
+						TempBans.Add(endpoint.Address.ToString());
+					RevokeReconnectSlot(connection.PlayerIndex);
+					SendOrderTo(connection, "ServerError", operation == "ban" ? Banned : YouWereKicked);
+					DropClient(connection);
+					return new { client_id = clientId, disconnected = true };
+				});
+			}
+
+			if (operation == "reload-policy")
+				return new { reloaded = true, restart_required = true };
+
+			if (operation == "shutdown")
+				return RunControlAction(() => { Shutdown(); return new { stopping = true }; });
+
+			throw new DedicatedServerControlException("unsupported_operation");
+		}
+
 		public bool WaitForShutdown(TimeSpan timeout) => shutdownCompleted.Wait(timeout);
 
 		public void EndGame()
 		{
+			if (gameInfo != null)
+			{
+				gameInfo.EndTimeUtc = DateTime.UtcNow;
+				gameInfo.FinalGameTick = Math.Max(gameInfo.FinalGameTick,
+					Conns.Count == 0 ? 0 : Conns.Max(connection => connection.LastOrdersFrame));
+			}
 			foreach (var t in serverTraits.WithInterface<IEndGame>())
 				t.GameEnded(this);
 
+			liveReplayHistory.Complete();
 			recorder?.Dispose();
 			recorder = null;
 		}
@@ -236,9 +349,15 @@ namespace OpenRA.Server
 			}
 		}
 
-		public Server(List<IPEndPoint> endpoints, ServerSettings settings, ModData modData, ServerType type)
+		public Server(List<IPEndPoint> endpoints, ServerSettings settings, ModData modData, ServerType type,
+			RankedServerWorker rankedServer = null, bool useLocalSocketPair = false, bool restoringSave = false)
 		{
 			Log.AddChannel("server", "server.log", true);
+
+			if (useLocalSocketPair && (endpoints.Count != 0 || type is not (ServerType.Local or ServerType.Skirmish)))
+				throw new ArgumentException("A paired socket is exclusive to a private local server.", nameof(useLocalSocketPair));
+			this.useLocalSocketPair = useLocalSocketPair;
+			RestoringSave = restoringSave;
 
 			SocketException lastException = null;
 			foreach (var endpoint in endpoints)
@@ -262,13 +381,13 @@ namespace OpenRA.Server
 					{
 						while (true)
 						{
-							if (State != ServerState.WaitingPlayers)
+							if (State != ServerState.WaitingPlayers && !(State == ServerState.GameStarted && ReconnectionConfigured))
 							{
 								listener.Stop();
 								return;
 							}
 
-							// Use a 1s timeout so we can stop listening once the game starts
+							// Recheck admission every second, retaining listeners for configured reconnects.
 							if (listener.Server.Poll(1000000, SelectMode.SelectRead))
 							{
 								try
@@ -292,17 +411,27 @@ namespace OpenRA.Server
 				}
 			}
 
-			if (listeners.Count == 0)
+			if (!useLocalSocketPair && listeners.Count == 0)
 				throw lastException;
 
 			Type = type;
 			Settings = settings;
+			this.rankedServer = rankedServer;
+			if (ReconnectionConfigured) liveReplayHistory = LiveReplayHistory.CreateForReconnection();
+			if (rankedServer != null && type != ServerType.Dedicated)
+				throw new ArgumentException("Ranked workers require a dedicated server.", nameof(type));
+			clientKeyAdmissionPolicy = new ClientKeyAdmissionPolicy(
+				settings.ClientKeyWhitelist, settings.ClientKeyBlacklist, settings.RequireVerifiedClientKey);
 
 			Settings.Name = Game.Settings.SanitizedServerName(Settings.Name);
 
 			ModData = modData;
 
-			randomSeed = (int)DateTime.Now.ToBinary();
+			playerDatabase = modData.Manifest.Get<PlayerDatabase>();
+
+			randomSeed = PerformanceBenchmarkPolicy.LocalSeed(type, restoringSave, PerformanceBenchmarkPolicy.IsActive,
+				PerformanceBenchmarkPolicy.IsActive ? Environment.GetEnvironmentVariable("OPENRA_BENCHMARK_SEED") : null,
+				(int)DateTime.Now.ToBinary());
 
 			if (IsMultiplayer && settings.EnableGeoIP)
 				GeoIP.Initialize();
@@ -315,7 +444,11 @@ namespace OpenRA.Server
 
 			serverTraits.TrimExcess();
 
-			MapStatusCache = new MapStatusCache(modData, MapStatusChanged, type == ServerType.Dedicated && settings.EnableLintChecks);
+			MapStatusCache = new MapStatusCache(modData, (uid, status) =>
+			{
+				lock (LobbyInfo)
+					if (ReferenceEquals(ModData, modData)) MapStatusChanged(uid, status);
+			}, type == ServerType.Dedicated && settings.EnableLintChecks);
 
 			playerMessageTracker = new PlayerMessageTracker(this, DispatchOrdersToClient, SendFluentMessageTo);
 			VoteKickTracker = new VoteKickTracker(this);
@@ -329,7 +462,9 @@ namespace OpenRA.Server
 					EnableSingleplayer = settings.EnableSingleplayer || Type != ServerType.Dedicated,
 					EnableSyncReports = settings.EnableSyncReports,
 					GameUid = Guid.NewGuid().ToString(),
-					Dedicated = Type == ServerType.Dedicated
+					Multiplayer = IsMultiplayer,
+					Dedicated = Type == ServerType.Dedicated,
+					Skirmish = Type == ServerType.Skirmish
 				}
 			};
 
@@ -342,8 +477,16 @@ namespace OpenRA.Server
 				RecordFakeHandshake();
 			}
 
+			if (useLocalSocketPair)
+			{
+				var pair = LocalSocketPair.Create();
+				localClientSocket = pair.Client;
+				events.Add(new ConnectionConnectEvent(pair.Server));
+			}
+
 			new Thread(_ =>
 			{
+				roomRuntimeThreadId = Environment.CurrentManagedThreadId;
 				// Note: at least one of these is required to set the initial LobbyInfo.Map and MapStatus
 				foreach (var t in serverTraits.WithInterface<INotifyServerStart>())
 					t.ServerStarted(this);
@@ -356,14 +499,33 @@ namespace OpenRA.Server
 					if (State != ServerState.ShuttingDown)
 					{
 						if (events.TryTake(out var e, 1000))
-							e.Invoke(this);
+						{
+							MultiplayerTiming.Since(MultiplayerMetric.ServerEventAge, e.EnqueuedAt);
+							if (MultiplayerTiming.Enabled) MultiplayerTiming.Record(MultiplayerMetric.ServerEventDepth, value: events.Count);
+							using (MultiplayerTiming.Measure(MultiplayerMetric.ServerEventExecution)) e.Invoke(this);
+						}
 
 						// PERF: Dedicated servers need to drain the action queue to remove references blocking the GC from cleaning up disposed objects.
 						if (Type == ServerType.Dedicated)
 							Game.PerformDelayedActions();
 
+						roomMapTransfer.Tick(this);
+						roomMods?.Tick();
+						TickReconnectSessions();
 						foreach (var t in serverTraits.WithInterface<ITick>())
 							t.Tick(this);
+
+						if (rankedServer != null && State == ServerState.WaitingPlayers)
+						{
+							lock (LobbyInfo)
+							{
+								var humans = LobbyInfo.Clients.Where(client => client.Bot == null).ToArray();
+								if (humans.Length == 2 && humans.All(client => client.Slot != null &&
+									client.State == Session.ClientState.Ready &&
+									client.IsMapReadyFor(LobbyInfo.GlobalSettings.Map)))
+									StartGame();
+							}
+						}
 
 						if (State == ServerState.GameStarted)
 						{
@@ -380,6 +542,10 @@ namespace OpenRA.Server
 
 					if (State == ServerState.ShuttingDown)
 					{
+						Interlocked.Exchange(ref localClientSocket, null)?.Dispose();
+						if (useLocalSocketPair)
+							while (events.TryTake(out var pending))
+								if (pending is ConnectionConnectEvent pendingConnection) pendingConnection.Close();
 						EndGame();
 						if (IsMultiplayer)
 							Nat.TryRemovePortForward();
@@ -394,6 +560,7 @@ namespace OpenRA.Server
 				foreach (var c in Conns)
 					c.Dispose();
 
+				roomMods?.Dispose();
 				Conns.Clear();
 				Volatile.Write(ref validatedConnectionCount, 0);
 				shutdownCompleted.Set();
@@ -404,6 +571,7 @@ namespace OpenRA.Server
 		int nextPlayerIndex;
 		public int ChooseFreePlayerIndex()
 		{
+			if (ReconnectionConfigured && nextPlayerIndex == 0) nextPlayerIndex = 1;
 			return nextPlayerIndex++;
 		}
 
@@ -424,8 +592,17 @@ namespace OpenRA.Server
 
 		void AcceptConnection(Socket socket)
 		{
-			if (State != ServerState.WaitingPlayers)
+			if (State != ServerState.WaitingPlayers && !(State == ServerState.GameStarted && ReconnectionConfigured))
+			{
+				socket.Dispose();
 				return;
+			}
+
+            if (ReconnectionConfigured && Conns.Count >= Math.Min(64, Math.Clamp(Settings.MaxPlayers, 1, 64) + 4))
+            {
+                socket.Dispose();
+                return;
+            }
 
 			// Validate player identity by asking them to sign a random blob of data
 			// which we can then verify against the player public key database
@@ -450,7 +627,8 @@ namespace OpenRA.Server
 					Version = ModData.Manifest.Metadata.CompatibilityOrVersion,
 					RuntimeProfile = ModData.RuntimeProfile.Serialize(),
 					RuntimeContract = ModData.RuntimeContract.Serialize(),
-					AuthToken = token
+					AuthToken = token,
+					MapTransferVersion = ModData.Manifest.Id == "ra2" ? 1 : 0
 				};
 
 				DispatchOrdersToClient(newConn, 0, 0, new Order("HandshakeRequest", null, false)
@@ -472,14 +650,6 @@ namespace OpenRA.Server
 		{
 			try
 			{
-				if (State == ServerState.GameStarted)
-				{
-					Log.Write("server", $"Rejected connection from {newConn.EndPoint}; game is already started.");
-
-					SendOrderTo(newConn, "ServerError", ErrorGameStarted);
-					DropClient(newConn);
-					return;
-				}
 
 				var admitted = NetworkCompatibility.TryValidateResponsePayload(
 					data, name, ModData.NetworkCompatibility, out var handshake, out var compatibility);
@@ -502,6 +672,29 @@ namespace OpenRA.Server
 					return;
 				}
 
+                if ((!string.IsNullOrEmpty(handshake.ResumeToken) || !string.IsNullOrEmpty(handshake.ResumeEpoch)) &&
+                    (State != ServerState.GameStarted || !ReconnectionConfigured ||
+                     !LobbyInfo.GlobalSettings.ReconnectionEnabled || handshake.ResumeEpoch != liveReplayHistory.Epoch))
+                {
+                    SendOrderTo(newConn, "ServerError", NoPermission);
+                    DropClient(newConn);
+                    return;
+                }
+                if (State == ServerState.GameStarted)
+                {
+                    if (!TryResumeClient(newConn, handshake))
+                    {
+                        SendOrderTo(newConn, "ServerError", NoPermission);
+                        DropClient(newConn);
+                    }
+                    return;
+                }
+                if (ReconnectionConfigured && !VerifyReconnectIdentity(newConn, handshake, out _))
+                {
+                    SendOrderTo(newConn, "ServerError", RequiresAuthentication);
+                    DropClient(newConn);
+                    return;
+                }
 				var validatedClients = Conns.Count(connection => connection.Validated);
 				if (Type == ServerType.Dedicated &&
 					!DedicatedServerRuntimePolicy.HasPlayerCapacity(validatedClients, Settings.MaxPlayers))
@@ -548,14 +741,41 @@ namespace OpenRA.Server
 					return;
 				}
 
-				void CompleteConnection()
+				var opensGuestAdmission = UsesGuestAdmission &&
+					!string.IsNullOrEmpty(handshake.ReleaseBuildId) &&
+					Settings.OnlineLobbyDeluxeBuilds.Contains(handshake.ReleaseBuildId, StringComparer.Ordinal);
+
+				void CompleteConnection(int? rankedSlot = null)
 				{
 					lock (LobbyInfo)
 					{
-						client.Slot = LobbyInfo.FirstEmptySlot();
-						client.IsAdmin = !LobbyInfo.Clients.Any(c => c.IsAdmin);
+						if (!Conns.Contains(newConn))
+							return;
 
-						if (client.IsObserver && !LobbyInfo.GlobalSettings.AllowSpectators)
+						if (UsesGuestAdmission && (State != ServerState.WaitingPlayers ||
+							(!opensGuestAdmission && !GuestAdmissionOpen)))
+						{
+							SendOrderTo(newConn, "ServerError", NoPermission);
+							DropClient(newConn);
+							return;
+						}
+
+						if (rankedSlot != null)
+						{
+							var slots = LobbyInfo.Slots.Where(slot => !slot.Value.Closed).Select(slot => slot.Key).ToArray();
+							client.Slot = rankedSlot >= 0 && rankedSlot < slots.Length ? slots[rankedSlot.Value] : null;
+							if (client.Slot == null || LobbyInfo.ClientInSlot(client.Slot) != null)
+							{
+								SendOrderTo(newConn, "ServerError", NoPermission);
+								DropClient(newConn);
+								return;
+							}
+						}
+						else
+							client.Slot = LobbyInfo.FirstEmptySlot();
+						client.IsAdmin = rankedServer == null && !LobbyInfo.Clients.Any(c => c.IsAdmin);
+
+						if (client.IsObserver)
 						{
 							SendOrderTo(newConn, "ServerError", Full);
 							DropClient(newConn);
@@ -569,7 +789,12 @@ namespace OpenRA.Server
 
 						// Promote connection to a valid client
 						LobbyInfo.Clients.Add(client);
+						newConn.OpensGuestAdmission = opensGuestAdmission;
 						newConn.Validated = true;
+						RegisterReconnectIdentity(newConn, handshake);
+						var version = RuntimeProfileIdentity.TryParse(handshake.RuntimeProfile, out var profile)
+							? profile.BuildVersion : "Unavailable";
+						clientTelemetry.Connected(newConn.PlayerIndex, client.Name, ipAddress.ToString(), version);
 						Interlocked.Increment(ref validatedConnectionCount);
 
 						// Disable chat UI to stop the client sending messages that we know we will reject
@@ -611,22 +836,152 @@ namespace OpenRA.Server
 					}
 				}
 
-				if (!IsMultiplayer)
+				if (rankedServer != null)
+				{
+					if (!rankedServer.ValidateClientProof(handshake, newConn.AuthToken, out _))
+					{
+						Log.Write("server", $"Rejected ranked connection from {newConn.EndPoint}; invalid assignment proof.");
+						SendOrderTo(newConn, "ServerError", NoPermission);
+						DropClient(newConn);
+						return;
+					}
+
+					Task.Run(async () =>
+					{
+						try
+						{
+							var identity = await rankedServer.ConsumeAdmissionAsync(
+								handshake, newConn.AuthToken, CancellationToken.None).ConfigureAwait(false);
+							events.Add(new CallbackEvent(() =>
+							{
+								client.Name = identity.Username;
+								client.Fingerprint = handshake.RankedDeviceFingerprint;
+								CompleteConnection(identity.Slot);
+							}));
+						}
+						catch (Exception ex)
+						{
+							Log.Write("server", $"Ranked admission rejected for {newConn.EndPoint}: {ex.GetType().Name}");
+							events.Add(new CallbackEvent(() =>
+							{
+								SendOrderTo(newConn, "ServerError", NoPermission);
+								DropClient(newConn);
+							}));
+						}
+					});
+				}
+				else if (!IsMultiplayer)
 				{
 					// Local servers can only be joined by the local client, so we can trust their identity without validation
 					client.Fingerprint = handshake.Fingerprint;
 					CompleteConnection();
 				}
-				else if (Type == ServerType.Dedicated &&
-					(Settings.RequireAuthentication || Settings.ProfileIDWhitelist.Length > 0))
+				else if (Type == ServerType.Dedicated && clientKeyAdmissionPolicy.Enabled)
 				{
-					Log.Write("server", $"Rejected connection from {newConn.EndPoint}; " +
-						"OpenRA public profile authentication is unavailable.");
-					SendOrderTo(newConn, "ServerError", RequiresAuthentication);
-					DropClient(newConn);
+					var verified = ClientKeyAdmissionPolicy.VerifyProof(
+						handshake.ClientKeyPublicKey,
+						handshake.ClientKeyFingerprint,
+						newConn.AuthToken,
+						handshake.ClientKeySignature,
+						out var verifiedFingerprint);
+					var decision = clientKeyAdmissionPolicy.Evaluate(verifiedFingerprint, verified);
+					if (!decision.Allowed)
+					{
+						Log.Write("server", $"Rejected connection from {newConn.EndPoint}; client key {decision.Reason}.");
+						SendOrderTo(newConn, "ServerError",
+							decision.Reason == "proof_required" ? RequiresAuthentication : NoPermission);
+						DropClient(newConn);
+					}
+					else
+					{
+						client.Fingerprint = verifiedFingerprint;
+						CompleteConnection();
+					}
+				}
+				else if (!string.IsNullOrEmpty(handshake.Fingerprint) && !string.IsNullOrEmpty(handshake.AuthSignature))
+				{
+					Task.Run(async () =>
+					{
+						PlayerProfile profile = null;
+
+						try
+						{
+							var httpClient = HttpClientFactory.Create();
+							var url = playerDatabase.Profile + handshake.Fingerprint;
+							var httpResponseMessage = await httpClient.GetAsync(url);
+							var result = await httpResponseMessage.Content.ReadAsStreamAsync();
+
+							var yaml = MiniYaml.FromStream(result, url).First();
+							if (yaml.Key == "Player")
+							{
+								profile = FieldLoader.Load<PlayerProfile>(yaml.Value);
+
+								var publicKey = Encoding.ASCII.GetString(Convert.FromBase64String(profile.PublicKey));
+								var parameters = CryptoUtil.DecodePEMPublicKey(publicKey);
+								if (!profile.KeyRevoked && CryptoUtil.VerifySignature(parameters, newConn.AuthToken, handshake.AuthSignature))
+								{
+									client.Fingerprint = handshake.Fingerprint;
+									Log.Write("server", $"{newConn.EndPoint} authenticated as {profile.ProfileName} (UID {profile.ProfileID})");
+								}
+								else if (profile.KeyRevoked)
+								{
+									profile = null;
+									Log.Write("server", $"{newConn.EndPoint} failed to authenticate as {handshake.Fingerprint} (key revoked)");
+								}
+								else
+								{
+									profile = null;
+									Log.Write("server", $"{newConn.EndPoint} failed to authenticate as {handshake.Fingerprint} (signature verification failed)");
+								}
+							}
+							else
+								Log.Write("server", $"{newConn.EndPoint} failed to authenticate as {handshake.Fingerprint} (invalid server response: `{yaml.Key}` is not `Player`)");
+						}
+						catch (Exception ex)
+						{
+							Log.Write("server", $"{newConn.EndPoint} failed to authenticate as {handshake.Fingerprint} (exception occurred)");
+							Log.Write("server", ex.ToString());
+						}
+
+						events.Add(new CallbackEvent(() =>
+						{
+							var notAuthenticated = Type == ServerType.Dedicated && profile == null && (Settings.RequireAuthentication || Settings.ProfileIDWhitelist.Length > 0);
+							var blacklisted = Type == ServerType.Dedicated && profile != null && Settings.ProfileIDBlacklist.Contains(profile.ProfileID);
+							var notWhitelisted = Type == ServerType.Dedicated && Settings.ProfileIDWhitelist.Length > 0 &&
+								(profile == null || !Settings.ProfileIDWhitelist.Contains(profile.ProfileID));
+
+							if (notAuthenticated)
+							{
+								Log.Write("server", $"Rejected connection from {newConn.EndPoint}; Not authenticated.");
+								SendOrderTo(newConn, "ServerError", RequiresAuthentication);
+								DropClient(newConn);
+							}
+							else if (blacklisted || notWhitelisted)
+							{
+								if (blacklisted)
+									Log.Write("server", $"Rejected connection from {newConn.EndPoint}; In server blacklist.");
+								else
+									Log.Write("server", $"Rejected connection from {newConn.EndPoint}; Not in server whitelist.");
+
+								SendOrderTo(newConn, "ServerError", NoPermission);
+								DropClient(newConn);
+							}
+							else
+								CompleteConnection();
+						}));
+					});
 				}
 				else
-					CompleteConnection();
+				{
+					if (Type == ServerType.Dedicated && (Settings.RequireAuthentication || Settings.ProfileIDWhitelist.Length > 0))
+					{
+						Log.Write("server", $"Rejected connection from {newConn.EndPoint}; Not authenticated.");
+						SendOrderTo(newConn, "ServerError", RequiresAuthentication);
+						DropClient(newConn);
+					}
+					else
+						CompleteConnection();
+				}
 			}
 			catch (Exception ex)
 			{
@@ -707,6 +1062,7 @@ namespace OpenRA.Server
 
 			defeatedPlayer.Outcome = WinState.Lost;
 			defeatedPlayer.OutcomeTimestampUtc = DateTime.UtcNow;
+			RevokeReconnectSlot(defeatedPlayer.ClientIndex);
 
 			// Set remaining players as winners if only one side remains
 			if (!AnyUndefinedWinStates())
@@ -724,6 +1080,7 @@ namespace OpenRA.Server
 		void OutOfSync(int frame)
 		{
 			Log.Write("server", $"Out of sync detected at frame {frame}, cancel replay recording");
+			desynced = true;
 
 			// Make sure the written file is not valid
 			// TODO: storing a serverside replay on desync would be extremely useful
@@ -784,10 +1141,11 @@ namespace OpenRA.Server
 
 		public void DispatchOrdersToClients(Connection conn, int frame, byte[] data)
 		{
+			using var networkTiming = MultiplayerTiming.Measure(MultiplayerMetric.ServerDispatchOrders, client: conn.PlayerIndex, frame: frame, value: data.Length);
 			var from = conn.PlayerIndex;
 			var frameData = CreateFrame(from, frame, data);
 			foreach (var c in Conns.ToList())
-				if (c != conn && c.Validated)
+				if (c != conn && ShouldBroadcastTo(c))
 					DispatchFrameToClient(c, from, frameData);
 
 			RecordOrder(frame, data, from);
@@ -795,6 +1153,10 @@ namespace OpenRA.Server
 
 		void RecordOrder(int frame, byte[] data, int from)
 		{
+			if (liveObservationStarted)
+				liveReplayHistory.Append(frame, data, from);
+			if (gameInfo != null && frame > gameInfo.FinalGameTick)
+				gameInfo.FinalGameTick = frame;
 			recorder?.ReceiveFrame(from, frame, data);
 
 			if (data.Length > 0 && data[0] == (byte)OrderType.SyncHash)
@@ -816,7 +1178,7 @@ namespace OpenRA.Server
 			const int From = 0;
 			var frameData = CreateFrame(From, frame, data);
 			foreach (var c in Conns.ToList())
-				if (c.Validated)
+				if (ShouldBroadcastTo(c))
 					DispatchFrameToClient(c, From, frameData);
 
 			RecordOrder(frame, data, From);
@@ -824,8 +1186,14 @@ namespace OpenRA.Server
 
 		public void ReceiveOrders(Connection conn, int frame, byte[] data)
 		{
+			using var networkTiming = MultiplayerTiming.Measure(MultiplayerMetric.ServerReceiveOrders, client: conn.PlayerIndex, frame: frame, value: data.Length);
 			// Make sure we don't accidentally forward on orders from clients who we have just dropped
 			if (!Conns.Contains(conn))
+				return;
+
+			if (InterceptReconnectOrders(conn, frame, data) || RejectUnsafeReconnectPacket(conn, frame, data))
+				return;
+			if (frame > 0 && !CommitReconnectActivation(conn, frame, data))
 				return;
 
 			if (frame == 0)
@@ -848,13 +1216,17 @@ namespace OpenRA.Server
 					// Track the last frame for each client so the disconnect handling can write
 					// an EndOfOrders marker with the correct frame number.
 					// TODO: This should be handled by the order buffering system too
+					MultiplayerTiming.Record(MultiplayerMetric.ServerOrderArrival, client: conn.PlayerIndex,
+						frame: frame, value: frame - conn.LastOrdersFrame, extra: OrderLatency);
 					conn.LastOrdersFrame = frame;
 				}
 
 				DispatchOrdersToClients(conn, frame, data);
+				ObserveReconnectPacket(conn, frame, data);
 			}
 
-			GameSave?.DispatchOrders(conn, frame, data);
+			if (GameSave?.Snapshot == null)
+				GameSave?.DispatchOrders(conn, frame, data);
 		}
 
 		void InterpretServerOrders(Connection conn, byte[] data)
@@ -912,6 +1284,8 @@ namespace OpenRA.Server
 		{
 			lock (LobbyInfo)
 			{
+				if (InterpretReconnectOrder(conn, o)) return;
+
 				// Only accept handshake responses from unvalidated clients
 				// Anything else may be an attempt to exploit the server
 				if (!conn.Validated)
@@ -929,6 +1303,14 @@ namespace OpenRA.Server
 
 				switch (o.OrderString)
 				{
+					case "RoomMod":
+						roomMods ??= new RoomModServer(this);
+						roomMods.Receive(conn, o.TargetString);
+						break;
+					case "RoomMapTransfer":
+						if (roomMods?.Busy == true) break;
+						roomMapTransfer.Receive(this, conn, o.TargetString);
+						break;
 					case "Command":
 					{
 						if (!InterpretCommand(o.TargetString, conn))
@@ -945,6 +1327,23 @@ namespace OpenRA.Server
 						if (!IsMultiplayer || !playerMessageTracker.IsPlayerAtFloodLimit(conn))
 							DispatchOrdersToClients(conn, 0, o.Serialize());
 
+						break;
+					}
+
+					case "GameSaveBarrier":
+					{
+						if (IsMultiplayer || State != ServerState.GameStarted || !LobbyInfo.GlobalSettings.GameSavesEnabled ||
+							LobbyInfo.GlobalSettings.ReconnectionEnabled || LobbyInfo.NonBotClients.Count() != 1 ||
+							o.TargetString?.Length != 32 || !Guid.TryParseExact(o.TargetString, "N", out _))
+							break;
+						var data = $"{o.TargetString} {conn.LastOrdersFrame.ToStringInvariant()} {OrderLatency.ToStringInvariant()}";
+						DispatchOrdersToClient(conn, 0, 0, Order.FromTargetString("GameSaveBarrierReady", data, true).Serialize());
+						break;
+					}
+
+					case "BeginGameSaveTraits":
+					{
+						GameSave?.BeginTraitData();
 						break;
 					}
 
@@ -974,13 +1373,20 @@ namespace OpenRA.Server
 								Platform.SupportDir,
 								"Saves",
 								ModData.Manifest.Id,
-								ModData.Manifest.Metadata.Version);
+								ModData.UserContentStorageVersion);
 
-							if (!Directory.Exists(baseSavePath))
+							try
+							{
 								Directory.CreateDirectory(baseSavePath);
-
-							GameSave.Save(Path.Combine(baseSavePath, filename));
-							DispatchServerOrdersToClients(Order.FromTargetString("GameSaved", filename, true));
+								GameSave.Save(Path.Combine(baseSavePath, filename));
+								DispatchServerOrdersToClients(Order.FromTargetString("GameSaved", filename, true));
+							}
+							catch (Exception ex)
+							{
+								Log.Write("server", "Save failed: " + ex);
+								SendFluentMessageTo(conn, "notification-save-write-failed");
+								DispatchOrdersToClient(conn, 0, 0, Order.FromTargetString("GameSaveFailed", filename, true).Serialize());
+							}
 						}
 
 						break;
@@ -1002,10 +1408,35 @@ namespace OpenRA.Server
 							Platform.SupportDir,
 							"Saves",
 							ModData.Manifest.Id,
-							ModData.Manifest.Metadata.Version,
+							ModData.UserContentStorageVersion,
 							filename);
 
-						GameSave = new GameSave(savePath);
+						GameSave loadedSave;
+						MapPreview savedMap;
+						try
+						{
+							loadedSave = new GameSave(savePath);
+							// Validate archived timing before mutating the active lobby.
+							loadedSave.Snapshot?.Rules?.CreateGameSpeed();
+							savedMap = loadedSave.Snapshot?.Rules is { } savedRules ? Map.WithSavedRules(savedRules) : Map;
+							if (loadedSave.Snapshot != null && (IsMultiplayer || LobbyInfo.NonBotClients.Count() != 1 ||
+								loadedSave.GlobalSettings.ReconnectionEnabled))
+								throw new InvalidDataException("Direct saves require a local single-player server.");
+							if (loadedSave.GlobalSettings.Map != Map.Uid ||
+								loadedSave.SlotClients.Count(kv => kv.Value.Bot == null) > LobbyInfo.Clients.Count(c => c.Bot == null) ||
+								loadedSave.SlotClients.Keys.Any(slot => !loadedSave.Slots.ContainsKey(slot)))
+								throw new InvalidDataException("The save does not match this map or its player slots.");
+						}
+						catch (Exception ex)
+						{
+							Log.Write("server", "Load failed: " + ex);
+							SendOrderTo(conn, "ServerError", "notification-save-load-failed");
+							DropClient(conn);
+							break;
+						}
+
+						GameSave = loadedSave;
+						Map = savedMap;
 						LobbyInfo.GlobalSettings = GameSave.GlobalSettings;
 						LobbyInfo.Slots = GameSave.Slots;
 
@@ -1015,13 +1446,12 @@ namespace OpenRA.Server
 						//  - Leftover humans become spectators
 
 						// Start by removing all bots and assigning all players as spectators
+						// Skirmish creation may already have populated default bots. Remove
+						// them before enumerating humans; mutating this list in foreach
+						// throws on the server thread and terminates the local game process.
+						LobbyInfo.Clients.RemoveAll(c => c.Bot != null);
 						foreach (var c in LobbyInfo.Clients)
-						{
-							if (c.Bot != null)
-								LobbyInfo.Clients.Remove(c);
-							else
-								c.Slot = null;
-						}
+							c.Slot = null;
 
 						// Rebuild/remap the saved client state
 						// TODO: Multiplayer saves should leave all humans as spectators so they can manually pick slots
@@ -1060,9 +1490,20 @@ namespace OpenRA.Server
 
 		public void ReceivePing(Connection conn, int[] pingHistory)
 		{
+			if (!conn.Validated || !Conns.Contains(conn) || pingHistory == null || pingHistory.Length == 0)
+				return;
+
 			// Levels set relative to the default order lag of 3 net ticks (360ms)
 			// TODO: Adjust this once dynamic lag is implemented
-			var latency = pingHistory.Sum() / pingHistory.Length;
+			var latency = (int)pingHistory.Average(p => (long)p);
+			latencySamples[conn.PlayerIndex] = (latency, Game.RunTime);
+			clientTelemetry.ObserveLatency(conn.PlayerIndex, latency);
+			if (conn.Health?.Observe(pingHistory, Game.RunTime, State == ServerState.GameStarted) == true)
+			{
+				var client = GetClient(conn);
+				if (client != null)
+					SendFluentMessage("notification-player-high-latency", "player", client.Name, "latency", conn.Health.LatencyMs);
+			}
 
 			var quality = latency < 240 ? Session.ConnectionQuality.Good :
 				latency < 360 ? Session.ConnectionQuality.Moderate :
@@ -1076,13 +1517,18 @@ namespace OpenRA.Server
 
 				// Update ping without forcing a full update
 				// Note that syncing pings doesn't trigger INotifySyncLobbyInfo
-				if (pingUpdated.ElapsedMilliseconds > 5000)
+				if (pingUpdated.ElapsedMilliseconds > 5000 || latencyUpdated.ElapsedMilliseconds > 5000)
 				{
 					var nodes = new List<MiniYamlNode>();
 					foreach (var c in LobbyInfo.Clients)
+					{
 						nodes.Add(new MiniYamlNode($"ConnectionQuality@{c.Index}", FieldSaver.FormatValue(c.ConnectionQuality)));
+						if (c.Bot == null && latencySamples.TryGetValue(c.Index, out var sample))
+							LatencyTelemetry.AppendSample(nodes, c.Index, sample.Milliseconds, sample.SampledAt, Game.RunTime);
+					}
 
 					DispatchServerOrdersToClients(Order.FromTargetString("SyncConnectionQuality", nodes.WriteToString(), true));
+					latencyUpdated.Restart();
 					pingUpdated.Restart();
 				}
 			}
@@ -1099,15 +1545,32 @@ namespace OpenRA.Server
 		public bool HasClientWonOrLost(Session.Client client) =>
 			worldPlayers.FirstOrDefault(p => p?.ClientIndex == client.Index)?.Outcome != WinState.Undefined;
 
-		public void DropClient(Connection toDrop)
+		public RankedPendingSubmission CreateRankedSubmission()
+		{
+			if (rankedServer?.Assignment == null)
+				throw new InvalidOperationException("No ranked assignment is active.");
+			return gameInfo == null
+				? RankedMatchResultFactory.ServerFailure(rankedServer.Assignment, DateTime.UtcNow)
+				: RankedMatchResultFactory.Create(rankedServer.Assignment, gameInfo, desynced);
+		}
+
+		public void DropClient(Connection toDrop, bool allowReconnect = true)
 		{
 			lock (LobbyInfo)
 			{
+				if (!allowReconnect) RevokeReconnectSlot(toDrop.PlayerIndex);
+				if (PreserveReconnectSlot(toDrop)) return;
+				roomMapTransfer.Drop(toDrop.PlayerIndex);
+				latencySamples.Remove(toDrop.PlayerIndex);
 				orderBuffer?.RemovePlayer(toDrop.PlayerIndex);
 				var wasValidated = toDrop.Validated;
+				if (wasValidated) clientTelemetry.Disconnected(toDrop.PlayerIndex);
 				var removed = Conns.Remove(toDrop);
 				if (removed && wasValidated)
+				{
 					Interlocked.Decrement(ref validatedConnectionCount);
+					ReassignReconnectControllers();
+				}
 
 				var dropClient = LobbyInfo.Clients.FirstOrDefault(c => c.Index == toDrop.PlayerIndex);
 				if (dropClient == null)
@@ -1175,6 +1638,7 @@ namespace OpenRA.Server
 		{
 			lock (LobbyInfo)
 			{
+				MultiplayerCheatPolicy.EnforceLobby(LobbyInfo, IsMultiplayer);
 				if (State == ServerState.WaitingPlayers) // Don't do this while the game is running, it breaks things!
 					DispatchServerOrdersToClients(Order.FromTargetString("SyncInfo", LobbyInfo.Serialize(), true));
 
@@ -1238,6 +1702,7 @@ namespace OpenRA.Server
 
 			lock (LobbyInfo)
 			{
+				MultiplayerCheatPolicy.EnforceLobby(LobbyInfo, IsMultiplayer);
 				var sessionData = new List<MiniYamlNode> { LobbyInfo.GlobalSettings.Serialize() };
 
 				DispatchServerOrdersToClients(Order.FromTargetString("SyncLobbyGlobalSettings", sessionData.WriteToString(), true));
@@ -1251,9 +1716,14 @@ namespace OpenRA.Server
 		{
 			lock (LobbyInfo)
 			{
+				if (roomMods != null && !roomMods.CanStart) return;
 				if (IsMultiplayer && !LobbyStartAvailability.EvaluateMapSafety(
 					LobbyInfo, requireCurrentMapReadiness: true).CanStart)
 					return;
+
+				MultiplayerCheatPolicy.EnforceLobby(LobbyInfo, IsMultiplayer);
+				if (Type == ServerType.Skirmish && GameSave == null)
+					SkirmishHeroUnlockPolicy.PrepareElitePreset(LobbyInfo);
 
 				WriteLineWithTimeStamp(FluentProvider.GetMessage(GameStarted));
 
@@ -1263,6 +1733,10 @@ namespace OpenRA.Server
 					SendOrderTo(c, "ServerError", YouWereKicked);
 					DropClient(c);
 				}
+
+				var repairedBotControllers = LobbyInfo.RepairBotControllerAssignments();
+				if (repairedBotControllers > 0)
+					Log.Write("server", $"Repaired {repairedBotControllers} stale bot controller assignment(s) before game start.");
 
 				// Enable game saves for singleplayer missions only
 				// TODO: Enable for multiplayer (non-dedicated servers only) once the lobby UI has been created
@@ -1294,26 +1768,38 @@ namespace OpenRA.Server
 				if (recorder != null)
 					recorder.Metadata = new ReplayMetadata(gameInfo);
 
+				StartReconnectSessions();
 				SyncLobbyInfo();
 
 				var gameSpeeds = Game.ModData.Manifest.Get<GameSpeeds>();
 				var gameSpeedName = LobbyInfo.GlobalSettings.OptionOrDefault("gamespeed", gameSpeeds.DefaultSpeed);
 
-				var gameSpeed = gameSpeeds.Speeds[gameSpeedName];
+				var gameSpeed = GameSave?.Snapshot?.Rules?.CreateGameSpeed() ?? gameSpeeds.Speeds[gameSpeedName];
 
 				orderBuffer = new OrderBuffer();
 				orderBuffer.Start(gameSpeed, Conns.Where(c => c.Validated).Select(c => c.PlayerIndex));
 
+				liveReplayHistory.Append(0, Order.FromTargetString("SyncInfo", LobbyInfo.Serialize(), true).Serialize(), 0);
+				liveObservationStarted = true;
 				State = ServerState.GameStarted;
 
 				if (IsMultiplayer)
 					OrderLatency = gameSpeed.OrderLatency;
 
-				if (GameSave == null && LobbyInfo.GlobalSettings.GameSavesEnabled)
+				if (GameSave == null && LobbyInfo.GlobalSettings.GameSavesEnabled &&
+					!Map.WorldActorInfo.TraitInfos<OpenRA.Saves.IGameSaveSnapshotProviderInfo>().Any())
 					GameSave = new GameSave();
 
 				var startGameData = "";
-				if (GameSave != null)
+				var snapshot = GameSave?.Snapshot;
+				if (snapshot != null)
+				{
+					if (IsMultiplayer || LobbyInfo.NonBotClients.Count() != 1 || LobbyInfo.GlobalSettings.ReconnectionEnabled)
+						throw new InvalidDataException("Direct saves require a local single-player server.");
+					OrderLatency = snapshot.OrderLatency;
+					startGameData = new List<MiniYamlNode> { new("SaveSnapshot", "1") }.WriteToString();
+				}
+				else if (GameSave != null)
 				{
 					GameSave.StartGame(LobbyInfo, Map);
 					if (GameSave.LastOrdersFrame >= 0)
@@ -1331,15 +1817,35 @@ namespace OpenRA.Server
 				foreach (var t in serverTraits.WithInterface<IStartGame>())
 					t.GameStarted(this);
 
-				var firstFrame = 1;
-				if (GameSave != null && GameSave.LastOrdersFrame >= 0)
+				// The saved command frontier already contains the latency window.
+				// Fresh empty packets would duplicate those commands after restoration.
+				if (snapshot != null)
 				{
+					foreach (var connection in Conns.Where(connection => connection.Validated))
+						connection.LastOrdersFrame = snapshot.ServerFrame;
+					return;
+				}
+
+				var firstFrame = 1;
+				var restoringSave = GameSave != null && GameSave.LastOrdersFrame >= 0;
+				if (restoringSave)
+				{
+					var saveConnections = Conns.Where(c => c.Validated).ToArray();
+					var failedSaveConnections = new HashSet<Connection>();
 					GameSave.ParseOrders(LobbyInfo, (frame, client, data) =>
 					{
-						foreach (var c in Conns)
-							if (c.Validated)
-								DispatchOrdersToClient(c, client, frame, data);
+						liveReplayHistory.Append(frame, data, client);
+						foreach (var c in saveConnections)
+							if (!failedSaveConnections.Contains(c) && !c.TrySendSaveData(CreateFrame(client, frame, data), 5000))
+							{
+								Log.Write("debug", $"Save restore: timed out or disconnected while sending frame {frame} to client {c.PlayerIndex}.");
+								failedSaveConnections.Add(c);
+							}
 					});
+
+					// ParseOrders uses LobbyInfo for slot remapping; defer removals until it finishes.
+					foreach (var c in failedSaveConnections)
+						DropClient(c);
 
 					firstFrame += GameSave.LastOrdersFrame;
 				}
@@ -1357,17 +1863,30 @@ namespace OpenRA.Server
 						from.LastOrdersFrame = firstFrame + i;
 						var frameData = CreateFrame(from.PlayerIndex, from.LastOrdersFrame, Array.Empty<byte>());
 						foreach (var to in conns)
-							DispatchFrameToClient(to, from.PlayerIndex, frameData);
+						{
+							// The first live frames follow the same potentially full restore queue.
+							if (!restoringSave)
+								DispatchFrameToClient(to, from.PlayerIndex, frameData);
+							else if (!to.TrySendSaveData(frameData, 5000))
+								DropClient(to);
+						}
 
 						RecordOrder(from.LastOrdersFrame, Array.Empty<byte>(), from.PlayerIndex);
 						GameSave?.DispatchOrders(from, from.LastOrdersFrame, Array.Empty<byte>());
 					}
 				}
+                if (reconnectServerStream != null)
+                {
+                    foreach (var c in conns) reconnectSlots[c.PlayerIndex].Stream = new ReconnectStreamState(c.LastOrdersFrame);
+                    FillReconnectFrames(firstFrame + OrderLatency - 1);
+                }
 			}
 		}
 
 		public bool InterpretCommand(string command, Connection conn)
 		{
+			// Keep chat and the transport alive, but freeze lobby mutations until the epoch settles.
+			if (roomMods?.Busy == true) return true;
 			foreach (var t in serverTraits.WithInterface<IInterpretCommand>())
 				if (t.InterpretCommand(this, conn, GetClient(conn), command))
 					return true;
@@ -1375,8 +1894,12 @@ namespace OpenRA.Server
 			return false;
 		}
 
+		internal Socket TakeLocalClientSocket() => Interlocked.Exchange(ref localClientSocket, null)
+			?? throw new InvalidOperationException("The private local connection is no longer available.");
+
 		public ConnectionTarget GetEndpointForLocalConnection()
 		{
+			if (useLocalSocketPair) return new ConnectionTarget(IPAddress.Loopback.ToString(), 0);
 			var endpoints = new List<DnsEndPoint>();
 			foreach (var listener in listeners)
 			{
@@ -1413,11 +1936,13 @@ namespace OpenRA.Server
 			return status == MapStatus.Available || status == MapStatus.DownloadAvailable;
 		}
 
-		interface IServerEvent { void Invoke(Server server); }
+		interface IServerEvent { long EnqueuedAt { get; } void Invoke(Server server); }
 
 		sealed class ConnectionConnectEvent : IServerEvent
 		{
+			public long EnqueuedAt { get; } = MultiplayerTiming.Timestamp;
 			readonly Socket socket;
+			public void Close() => socket.Dispose();
 			public ConnectionConnectEvent(Socket socket)
 			{
 				this.socket = socket;
@@ -1431,6 +1956,7 @@ namespace OpenRA.Server
 
 		sealed class ConnectionDisconnectEvent : IServerEvent
 		{
+			public long EnqueuedAt { get; } = MultiplayerTiming.Timestamp;
 			readonly Connection connection;
 			public ConnectionDisconnectEvent(Connection connection)
 			{
@@ -1445,6 +1971,7 @@ namespace OpenRA.Server
 
 		sealed class ConnectionPacketEvent : IServerEvent
 		{
+			public long EnqueuedAt { get; } = MultiplayerTiming.Timestamp;
 			readonly Connection connection;
 			readonly int frame;
 			readonly byte[] data;
@@ -1458,12 +1985,14 @@ namespace OpenRA.Server
 
 			void IServerEvent.Invoke(Server server)
 			{
+				MultiplayerTiming.Since(MultiplayerMetric.ServerPacketQueueAge, EnqueuedAt, connection.PlayerIndex, frame, data.Length);
 				server.ReceiveOrders(connection, frame, data);
 			}
 		}
 
 		sealed class ConnectionPingEvent : IServerEvent
 		{
+			public long EnqueuedAt { get; } = MultiplayerTiming.Timestamp;
 			readonly Connection connection;
 			readonly int[] pingHistory;
 
@@ -1487,6 +2016,7 @@ namespace OpenRA.Server
 
 		sealed class CallbackEvent : IServerEvent
 		{
+			public long EnqueuedAt { get; } = MultiplayerTiming.Timestamp;
 			readonly Action action;
 
 			public CallbackEvent(Action action)

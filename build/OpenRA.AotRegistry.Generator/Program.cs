@@ -86,7 +86,9 @@ source.AppendLine("\t}");
 source.AppendLine("}");
 
 Directory.CreateDirectory(Path.GetDirectoryName(output)!);
-File.WriteAllText(output, source.ToString(), new UTF8Encoding(false));
+var generatedSource = source.ToString();
+if (!File.Exists(output) || !string.Equals(File.ReadAllText(output), generatedSource, StringComparison.Ordinal))
+	File.WriteAllText(output, generatedSource, new UTF8Encoding(false));
 Console.WriteLine($"Generated {inventory.Count} direct AOT object factories at {output}.");
 
 static IEnumerable<Type> LoadableTypes(Assembly assembly)

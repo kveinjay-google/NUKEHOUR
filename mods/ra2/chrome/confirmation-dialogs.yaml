@@ -1,0 +1,276 @@
+ConfirmationPrompt@THREEBUTTON_PROMPT:
+	Logic: IosTouchDialogLogic
+	X: (WINDOW_WIDTH - WIDTH) / 2
+	Y: (WINDOW_HEIGHT - HEIGHT) / 2
+	Width: 780
+	Height: 266
+	Children:
+		Label@PROMPT_TITLE:
+			Width: PARENT_WIDTH
+			Y: 32
+			Height: 42
+			Font: SettingsTitle
+			Align: Center
+		Label@PROMPT_TEXT:
+			X: 80
+			Y: 90
+			Width: PARENT_WIDTH - 160
+			Height: 54
+			Font: SettingsRegular
+			WordWrap: true
+			Align: Center
+		Button@CONFIRM_BUTTON:
+			Background: lobby-metal-primary
+			X: PARENT_WIDTH - WIDTH - 75
+			Y: PARENT_HEIGHT - 78
+			Width: 200
+			Height: 52
+			Text: button-prompt-confirm
+			Font: SettingsBold
+			Key: return
+			Visible: false
+		Button@OTHER_BUTTON:
+			Background: lobby-metal-control
+			X: (PARENT_WIDTH - WIDTH) / 2
+			Y: PARENT_HEIGHT - 78
+			Width: 200
+			Height: 52
+			Text: button-prompt-other
+			Font: SettingsBold
+			Visible: false
+		Button@CANCEL_BUTTON:
+			Background: lobby-metal-control
+			X: 75
+			Y: PARENT_HEIGHT - 78
+			Width: 200
+			Height: 52
+			Text: button-cancel
+			Font: SettingsBold
+			Key: escape
+			Visible: false
+
+ConfirmationPrompt@TWOBUTTON_PROMPT:
+	Logic: IosTouchDialogLogic
+	X: (WINDOW_WIDTH - WIDTH) / 2
+	Y: (WINDOW_HEIGHT - HEIGHT) / 2
+	Width: 560
+	Height: 232
+	Children:
+		Label@PROMPT_TITLE:
+			Width: PARENT_WIDTH
+			Y: 16
+			Height: 42
+			Font: SettingsTitle
+			Align: Center
+		Label@PROMPT_TEXT:
+			X: 32
+			Y: 76
+			Width: PARENT_WIDTH - 64
+			Height: 54
+			Font: SettingsRegular
+			WordWrap: true
+			Align: Center
+		Button@CONFIRM_BUTTON:
+			Background: lobby-metal-primary
+			X: PARENT_WIDTH - WIDTH - 32
+			Y: PARENT_HEIGHT - 68
+			Width: 220
+			Height: 52
+			Text: button-prompt-confirm
+			Font: SettingsBold
+			Key: return
+			Visible: false
+		Button@CANCEL_BUTTON:
+			Background: lobby-metal-control
+			X: 32
+			Y: PARENT_HEIGHT - 68
+			Width: 220
+			Height: 52
+			Text: button-cancel
+			Font: SettingsBold
+			Key: escape
+			Visible: false
+
+Background@TEXT_INPUT_PROMPT:
+	Logic: IosTouchDialogLogic
+	Background: cc-modal-info
+	X: (WINDOW_WIDTH - WIDTH) / 2
+	Y: (WINDOW_HEIGHT - HEIGHT) / 2
+	Width: 720
+	Height: 340
+	Children:
+		Label@PROMPT_TITLE:
+			Width: PARENT_WIDTH
+			Y: 78
+			Height: 42
+			Font: SettingsTitle
+			Align: Center
+		Label@PROMPT_TEXT:
+			X: 64
+			Y: 126
+			Width: PARENT_WIDTH - 128
+			Height: 52
+			Font: SettingsRegular
+			WordWrap: true
+			Align: Center
+		TextField@INPUT_TEXT:
+			X: 64
+			Y: 188
+			Width: PARENT_WIDTH - 128
+			Height: 52
+			Background: cc-mp-field
+		Button@ACCEPT_BUTTON:
+			Background: cc-mp-control
+			X: 64
+			Y: PARENT_HEIGHT - 78
+			Width: 280
+			Height: 52
+			Text: button-text-input-prompt-accept
+			Font: SettingsBold
+			Key: return
+		Button@CANCEL_BUTTON:
+			Background: cc-mp-control
+			X: PARENT_WIDTH - WIDTH - 64
+			Y: PARENT_HEIGHT - 78
+			Width: 280
+			Height: 52
+			Text: button-cancel
+			Font: SettingsBold
+			Key: escape
+
+RoomPasswordPrompt@ROOM_PASSWORD_PROMPT:
+	Logic: RoomPasswordPromptLayoutLogic
+	Width: 760
+	Height: 420
+	Children:
+		Label@PROMPT_TITLE:
+			Font: SettingsTitle
+			Align: Center
+		Label@ROOM_LABEL:
+			Text: label-room-password-name
+			Font: SettingsBold
+		Background@ROOM_FIELD:
+			Background: cc-mp-field
+			ClickThrough: true
+		Label@ROOM_NAME:
+			Font: SettingsRegular
+		Label@PROMPT_TEXT:
+			Font: SettingsBold
+		TextField@INPUT_TEXT:
+			Background: cc-mp-field
+			Font: SettingsRegular
+			MaxLength: 6
+		Label@PASSWORD_ERROR:
+			Font: SettingsRegular
+			TextColor: FF8477
+			WordWrap: true
+		LobbyPosterButton@CANCEL_BUTTON:
+			Background: lobby-metal-control
+			Font: SettingsBold
+			Text: button-cancel
+			Key: escape
+		LobbyPosterButton@ACCEPT_BUTTON:
+			Background: lobby-metal-primary
+			Font: SettingsBold
+			Text: button-directconnect-panel-join
+			Key: return
+
+Background@SAVE_RENAME_PROMPT:
+	Logic: IosTouchDialogLogic
+	Background: lobby-metal-panel
+	X: (WINDOW_WIDTH - WIDTH) / 2
+	Y: (WINDOW_HEIGHT - HEIGHT) / 2
+	Width: 720
+	Height: 340
+	Children:
+		Label@PROMPT_TITLE:
+			Width: PARENT_WIDTH
+			Y: 78
+			Height: 42
+			Font: SettingsTitle
+			Align: Center
+		Label@PROMPT_TEXT:
+			X: 64
+			Y: 126
+			Width: PARENT_WIDTH - 128
+			Height: 52
+			Font: SettingsRegular
+			WordWrap: true
+			Align: Center
+		TextField@INPUT_TEXT:
+			Type: Filename
+			SelectAllOnTouchFocus: true
+			X: 64
+			Y: 188
+			Width: PARENT_WIDTH - 128
+			Height: 52
+			Background: cc-save-ui-neutral
+		Button@ACCEPT_BUTTON:
+			Background: lobby-metal-control
+			X: 64
+			Y: PARENT_HEIGHT - 78
+			Width: 280
+			Height: 52
+			Text: button-text-input-prompt-accept
+			Font: SettingsBold
+			Key: return
+		Button@CANCEL_BUTTON:
+			Background: lobby-metal-control
+			X: PARENT_WIDTH - WIDTH - 64
+			Y: PARENT_HEIGHT - 78
+			Width: 280
+			Height: 52
+			Text: button-cancel
+			Font: SettingsBold
+			Key: escape
+
+
+Background@MATCH_OPTIONS_PEACE_PROMPT:
+	Logic: IosTouchDialogLogic
+	Background: match-options-panel
+	X: (WINDOW_WIDTH - WIDTH) / 2
+	Y: (WINDOW_HEIGHT - HEIGHT) / 2
+	Width: 720
+	Height: 340
+	Children:
+		Label@PROMPT_TITLE:
+			Width: PARENT_WIDTH
+			Y: 78
+			Height: 42
+			Font: SettingsTitle
+			Align: Center
+		Label@PROMPT_TEXT:
+			X: 64
+			Y: 126
+			Width: PARENT_WIDTH - 128
+			Height: 52
+			Font: SettingsRegular
+			WordWrap: true
+			Align: Center
+		TextField@INPUT_TEXT:
+			Type: Filename
+			SelectAllOnTouchFocus: true
+			X: 64
+			Y: 188
+			Width: PARENT_WIDTH - 128
+			Height: 52
+			Background: match-options-control
+		Button@ACCEPT_BUTTON:
+			Background: match-options-control
+			X: 64
+			Y: PARENT_HEIGHT - 78
+			Width: 280
+			Height: 52
+			Text: button-text-input-prompt-accept
+			Font: SettingsBold
+			Key: return
+		Button@CANCEL_BUTTON:
+			Background: match-options-control
+			X: PARENT_WIDTH - WIDTH - 64
+			Y: PARENT_HEIGHT - 78
+			Width: 280
+			Height: 52
+			Text: button-cancel
+			Font: SettingsBold
+			Key: escape
+

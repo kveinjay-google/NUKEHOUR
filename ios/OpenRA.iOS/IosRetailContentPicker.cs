@@ -11,13 +11,14 @@ public sealed class IosRetailContentPicker
 	public void Present(
 		UIViewController presenter,
 		Func<IReadOnlyList<string>, Task> importSelection,
-		Action cancelled)
+		Action cancelled,
+		bool filesOnly = false)
 	{
 		var picker = new UIDocumentPickerViewController(
-			new[] { UTTypes.Data, UTTypes.Content, UTTypes.Folder }, true)
+			filesOnly ? new[] { UTTypes.Data, UTTypes.Content } : new[] { UTTypes.Data, UTTypes.Content, UTTypes.Folder }, true)
 		{
 			AllowsMultipleSelection = true,
-			ModalPresentationStyle = UIModalPresentationStyle.FormSheet
+			ModalPresentationStyle = UIModalPresentationStyle.FullScreen
 		};
 
 		pickerDelegate = new PickerDelegate(importSelection, cancelled, () => pickerDelegate = null);

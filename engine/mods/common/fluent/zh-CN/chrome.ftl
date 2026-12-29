@@ -22,7 +22,7 @@ button-prompt-other = 重启
 button-text-input-prompt-accept = 确定
 
 ## connection.yaml
-label-connectionfailed-panel-password = 密码：
+label-connectionfailed-panel-password = 密码（4–6位）：
 button-connectionfailed-panel-abort = 中止
 label-connecting-panel-title = 正在连接
 button-connecting-panel-abort = 中止
@@ -164,7 +164,7 @@ label-script-error-panel-desc-c = 请将该文件发送给地图作者以便修�
 
 ## ingame-infostats.yaml
 label-mission-objective = 任务：
-checkbox-stats-objective = 消灭所有敌人！
+checkbox-stats-objective = 消灭所有敌方单位！
 label-stats-player = 玩家
 label-stats-faction = 阵营
 label-stats-score = 得分
@@ -303,7 +303,7 @@ checkbox-edgescroll-container = 屏幕边缘滚动
 ## mainmenu.yaml
 label-singleplayer-title = 单人游戏
 button-extras-title = 更多
-button-main-menu-content = 内容管理
+button-main-menu-content = 资源管理
 button-singleplayer-menu-skirmish = 遭遇战
 button-singleplayer-menu-load = 载入
 button-extras-menu-replays = 回放
@@ -350,6 +350,9 @@ button-missionbrowser-panel-stop-info-video = 停止情报视频
 button-missionbrowser-panel-play = 开始
 button-missionbrowser-panel-mission-info = 任务情报
 button-missionbrowser-panel-mission-options = 选项
+label-missionbrowser-available = 可进行
+label-missionbrowser-completed = 已通关
+label-missionbrowser-locked = 未解锁
 dropdown-missionbrowser-difficulty =
     .label = 难度
     .description = 任务难度
@@ -365,7 +368,7 @@ dropdownbutton-multiplayer-panel-filters = 筛选游戏
 button-multiplayer-panel-directconnect = IP 直连
 button-multiplayer-panel-create = 创建
 button-multiplayer-panel-local = 局域网联机
-button-multiplayer-panel-online = 在线联机
+button-multiplayer-panel-online = 互联网联机
 button-multiplayer-panel-room-code = 通过房间码加入
 
 ## multiplayer-browserpanels.yaml
@@ -378,7 +381,7 @@ checkbox-multiplayer-filter-panel-incompatible-version = 版本不兼容
 ## multiplayer-createserver.yaml
 label-multiplayer-createserver-panel-title = 创建服务器
 label-multiplayer-createserver-panel-server-name = 服务器名称：
-label-multiplayer-createserver-panel-password = 密码：
+label-multiplayer-createserver-panel-password = 密码（4–6位）：
 label-multiplayer-createserver-panel-after-password = （可选）
 label-multiplayer-createserver-panel-listen-port = 端口：
 checkbox-multiplayer-createserver-panel-advertise = 在线广播
@@ -401,7 +404,7 @@ button-multiplayer-createserver-panel-create = 创建
 
 ## multiplayer-directconnect.yaml
 label-directconnect-panel-title = 连接到服务器
-label-directconnect-panel-address = 服务器地址：
+label-directconnect-panel-address = 服务器地址或观战链接：
 label-directconnect-panel-port = ：
 button-directconnect-panel-join = 加入
 
@@ -492,6 +495,10 @@ checkbox-transients-container =
     .label = 显示游戏事件通知
     .tooltip = 为游戏事件显示短暂的文字通知
 
+checkbox-fog-overlay-container =
+    .label = 显示已探索区域战争迷雾
+    .tooltip = 关闭后不再压暗已探索地形，但不会改变单位可见性或未探索区域遮罩
+
 checkbox-pause-shellmap-container = 暂停菜单背景
 checkbox-hide-replay-chat-container = 回放中隐藏聊天
 label-video-section-header = 视频
@@ -572,3 +579,71 @@ button-ios-lobby-start-no-players = 请加入玩家
 button-ios-lobby-start-two-players = 至少需要 2 人
 button-ios-lobby-start-spawns = 出生点不足
 button-ios-lobby-start-waiting = 请稍候…
+label-missionbrowser-intel-theme = 任务主题
+label-missionbrowser-intel-history = 历史背景
+label-missionbrowser-intel-objectives = 主要目标
+label-missionbrowser-intel-assets = 可用资源
+label-missionbrowser-intel-notes = 作战提示
+
+label-container-client-version = 客户端版本
+label-server-client-version-current = 兼容
+label-server-client-version-unknown = 未提供版本
+
+label-container-latency = 连接 ms
+label-latency-pending = …
+label-latency-unavailable = 暂无
+label-latency-stale = 已过期
+label-latency-tcp-tooltip = TCP 连接耗时估算（含域名解析），并非对局往返延迟。进行中的房间无法探测。
+label-performance-latency = 网络往返延迟：{ $latency }
+
+checkbox-lobby-allow-spectators = 允许观战
+
+label-observation-loading = 正在加载观战…
+label-observation-failed = 观战不可用或已过期
+label-observation-map-unavailable = 观战地图不可用
+
+label-observation-stopped = 观战已停止
+label-observation-completed = 观战已结束
+label-observation-catching-up = 正在追赶进度…
+label-observation-live = 实时观战
+
+checkbox-friendly-fire =
+    .label = 友军伤害
+    .description = 允许联机队友之间互相攻击和造成伤害。默认关闭。
+
+room-input-any = 无限制
+room-input-touch = 触屏专用
+room-input-mouse = 键鼠专用
+dropdown-room-input =
+    .label = 房间操作模式
+    .description = 开局后限制游戏操作方式。允许连接外设入房，但禁用不符合房间模式的操作；聊天和退出菜单仍可使用。
+
+label-touch-pan-speed = 双指滑动速度
+
+checkbox-touch-trails = 触摸轨迹
+
+notification-reconnect-unavailable = 本局已无法断线重连。保持连接可继续游戏。
+
+label-reconnect-connecting = 正在重新连接…剩余 { $seconds } 秒
+label-reconnect-progress = 正在恢复对局…{ $percent }%
+
+label-multiplayer-room-code-hint = 输入房间码
+
+label-server-incompatible-status = 不兼容
+
+label-server-map-column = 地图
+
+label-server-client-version-different = 版本不同
+label-server-detail-mode = 模式    { $mode }
+label-server-detail-connection = 连接    { $latency }
+
+label-server-browser-players = 人数
+label-server-browser-compatibility = 兼容性
+label-server-browser-latency = 延迟
+button-server-browser-join = 加入房间
+label-server-detail-players = 玩家    { $players } / { $maximum }
+
+label-server-mode-ra2 = 红色警戒 2
+
+label-guest-room-joinable = 可加入
+label-guest-room-closed = 不可加入

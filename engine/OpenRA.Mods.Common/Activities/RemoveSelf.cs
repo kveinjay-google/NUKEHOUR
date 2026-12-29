@@ -13,11 +13,20 @@ using OpenRA.Activities;
 
 namespace OpenRA.Mods.Common.Activities
 {
+	public interface INotifyActorDepartedMap
+	{
+		void ActorDepartedMap(Actor actor);
+	}
+
 	public class RemoveSelf : Activity
 	{
 		public override bool Tick(Actor self)
 		{
 			if (IsCanceling) return true;
+			if (self.IsInWorld && !self.IsDead && self.OccupiesSpace != null && !self.World.Map.Contains(self.Location))
+				foreach (var listener in self.World.WorldActor.TraitsImplementing<INotifyActorDepartedMap>())
+					listener.ActorDepartedMap(self);
+
 			self.Dispose();
 			Cancel(self);
 			return true;

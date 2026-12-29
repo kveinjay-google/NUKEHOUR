@@ -15,8 +15,12 @@ falc:
 		Filename: falcicon.shp
 
 hind:
+	Inherits@MC: ^MindControllable
+	Inherits@Muzzle: ^WithMachineGunMuzzle
 	icon:
 		Filename: hindicon.shp
+	muzzle:
+		Filename: shad.shp
 
 hornet:
 	icon:

@@ -43,7 +43,7 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new MusicPlaylist(init.World, this); }
 	}
 
-	public class MusicPlaylist : INotifyActorDisposing, IGameOver, IPostWorldLoaded, INotifyGameLoaded
+	public class MusicPlaylist : INotifyActorDisposing, IGameOver, IPostWorldLoaded, INotifyGameLoaded, IGameSaveSnapshotPresentation
 	{
 		readonly MusicPlaylistInfo info;
 		readonly World world;
@@ -112,6 +112,17 @@ namespace OpenRA.Mods.Common.Traits
 			Play();
 		}
 
+		GameSaveSnapshotPresentationStage IGameSaveSnapshotPresentation.SnapshotPresentationStage =>
+			GameSaveSnapshotPresentationStage.UserInterfaceBindings;
+
+		void IGameSaveSnapshotPresentation.RestoreSnapshotPresentation(World world, WorldRenderer renderer)
+		{
+			// Direct restores skip PostWorldLoaded and GameLoaded. The snapshot
+			// contains the song selection but not the audio device or its callback.
+			Game.Sound.DisableWorldSounds = info.DisableWorldSounds;
+			Play();
+		}
+
 		bool SongExists(string song)
 		{
 			return !string.IsNullOrEmpty(song)
@@ -162,7 +173,20 @@ namespace OpenRA.Mods.Common.Traits
 			if (!SongExists(currentSong) || (CurrentSongIsBackground && IsBackgroundMusicMuted))
 				return;
 
-			Game.Sound.PlayMusicThen(currentSong, PlayNextSong);
+			// An imported track may exist but fail decoding. Do not leave the
+			// entire playlist silent, or recurse forever when every track fails.
+			for (var attempt = 0; attempt <= playlist.Length; attempt++)
+			{
+				Game.Sound.PlayMusicThen(currentSong, PlayNextSong);
+				if (Game.Sound.MusicPlaying)
+					return;
+
+				Log.Write("sound", $"Skipping unplayable music: {currentSong.Filename}");
+				currentSong = GetNextSong();
+				CurrentSongIsBackground = false;
+				if (!SongExists(currentSong))
+					return;
+			}
 		}
 
 		void PlayNextSong()
@@ -171,6 +195,12 @@ namespace OpenRA.Mods.Common.Traits
 				currentSong = GetNextSong();
 
 			Play();
+		}
+
+		// A temporary map theme plays once without replacing the saved selection.
+		public void PlayInterlude(MusicInfo music)
+		{
+			Game.Sound.PlayMusicInterlude(music, PlayNextSong);
 		}
 
 		public void Play(MusicInfo music)

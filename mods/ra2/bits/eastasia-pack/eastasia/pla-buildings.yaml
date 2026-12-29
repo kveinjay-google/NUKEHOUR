@@ -1,0 +1,386 @@
+pla-command:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-command.shp
+		Offset: 0, -48, 48
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 150
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 150
+	make:
+		Start: 50
+		Length: 30
+		Tick: 100
+	build:
+		Start: 0
+	damaged-build:
+		Start: 24
+	icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-command-icon.png
+		Offset: 0, 0
+
+pla-power:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-power.shp
+		Offset: 0, -48, 48
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 150
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 150
+	make:
+		Start: 48
+		Length: 32
+		Tick: 32
+	build:
+		Start: 0
+	damaged-build:
+		Start: 24
+	icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-power-icon.png
+		Offset: 0, 0
+
+pla-barracks:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-barracks.shp
+		Offset: 0, -48, 48
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 150
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 150
+	make:
+		Start: 48
+		Length: 32
+		Tick: 32
+	build:
+		Start: 0
+	damaged-build:
+		Start: 24
+	icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-barracks-icon.png
+		Offset: 0, 0
+
+pla-refinery:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-refinery.shp
+		Offset: 0, -48, 48
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 150
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 150
+	make:
+		Start: 48
+		Length: 32
+		Tick: 32
+	build:
+		Start: 0
+	damaged-build:
+		Start: 24
+	icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-refinery-icon.png
+		Offset: 0, 0
+
+pla-warfactory:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-warfactory.shp
+		Offset: 0, -48, 48
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 150
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 150
+	make:
+		Start: 48
+		Length: 32
+		Tick: 32
+	build:
+		Start: 0
+	damaged-build:
+		Start: 24
+	icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-warfactory-icon.png
+		Offset: 0, 0
+	build-door:
+		Start: 80
+		Length: 24
+		Tick: 100
+	damaged-build-door:
+		Start: 104
+		Length: 24
+		Tick: 100
+
+pla-battlelab:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-battlelab.shp
+		Offset: 0, -48, 48
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 150
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 150
+	make:
+		Start: 48
+		Length: 32
+		Tick: 100
+	build:
+		Start: 0
+	damaged-build:
+		Start: 24
+	icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-battlelab-icon.png
+		Offset: 0, 0
+
+pla-aa:
+	Inherits@Muzzle: ^WithFlakMuzzle
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-aa.shp
+		Offset: 0, -48, 48
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 150
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 150
+	make:
+		Start: 48
+		Length: 32
+		Tick: 32
+	build:
+		Start: 0
+	damaged-build:
+		Start: 24
+	icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-aa-icon.png
+		Offset: 0, 0
+	turret:
+		Start: 80
+		Facings: 32
+	damaged-turret:
+		Start: 112
+		Facings: 32
+
+pla-emtower:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-emtower.shp
+		Offset: 0, -48, 48
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 150
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 150
+	make:
+		Start: 48
+		Length: 32
+		Tick: 32
+	build:
+		Start: 0
+	damaged-build:
+		Start: 24
+	active:
+		Start: 80
+		Length: 24
+		Tick: 40
+		ZOffset: 10
+	damaged-active:
+		Start: 104
+		Length: 24
+		Tick: 40
+		ZOffset: 10
+	icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-emtower-icon.png
+		Offset: 0, 0
+	turret:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-emtower-turret.shp
+		Start: 0
+		Facings: 32
+		Length: 1
+	damaged-turret:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-emtower-turret.shp
+		Start: 32
+		Facings: 32
+		Length: 1
+
+	ground-turret:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-emtower-turret.shp
+		Start: 64
+		Facings: 32
+		Length: 1
+
+	damaged-ground-turret:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-emtower-turret.shp
+		Start: 96
+		Facings: 32
+		Length: 1
+
+
+pla-radar:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-radar.shp
+		Offset: 0, -48, 48
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 150
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 150
+	make:
+		Start: 48
+		Length: 32
+		Tick: 32
+	build:
+		Start: 0
+	damaged-build:
+		Start: 24
+	icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-radar-icon.png
+		Offset: 0, 0
+
+pla-bunker:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-bunker.shp
+		Offset: 0, -48, 48
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 150
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 150
+	make:
+		Start: 48
+		Length: 32
+		Tick: 32
+	build:
+		Start: 0
+	damaged-build:
+		Start: 24
+	icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-bunker-icon.png
+		Offset: 0, 0
+
+	turret:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-bunker-turret.shp
+		Start: 0
+		Facings: 32
+		Length: 1
+	damaged-turret:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-bunker-turret.shp
+		Start: 32
+		Facings: 32
+		Length: 1
+
+	muzzle:
+		Filename: gcmuzzle.shp
+		Length: *
+		Offset: 0, 0, 0
+		DepthSprite:
+		ZOffset: 512
+
+pla-rail-energy:
+	idle:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-rail-energy.shp
+		Length: 12
+		Tick: 40
+
+pla-rail-impact:
+	idle:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-rail-impact.shp
+		Length: 20
+		Tick: 40
+
+pla-rail-current:
+	idle:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-rail-current.shp
+		Length: 12
+		Tick: 40
+		ZOffset: 2048
+
+pla-repair:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-repair.shp
+		Offset: 0, -48, 48
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 150
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 150
+	make:
+		Start: 48
+		Length: 32
+		Tick: 32
+	repair:
+		Start: 0
+		Length: 24
+		Tick: 100
+	damaged-repair:
+		Start: 24
+		Length: 24
+		Tick: 100
+	build:
+		Start: 0
+	damaged-build:
+		Start: 24
+	icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-repair-icon.png
+		Offset: 0, 0
+
+pla-shipyard:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-shipyard.shp
+		Offset: 0, -36, 36
+	idle:
+		Length: 24
+		Tick: 100
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 100
+	make:
+		Start: 48
+		Length: 32
+		Tick: 80
+	icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-shipyard-icon.png
+		Offset: 0, 0

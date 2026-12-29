@@ -11,6 +11,7 @@
 
 using System;
 using System.Collections.Generic;
+using OpenRA.Primitives;
 
 namespace OpenRA.Traits
 {
@@ -94,6 +95,7 @@ namespace OpenRA.Traits
 
 		readonly ShroudInfo info;
 		readonly Map map;
+		Rectangle lastMapBounds;
 
 		// Individual shroud modifier sources (type and area)
 		readonly Dictionary<object, ShroudSource> sources = new();
@@ -140,6 +142,7 @@ namespace OpenRA.Traits
 		{
 			this.info = info;
 			map = self.World.Map;
+			lastMapBounds = map.Bounds;
 
 			passiveVisibleCount = new ProjectedCellLayer<short>(map);
 			visibleCount = new ProjectedCellLayer<short>(map);
@@ -155,7 +158,9 @@ namespace OpenRA.Traits
 		void INotifyCreated.Created(Actor self)
 		{
 			var gs = self.World.LobbyInfo.GlobalSettings;
-			fogEnabled = gs.OptionOrDefault("fog", info.FogCheckboxEnabled);
+			// Locked rules must also override persisted lobby/save options.
+			fogEnabled = info.FogCheckboxLocked ? info.FogCheckboxEnabled
+				: gs.OptionOrDefault("fog", info.FogCheckboxEnabled);
 
 			ExploreMapEnabled = gs.OptionOrDefault("explored", info.ExploredMapCheckboxEnabled);
 			if (ExploreMapEnabled)
@@ -167,6 +172,7 @@ namespace OpenRA.Traits
 
 		void ITick.Tick(Actor self)
 		{
+			RefreshMapBounds();
 			if (!anyCellTouched && !disabledChanged)
 				return;
 
@@ -272,66 +278,275 @@ namespace OpenRA.Traits
 			return ProjectedCellsInRange(map, map.CenterOfCell(cell), WDist.Zero, range, maxHeightDelta);
 		}
 
+		// Only cache relative geometry. Keys are bounded by two grid types, 12 whole-cell
+		// radii, 9 steps and the centre or a half-tile offset on either axis.
+		const int MaxCachedRadius = 12;
+		[ThreadStatic] static Dictionary<(MapGridType Grid, int Radius, CVec Step, WVec Shift), CVec[]> footprintOffsets;
+
+		// Fast path for footprints with no inner radius or height restriction.
+		// Fall back to ProjectedCellsInRange for uneven footprints and unusual ranges.
+		public static bool TryProjectAdjacentCells(Map map, CPos from, CPos to, WDist range, out PPos[] cells)
+			=> TryReprojectAdjacentCells(map, from, to, range, null, null, out cells);
+
+		/// <summary>
+		/// Refresh a source's projection. The result can still be used by other
+		/// players. Treat it as read-only and never return it to a pool.
+		/// Use TryProjectAdjacentCells for an independent array.
+		/// </summary>
+		public static bool TryReprojectAdjacentCells(Map map, CPos from, CPos to, WDist range,
+			Shroud previous, object source, out PPos[] cells)
+		{
+			cells = null;
+			if (range.Length <= 0 || range.Length > MaxCachedRadius * 1024 || range.Length % 1024 != 0)
+				return false;
+
+			var radius = range.Length / 1024;
+			if (radius + 1 >= map.Grid.TilesByDistance.Length ||
+				!TryProjectedCenter(map, from, radius + 1, out var first, out var shift) ||
+				!TryProjectedCenter(map, to, radius + 1, out var last, out var endShift) || shift != endShift)
+				return false;
+
+			var step = last - first;
+			if (Math.Abs(step.X) > 1 || Math.Abs(step.Y) > 1)
+				return false;
+
+			var key = (map.Grid.Type, radius, step, shift);
+			footprintOffsets ??= new();
+			if (!footprintOffsets.TryGetValue(key, out var offsets))
+			{
+				offsets = BuildFootprintOffsets(map, radius, step, shift);
+				footprintOffsets.Add(key, offsets);
+			}
+
+			// Clip against the current tile layer, not the playable area. Sources may
+			// retain cells beyond the current mission bounds for later expansion.
+			var size = map.Tiles.Size;
+			var origin = FootprintOffset(map.Grid.Type, new CVec(first.X, first.Y));
+			if (previous != null && previous.map == map && source != null &&
+				previous.sources.TryGetValue(source, out var state) &&
+				MatchesFootprint(offsets, origin, size, state.ProjectedCells))
+			{
+				cells = state.ProjectedCells;
+				return true;
+			}
+
+			cells = new PPos[offsets.Length];
+			var count = 0;
+			foreach (var offset in offsets)
+			{
+				// Add before halving so odd-row carries are preserved. Arithmetic
+				// shift keeps mirrored cells (including X - Y == -1) out of bounds.
+				var u = (origin.X + offset.X) >> 1;
+				var v = origin.Y + offset.Y;
+				if ((uint)u < (uint)size.Width && (uint)v < (uint)size.Height)
+					cells[count++] = new PPos(u, v);
+			}
+
+			if (count != cells.Length)
+				Array.Resize(ref cells, count);
+			return true;
+		}
+
+		// Recheck every coordinate in order, including clipping at the tile
+		// edges. Never change the old array, which allies can still reference.
+		static bool MatchesFootprint(CVec[] offsets, CVec origin, Size size, PPos[] previous)
+		{
+			if (previous.Length > offsets.Length)
+				return false;
+
+			// A second occupied tile may append a thin rim after a long common
+			// prefix. If the last cell survives clipping it must also be last
+			// in the previous projection. A match still needs the full check.
+			if (previous.Length < offsets.Length)
+			{
+				var tail = offsets[^1];
+				var x = (origin.X + tail.X) >> 1;
+				var y = origin.Y + tail.Y;
+				if ((uint)x < (uint)size.Width && (uint)y < (uint)size.Height &&
+					(previous.Length == 0 || previous[^1] != new PPos(x, y)))
+					return false;
+			}
+
+			var count = 0;
+			foreach (var offset in offsets)
+			{
+				var u = (origin.X + offset.X) >> 1;
+				var v = origin.Y + offset.Y;
+				if ((uint)u >= (uint)size.Width || (uint)v >= (uint)size.Height)
+					continue;
+
+				if (count == previous.Length || previous[count++] != new PPos(u, v))
+					return false;
+			}
+
+			return count == previous.Length;
+		}
+
+		static bool TryProjectedCenter(Map map, CPos cell, int margin, out CPos center, out WVec shift)
+		{
+			var pos = map.CenterOfCell(cell);
+			var projected = pos - new WVec(0, pos.Z, pos.Z);
+			center = map.CellContaining(projected);
+			shift = WVec.Zero;
+
+			// The original distance test uses absolute XY. Offset arithmetic is
+			// equivalent only if candidates do not wrap the packed 12-bit coordinates.
+			if (center.X < -2048 + margin || center.X > 2047 - margin ||
+				center.Y < -2048 + margin || center.Y > 2047 - margin)
+				return false;
+
+			var aligned = map.CenterOfCell(center);
+			shift = new WVec(aligned.X - projected.X, aligned.Y - projected.Y, 0);
+			if (shift == WVec.Zero)
+				return true;
+
+			// Odd-height isometric terrain shifts the projection by half a tile.
+			return map.Grid.Type == MapGridType.RectangularIsometric &&
+				(shift.X == 0 || shift.Y == 0) && shift.HorizontalLengthSquared == map.CellHeightStep.LengthSquared;
+		}
+
+		// Keep the half-column bit in the horizontal numerator until after translation.
+		static CVec FootprintOffset(MapGridType grid, CVec delta) =>
+			grid == MapGridType.RectangularIsometric
+				? new CVec(delta.X - delta.Y, delta.X + delta.Y)
+				: new CVec(2 * delta.X, delta.Y);
+
+		static CVec[] BuildFootprintOffsets(Map map, int radius, CVec step, WVec shift)
+		{
+			var result = new List<CVec>();
+			var seen = new HashSet<CVec>();
+			var limit = new WDist(radius * 1024).LengthSquared;
+			// Follow FindTilesInAnnulus order, keeping the first occurrence of
+			// overlaps. The XY metric differs slightly between the two grids.
+			for (var pass = 0; pass < (step == CVec.Zero ? 1 : 2); pass++)
+				for (var i = 0; i <= radius + 1; i++)
+					foreach (var offset in map.Grid.TilesByDistance[i])
+					{
+						if ((map.Offset(offset, 0) + shift).HorizontalLengthSquared > limit)
+							continue;
+
+						var relative = pass == 0 ? offset : step + offset;
+						if (seen.Add(relative))
+							result.Add(FootprintOffset(map.Grid.Type, relative));
+					}
+
+			return result.ToArray();
+		}
+
+		void RefreshMapBounds()
+		{
+			if (lastMapBounds == map.Bounds)
+				return;
+
+			var previousBounds = lastMapBounds;
+			lastMapBounds = map.Bounds;
+			passiveVisibleCount.SetAll(0);
+			visibleCount.SetAll(0);
+			generatedShroudCount.SetAll(0);
+			foreach (var source in sources.Values)
+				AddSourceCells(source.Type, source.ProjectedCells);
+
+			// Preserve exploration history, including explicit resets in the old area.
+			if (ExploreMapEnabled)
+				foreach (var cell in map.ProjectedCells)
+					if (!previousBounds.Contains(cell.U, cell.V))
+						explored[cell] = true;
+
+			if (!fogEnabled && ExploreMapEnabled)
+				RevealedCells = map.ProjectedCells.Length;
+
+			touched.SetAll(true);
+			anyCellTouched = true;
+		}
+
 		public void AddSource(object key, SourceType type, PPos[] projectedCells)
 		{
+			RefreshMapBounds();
 			if (!sources.TryAdd(key, new ShroudSource(type, projectedCells)))
 				throw new InvalidOperationException("Attempting to add duplicate shroud source");
 
+			AddSourceCells(type, projectedCells);
+		}
+
+		// Equivalent to removing and re-adding the source. If the same
+		// immutable array is still installed with the same type, the two
+		// count changes cancel, even for duplicate cells. Reapply exploration
+		// and dirty flags, including after a change to the playable bounds.
+		public void RefreshSource(object key, SourceType type, PPos[] projectedCells)
+		{
+			RefreshMapBounds();
+			if (sources.TryGetValue(key, out var state) && state.Type == type && state.ProjectedCells == projectedCells)
+			{
+				AddSourceCells(type, projectedCells, false);
+				return;
+			}
+
+			RemoveSource(key);
+			AddSource(key, type, projectedCells);
+		}
+
+		// The counter layer and the playable bounds are fixed for one source.
+		// A footprint can contain duplicates, each of which contributes to the count.
+		ProjectedCellLayer<short> SourceCounts(SourceType type) => type switch
+		{
+			SourceType.Visibility => visibleCount,
+			SourceType.PassiveVisibility => passiveVisibleCount,
+			SourceType.Shroud => generatedShroudCount,
+			_ => null,
+		};
+
+		void AddSourceCells(SourceType type, PPos[] projectedCells, bool increment = true)
+		{
+			var counts = increment ? SourceCounts(type) : null;
+			var bounds = map.Bounds;
+			var dirty = touched;
+			var exploration = type == SourceType.Visibility || type == SourceType.PassiveVisibility ? explored : null;
+			var changed = false;
 			foreach (var puv in projectedCells)
 			{
-				// Force cells outside the visible bounds invisible
-				if (!map.Contains(puv))
+				if (!bounds.Contains(puv.U, puv.V))
 					continue;
 
-				var index = touched.Index(puv);
-				touched[index] = true;
+				var index = dirty.Index(puv);
+				dirty[index] = true;
+				changed = true;
+				if (counts != null)
+					counts[index]++;
+				if (exploration != null)
+					exploration[index] = true;
+			}
+
+			if (changed)
+			{
 				anyCellTouched = true;
-				switch (type)
-				{
-					case SourceType.PassiveVisibility:
-						passiveVisibilityEnabled = true;
-						passiveVisibleCount[index]++;
-						explored[index] = true;
-						break;
-					case SourceType.Visibility:
-						visibleCount[index]++;
-						explored[index] = true;
-						break;
-					case SourceType.Shroud:
-						shroudGenerationEnabled = true;
-						generatedShroudCount[index]++;
-						break;
-				}
+				passiveVisibilityEnabled |= type == SourceType.PassiveVisibility;
+				shroudGenerationEnabled |= type == SourceType.Shroud;
 			}
 		}
 
 		public void RemoveSource(object key)
 		{
+			RefreshMapBounds();
 			if (!sources.Remove(key, out var state))
 				return;
 
+			var counts = SourceCounts(state.Type);
+			var bounds = map.Bounds;
+			var dirty = touched;
+			var changed = false;
 			foreach (var puv in state.ProjectedCells)
 			{
-				// Cells outside the visible bounds don't increment visibleCount
-				if (map.Contains(puv))
-				{
-					var index = touched.Index(puv);
-					touched[index] = true;
-					anyCellTouched = true;
-					switch (state.Type)
-					{
-						case SourceType.PassiveVisibility:
-							passiveVisibleCount[index]--;
-							break;
-						case SourceType.Visibility:
-							visibleCount[index]--;
-							break;
-						case SourceType.Shroud:
-							generatedShroudCount[index]--;
-							break;
-					}
-				}
+				if (!bounds.Contains(puv.U, puv.V))
+					continue;
+
+				var index = dirty.Index(puv);
+				dirty[index] = true;
+				changed = true;
+				if (counts != null)
+					counts[index]--;
 			}
+
+			anyCellTouched |= changed;
 		}
 
 		public void ExploreProjectedCells(IEnumerable<PPos> cells)
@@ -384,14 +599,52 @@ namespace OpenRA.Traits
 
 		public void ResetExploration()
 		{
-			foreach (var puv in map.ProjectedCells)
+			ResetExploration(map.ProjectedCells);
+		}
+
+		public void ResetExploration(IEnumerable<PPos> cells)
+		{
+			foreach (var puv in cells)
 			{
+				if (!map.Contains(puv))
+					continue;
+
 				var index = touched.Index(puv);
 				touched[index] = true;
 				explored[index] = visibleCount[index] + passiveVisibleCount[index] > 0;
+				anyCellTouched = true;
+			}
+		}
+
+		public void GrowShroudOneCell()
+		{
+			var edge = new List<PPos>();
+			foreach (var projected in map.ProjectedCells)
+			{
+				var index = explored.Index(projected);
+				if (!explored[index] || visibleCount[index] + passiveVisibleCount[index] > 0)
+					continue;
+
+				var cell = ((MPos)projected).ToCPos(map);
+				foreach (var direction in CVec.Directions)
+				{
+					var neighbor = (PPos)(cell + direction).ToMPos(map);
+					if (!map.Contains(neighbor) || explored[neighbor])
+						continue;
+
+					edge.Add(projected);
+					break;
+				}
 			}
 
-			anyCellTouched = true;
+			// Select the whole edge before updating it, so one action grows only one layer.
+			foreach (var projected in edge)
+			{
+				explored[projected] = false;
+				touched[projected] = true;
+			}
+
+			anyCellTouched |= edge.Count > 0;
 		}
 
 		public bool IsExplored(WPos pos)

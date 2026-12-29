@@ -32,6 +32,14 @@ namespace OpenRA
 		void SetSoundPosition(ISound sound, WPos position);
 	}
 
+	// Engines that decode incrementally require a fresh independently owned PCM
+	// input for each pass. Existing engines keep their Stream-based contract.
+	public interface IStreamingSoundEngine
+	{
+		ISound Play2DStream(Func<Stream> open, int channels, int sampleBits, int sampleRate,
+			bool loop, bool relative, WPos pos, float volume);
+	}
+
 	public class SoundDevice
 	{
 		public readonly string Device;

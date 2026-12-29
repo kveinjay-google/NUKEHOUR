@@ -1662,7 +1662,7 @@ cagas01.rubble:
 	RenderSprites:
 		Image: cagas01
 
-galite:
+GALITE:
 	Inherits: ^CivBuilding
 	Tooltip:
 		Name: actor-galite-name
@@ -2509,7 +2509,7 @@ carus01.rubble:
 carus02a:
 	Inherits: ^CivBuilding
 	Armor:
-		Type: Concrete
+		Type: Steel
 	Health:
 		HP: 800
 	IsometricSelectable:
@@ -2532,7 +2532,7 @@ carus02a.rubble:
 carus02b:
 	Inherits: ^CivBuilding
 	Armor:
-		Type: Concrete
+		Type: Steel
 	Health:
 		HP: 500
 	IsometricSelectable:
@@ -2880,10 +2880,9 @@ camiam04:
 		HP: 200
 	MapEditorData:
 		Categories: Decoration
+		ExcludeTilesets: SNOW
 	Garrisonable:
 		MaxWeight: 3
-	MapEditorData:
-		ExcludeTilesets: SNOW
 
 camiam05:
 	Inherits: ^GarrisonableBuilding

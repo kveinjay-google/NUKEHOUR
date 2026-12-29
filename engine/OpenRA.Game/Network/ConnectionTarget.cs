@@ -37,6 +37,10 @@ namespace OpenRA.Network
 				throw new ArgumentException("ConnectionTarget must have at least one address.");
 		}
 
+		public bool IsLoopback => endpoints.All(endpoint =>
+			string.Equals(endpoint.Host, "localhost", StringComparison.OrdinalIgnoreCase) ||
+			(IPAddress.TryParse(endpoint.Host, out var address) && IPAddress.IsLoopback(address)));
+
 		public IEnumerable<IPEndPoint> GetConnectEndPoints()
 		{
 			return endpoints.SelectMany(e =>

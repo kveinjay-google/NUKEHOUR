@@ -1,0 +1,23 @@
+hero-portrait-arnd:
+	icon:
+		Filename: uibits/hero-portraits/arnd.png
+
+hero-portrait-stln:
+	icon:
+		Filename: uibits/hero-portraits/stln.png
+
+hero-portrait-clnt:
+	icon:
+		Filename: uibits/hero-portraits/clnt.png
+
+hero-portrait-tany:
+	icon:
+		Filename: uibits/hero-portraits/tany.png
+
+hero-portrait-boris:
+	icon:
+		Filename: uibits/hero-portraits/boris.png
+
+hero-portrait-yuripr:
+	icon:
+		Filename: uibits/hero-portraits/yuripr.png

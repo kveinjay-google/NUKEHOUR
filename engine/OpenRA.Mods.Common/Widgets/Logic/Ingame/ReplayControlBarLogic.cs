@@ -31,7 +31,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		[ObjectCreator.UseCtor]
 		public ReplayControlBarLogic(Widget widget, World world, OrderManager orderManager)
 		{
-			if (world.IsReplay)
+			if (world.IsReplay && orderManager.Connection is ReplayConnection)
 			{
 				var container = widget.Get("REPLAY_PLAYER");
 				var connection = (ReplayConnection)orderManager.Connection;

@@ -120,6 +120,9 @@ namespace OpenRA.Mods.RA2.Traits
 				PassiveTarget = self.CenterPosition
 			};
 
+			if (Info.DamageModifier != 100)
+				args.DamageModifiers = args.DamageModifiers.Append(Info.DamageModifier).ToArray();
+
 			if (Info.Type == ExplosionType.Footprint && buildingInfo != null)
 			{
 				var cells = buildingInfo.OccupiedTiles(self.Location);

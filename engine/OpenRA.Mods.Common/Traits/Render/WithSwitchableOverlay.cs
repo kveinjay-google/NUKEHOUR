@@ -24,15 +24,15 @@ namespace OpenRA.Mods.Common.Traits.Render
 		[Desc("Image used for this decoration. Defaults to the actor's type.")]
 		public readonly string Image = null;
 
-		[SequenceReference(nameof(Image), allowNullImage: true)]
+		[SequenceReference(nameof(Image), allowNullImage: true, fallbackToActorImage: true)]
 		[Desc("Animation to play when the trait is enabling and disabling.")]
 		public readonly string SwitchingSequence = null;
 
-		[SequenceReference(nameof(Image), allowNullImage: true)]
+		[SequenceReference(nameof(Image), allowNullImage: true, fallbackToActorImage: true)]
 		[Desc("Animation to play when the trait is enabled")]
 		public readonly string EnabledSequence = null;
 
-		[SequenceReference(nameof(Image), allowNullImage: true)]
+		[SequenceReference(nameof(Image), allowNullImage: true, fallbackToActorImage: true)]
 		[Desc("Animation to play when the trait is disabled.")]
 		public readonly string DisabledSequence = null;
 

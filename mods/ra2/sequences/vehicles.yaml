@@ -211,6 +211,17 @@ smcv:
 	icon:
 		Filename: smcvicon.shp
 
+robo:
+	Inherits@Muzzle: ^WithCannonMuzzle
+	icon:
+		Filename: roboicon.shp
+
+bfrt:
+	Inherits@Muzzle: ^WithCannonMuzzle
+	Inherits@MC: ^MindControllable
+	icon:
+		Filename: bfrticon.shp
+
 sref:
 	Inherits@MC: ^MindControllable
 	icon:

@@ -10,6 +10,7 @@
 #endregion
 
 using System.Collections.Generic;
+using System.Linq;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Primitives;
 using OpenRA.Traits;
@@ -59,8 +60,13 @@ namespace OpenRA.Mods.Common.Activities
 			{
 				SearchCells.Clear();
 				searchCellsTick = self.World.WorldTick;
+				// Snapshot positions only for this synchronous scan. Moving or hidden
+				// targets must be evaluated again on the next path calculation.
+				var positions = Target.Positions;
+				var points = positions as WPos[] ?? positions.ToArray();
 				foreach (var cell in map.FindTilesInAnnulus(lastVisibleTargetLocation, minCells, maxCells))
-					if (Mobile.CanStayInCell(cell) && Mobile.CanEnterCell(cell) && AtCorrectRange(map.CenterOfSubCell(cell, Mobile.FromSubCell)))
+					if (Mobile.CanStayInCell(cell) && Mobile.CanEnterCell(cell) &&
+						InsideAttackAnnulus(map.CenterOfSubCell(cell, Mobile.FromSubCell), points, minRange, maxRange))
 						SearchCells.Add(cell);
 			}
 
@@ -68,6 +74,22 @@ namespace OpenRA.Mods.Common.Activities
 				return (false, PathFinder.NoPath);
 
 			return (false, Mobile.PathFinder.FindPathToTargetCells(self, self.Location, SearchCells, check));
+		}
+
+		static bool InsideAttackAnnulus(WPos origin, WPos[] points, WDist minimum, WDist maximum)
+		{
+			var withinMaximum = false;
+			foreach (var point in points)
+			{
+				var distance = (point - origin).HorizontalLengthSquared;
+				if (distance <= minimum.LengthSquared)
+					return false;
+
+				if (distance <= maximum.LengthSquared)
+					withinMaximum = true;
+			}
+
+			return withinMaximum;
 		}
 
 		bool AtCorrectRange(WPos origin)

@@ -131,10 +131,16 @@ namespace OpenRA.Support
 		public long PeakManagedMemoryBytes { get; private init; }
 		public IReadOnlyList<string> ThermalStates { get; private init; } = Array.Empty<string>();
 
-		public static PerformanceBenchmarkSummary Create(IReadOnlyList<PerformanceBenchmarkSample> samples)
+		// Legacy FrameTime and Present fields above retain their logic-tick-sampled meanings.
+		public RenderFrameSummary RenderFrames { get; private init; } = new();
+
+		public static PerformanceBenchmarkSummary Create(IReadOnlyList<PerformanceBenchmarkSample> samples) => Create(samples, null);
+
+		public static PerformanceBenchmarkSummary Create(IReadOnlyList<PerformanceBenchmarkSample> samples,
+			RenderFrameSummary renderFrames)
 		{
 			if (samples == null || samples.Count == 0)
-				return new PerformanceBenchmarkSummary();
+				return new PerformanceBenchmarkSummary { RenderFrames = renderFrames ?? new RenderFrameSummary() };
 
 			var first = samples[0];
 			var last = samples[samples.Count - 1];
@@ -143,6 +149,7 @@ namespace OpenRA.Support
 
 			return new PerformanceBenchmarkSummary
 			{
+				RenderFrames = renderFrames ?? new RenderFrameSummary(),
 				FpsP5 = Percentile(samples.Select(s => s.FramesPerSecond), 0.05),
 				FpsP50 = Percentile(samples.Select(s => s.FramesPerSecond), 0.50),
 				FrameTimeP50Milliseconds = Percentile(samples.Select(s => s.FrameTimeMilliseconds), 0.50),

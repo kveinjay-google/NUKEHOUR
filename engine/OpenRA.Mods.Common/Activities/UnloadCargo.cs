@@ -53,7 +53,7 @@ namespace OpenRA.Mods.Common.Activities
 		{
 			var pos = passenger.Trait<IPositionable>();
 
-			return cargo.CurrentAdjacentCells()
+			return cargo.CurrentUnloadCells()
 				.Shuffle(self.World.SharedRandom)
 				.Select(c => ((CPos Cell, SubCell SubCell)?)(c, pos.GetAvailableSubCell(c)))
 				.FirstOrDefault(s => s.Value.SubCell != SubCell.Invalid);
@@ -64,7 +64,7 @@ namespace OpenRA.Mods.Common.Activities
 			var pos = passenger.Trait<IPositionable>();
 
 			// Find the cells that are blocked by transient actors
-			return cargo.CurrentAdjacentCells()
+			return cargo.CurrentUnloadCells()
 				.Where(c => pos.CanEnterCell(c, null, BlockedByActor.All) != pos.CanEnterCell(c, null, BlockedByActor.None));
 		}
 
@@ -100,7 +100,8 @@ namespace OpenRA.Mods.Common.Activities
 					inu.Unloading(self);
 
 				var actor = cargo.Peek();
-				var spawn = self.CenterPosition;
+				var hasExitOffset = cargo.Info.UnloadOffset != WVec.Zero;
+				var spawn = self.CenterPosition + (hasExitOffset ? cargo.UnloadWorldOffset() : WVec.Zero);
 
 				var exitSubCell = ChooseExitSubCell(actor);
 				if (exitSubCell == null)
@@ -125,7 +126,20 @@ namespace OpenRA.Mods.Common.Activities
 
 					passenger.OnBeforeAddedToWorld(actor);
 					w.Add(actor);
+
+					if (hasExitOffset)
+					{
+						var destination = w.Map.CenterOfSubCell(exitSubCell.Value.Cell, exitSubCell.Value.SubCell);
+						actor.QueueActivity(move.LocalMove(actor, spawn, destination));
+					}
 				});
+
+				// Give each passenger time to clear the shared exit before the next one spawns.
+				if (hasExitOffset && unloadAll && !cargo.IsEmpty() && cargo.Info.AfterUnloadDelay > 0)
+				{
+					QueueChild(new Wait(cargo.Info.AfterUnloadDelay, false));
+					return false;
+				}
 			}
 
 			if (!unloadAll || !cargo.CanUnload())

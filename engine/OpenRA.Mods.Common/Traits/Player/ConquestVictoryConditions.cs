@@ -27,10 +27,16 @@ namespace OpenRA.Mods.Common.Traits
 		[Desc("Disable the win/loss messages and audio notifications?")]
 		public readonly bool SuppressNotifications = false;
 
+		[Desc("Speech played to a local opponent when a player is defeated.")]
+		public readonly string EnemyDefeatedNotification = null;
+
+		[FluentReference]
+		public readonly string EnemyDefeatedTextNotification = null;
+
 		public override object Create(ActorInitializer init) { return new ConquestVictoryConditions(init.Self, this); }
 	}
 
-	public class ConquestVictoryConditions : ITick, INotifyWinStateChanged, INotifyTimeLimit
+	public class ConquestVictoryConditions : ITick, INotifyWinStateChanged, INotifyTimeLimit, INotifyPlayerDisconnected
 	{
 		[FluentReference("player")]
 		const string PlayerIsVictorious = "notification-player-is-victorious";
@@ -43,12 +49,27 @@ namespace OpenRA.Mods.Common.Traits
 		readonly bool shortGame;
 		Player[] otherPlayers;
 		int objectiveID = -1;
+		bool defeatNotified;
 
 		public ConquestVictoryConditions(Actor self, ConquestVictoryConditionsInfo cvcInfo)
 		{
 			info = cvcInfo;
 			mo = self.Trait<MissionObjectives>();
 			shortGame = self.Owner.World.WorldActor.Trait<MapOptions>().ShortGame;
+		}
+
+		void INotifyPlayerDisconnected.PlayerDisconnected(Actor self, Player player)
+		{
+			// This notification is delivered on the server-agreed disconnect frame, never on a local timer.
+			if (player != self.Owner || player.IsBot || player.NonCombatant || !player.Playable ||
+				player.WinState != WinState.Undefined || MultiplayerCheatPolicy.AllowsCheats(self.World.LobbyInfo))
+				return;
+
+			// A peer can leave before the first simulation tick creates the conquest objective.
+			if (objectiveID < 0)
+				objectiveID = mo.Add(player, info.Objective, "Primary", inhibitAnnouncement: true);
+
+			mo.ForceDefeat(player);
 		}
 
 		void ITick.Tick(Actor self)
@@ -102,10 +123,19 @@ namespace OpenRA.Mods.Common.Traits
 			foreach (var a in player.World.ActorsWithTrait<INotifyOwnerLost>().Where(a => a.Actor.Owner == player))
 				a.Trait.OnOwnerLost(a.Actor);
 
-			if (info.SuppressNotifications)
+			if (info.SuppressNotifications || defeatNotified)
 				return;
+			defeatNotified = true;
 
 			TextNotificationsManager.AddSystemLine(PlayerIsDefeated, "player", player.ResolvedPlayerName);
+			var localPlayer = player.World.LocalPlayer;
+			if (Game.IsCurrentWorld(player.World) && localPlayer != null && !player.NonCombatant &&
+				localPlayer != player && localPlayer.RelationshipWith(player) == PlayerRelationship.Enemy)
+			{
+				Game.Sound.PlayNotification(player.World.Map.Rules, localPlayer, "Speech",
+					info.EnemyDefeatedNotification, localPlayer.Faction.InternalName);
+				TextNotificationsManager.AddTransientLine(localPlayer, info.EnemyDefeatedTextNotification);
+			}
 			Game.RunAfterDelay(info.NotificationDelay, () =>
 			{
 				if (Game.IsCurrentWorld(player.World) && player == player.World.LocalPlayer)

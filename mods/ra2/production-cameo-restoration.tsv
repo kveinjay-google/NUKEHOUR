@@ -1,0 +1,120 @@
+# Runtime restoration metadata only; source artwork comes from user imports.
+shad	allies	shadicon.shp	夜鹰直升机	Night Hawk
+zep	soviets	zepicon.shp	基洛夫空艇	Kirov Airship
+orca	allies	falcicon.shp	入侵者战机	Harrier
+beag	allies	beagicon.shp	黑鹰战机	Black Eagle
+engineer	allies	engnicon.shp	工程师	Engineer
+dog	allies	adogicon.shp	警犬	Attack Dog
+e1	allies	giicon.shp	美国大兵	G.I.
+snipe	allies	snipicon.shp	狙击手	Sniper
+spy	allies	spyicon.shp	间谍	Spy
+ghost	allies	sealicon.shp	海豹部队	Navy SEAL
+ccomand	allies	ccomicon.shp	超时空突击队	Chrono Commando
+ptroop	allies	psicicon.shp	心灵突击队	Psi Commando
+tany	allies	tanyicon.shp	谭雅	Tanya
+jumpjet	allies	jjeticon.shp	火箭飞行兵	Rocketeer
+cleg	allies	clegicon.shp	超时空军团兵	Chrono Legionnaire
+lcrf	allies	landicon.shp	两栖运输艇	Amphibious Transport
+dest	allies	desticon.shp	驱逐舰	Destroyer
+aegis	allies	agisicon.shp	神盾巡洋舰	Aegis Cruiser
+dlph	allies	dlphicon.shp	海豚	Dolphin
+carrier	allies	carricon.shp	航空母舰	Aircraft Carrier
+gacnst	allies	acnsicon.shp	建造厂	Construction Yard
+gapowr	allies	powricon.shp	发电厂	Power Plant
+gapile	allies	brrkicon.shp	兵营	Barracks
+garefn	allies	reficon.shp	矿石精炼厂	Ore Refinery
+gaairc	allies	heliicon.shp	空军指挥部	Airforce Command Headquarters
+amradr	allies	heliicon.shp	美国空军指挥部	American Airforce Command Headquarters
+gaweap	allies	gwepicon.shp	战车工厂	War Factory
+gayard	allies	ayaricon.shp	海军船坞	Naval Yard
+gadept	allies	fixicon.shp	维修厂	Service Depot
+gatech	allies	techicon.shp	作战实验室	Battle Lab
+gawall	allies	wallicon.shp	盟军围墙	Allied Wall
+gapill	allies	pillicon.shp	机枪碉堡	Pill Box
+nasam	allies	samicon.shp	爱国者导弹	Patriot Missile System
+gtgcan	allies	gcanicon.shp	巨炮	Grand Cannon
+gaorep	allies	gorep.shp	矿石精炼器	Ore Purifier
+gaspysat	allies	asaticon.shp	间谍卫星	Spy Satellite Uplink
+gagap	allies	gapicon.shp	裂缝产生器	Gap Generator
+gaweat	allies	wethicon.shp	天气控制器	Weather Controller
+gacsph	allies	csphicon.shp	超时空传送仪	Chronosphere
+atesla	allies	prisicon.shp	光棱塔	Prism Tower
+amcv	allies	mcvicon.shp	基地车	Mobile Construction Vehicle
+cmin	allies	ahrvicon.shp	超时空采矿车	Chrono Miner
+mtnk	allies	gtnkicon.shp	灰熊坦克	Grizzly Battle Tank
+tnkd	allies	tnkdicon.shp	坦克杀手	Tank Destroyer
+fv	allies	fvicon.shp	多功能步兵车	Infantry Fighting Vehicle
+sref	allies	sreficon.shp	光棱坦克	Prism Tank
+mgtk	allies	rtnkicon.shp	幻影坦克	Mirage Tank
+e2	soviets	e2icon.shp	动员兵	Conscript
+flakt	soviets	flkticon.shp	防空步兵	Flak Trooper
+shk	soviets	shkicon.shp	磁爆步兵	Tesla Trooper
+terror	soviets	trsticon.shp	恐怖分子	Terrorist
+deso	soviets	desoicon.shp	辐射工兵	Desolator
+ivan	soviets	ivanicon.shp	疯狂伊文	Crazy Ivan
+civan	soviets	ivncicon.shp	超时空伊文	Chrono Ivan
+yuri	soviets	yuriicon.shp	尤里	Yuri
+yuripr	soviets	yurpicon.shp	尤里X	Yuri Prime
+sapc	soviets	sapcicon.shp	两栖运输艇	Amphibious Transport
+sub	soviets	subicon.shp	台风级攻击潜艇	Typhoon Attack Sub
+hyd	soviets	hovricon.shp	海蝎	Sea Scorpion
+sqd	soviets	sqdicon.shp	巨型乌贼	Giant Squid
+dred	soviets	dredicon.shp	无畏级战舰	Dreadnought
+nacnst	soviets	scnsicon.shp	建造厂	Construction Yard
+napowr	soviets	npwricon.shp	磁能反应堆	Tesla Reactor
+nahand	soviets	handicon.shp	兵营	Barracks
+narefn	soviets	nreficon.shp	矿石精炼厂	Ore Refinery
+naradr	soviets	nradicon.shp	雷达塔	Radar Tower
+naweap	soviets	nwepicon.shp	战车工厂	War Factory
+nayard	soviets	yardicon.shp	海军船坞	Naval Yard
+nadept	soviets	rfixicon.shp	维修厂	Service Depot
+nanrct	soviets	nrcticon.shp	核反应堆	Nuclear Reactor
+natech	soviets	ntchicon.shp	作战实验室	Battle Lab
+naclon	soviets	clonicon.shp	克隆缸	Cloning Vats
+napsis	soviets	psisicon.shp	心灵探测器	Psychic Sensor
+nairon	soviets	ironicon.shp	铁幕装置	Iron Curtain Device
+namisl	soviets	msslicon.shp	核弹发射井	Nuclear Missile Silo
+nawall	soviets	nwalicon.shp	苏联围墙	Soviet Wall
+naflak	soviets	flakicon.shp	防空炮	Flak Cannon
+tesla	soviets	tslaicon.shp	磁爆线圈	Tesla Coil
+nalasr	soviets	plticon.shp	哨戒炮	Sentry Gun
+smcv	soviets	smcvicon.shp	基地车	Mobile Construction Vehicle
+harv	soviets	harvicon.shp	武装采矿车	War Miner
+dron	soviets	dronicon.shp	恐怖机器人	Terror Drone
+htk	soviets	htkicon.shp	防空履带车	Flak Track
+htnk	soviets	htnkicon.shp	犀牛坦克	Rhino Heavy Tank
+apoc	soviets	mtnkicon.shp	天启坦克	Apocalypse Tank
+ttnk	soviets	ttnkicon.shp	磁能坦克	Tesla Tank
+dtruck	soviets	trkaicon.shp	自爆卡车	Demolition Truck
+v3	soviets	v3icon.shp	V3 火箭发射车	V3 Rocket Launcher
+init	yuri	cameomd|initicon.shp	新兵	Initiate
+brute	yuri	cameomd|bruticon.shp	狂兽人	Brute
+virus	yuri	cameomd|vrusicon.shp	病毒狙击手	Virus
+yurix	yuri	yurpicon.shp	尤里X	Yuri Prime
+yhvr	yuri	yhvricon.shp	气垫运输艇	Hover Transport
+bsub	yuri	cameomd|bsubicon.shp	飞弹潜艇	Boomer
+yapowr	yuri	cameomd|ypwricon.shp	生化反应炉	Bio Reactor
+yabrck	yuri	cameomd|brckicon.shp	兵营	Barracks
+yarefn	yuri	cameomd|sminicon.shp	奴隶矿场	Slave Miner
+yaweap	yuri	cameomd|ywepicon.shp	战争工厂	War Factory
+yadome	yuri	ydomicon.shp	心灵感应器	Psychic Sensor
+yawall	yuri	cameomd|citwicon.shp	壁垒墙	Fortress Wall
+yaggun	yuri	ggunicon.shp	加特林炮台	Gatling Cannon
+yatech	yuri	cameomd|ytchicon.shp	作战实验室	Battle Lab
+yagrnd	yuri	cameomd|grndicon.shp	粉碎机	Grinder
+yadept	yuri	yfixicon.shp	服务站	Service Depot
+yayard	yuri	cameomd|yyrdicon.shp	船坞	Naval Yard
+yapsyt	yuri	cameomd|psyticon.shp	心灵控制塔	Psychic Tower
+natbnk	yuri	cameomd|tbnkicon.shp	坦克碉堡	Tank Bunker
+yagntc	yuri	gtncicon.shp	基因转化仪	Genetic Mutator
+yappet	yuri	cameomd|pupticon.shp	心灵控制器	Psychic Dominator
+pcv	yuri	cameomd|ypcvicon.shp	机动建设车	Construction Vehicle
+smin	yuri	cameomd|sminicon.shp	奴隶矿车	Slave Miner
+ltnk	yuri	cameomd|ltnkicon.shp	狂风坦克	Lasher Light Tank
+ytnk	yuri	ytnkicon.shp	加特林坦克	Gatling Tank
+caos	yuri	cameomd|caosicon.shp	狂乱无人车	Chaos Drone
+tele	yuri	cameomd|teleicon.shp	磁力震慑波	Magnetron
+mind	yuri	cameomd|mindicon.shp	主宰坦克	Mastermind
+disk	yuri	diskicon.shp	漂浮碟	Floating Disc
+schp	soviets	cameomd|schpicon.shp	武装直升机	Siege Chopper
+naindp	soviets	cameomd|indpicon.shp	工业工厂	Industrial Plant

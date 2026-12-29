@@ -1,0 +1,118 @@
+cn-sense56:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-sensor140.shp
+		Offset: 0,-48,48
+		DepthSprite: isodepth.shp
+	make:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-sense-135.shp
+		Start: 0
+		ShadowStart: 31
+		Length: 31
+		Tick: 40
+	idle:
+		Start: 24
+		ShadowStart: 123
+		Length: 24
+		Tick: 100
+	damaged-idle:
+		Start: 49
+		ShadowStart: 148
+		Length: 24
+		Tick: 100
+	critical-idle:
+		Start: 74
+		ShadowStart: 173
+		Length: 24
+		Tick: 100
+	offline:
+		Start: 48
+		ShadowStart: 147
+		Length: 1
+		Tick: 100
+	damaged-offline:
+		Start: 73
+		ShadowStart: 172
+		Length: 1
+		Tick: 100
+	critical-offline:
+		Start: 98
+		ShadowStart: 197
+		Length: 1
+		Tick: 100
+	garrisoned:
+		Start: 24
+		ShadowStart: 123
+		Length: 24
+		Tick: 100
+	damaged-garrisoned:
+		Start: 49
+		ShadowStart: 148
+		Length: 24
+		Tick: 100
+	critical-garrisoned:
+		Start: 74
+		ShadowStart: 173
+		Length: 24
+		Tick: 100
+	icon:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/cn-sense56.png
+		Offset: 0,0
+cn-shelter56:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-cn-shelter56.shp
+		Offset: 0,-23,23
+		DepthSprite: isodepth.shp
+	make:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-shelter-135.shp
+		Start: 0
+		ShadowStart: 34
+		Length: 34
+		Tick: 40
+	idle:
+		Start: 24
+		ShadowStart: 147
+		Length: 16
+		Tick: 100
+	damaged-idle:
+		Start: 57
+		ShadowStart: 180
+		Length: 16
+		Tick: 100
+	critical-idle:
+		Start: 90
+		ShadowStart: 213
+		Length: 16
+		Tick: 100
+	offline:
+		Start: 40
+		ShadowStart: 163
+		Length: 1
+		Tick: 100
+	damaged-offline:
+		Start: 73
+		ShadowStart: 196
+		Length: 1
+		Tick: 100
+	critical-offline:
+		Start: 106
+		ShadowStart: 229
+		Length: 1
+		Tick: 100
+	garrisoned:
+		Start: 41
+		ShadowStart: 164
+		Length: 16
+		Tick: 100
+	damaged-garrisoned:
+		Start: 74
+		ShadowStart: 197
+		Length: 16
+		Tick: 100
+	critical-garrisoned:
+		Start: 107
+		ShadowStart: 230
+		Length: 16
+		Tick: 100
+	icon:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/cn-shelter56.png
+		Offset: 0,0

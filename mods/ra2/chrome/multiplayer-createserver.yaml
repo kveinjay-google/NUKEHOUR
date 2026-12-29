@@ -1,0 +1,251 @@
+StretchBackground@MULTIPLAYER_CREATESERVER_PANEL:
+	PosterSurface: true
+	Logic: ServerCreationLogic, IosTouchMenuLogic
+	Background: cc-mp-form-background
+	PreserveAspectRatio: false
+	ClickThrough: false
+	CompactPhoneSurface: true
+	Width: WINDOW_WIDTH
+	Height: WINDOW_HEIGHT
+	Children:
+		Container@MULTIPLAYER_CONTENT:
+			Width: PARENT_WIDTH
+			Height: PARENT_HEIGHT
+			Children:
+				Label@TITLE:
+					Y: 16
+					Width: PARENT_WIDTH
+					Height: 25
+					Text: label-multiplayer-createserver-panel-title
+					Align: Center
+					Font: Bold
+				ScrollPanel@CREATE_FORM_SCROLL:
+					Background: lobby-metal-panel
+					EnableContentDragging: true
+					ScrollBar: Hidden
+					Children:
+						Container@CREATE_FORM:
+							Children:
+								Label@SERVER_NAME_LABEL:
+									Y: 45
+									Width: 105
+									Height: 25
+									Align: Left
+									Text: label-multiplayer-createserver-panel-server-name
+								TextField@SERVER_NAME:
+									Background: cc-mp-field
+									X: 110
+									Y: 45
+									Width: 215
+									MaxLength: 50
+									Height: 25
+									Text: My OpenRA Server
+								Label@PASSWORD_LABEL:
+									Y: 80
+									Width: 105
+									Height: 25
+									Align: Left
+									Text: label-multiplayer-createserver-panel-password
+								PasswordField@PASSWORD:
+									Background: cc-mp-field
+									X: 110
+									Y: 80
+									Width: 145
+									MaxLength: 6
+									Height: 25
+								Label@AFTER_PASSWORD_LABEL:
+									X: 265
+									Y: 80
+									Width: 95
+									Height: 25
+									Align: Left
+									Text: label-multiplayer-createserver-panel-after-password
+								Label@LISTEN_PORT_LABEL:
+									Y: 115
+									Width: 105
+									Height: 25
+									Align: Left
+									Text: label-multiplayer-createserver-panel-listen-port
+								TextField@LISTEN_PORT:
+									Background: cc-mp-field
+									X: 110
+									Y: 115
+									Width: 50
+									Height: 25
+									MaxLength: 5
+									Text: 1234
+									Type: Integer
+								Checkbox@ADVERTISE_CHECKBOX:
+									X: 180
+									Y: 117
+									Width: 150
+									Height: 20
+									Font: Regular
+									Text: checkbox-multiplayer-createserver-panel-advertise
+								Label@NOTICES_HEADER_A:
+									X: 20
+									Y: 156
+									Height: 25
+									Align: Left
+									Font: Bold
+								Label@NOTICES_HEADER_B:
+									X: 20
+									Y: 156
+									Height: 25
+									Align: Left
+									Font: Bold
+								Label@NOTICES_HEADER_C:
+									X: 20
+									Y: 156
+									Height: 25
+									Align: Left
+									Font: Bold
+								Container@NOTICES_LAN:
+									X: 25
+									Y: 176
+									Width: PARENT_WIDTH
+									Height: PARENT_HEIGHT
+									Children:
+										Label@ADVERTISING:
+											Width: 305
+											Height: 25
+											Font: Tiny
+											Align: Left
+											Text: label-notices-lan-advertising
+										Label@FIREWALL:
+											Y: 12
+											Width: 305
+											Height: 25
+											Font: Tiny
+											Align: Left
+											Text: label-notices-lan-firewall
+										Label@PORTFORWARD_A:
+											Y: 24
+											Width: 305
+											Height: 25
+											Font: Tiny
+											Align: Left
+											Text: label-notices-lan-portforward-a
+										Label@PORTFORWARD_B:
+											X: 7
+											Y: 36
+											Width: 295
+											Height: 25
+											Font: Tiny
+											Align: Left
+											Text: label-notices-lan-portforward-b
+								Container@NOTICES_NO_UPNP:
+									X: 25
+									Y: 176
+									Width: PARENT_WIDTH
+									Height: PARENT_HEIGHT
+									Children:
+										Label@ADVERTISING:
+											Width: 305
+											Height: 25
+											Font: Tiny
+											Align: Left
+											Text: label-notices-no-upnp-advertising
+										Label@FIREWALL:
+											Y: 12
+											Width: 305
+											Height: 25
+											Font: Tiny
+											Align: Left
+											Text: label-notices-no-upnp-firewall
+										Label@PORTFORWARD_A:
+											Y: 24
+											Width: 305
+											Height: 25
+											Font: Tiny
+											Align: Left
+											Text: label-notices-no-upnp-portforward-a
+										Label@PORTFORWARD_B:
+											X: 7
+											Y: 36
+											Width: 295
+											Height: 25
+											Font: Tiny
+											Align: Left
+											Text: label-notices-no-upnp-portforward-b
+										Label@SETTINGS_A:
+											Y: 48
+											Width: 305
+											Height: 25
+											Font: Tiny
+											Align: Left
+											Text: label-notices-no-upnp-settings-a
+										Label@SETTINGS_B:
+											X: 7
+											Y: 60
+											Width: 295
+											Height: 25
+											Font: Tiny
+											Align: Left
+											Text: label-notices-no-upnp-settings-b
+								Container@NOTICES_UPNP:
+									X: 25
+									Y: 176
+									Width: PARENT_WIDTH
+									Height: PARENT_HEIGHT
+									Children:
+										Label@ADVERTISING:
+											Width: 305
+											Height: 25
+											Font: Tiny
+											Align: Left
+											Text: label-notices-upnp-advertising
+										Label@FIREWALL:
+											Y: 12
+											Width: 305
+											Height: 25
+											Font: Tiny
+											Align: Left
+											Text: label-notices-upnp-firewall
+										Label@PORTFORWARD_A:
+											Y: 24
+											Width: 305
+											Height: 25
+											Font: Tiny
+											Align: Left
+											Text: label-notices-upnp-portforward-a
+										Label@SETTINGS_A:
+											Y: 36
+											Width: 305
+											Height: 25
+											Font: Tiny
+											Align: Left
+											Text: label-notices-upnp-settings-a
+				Background@MAP_PREVIEW_ROOT:
+					Background: lobby-metal-panel
+					X: PARENT_WIDTH - 194
+					Y: 45
+					Width: 174
+					Height: 250
+				LobbyPosterButton@MAP_BUTTON:
+					Background: lobby-metal-control
+					X: 20
+					Y: PARENT_HEIGHT - 45
+					Width: 120
+					Height: 25
+					Text: button-multiplayer-createserver-panel-change-map
+					Font: Bold
+				LobbyPosterButton@BACK_BUTTON:
+					Background: lobby-metal-control
+					X: PARENT_WIDTH - WIDTH - 20
+					Y: PARENT_HEIGHT - 45
+					Width: 120
+					Height: 25
+					Text: button-back
+					Font: Bold
+					Key: escape
+				LobbyPosterButton@CREATE_BUTTON:
+					Background: lobby-metal-control
+					Key: return
+					X: PARENT_WIDTH - 2 * WIDTH - 30
+					Y: PARENT_HEIGHT - 45
+					Width: 120
+					Height: 25
+					Text: button-multiplayer-createserver-panel-create
+					Font: Bold
+				TooltipContainer@TOOLTIP_CONTAINER:

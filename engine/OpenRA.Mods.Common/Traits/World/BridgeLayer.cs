@@ -9,6 +9,7 @@
  */
 #endregion
 
+using System;
 using System.Collections.Generic;
 using OpenRA.Primitives;
 using OpenRA.Traits;
@@ -36,13 +37,15 @@ namespace OpenRA.Mods.Common.Traits
 	sealed class BridgeLayer
 	{
 		readonly CellLayer<Actor> bridges;
+		public event Action<CPos> CellChanged;
 
 		public BridgeLayer(World world)
 		{
 			bridges = new CellLayer<Actor>(world.Map);
 		}
 
-		public Actor this[CPos cell] => bridges[cell];
+		// Neighbour searches may step beyond the map at bridge endpoints.
+		public Actor this[CPos cell] => bridges.TryGetValue(cell, out var bridge) ? bridge : null;
 
 		public void Add(Actor b)
 		{
@@ -53,7 +56,11 @@ namespace OpenRA.Mods.Common.Traits
 		public void Add(Actor b, IEnumerable<CPos> cells)
 		{
 			foreach (var c in cells)
-				bridges[c] = b;
+				if (bridges[c] != b)
+				{
+					bridges[c] = b;
+					CellChanged?.Invoke(c);
+				}
 		}
 
 		public void Remove(Actor b)
@@ -67,7 +74,10 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			foreach (var c in cells)
 				if (bridges[c] == b)
+				{
 					bridges[c] = null;
+					CellChanged?.Invoke(c);
+				}
 		}
 	}
 }

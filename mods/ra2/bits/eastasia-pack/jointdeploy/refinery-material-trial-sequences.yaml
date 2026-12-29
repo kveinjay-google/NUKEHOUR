@@ -1,0 +1,45 @@
+refinery-static-trial:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-refinery-static-trial.shp
+		Offset: 0,-35,128
+		DepthSprite: ra2|bits/eastasia-pack/eastasia/models/refinery-static-trial-depth.shp
+	icon:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/refinery-material-trial-cameo.png
+		Offset: 0,0
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 80
+	damaged-idle:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-refinery-static-trial-wear.shp
+		Start: 0
+		Length: 24
+		Tick: 80
+	critical-idle:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-refinery-static-trial-wear.shp
+		Start: 24
+		Length: 24
+		Tick: 80
+	ground-shadow:
+		Start: 24
+		Length: 24
+		Tick: 80
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-35,1
+		ZOffset: -512
+
+	make:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-refinery-rise-ground95.shp
+		Start: 0
+		Length: 50
+		Tick: 40
+	make-shadow:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-refinery-rise-ground95.shp
+		Start: 50
+		Length: 50
+		Tick: 40
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-35,1
+		ZOffset: -512

@@ -238,6 +238,9 @@ namespace OpenRA.Mods.Common.Lint
 				.Where(t => t.IsSubclassOf(typeof(TraitInfo)) || t.IsSubclassOf(typeof(Warhead)))
 				.SelectMany(t => Utility.GetFields(t).Where(Utility.HasAttribute<FluentReferenceAttribute>)));
 
+			foreach (var key in modData.Manifest.Get<ReplayMapTitleCatalog>().FluentKeys)
+				usedKeys.Add(key, new FluentReferenceAttribute(), "`ReplayMapTitleCatalog` in mod.yaml");
+
 			// TODO: linter does not work with LoadUsing
 			foreach (var speed in modData.Manifest.Get<GameSpeeds>().Speeds)
 				GetUsedFluentKeys(

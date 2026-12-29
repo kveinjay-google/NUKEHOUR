@@ -56,7 +56,7 @@ namespace OpenRA.Network
 			"Mod", "Version", "ModTitle", "ModWebsite", "ModIcon32",
 
 			// Current server state
-			"Map", "State", "MaxPlayers", "Protected", "Authentication", "DisabledSpawnPoints"
+			"Map", "State", "MaxPlayers", "Protected", "Authentication", "DisabledSpawnPoints", "MapTransferVersion", "InputMode"
 		};
 
 		public const int ProtocolVersion = 2;
@@ -81,6 +81,8 @@ namespace OpenRA.Network
 
 		/// <summary>UID of the map.</summary>
 		public readonly string Map = null;
+		public readonly int MapTransferVersion;
+		public readonly string InputMode = "any";
 
 		/// <summary>Mod ID.</summary>
 		public readonly string Mod = "";
@@ -178,6 +180,7 @@ namespace OpenRA.Network
 		public GameServer(MiniYaml yaml)
 		{
 			FieldLoader.Load(this, yaml);
+			InputMode = RoomInputPolicy.Normalize(InputMode);
 
 			// Games advertised using the old API used a single Mods field
 			if (Mod == null || Version == null)
@@ -233,7 +236,7 @@ namespace OpenRA.Network
 				}
 			}
 
-			var mapAvailable = Game.Settings.Game.AllowDownloading || Game.ModData.MapCache[Map].Status == MapStatus.Available;
+			var mapAvailable = Game.Settings.Game.AllowDownloading || (Mod == "ra2" && MapTransferVersion == 1) || Game.ModData.MapCache[Map].Status == MapStatus.Available;
 			IsJoinable = IsCompatible && State == 1 && mapAvailable;
 		}
 
@@ -249,6 +252,8 @@ namespace OpenRA.Network
 			State = room.Status == "WAITING" ? 1 : 2;
 			MaxPlayers = room.MaxPlayers;
 			Map = room.Map;
+			MapTransferVersion = room.MapTransferVersion;
+			InputMode = RoomInputPolicy.Normalize(room.InputMode);
 			Mod = room.Mod;
 			Version = room.ModVersion;
 			ModTitle = room.Mod;
@@ -257,8 +262,9 @@ namespace OpenRA.Network
 			Players = room.Players;
 			Clients = Array.Empty<GameClient>();
 			IsCompatible = OnlineCompatibilityReason == OnlineRoomCompatibilityReason.Compatible;
-			var mapAvailable = Game.Settings.Game.AllowDownloading || Game.ModData.MapCache[Map].Status == MapStatus.Available;
-			IsJoinable = IsCompatible && room.IsJoinable && mapAvailable;
+			var mapAvailable = Game.Settings.Game.AllowDownloading || (Mod == "ra2" && MapTransferVersion == 1) || Game.ModData.MapCache[Map].Status == MapStatus.Available;
+			IsJoinable = IsCompatible && room.IsJoinable && mapAvailable &&
+				(!ReleaseEditionPolicy.RestrictedModes || room.GuestAdmissionOpen);
 		}
 
 		public GameServer(Server.Server server)
@@ -272,7 +278,9 @@ namespace OpenRA.Network
 			State = (int)server.State;
 			MaxPlayers = server.LobbyInfo.Slots.Count(s => !s.Value.Closed) - server.LobbyInfo.Clients.Count(c1 => c1.Bot != null);
 			Map = server.Map.Uid;
+			InputMode = RoomInputPolicy.FromSession(server.LobbyInfo);
 			Mod = manifest.Id;
+			MapTransferVersion = manifest.Id == "ra2" ? 1 : 0;
 			Version = manifest.Metadata.CompatibilityOrVersion;
 			ModTitle = manifest.Metadata.TitleTranslated;
 			ModWebsite = manifest.Metadata.Website;

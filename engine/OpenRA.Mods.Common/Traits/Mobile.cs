@@ -17,6 +17,7 @@ using OpenRA.Mods.Common.Activities;
 using OpenRA.Mods.Common.Pathfinder;
 using OpenRA.Primitives;
 using OpenRA.Support;
+using OpenRA.Saves;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common.Traits
@@ -55,6 +56,11 @@ namespace OpenRA.Mods.Common.Traits
 		[CursorReference]
 		[Desc("Cursor to display when a move order cannot be issued at target location.")]
 		public readonly string BlockedCursor = "move-blocked";
+
+		[ConsumedConditionReference]
+		[Desc("Optional condition for displaying a blocked move cursor while movement is paused.",
+			"Use when a move order can automatically remove a particular pause condition.")]
+		public readonly BooleanExpression MoveCursorBlockedCondition = null;
 
 		[VoiceReference]
 		public readonly string Voice = "Action";
@@ -113,8 +119,9 @@ namespace OpenRA.Mods.Common.Traits
 
 			LocomotorInfo = locomotorInfos[0];
 
-			// We need to reset the reference to the locomotor between each worlds, otherwise we are reference the previous state.
+			// Rules can be reused across worlds, including a fresh snapshot restore host.
 			locomotor = null;
+			locomotorWorldActor = null;
 
 			base.RulesetLoaded(rules, ai);
 		}
@@ -123,6 +130,20 @@ namespace OpenRA.Mods.Common.Traits
 
 		// initialized and used by CanEnterCell
 		Locomotor locomotor;
+		Actor locomotorWorldActor;
+
+		Locomotor GetLocomotor(World world)
+		{
+			// Restoring a snapshot replaces WorldActor even when the World is retained.
+			if (locomotor == null || !ReferenceEquals(locomotorWorldActor, world.WorldActor))
+			{
+				locomotor = world.WorldActor.TraitsImplementing<Locomotor>()
+					.SingleOrDefault(l => l.Info.Name == Locomotor);
+				locomotorWorldActor = world.WorldActor;
+			}
+
+			return locomotor;
+		}
 
 		/// <summary>
 		/// Note: If the target <paramref name="cell"/> has any free subcell, the value of <paramref name="subCell"/> is ignored.
@@ -130,24 +151,16 @@ namespace OpenRA.Mods.Common.Traits
 		public bool CanEnterCell(World world, Actor self, CPos cell,
 			SubCell subCell = SubCell.FullCell, Actor ignoreActor = null, BlockedByActor check = BlockedByActor.All)
 		{
-			// PERF: Avoid repeated trait queries on the hot path
-			locomotor ??= world.WorldActor.TraitsImplementing<Locomotor>()
-				   .SingleOrDefault(l => l.Info.Name == Locomotor);
-
-			return locomotor.MovementCostToEnterCell(
+			return GetLocomotor(world).MovementCostToEnterCell(
 				self, cell, check, ignoreActor, false, subCell) != PathGraph.MovementCostForUnreachableCell;
 		}
 
 		public bool CanStayInCell(World world, CPos cell)
 		{
-			// PERF: Avoid repeated trait queries on the hot path
-			locomotor ??= world.WorldActor.TraitsImplementing<Locomotor>()
-				   .SingleOrDefault(l => l.Info.Name == Locomotor);
-
 			if (cell.Layer == CustomMovementLayerType.Tunnel)
 				return false;
 
-			return locomotor.CanStayInCell(cell);
+			return GetLocomotor(world).CanStayInCell(cell);
 		}
 
 		public IReadOnlyDictionary<CPos, SubCell> OccupiedCells(ActorInfo info, CPos location, SubCell subCell = SubCell.Any)
@@ -211,7 +224,9 @@ namespace OpenRA.Mods.Common.Traits
 		INotifyMoving[] notifyMoving;
 		INotifyFinishedMoving[] notifyFinishedMoving;
 		IWrapMove[] moveWrappers;
+		IMobileMoveOverride[] moveOverrides;
 		bool requireForceMove;
+		bool moveCursorBlocked;
 
 		public bool IsImmovable { get; private set; }
 		public bool TurnToMove;
@@ -222,11 +237,15 @@ namespace OpenRA.Mods.Common.Traits
 
 		#region IFacing
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashFacing))]
 		public WAngle Facing
 		{
 			get => orientation.Yaw;
-			set => orientation = orientation.WithYaw(value);
+			set
+			{
+				if (orientation.Yaw != value)
+					orientation = orientation.WithYaw(value);
+			}
 		}
 
 		public WRot Orientation => orientation.Rotate(terrainRampOrientation);
@@ -235,10 +254,10 @@ namespace OpenRA.Mods.Common.Traits
 
 		#endregion
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashFromCell))]
 		public CPos FromCell { get; private set; }
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashToCell))]
 		public CPos ToCell { get; private set; }
 
 		public Locomotor Locomotor { get; private set; }
@@ -247,7 +266,7 @@ namespace OpenRA.Mods.Common.Traits
 
 		#region IOccupySpace
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashCenterPosition))]
 		public WPos CenterPosition { get; private set; }
 
 		public CPos TopLeft => ToCell;
@@ -270,7 +289,7 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			self = init.Self;
 
-			speedModifiers = Exts.Lazy(() => self.TraitsImplementing<ISpeedModifier>().ToArray().Select(x => x.GetSpeedModifier()));
+			speedModifiers = Exts.Lazy(() => SnapshotQuery.Select(self.TraitsImplementing<ISpeedModifier>().ToArray(), x => x.GetSpeedModifier()));
 
 			ToSubCell = FromSubCell = info.LocomotorInfo.SharesCell ? init.World.Map.Grid.DefaultSubCell : SubCell.FullCell;
 
@@ -288,7 +307,9 @@ namespace OpenRA.Mods.Common.Traits
 				SetCenterPosition(self, init.World.Map.CenterOfSubCell(FromCell, FromSubCell));
 			}
 
-			Facing = oldFacing = init.GetValue<FacingInit, WAngle>(info.InitialFacing);
+			// Even zero yaw needs a valid quaternion before the first same-facing update.
+			oldFacing = init.GetValue<FacingInit, WAngle>(info.InitialFacing);
+			orientation = WRot.FromYaw(oldFacing);
 
 			// Sets the initial center position
 			// Unit will move into the cell grid (defined by LocationInit) as its initial activity
@@ -302,6 +323,7 @@ namespace OpenRA.Mods.Common.Traits
 
 			creationActivityDelay = init.GetValue<CreationActivityDelayInit, int>(0);
 			creationRallypoint = init.GetOrDefault<RallyPointInit>()?.Value;
+			productionEgress = init.GetOrDefault<ProductionEgressInit>()?.Value;
 		}
 
 		protected override void Created(Actor self)
@@ -311,6 +333,7 @@ namespace OpenRA.Mods.Common.Traits
 			notifyMoving = self.TraitsImplementing<INotifyMoving>().ToArray();
 			notifyFinishedMoving = self.TraitsImplementing<INotifyFinishedMoving>().ToArray();
 			moveWrappers = self.TraitsImplementing<IWrapMove>().ToArray();
+			moveOverrides = self.TraitsImplementing<IMobileMoveOverride>().ToArray();
 			PathFinder = self.World.WorldActor.Trait<IPathFinder>();
 			Locomotor = self.World.WorldActor.TraitsImplementing<Locomotor>()
 				.Single(l => l.Info.Name == Info.Locomotor);
@@ -380,7 +403,7 @@ namespace OpenRA.Mods.Common.Traits
 			foreach (var direction in CVec.Directions)
 			{
 				var p = ToCell + direction;
-				if (CanEnterCell(p) && CanStayInCell(p) && (preferToAvoid == null || !preferToAvoid(p)))
+				if (p != nextCell && CanEnterCell(p) && CanStayInCell(p) && (preferToAvoid == null || !preferToAvoid(p)))
 					availCells.Add(p);
 				else if (p != nextCell && p != ToCell)
 					notStupidCells.Add(p);
@@ -473,7 +496,8 @@ namespace OpenRA.Mods.Common.Traits
 				self.World.GetCustomMovementLayers()[cell.Layer].CenterOfCell(cell);
 
 			position += self.World.Map.Grid.OffsetOfSubCell(subCell);
-			position -= new WVec(0, 0, self.World.Map.DistanceAboveTerrain(position).Length);
+			if (cell.Layer == 0)
+				position -= new WVec(0, 0, self.World.Map.DistanceAboveTerrain(position).Length);
 
 			SetCenterPosition(self, position);
 			FinishedMoving(self);
@@ -494,8 +518,11 @@ namespace OpenRA.Mods.Common.Traits
 			CenterPosition = pos;
 			self.World.UpdateMaps(self, this);
 
-			var map = self.World.Map;
-			SetTerrainRampOrientation(map.TerrainOrientation(map.CellContaining(pos)));
+			if (Info.TerrainOrientationAdjustmentMargin.Length >= 0)
+			{
+				var map = self.World.Map;
+				SetTerrainRampOrientation(map.TerrainOrientation(map.CellContaining(pos)));
+			}
 
 			// The first time SetCenterPosition is called is in the constructor before creation, so we need a null check here as well
 			if (notifyCenterPositionChanged == null)
@@ -508,7 +535,8 @@ namespace OpenRA.Mods.Common.Traits
 		public void SetTerrainRampOrientation(WRot orientation)
 		{
 			if (Info.TerrainOrientationAdjustmentMargin.Length >= 0)
-				terrainRampOrientation = orientation;
+				// Ground slopes do not describe the surface of a custom movement layer.
+				terrainRampOrientation = FromCell.Layer == 0 && ToCell.Layer == 0 ? orientation : WRot.None;
 		}
 
 		public bool IsLeavingCell(CPos location, SubCell subCell = SubCell.Any)
@@ -577,14 +605,17 @@ namespace OpenRA.Mods.Common.Traits
 
 		void CrushAction(Actor self, Func<INotifyCrushed, Action<Actor, Actor, BitSet<CrushClass>>> action)
 		{
-			var crushables = self.World.ActorMap.GetActorsAt(ToCell, ToSubCell).Where(a => a != self)
-				.SelectMany(a => a.Crushables.Select(t => new TraitPair<ICrushable>(a, t)));
+			foreach (var other in self.World.ActorMap.GetActorsAt(ToCell, ToSubCell))
+			{
+				if (other == self)
+					continue;
 
-			// Only crush actors that are on the ground level
-			foreach (var crushable in crushables)
-				if (crushable.Trait.CrushableBy(crushable.Actor, self, Info.LocomotorInfo.Crushes) && crushable.Actor.IsAtGroundLevel())
-					foreach (var notifyCrushed in crushable.Actor.TraitsImplementing<INotifyCrushed>())
-						action(notifyCrushed)(crushable.Actor, self, Info.LocomotorInfo.Crushes);
+				// Check ground level per trait. An earlier notification can change actor state.
+				foreach (var crushable in other.Crushables)
+					if (crushable.CrushableBy(other, self, Info.LocomotorInfo.Crushes) && other.IsAtGroundLevel())
+						foreach (var notifyCrushed in other.TraitsImplementing<INotifyCrushed>())
+							action(notifyCrushed)(other, self, Info.LocomotorInfo.Crushes);
+			}
 		}
 
 		public void AddInfluence()
@@ -603,6 +634,27 @@ namespace OpenRA.Mods.Common.Traits
 
 		#region IMove
 
+		public bool HasMoveOverride => moveOverrides.Any(p => p.OverridesMovement);
+
+		Activity OverrideMove(MobileMoveRequest request)
+		{
+			foreach (var provider in moveOverrides)
+			{
+				var activity = provider.GetMoveActivity(self, request);
+				if (activity != null)
+					return activity;
+			}
+
+			return null;
+		}
+
+		public Activity ScriptedMoveTo(CPos cell, int nearEnough = 0, bool ignoreLaneBias = false)
+		{
+			return OverrideMove(new MobileMoveRequest { Kind = MobileMoveKind.Cell, Cell = cell,
+				Target = Target.FromCell(self.World, cell), MaxRange = WDist.FromCells(nearEnough) }) ??
+				(ignoreLaneBias ? new Move(self, cell) : new Move(self, cell, WDist.FromCells(nearEnough)));
+		}
+
 		Activity WrapMove(Activity inner)
 		{
 			var moveWrapper = moveWrappers.FirstEnabledTraitOrDefault();
@@ -612,33 +664,50 @@ namespace OpenRA.Mods.Common.Traits
 			return inner;
 		}
 
+		public const uint FormationMoveOrder = 1;
+
 		public Activity MoveTo(CPos cell, int nearEnough = 0, Actor ignoreActor = null,
 			bool evaluateNearestMovableCell = false, Color? targetLineColor = null)
 		{
-			return WrapMove(new Move(self, cell, WDist.FromCells(nearEnough), ignoreActor, evaluateNearestMovableCell, targetLineColor));
+			return MoveTo(cell, nearEnough, ignoreActor, evaluateNearestMovableCell, targetLineColor, false);
+		}
+
+		Activity MoveTo(CPos cell, int nearEnough, Actor ignoreActor, bool evaluateNearestMovableCell,
+			Color? targetLineColor, bool formationMove)
+		{
+			return OverrideMove(new MobileMoveRequest { Kind = MobileMoveKind.Cell, Cell = cell,
+				Target = Target.FromCell(self.World, cell), MaxRange = WDist.FromCells(nearEnough),
+				IgnoreActor = ignoreActor, NearestCell = evaluateNearestMovableCell, TargetLineColor = targetLineColor }) ??
+				WrapMove(new Move(self, cell, WDist.FromCells(nearEnough), ignoreActor, evaluateNearestMovableCell, targetLineColor, formationMove));
 		}
 
 		public Activity MoveWithinRange(in Target target, WDist range,
 			WPos? initialTargetPosition = null, Color? targetLineColor = null)
 		{
-			return WrapMove(new MoveWithinRange(self, target, WDist.Zero, range, initialTargetPosition, targetLineColor));
+			return MoveWithinRange(target, WDist.Zero, range, initialTargetPosition, targetLineColor);
 		}
 
 		public Activity MoveWithinRange(in Target target, WDist minRange, WDist maxRange,
 			WPos? initialTargetPosition = null, Color? targetLineColor = null)
 		{
-			return WrapMove(new MoveWithinRange(self, target, minRange, maxRange, initialTargetPosition, targetLineColor));
+			return OverrideMove(new MobileMoveRequest { Kind = MobileMoveKind.Range, Target = target,
+				MinRange = minRange, MaxRange = maxRange, InitialTargetPosition = initialTargetPosition, TargetLineColor = targetLineColor }) ??
+				WrapMove(new MoveWithinRange(self, target, minRange, maxRange, initialTargetPosition, targetLineColor));
 		}
 
 		public Activity MoveFollow(Actor self, in Target target, WDist minRange, WDist maxRange,
 			WPos? initialTargetPosition = null, Color? targetLineColor = null)
 		{
-			return WrapMove(new Follow(self, target, minRange, maxRange, initialTargetPosition, targetLineColor));
+			return OverrideMove(new MobileMoveRequest { Kind = MobileMoveKind.Follow, Target = target,
+				MinRange = minRange, MaxRange = maxRange, InitialTargetPosition = initialTargetPosition, TargetLineColor = targetLineColor }) ??
+				WrapMove(new Follow(self, target, minRange, maxRange, initialTargetPosition, targetLineColor));
 		}
 
 		public Activity ReturnToCell(Actor self)
 		{
-			return new ReturnToCellActivity(self);
+			return OverrideMove(new MobileMoveRequest { Kind = MobileMoveKind.Return, Cell = ToCell,
+				Target = Target.FromPos((ToCell.Layer == 0 ? self.World.Map.CenterOfCell(ToCell) :
+					self.World.GetCustomMovementLayers()[ToCell.Layer].CenterOfCell(ToCell)) + self.World.Map.Grid.OffsetOfSubCell(ToSubCell)) }) ?? new ReturnToCellActivity(self);
 		}
 
 		public class ReturnToCellActivity : Activity
@@ -697,7 +766,8 @@ namespace OpenRA.Mods.Common.Traits
 			if (target.Type == TargetType.Invalid)
 				return null;
 
-			return WrapMove(new MoveAdjacentTo(self, target, initialTargetPosition, targetLineColor));
+			return OverrideMove(new MobileMoveRequest { Kind = MobileMoveKind.Adjacent, Target = target, InitialTargetPosition = initialTargetPosition,
+				TargetLineColor = targetLineColor }) ?? WrapMove(new MoveAdjacentTo(self, target, initialTargetPosition, targetLineColor));
 		}
 
 		public Activity MoveIntoTarget(Actor self, in Target target)
@@ -707,21 +777,32 @@ namespace OpenRA.Mods.Common.Traits
 
 			// Activity cancels if the target moves by more than half a cell
 			// to avoid problems with the cell grid
-			return WrapMove(new LocalMoveIntoTarget(self, target, new WDist(512)));
+			return OverrideMove(new MobileMoveRequest { Kind = MobileMoveKind.Enter, Target = target }) ??
+				WrapMove(new LocalMoveIntoTarget(self, target, new WDist(512)));
 		}
 
 		public Activity MoveOntoTarget(Actor self, in Target target, in WVec offset, WAngle? facing, Color? targetLineColor = null)
 		{
-			return WrapMove(new MoveOntoAndTurn(self, target, offset, facing, targetLineColor));
+			return OverrideMove(new MobileMoveRequest { Kind = MobileMoveKind.Onto, Target = target,
+				Offset = offset, Facing = facing, TargetLineColor = targetLineColor }) ??
+				WrapMove(new MoveOntoAndTurn(self, target, offset, facing, targetLineColor));
 		}
 
 		public Activity LocalMove(Actor self, WPos fromPos, WPos toPos)
 		{
-			return WrapMove(LocalMove(self, fromPos, toPos, self.Location));
+			return OverrideMove(new MobileMoveRequest { Kind = MobileMoveKind.Local, Cell = self.Location, Target = Target.FromPos(toPos) }) ??
+				WrapMove(LocalMove(self, fromPos, toPos, self.Location));
 		}
 
 		public int EstimatedMoveDuration(Actor self, WPos fromPos, WPos toPos)
 		{
+			foreach (var provider in moveOverrides)
+			{
+				var duration = provider.EstimatedMoveDuration(fromPos, toPos);
+				if (duration.HasValue)
+					return duration.Value;
+			}
+
 			var speed = MovementSpeedForCell(self.Location);
 			return speed > 0 ? (toPos - fromPos).Length / speed : 0;
 		}
@@ -737,7 +818,10 @@ namespace OpenRA.Mods.Common.Traits
 			if (target.Type == TargetType.FrozenActor && !target.FrozenActor.IsValid)
 				return false;
 
-			return self.Location == self.World.Map.CellContaining(target.CenterPosition) || Util.AdjacentCells(self.World, target).Any(c => c == self.Location);
+			var layer = HasMoveOverride && target.Type == TargetType.Actor ? target.Actor.Location.Layer : (byte)0;
+			var targetCell = self.World.Map.CellContaining(target.CenterPosition);
+			return self.Location == new CPos(targetCell.X, targetCell.Y, layer) ||
+				Util.AdjacentCells(self.World, target).Any(c => new CPos(c.X, c.Y, layer) == self.Location);
 		}
 
 		#endregion
@@ -747,20 +831,21 @@ namespace OpenRA.Mods.Common.Traits
 		public int MovementSpeedForCell(CPos cell)
 		{
 			var terrainSpeed = Locomotor.MovementSpeedForCell(cell);
-			var modifiers = speedModifiers.Value.Append(terrainSpeed);
-
-			return Util.ApplyPercentageModifiers(Info.Speed, modifiers);
+			return Util.ApplyLiveModifiers<ISpeedModifier>(Info.Speed, speedModifiers.Value, terrainSpeed);
 		}
 
 		public CPos NearestMoveableCell(CPos target, int minRange, int maxRange)
 		{
-			// HACK: This entire method is a hack, and needs to be replaced with
-			// a proper path search that can account for movement layer transitions.
-			// HACK: Work around code that blindly tries to move to cells in invalid movement layers.
-			// This will need to change (by removing this method completely as above) before we can
-			// properly support user-issued orders on to elevated bridges or other interactable custom layers
+			// Preserve explicit bridge destinations. Non-interacting layers (e.g. tunnels)
+			// must still resolve ordinary move orders on the ground.
 			if (target.Layer != 0)
-				target = new CPos(target.X, target.Y);
+			{
+				var layers = self.World.GetCustomMovementLayers();
+				if (target.Layer >= layers.Length || layers[target.Layer] == null ||
+					!layers[target.Layer].InteractsWithDefaultLayer ||
+					!layers[target.Layer].EnabledForLocomotor(Info.LocomotorInfo))
+					target = new CPos(target.X, target.Y);
+			}
 
 			if (target == self.Location && CanStayInCell(target))
 				return target;
@@ -768,9 +853,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (CanEnterCell(target, check: BlockedByActor.Immovable) && CanStayInCell(target))
 				return target;
 
-			foreach (var tile in self.World.Map.FindTilesInAnnulus(target, minRange, maxRange))
+			foreach (var groundTile in self.World.Map.FindTilesInAnnulus(target, minRange, maxRange))
+			{
+				var tile = new CPos(groundTile.X, groundTile.Y, target.Layer);
 				if (CanEnterCell(tile, check: BlockedByActor.Immovable) && CanStayInCell(tile))
 					return tile;
+			}
 
 			// Couldn't find a cell
 			return target;
@@ -886,8 +974,16 @@ namespace OpenRA.Mods.Common.Traits
 			if (Info.RequireForceMoveCondition != null)
 				yield return new VariableObserver(RequireForceMoveConditionChanged, Info.RequireForceMoveCondition.Variables);
 
+			if (Info.MoveCursorBlockedCondition != null)
+				yield return new VariableObserver(MoveCursorBlockedConditionChanged, Info.MoveCursorBlockedCondition.Variables);
+
 			if (Info.ImmovableCondition != null)
 				yield return new VariableObserver(ImmovableConditionChanged, Info.ImmovableCondition.Variables);
+		}
+
+		void MoveCursorBlockedConditionChanged(Actor self, IReadOnlyDictionary<string, int> conditions)
+		{
+			moveCursorBlocked = Info.MoveCursorBlockedCondition.Evaluate(conditions);
 		}
 
 		void RequireForceMoveConditionChanged(Actor self, IReadOnlyDictionary<string, int> conditions)
@@ -931,11 +1027,15 @@ namespace OpenRA.Mods.Common.Traits
 				if (!order.Target.IsValidFor(self))
 					return;
 
-				var cell = self.World.Map.Clamp(this.self.World.Map.CellContaining(order.Target.CenterPosition));
+				var destination = order.Target.TerrainCell ?? self.World.Map.CellContaining(order.Target.CenterPosition);
+				var clamped = (Info.LocomotorInfo.UseMapTerrainBounds || order.IsWorldScript && Info.LocomotorInfo.AllowOutsidePlayableBounds) && Locomotor.ContainsCell(destination)
+					? destination : self.World.Map.Clamp(destination);
+				var cell = new CPos(clamped.X, clamped.Y, destination.Layer);
 				if (!Info.LocomotorInfo.MoveIntoShroud && !self.Owner.Shroud.IsExplored(cell))
 					return;
 
-				self.QueueActivity(order.Queued, WrapMove(new Move(self, cell, WDist.FromCells(8), null, true, Info.TargetLineColor)));
+				var formationMove = order.ExtraData == FormationMoveOrder;
+				self.QueueActivity(order.Queued, MoveTo(cell, formationMove ? 0 : 8, null, !formationMove, Info.TargetLineColor, formationMove));
 				self.ShowTargetLines();
 			}
 
@@ -973,6 +1073,8 @@ namespace OpenRA.Mods.Common.Traits
 			}
 		}
 
+		readonly CPos? productionEgress;
+
 		public class LeaveProductionActivity : Activity
 		{
 			readonly Mobile mobile;
@@ -995,6 +1097,9 @@ namespace OpenRA.Mods.Common.Traits
 					QueueChild(returnToCell);
 				else if (delay > 0)
 					QueueChild(new Wait(delay));
+
+				if (mobile.productionEgress is CPos egress)
+					QueueChild(mobile.MoveTo(egress, 0));
 
 				if (rallyPoint != null)
 					foreach (var cell in rallyPoint)
@@ -1021,6 +1126,14 @@ namespace OpenRA.Mods.Common.Traits
 
 		Activity ICreationActivity.GetCreationActivity()
 		{
+			if (creationRallypoint != null)
+				foreach (var trait in self.TraitsImplementing<IProductionMoveOverride>())
+				{
+					var activity = trait.GetProductionMoveActivity(self, creationActivityDelay, creationRallypoint);
+					if (activity != null)
+						return activity;
+				}
+
 			if (returnToCellOnCreation || creationRallypoint != null || creationActivityDelay > 0)
 				return new LeaveProductionActivity(self, creationActivityDelay, creationRallypoint,
 					returnToCellOnCreation ? new ReturnToCellActivity(self, creationActivityDelay, returnToCellOnCreationRecalculateSubCell) : null);
@@ -1058,13 +1171,13 @@ namespace OpenRA.Mods.Common.Traits
 				if (rejectMove || target.Type != TargetType.Terrain || (mobile.requireForceMove && !modifiers.HasModifier(TargetModifiers.ForceMove)))
 					return false;
 
-				var location = self.World.Map.CellContaining(target.CenterPosition);
+				var location = target.TerrainCell ?? self.World.Map.CellContaining(target.CenterPosition);
 				IsQueued = modifiers.HasModifier(TargetModifiers.ForceQueue);
 
 				var explored = self.Owner.Shroud.IsExplored(location);
 
-				if (mobile.IsTraitPaused
-					|| !self.World.Map.Contains(location)
+				if ((mobile.IsTraitPaused && (mobile.Info.MoveCursorBlockedCondition == null || mobile.moveCursorBlocked))
+					|| !(locomotorInfo.UseMapTerrainBounds ? mobile.Locomotor.ContainsCell(location) : self.World.Map.Contains(location))
 					|| (!explored && !locomotorInfo.MoveIntoShroud)
 					|| (explored && mobile.Locomotor.MovementCostForCell(location) == PathGraph.MovementCostForUnreachableCell))
 					cursor = mobile.Info.BlockedCursor;
@@ -1074,5 +1187,10 @@ namespace OpenRA.Mods.Common.Traits
 				return true;
 			}
 		}
+
+		static int HashFacing(object trait) => Sync.HashUsingHashCode(((Mobile)trait).Facing);
+		static int HashFromCell(object trait) => Sync.HashCPos(((Mobile)trait).FromCell);
+		static int HashToCell(object trait) => Sync.HashCPos(((Mobile)trait).ToCell);
+		static int HashCenterPosition(object trait) => Sync.HashUsingHashCode(((Mobile)trait).CenterPosition);
 	}
 }

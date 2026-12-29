@@ -25,6 +25,7 @@ namespace OpenRA.Network
 		public string RuntimeProfile;
 		public string RuntimeContract;
 		public string AuthToken;
+		public int MapTransferVersion;
 
 		public static HandshakeRequest Deserialize(string data, string name)
 		{
@@ -57,10 +58,14 @@ namespace OpenRA.Network
 	public class HandshakeResponse
 	{
 		public int HandshakeSchema;
+		public int ReconnectProtocolVersion;
+		public string ResumeToken;
+		public string ResumeEpoch;
 		public string EngineCompatibility;
 		public string Mod;
 		public string Version;
 		public string RuntimeProfile;
+		public string ReleaseBuildId;
 		public string RuntimeContract;
 		public string Password;
 
@@ -71,6 +76,16 @@ namespace OpenRA.Network
 		// For player authentication
 		public string Fingerprint;
 		public string AuthSignature;
+
+		// NUKE HOUR local admission proof. This is independent of OpenRA public profile services.
+		public string ClientKeyFingerprint;
+		public string ClientKeyPublicKey;
+		public string ClientKeySignature;
+
+		// Present only for an official ranked assignment. The admission token is single-use.
+		public string RankedMatchId;
+		public string RankedAdmissionToken;
+		public string RankedDeviceFingerprint;
 
 		[FieldLoader.Ignore]
 		public Session.Client Client;
@@ -96,6 +111,7 @@ namespace OpenRA.Network
 				}
 			}
 
+			handshake.ClientKeyPublicKey = handshake.ClientKeyPublicKey?.Replace("\\n", "\n");
 			return handshake;
 		}
 
@@ -121,8 +137,13 @@ namespace OpenRA.Network
 					new[]
 					{
 						"HandshakeSchema", "OrdersProtocol", "EngineCompatibility", "Mod", "Version",
-						"RuntimeProfile", "RuntimeContract", "Password", "Fingerprint", "AuthSignature"
-					}.Select(p => FieldSaver.SaveField(this, p)).ToList()),
+						"RuntimeProfile", "RuntimeContract", "Password", "Fingerprint", "AuthSignature",
+						"ClientKeyFingerprint", "ClientKeyPublicKey", "ClientKeySignature",
+						"RankedMatchId", "RankedAdmissionToken", "RankedDeviceFingerprint",
+						"ReconnectProtocolVersion", "ResumeToken", "ResumeEpoch", "ReleaseBuildId"
+					}.Select(p => p == "ClientKeyPublicKey"
+						? new MiniYamlNode(p, ClientKeyPublicKey?.Replace("\r", "").Replace("\n", "\\n"))
+						: FieldSaver.SaveField(this, p)).ToList()),
 				new("Client", FieldSaver.Save(Client))
 			};
 

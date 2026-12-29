@@ -43,7 +43,10 @@ namespace OpenRA.Mods.Cnc.Graphics
 
 		protected override IEnumerable<ReservationInfo> ParseFilenames(ModData modData, string tileset, int[] frames, MiniYaml data, MiniYaml defaults)
 		{
-			var tilesetFilenamesPatternNode = data.NodeWithKeyOrDefault(TilesetFilenamesPattern.Key) ?? defaults.NodeWithKeyOrDefault(TilesetFilenamesPattern.Key);
+			// A sequence-specific source (e.g. electro.shp) must not inherit
+			// the infantry body's snow skin and play its entire animation table.
+			var inheritVariants = data.NodeWithKeyOrDefault(Filename.Key) == null && data.NodeWithKeyOrDefault(FilenamePattern.Key) == null;
+			var tilesetFilenamesPatternNode = data.NodeWithKeyOrDefault(TilesetFilenamesPattern.Key) ?? (inheritVariants ? defaults.NodeWithKeyOrDefault(TilesetFilenamesPattern.Key) : null);
 			if (tilesetFilenamesPatternNode != null)
 			{
 				var tilesetNode = tilesetFilenamesPatternNode.Value.NodeWithKeyOrDefault(tileset);
@@ -57,7 +60,7 @@ namespace OpenRA.Mods.Cnc.Graphics
 				}
 			}
 
-			var node = data.NodeWithKeyOrDefault(TilesetFilenames.Key) ?? defaults.NodeWithKeyOrDefault(TilesetFilenames.Key);
+			var node = data.NodeWithKeyOrDefault(TilesetFilenames.Key) ?? (inheritVariants ? defaults.NodeWithKeyOrDefault(TilesetFilenames.Key) : null);
 			if (node != null)
 			{
 				var tilesetNode = node.Value.NodeWithKeyOrDefault(tileset);

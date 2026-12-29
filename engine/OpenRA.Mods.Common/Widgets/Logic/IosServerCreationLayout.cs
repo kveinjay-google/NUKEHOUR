@@ -30,11 +30,12 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		public WidgetBounds Notices { get; }
 		public WidgetBounds NoticesHeader { get; }
 		public WidgetBounds NoticesBody { get; }
+		public int FormContentHeight { get; }
 
-		IosServerCreationLayout(IosMenuLayoutPolicy policy)
+		IosServerCreationLayout(IosMenuLayoutPolicy policy, int width, int height, bool scrollForm)
 		{
-			var width = Math.Max(1, policy.ContentBounds.Width);
-			var height = Math.Max(1, policy.ContentBounds.Height);
+			width = Math.Max(1, width);
+			height = Math.Max(1, height);
 			Gap = policy.Gap;
 			Window = new WidgetBounds(0, 0, width, height);
 
@@ -57,11 +58,16 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			ChangeMap = new WidgetBounds(MapPreview.X, MapPreview.Bottom + (changeHeight > 0 ? Gap : 0),
 				mapWidth, changeHeight);
 
-			var desiredRowHeight = policy.IsPhone
-				? policy.MinimumReadableTextHeight + Gap + policy.MinimumTarget
-				: policy.MinimumTarget;
+			var desiredRowHeight = policy.MinimumTarget;
 			var rowHeight = Math.Min(desiredRowHeight, bodyHeight);
-			if (policy.IsPhone)
+			if (scrollForm)
+			{
+				var innerWidth = Math.Max(1, Form.Width - 2 * Gap);
+				ServerNameRow = new WidgetBounds(0, 0, innerWidth, desiredRowHeight);
+				PasswordRow = new WidgetBounds(0, ServerNameRow.Bottom + Gap, innerWidth, desiredRowHeight);
+				PortRow = new WidgetBounds(0, PasswordRow.Bottom + Gap, innerWidth, desiredRowHeight);
+			}
+			else if (policy.IsPhone)
 			{
 				var availableWidth = Math.Max(0, Form.Width - 2 * Gap);
 				var firstWidth = availableWidth / 3;
@@ -78,12 +84,15 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				PortRow = NextRow(PasswordRow, Form, rowHeight, Gap);
 			}
 
-			var noticesY = Math.Min(Form.Bottom, PortRow.Bottom + Gap);
-			Notices = new WidgetBounds(Form.X, noticesY, Form.Width, Math.Max(0, Form.Bottom - noticesY));
+			var noticesY = scrollForm ? PortRow.Bottom + 2 * Gap : Math.Min(Form.Bottom, PortRow.Bottom + Gap);
+			Notices = new WidgetBounds(scrollForm ? 0 : Form.X, noticesY,
+				scrollForm ? Math.Max(1, Form.Width - 2 * Gap) : Form.Width,
+				scrollForm ? 7 * policy.MinimumReadableTextHeight : Math.Max(0, Form.Bottom - noticesY));
 			var noticesHeaderHeight = Math.Min(policy.MinimumReadableTextHeight, Notices.Height);
 			NoticesHeader = new WidgetBounds(Notices.X, Notices.Y, Notices.Width, noticesHeaderHeight);
 			NoticesBody = new WidgetBounds(Notices.X, NoticesHeader.Bottom, Notices.Width,
 				Math.Max(0, Notices.Bottom - NoticesHeader.Bottom));
+			FormContentHeight = Notices.Bottom;
 
 			var buttonWidth = Math.Max(0, (Footer.Width - Gap) / 2);
 			CreateButton = new WidgetBounds(Footer.X, Footer.Y, buttonWidth, Footer.Height);
@@ -93,7 +102,12 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		public static IosServerCreationLayout Create(IosMenuLayoutPolicy policy)
 		{
-			return new IosServerCreationLayout(policy);
+			return new IosServerCreationLayout(policy, policy.ContentBounds.Width, policy.ContentBounds.Height, false);
+		}
+
+		public static IosServerCreationLayout Create(int width, int height, IosMenuLayoutPolicy policy)
+		{
+			return new IosServerCreationLayout(policy, width, height, true);
 		}
 
 		public static WidgetBounds[] HeaderSegments(int width, params int[] preferredWidths)

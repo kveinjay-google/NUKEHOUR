@@ -1,0 +1,110 @@
+protection-array-operating:
+	icon:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/protection-array-trial-cameo.png
+		Offset: 0,0
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-fit169-shield-v4.shp
+		Offset: 0,-37,37
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 48
+		Tick: 80
+
+	ground-shadow:
+		Start: 48
+		Length: 48
+		Tick: 80
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-37,1
+		ZOffset: -512
+
+	active:
+		Start: 96
+		Length: 48
+		Tick: 40
+	active-shadow:
+		Start: 48
+		Length: 48
+		Tick: 40
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-37,1
+		ZOffset: -512
+	return-home:
+		Start: 0
+		Length: 48
+		Tick: 40
+	build:
+		Start: 144
+	damaged-build:
+		Start: 144
+	make:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-fit169-protection-array-ground102b.shp
+		Start: 0
+		Length: 51
+		Tick: 40
+	make-shadow:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-fit169-protection-array-ground102b.shp
+		Start: 51
+		Length: 51
+		Tick: 40
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-37,1
+		ZOffset: -512
+
+	offline:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-fit169-ring-state.shp
+		Start: 0
+		Length: 48
+		Tick: 80
+
+	damaged-idle:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-fit169-ring-state.shp
+		Start: 48
+		Length: 48
+		Tick: 80
+
+	damaged-return-home:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-fit169-ring-state.shp
+		Start: 48
+		Length: 48
+		Tick: 40
+
+	damaged-active:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-fit169-ring-state.shp
+		Start: 96
+		Length: 48
+		Tick: 40
+
+	damaged-offline:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-fit169-ring-state.shp
+		Start: 144
+		Length: 48
+		Tick: 80
+
+	critical-idle:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-fit169-ring-state.shp
+		Start: 192
+		Length: 48
+		Tick: 80
+
+	critical-return-home:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-fit169-ring-state.shp
+		Start: 192
+		Length: 48
+		Tick: 40
+
+	critical-active:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-fit169-ring-state.shp
+		Start: 240
+		Length: 48
+		Tick: 40
+
+	critical-offline:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-fit169-ring-state.shp
+		Start: 288
+		Length: 48
+		Tick: 80

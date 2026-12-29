@@ -1,0 +1,94 @@
+naval-yard-v4-operating:
+	icon:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/naval-yard-trial-cameo.png
+		Offset: 0,0
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-dock2.shp
+		Offset: 0,-38,128
+		DepthSprite: ra2|bits/eastasia-pack/docktest/dock-phase-depth.shp
+	idle:
+		Start: 24
+		Length: 24
+		Tick: 83
+	damaged-idle:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-dock-wear.shp
+		Start: 0
+		Length: 24
+		Tick: 83
+	critical-idle:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-dock-wear.shp
+		Start: 24
+		Length: 24
+		Tick: 83
+	ground-shadow:
+		Start: 72
+		Length: 24
+		Tick: 83
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-38,1
+		ZOffset: -512
+	make:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-naval-yard-ground102.shp
+		Start: 0
+		Length: 57
+		Tick: 40
+		DepthSpriteFrame: 1
+	make-shadow:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-naval-yard-ground102.shp
+		Start: 57
+		Length: 57
+		Tick: 40
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-38,1
+		ZOffset: -512
+
+	foam-port:
+		Filename: conquer|wake1.shp
+		Length: *
+		Tick: 180
+		DepthSprite:
+		ZOffset: -512
+		ZRamp: 1
+		Offset: 10,42,1
+
+	foam-starboard:
+		Filename: conquer|wake1.shp
+		Length: *
+		Tick: 220
+		DepthSprite:
+		ZOffset: -512
+		ZRamp: 1
+		Offset: 92,2,1
+
+	ship-assembly:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-dock-assembly.shp
+		DepthSprite: ra2|bits/eastasia-pack/docktest/dock-assembly-depth.shp
+		Start: 0
+		Length: 24
+		Tick: 83
+
+	damaged-ship-assembly:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-dock-assembly-wear.shp
+		DepthSprite: ra2|bits/eastasia-pack/docktest/dock-assembly-depth.shp
+		Start: 0
+		Length: 24
+		Tick: 83
+
+	critical-ship-assembly:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-dock-assembly-wear.shp
+		DepthSprite: ra2|bits/eastasia-pack/docktest/dock-assembly-depth.shp
+		Start: 24
+		Length: 24
+		Tick: 83
+
+	ship-shadow:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-dock-assembly.shp
+		DepthSprite:
+		Start: 24
+		Length: 24
+		Tick: 83
+		ZRamp: 1
+		Offset: 0,-38,1
+		ZOffset: -512

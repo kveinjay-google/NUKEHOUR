@@ -27,6 +27,14 @@ namespace OpenRA.Network
 			this.elapsedMilliseconds = elapsedMilliseconds ?? throw new ArgumentNullException(nameof(elapsedMilliseconds));
 		}
 
+		// A runtime transaction can invalidate readiness without changing the map UID.
+		public void Reset()
+		{
+			lastMapUid = null;
+			lastPublishedReport = null;
+			lastPublishedAt = 0;
+		}
+
 		public ClientMapReadinessReport? Update(string mapUid, MapStatus status, int percentage)
 		{
 			var report = status switch

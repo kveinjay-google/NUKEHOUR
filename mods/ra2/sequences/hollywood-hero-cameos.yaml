@@ -1,0 +1,71 @@
+hd-production-arnd:
+	icon:
+		Filename: uibits/hollywood-heroes-v1/hd/arnd.png
+
+hd-production-arnd.skirmish:
+	icon:
+		Filename: uibits/hollywood-heroes-v1/hd/arnd.png
+
+wide-production-arnd:
+	icon:
+		Filename: uibits/hollywood-heroes-v1/wide/arnd.png
+
+wide-production-arnd.skirmish:
+	icon:
+		Filename: uibits/hollywood-heroes-v1/wide/arnd.png
+
+large-production-arnd:
+	icon:
+		Filename: uibits/hollywood-heroes-v1/large/arnd.png
+
+large-production-arnd.skirmish:
+	icon:
+		Filename: uibits/hollywood-heroes-v1/large/arnd.png
+
+hd-production-stln:
+	icon:
+		Filename: uibits/hollywood-heroes-v1/hd/stln.png
+
+hd-production-stln.skirmish:
+	icon:
+		Filename: uibits/hollywood-heroes-v1/hd/stln.png
+
+wide-production-stln:
+	icon:
+		Filename: uibits/hollywood-heroes-v1/wide/stln.png
+
+wide-production-stln.skirmish:
+	icon:
+		Filename: uibits/hollywood-heroes-v1/wide/stln.png
+
+large-production-stln:
+	icon:
+		Filename: uibits/hollywood-heroes-v1/large/stln.png
+
+large-production-stln.skirmish:
+	icon:
+		Filename: uibits/hollywood-heroes-v1/large/stln.png
+
+hd-production-clnt:
+	icon:
+		Filename: uibits/hollywood-heroes-v1/hd/clnt.png
+
+hd-production-clnt.skirmish:
+	icon:
+		Filename: uibits/hollywood-heroes-v1/hd/clnt.png
+
+wide-production-clnt:
+	icon:
+		Filename: uibits/hollywood-heroes-v1/wide/clnt.png
+
+wide-production-clnt.skirmish:
+	icon:
+		Filename: uibits/hollywood-heroes-v1/wide/clnt.png
+
+large-production-clnt:
+	icon:
+		Filename: uibits/hollywood-heroes-v1/large/clnt.png
+
+large-production-clnt.skirmish:
+	icon:
+		Filename: uibits/hollywood-heroes-v1/large/clnt.png

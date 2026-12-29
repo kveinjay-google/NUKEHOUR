@@ -9,15 +9,42 @@ Container@MAINMENU:
 				NextMusicKey: NextMusic
 				TakeScreenshotKey: TakeScreenshot
 				MuteAudioKey: ToggleMute
-		StretchBackground@MENU_BG:
-			Logic: RandomBackgroundLogic
-				Images: menu-bg-1, menu-bg-2, menu-bg-3, menu-bg-4, menu-bg-5, menu-bg-6, menu-bg-7, menu-bg-8, menu-bg-9, menu-bg-10, menu-bg-11, menu-bg-12, menu-bg-13
-			Background: menu-bg-1
+		MenuVideoBackground@MENU_BG_STANDARD:
+			Profile: standard
+			Background: cc-soviet-shell-standard
 			X: 0
 			Y: 0
 			Width: WINDOW_WIDTH
 			Height: WINDOW_HEIGHT
 			ClickThrough: true
+			PreserveAspectRatio: false
+		MenuVideoBackground@MENU_BG_TABLET:
+			Profile: tablet
+			Background: cc-soviet-shell-tablet
+			X: 0
+			Y: 0
+			Width: WINDOW_WIDTH
+			Height: WINDOW_HEIGHT
+			ClickThrough: true
+			Visible: false
+			PreserveAspectRatio: false
+		MenuVideoBackground@MENU_BG_ULTRAWIDE:
+			Profile: ultrawide
+			Background: cc-soviet-shell-ultrawide
+			X: 0
+			Y: 0
+			Width: WINDOW_WIDTH
+			Height: WINDOW_HEIGHT
+			ClickThrough: true
+			Visible: false
+			PreserveAspectRatio: false
+		AspectImage@TACTICAL_HOME_BRAND:
+			X: WINDOW_WIDTH * 5 / 100
+			Y: WINDOW_HEIGHT * 7 / 100
+			Width: WINDOW_WIDTH * 34 / 100
+			Height: WINDOW_HEIGHT * 15 / 100
+			ImageCollection: lobby-wordmark
+			ImageName: brand
 		# Soft vignette frame — no heavy red chrome border
 		Background@BORDER:
 			Background: menu-panel
@@ -36,130 +63,398 @@ Container@MAINMENU:
 			Align: Right
 			Font: Small
 			Shadow: true
-		Container@MENUS:
-			X: 72
-			Y: 200
-			Width: 320
-			Height: 460
+		# Keep home clean even when the player enables in-game telemetry.
+		Container@PERFORMANCE_INFO:
+			Logic: PerfDebugLogic
+			Visible: false
 			Children:
-				Background@MAIN_MENU:
-					Background: menu-panel
-					Width: PARENT_WIDTH
-					Height: 420
+				Label@PERF_TEXT:
+					X: 24
+					Y: 24
+					Width: 310
+					Height: 90
+					Contrast: true
+				Background@GRAPH_BG:
+					ClickThrough: true
+					Background: dialog4
+					X: WINDOW_WIDTH - 240
+					Y: WINDOW_HEIGHT - 240
+					Width: 210
+					Height: 210
 					Children:
-						Button@SINGLEPLAYER_BUTTON:
-							X: 28
-							Y: 36
-							Width: 264
-							Height: 46
+						PerfGraph@GRAPH:
+							X: 5
+							Y: 5
+							Width: 200
+							Height: 200
+		Container@MENUS:
+			X: 0
+			Y: 0
+			Width: WINDOW_WIDTH
+			Height: WINDOW_HEIGHT
+			Children:
+				Container@MAIN_MENU:
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT
+					Children:
+						AdaptiveRouteButton@SINGLEPLAYER_BUTTON:
+							X: WINDOW_WIDTH * 59 / 1000
+							Y: WINDOW_HEIGHT * 286 / 1000
+							Width: WINDOW_WIDTH * 355 / 1000
+							Height: WINDOW_HEIGHT * 145 / 1000
 							VisualHeight: 0
-							Background: main-menu-button
+							Background: cc-soviet-hit-target
 							Text: label-singleplayer-title
-							Font: Bold
-						Button@MULTIPLAYER_BUTTON:
-							X: 28
-							Y: 92
-							Width: 264
-							Height: 46
+							Font: BigBold
+							TextColor: F8FBFF
+							Contrast: true
+							Shadow: true
+							Children:
+								MenuIconLabel@WORDMARK:
+									IconName: singleplayer
+									Route: true
+									X: 0
+									Y: 0
+									Width: PARENT_WIDTH
+									Height: PARENT_HEIGHT
+									AlignLeft: true
+									ImageCollection: cc-soviet-wordmarks-zh
+									ImageName: singleplayer-normal
+								Label@CHEVRON:
+									X: PARENT_WIDTH * 88 / 100
+									Y: 0
+									Width: PARENT_WIDTH * 10 / 100
+									Height: PARENT_HEIGHT
+									Text: ›
+									Font: BigBold
+									Align: Center
+									VAlign: Middle
+						AdaptiveRouteButton@MULTIPLAYER_BUTTON:
+							ArtworkRow: 1
+							X: WINDOW_WIDTH * 59 / 1000
+							Y: WINDOW_HEIGHT * 446 / 1000
+							Width: WINDOW_WIDTH * 355 / 1000
+							Height: WINDOW_HEIGHT * 145 / 1000
 							VisualHeight: 0
-							Background: main-menu-button
+							Background: cc-soviet-hit-target
 							Text: label-multiplayer-title
-							Font: Bold
-						Button@SETTINGS_BUTTON:
-							X: 28
-							Y: 148
-							Width: 264
-							Height: 46
+							Font: BigBold
+							TextColor: F8FBFF
+							Contrast: true
+							Shadow: true
+							Children:
+								MenuIconLabel@WORDMARK:
+									IconName: multiplayer
+									Route: true
+									X: 0
+									Y: 0
+									Width: PARENT_WIDTH
+									Height: PARENT_HEIGHT
+									AlignLeft: true
+									ImageCollection: cc-soviet-wordmarks-zh
+									ImageName: multiplayer-normal
+								Label@CHEVRON:
+									X: PARENT_WIDTH * 88 / 100
+									Y: 0
+									Width: PARENT_WIDTH * 10 / 100
+									Height: PARENT_HEIGHT
+									Text: ›
+									Font: BigBold
+									Align: Center
+									VAlign: Middle
+						AdaptiveRouteButton@HOME_SETTINGS_BUTTON:
+							ArtworkRow: 2
+							X: WINDOW_WIDTH * 59 / 1000
+							Y: WINDOW_HEIGHT * 627 / 1000
+							Width: WINDOW_WIDTH * 355 / 1000
+							Height: WINDOW_HEIGHT * 145 / 1000
 							VisualHeight: 0
-							Background: main-menu-button
+							Background: cc-soviet-hit-target
 							Text: button-settings-title
-							Font: Bold
-						Button@LANGUAGE_BUTTON:
-							X: 28
-							Y: 204
-							Width: 264
-							Height: 46
+							Font: BigBold
+							TextColor: F8FBFF
+							Contrast: true
+							Shadow: true
+							Children:
+								MenuIconLabel@WORDMARK:
+									IconName: settings
+									Route: true
+									X: 0
+									Y: 0
+									Width: PARENT_WIDTH
+									Height: PARENT_HEIGHT
+									AlignLeft: true
+									ImageCollection: cc-soviet-wordmarks-zh
+									ImageName: settings-normal
+								Label@CHEVRON:
+									X: PARENT_WIDTH * 88 / 100
+									Y: 0
+									Width: PARENT_WIDTH * 10 / 100
+									Height: PARENT_HEIGHT
+									Text: ›
+									Font: BigBold
+									Align: Center
+									VAlign: Middle
+						MacHomeUtilityButton@RESOURCE_BUTTON:
+							X: WINDOW_WIDTH * 31 / 1000
+							Y: WINDOW_HEIGHT * 878 / 1000
+							Width: WINDOW_WIDTH * 230 / 1000
+							Height: WINDOW_HEIGHT * 82 / 1000
 							VisualHeight: 0
-							Background: main-menu-button
-							Font: Bold
-						Button@CONTENT_BUTTON:
-							X: 28
-							Y: 260
-							Width: 264
-							Height: 46
-							VisualHeight: 0
-							Background: main-menu-button
+							Background: cc-soviet-utility
 							Text: button-main-menu-content
 							Font: Bold
-						Button@ABOUT_BUTTON:
-							X: 28
-							Y: 316
-							Width: 264
-							Height: 46
+							Children:
+								MenuIconLabel@WORDMARK:
+									IconName: content
+									Route: false
+									X: 0
+									Y: 0
+									Width: PARENT_WIDTH
+									Height: PARENT_HEIGHT
+									AlignLeft: true
+									ImageCollection: cc-soviet-wordmarks-zh
+									ImageName: content-normal
+						MacHomeUtilityButton@THANKS_BUTTON:
+							X: WINDOW_WIDTH * 277 / 1000
+							Y: WINDOW_HEIGHT * 878 / 1000
+							Width: WINDOW_WIDTH * 230 / 1000
+							Height: WINDOW_HEIGHT * 82 / 1000
 							VisualHeight: 0
-							Background: main-menu-button
+							Background: cc-soviet-utility
+							Text: button-main-menu-special-thanks
+							Font: Bold
+							Children:
+								MenuIconLabel@WORDMARK:
+									IconName: thanks
+									Route: false
+									X: 0
+									Y: 0
+									Width: PARENT_WIDTH
+									Height: PARENT_HEIGHT
+									AlignLeft: true
+									ImageCollection: cc-soviet-compact-wordmarks-thanks-zh
+									ImageName: thanks-normal
+						MacHomeUtilityButton@ABOUT_BUTTON:
+							X: WINDOW_WIDTH * 507 / 1000
+							Y: WINDOW_HEIGHT * 878 / 1000
+							Width: WINDOW_WIDTH * 220 / 1000
+							Height: WINDOW_HEIGHT * 82 / 1000
+							VisualHeight: 0
+							Background: cc-soviet-utility
 							Text: button-main-menu-about
-							Font: Bold
-						Button@QUIT_BUTTON:
-							X: 28
-							Y: 372
-							Width: 264
-							Height: 46
+							Font: BigBold
+							Children:
+								MenuIconLabel@WORDMARK:
+									IconName: about
+									Route: false
+									X: 0
+									Y: 0
+									Width: PARENT_WIDTH
+									Height: PARENT_HEIGHT
+									ImageCollection: cc-soviet-wordmarks-zh
+									ImageName: about-normal
+						MacHomeUtilityButton@REPLAYS_BUTTON:
+							X: WINDOW_WIDTH * 737 / 1000
+							Y: WINDOW_HEIGHT * 878 / 1000
+							Width: WINDOW_WIDTH * 230 / 1000
+							Height: WINDOW_HEIGHT * 82 / 1000
 							VisualHeight: 0
-							Background: main-menu-button
-							Text: button-quit
-							Font: Bold
-				Background@SINGLEPLAYER_MENU:
-					Background: menu-panel
-					Width: PARENT_WIDTH
-					Height: 420
-					Children:
-						Label@SINGLEPLAYER_MENU_TITLE:
-							X: 0
-							Y: 28
+							Background: cc-soviet-utility
+							Text: button-game-recommendations
+							Font: BigBold
+							Children:
+								MenuIconLabel@WORDMARK:
+									IconName: recommendations
+									Route: false
+									Width: PARENT_WIDTH
+									Height: PARENT_HEIGHT
+									ImageCollection: recommendations-wordmark-zh
+									ImageName: recommendations-normal
+						MainMenuSlideSelector@SLIDE_SELECTOR:
 							Width: PARENT_WIDTH
-							Height: 30
-							Text: label-singleplayer-title
-							Align: Center
-							Font: Bold
-							Shadow: true
-						Button@SKIRMISH_BUTTON:
-							X: 28
-							Y: 80
-							Width: 264
-							Height: 46
+							Height: PARENT_HEIGHT
+				Container@SINGLEPLAYER_MENU:
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT
+					Children:
+						AdaptiveRouteButton@SKIRMISH_BUTTON:
+							X: WINDOW_WIDTH * 59 / 1000
+							Y: WINDOW_HEIGHT * 286 / 1000
+							Width: WINDOW_WIDTH * 355 / 1000
+							Height: WINDOW_HEIGHT * 145 / 1000
 							VisualHeight: 0
-							Background: menu-button
+							Background: cc-soviet-hit-target
 							Text: button-singleplayer-menu-skirmish
-							Font: Bold
-						Button@MISSIONS_BUTTON:
-							X: 28
-							Y: 136
-							Width: 264
-							Height: 46
+							Font: BigBold
+							TextColor: F8FBFF
+							Contrast: true
+							Shadow: true
+							Children:
+								MenuIconLabel@WORDMARK:
+									IconName: singleplayer
+									Route: true
+									X: 0
+									Y: 0
+									Width: PARENT_WIDTH
+									Height: PARENT_HEIGHT
+									AlignLeft: true
+									ImageCollection: cc-soviet-wordmarks-zh
+									ImageName: skirmish-normal
+								Label@CHEVRON:
+									X: PARENT_WIDTH * 88 / 100
+									Y: 0
+									Width: PARENT_WIDTH * 10 / 100
+									Height: PARENT_HEIGHT
+									Text: ›
+									Font: BigBold
+									Align: Center
+									VAlign: Middle
+						AdaptiveRouteButton@MISSIONS_BUTTON:
+							ArtworkRow: 1
+							X: WINDOW_WIDTH * 59 / 1000
+							Y: WINDOW_HEIGHT * 446 / 1000
+							Width: WINDOW_WIDTH * 355 / 1000
+							Height: WINDOW_HEIGHT * 145 / 1000
 							VisualHeight: 0
-							Background: menu-button
-							Text: label-missions-title
-							Font: Bold
-						Button@LOAD_BUTTON:
-							X: 28
-							Y: 192
-							Width: 264
-							Height: 46
+							Background: cc-soviet-hit-target
+							Text: label-campaign-title
+							Font: BigBold
+							TextColor: F8FBFF
+							Contrast: true
+							Shadow: true
+							Children:
+								MenuIconLabel@WORDMARK:
+									IconName: campaign
+									Route: true
+									X: 0
+									Y: 0
+									Width: PARENT_WIDTH
+									Height: PARENT_HEIGHT
+									AlignLeft: true
+									ImageCollection: cc-soviet-wordmarks-zh
+									ImageName: campaign-normal
+								Label@CHEVRON:
+									X: PARENT_WIDTH * 88 / 100
+									Y: 0
+									Width: PARENT_WIDTH * 10 / 100
+									Height: PARENT_HEIGHT
+									Text: ›
+									Font: BigBold
+									Align: Center
+									VAlign: Middle
+						AdaptiveRouteButton@LOAD_BUTTON:
+							ArtworkRow: 2
+							X: WINDOW_WIDTH * 59 / 1000
+							Y: WINDOW_HEIGHT * 627 / 1000
+							Width: WINDOW_WIDTH * 355 / 1000
+							Height: WINDOW_HEIGHT * 145 / 1000
 							VisualHeight: 0
-							Background: menu-button
-							Text: button-singleplayer-menu-load
-							Font: Bold
-						Button@BACK_BUTTON:
-							X: 28
-							Key: escape
-							Y: 340
-							Width: 264
-							Height: 46
+							Background: cc-soviet-hit-target
+							Text: button-home-load-save
+							Font: BigBold
+							TextColor: F8FBFF
+							Contrast: true
+							Shadow: true
+							Children:
+								MenuIconLabel@WORDMARK:
+									IconName: content
+									Route: true
+									X: 0
+									Y: 0
+									Width: PARENT_WIDTH
+									Height: PARENT_HEIGHT
+									AlignLeft: true
+									ImageCollection: cc-soviet-wordmarks-zh
+									ImageName: load-normal
+								Label@CHEVRON:
+									X: PARENT_WIDTH * 88 / 100
+									Y: 0
+									Width: PARENT_WIDTH * 10 / 100
+									Height: PARENT_HEIGHT
+									Text: ›
+									Font: BigBold
+									Align: Center
+									VAlign: Middle
+						MacHomeUtilityButton@BACK_BUTTON:
+							X: WINDOW_WIDTH * 31 / 1000
+							Y: WINDOW_HEIGHT * 878 / 1000
+							Width: WINDOW_WIDTH * 230 / 1000
+							Height: WINDOW_HEIGHT * 82 / 1000
 							VisualHeight: 0
-							Background: menu-button
+							Background: cc-soviet-utility
 							Text: button-back
 							Font: Bold
+							Children:
+								MenuIconLabel@WORDMARK:
+									IconName: interface
+									Route: false
+									X: 0
+									Y: 0
+									Width: PARENT_WIDTH
+									Height: PARENT_HEIGHT
+									AlignLeft: true
+									ImageCollection: cc-soviet-wordmarks-zh
+									ImageName: back-normal
+						MacHomeUtilityButton@THANKS_BUTTON:
+							X: WINDOW_WIDTH * 277 / 1000
+							Y: WINDOW_HEIGHT * 878 / 1000
+							Width: WINDOW_WIDTH * 230 / 1000
+							Height: WINDOW_HEIGHT * 82 / 1000
+							VisualHeight: 0
+							Background: cc-soviet-utility
+							Text: button-main-menu-special-thanks
+							Font: Bold
+							Children:
+								MenuIconLabel@WORDMARK:
+									IconName: thanks
+									Route: false
+									X: 0
+									Y: 0
+									Width: PARENT_WIDTH
+									Height: PARENT_HEIGHT
+									AlignLeft: true
+									ImageCollection: cc-soviet-compact-wordmarks-thanks-zh
+									ImageName: thanks-normal
+						MacHomeUtilityButton@ABOUT_BUTTON:
+							X: WINDOW_WIDTH * 507 / 1000
+							Y: WINDOW_HEIGHT * 878 / 1000
+							Width: WINDOW_WIDTH * 220 / 1000
+							Height: WINDOW_HEIGHT * 82 / 1000
+							VisualHeight: 0
+							Background: cc-soviet-utility
+							Text: button-main-menu-about
+							Font: BigBold
+							Children:
+								MenuIconLabel@WORDMARK:
+									IconName: about
+									Route: false
+									X: 0
+									Y: 0
+									Width: PARENT_WIDTH
+									Height: PARENT_HEIGHT
+									ImageCollection: cc-soviet-wordmarks-zh
+									ImageName: about-normal
+						MacHomeUtilityButton@REPLAYS_BUTTON:
+							X: WINDOW_WIDTH * 737 / 1000
+							Y: WINDOW_HEIGHT * 878 / 1000
+							Width: WINDOW_WIDTH * 230 / 1000
+							Height: WINDOW_HEIGHT * 82 / 1000
+							VisualHeight: 0
+							Background: cc-soviet-utility
+							Text: button-game-recommendations
+							Font: BigBold
+							Children:
+								MenuIconLabel@WORDMARK:
+									IconName: recommendations
+									Route: false
+									Width: PARENT_WIDTH
+									Height: PARENT_HEIGHT
+									ImageCollection: recommendations-wordmark-zh
+									ImageName: recommendations-normal
+						MainMenuSlideSelector@SLIDE_SELECTOR:
+							Width: PARENT_WIDTH
+							Height: PARENT_HEIGHT
 				Background@MAP_EDITOR_MENU:
 					Background: menu-panel
 					Width: PARENT_WIDTH
@@ -202,94 +497,1013 @@ Container@MAINMENU:
 							Background: menu-button
 							Text: button-back
 							Font: Bold
-		Container@PERFORMANCE_INFO:
-			Logic: PerfDebugLogic
-			Children:
-				Label@PERF_TEXT:
-					X: 30
-					Y: WINDOW_HEIGHT - 70
-					Width: 170
-					Height: 40
-					Contrast: true
-				Background@GRAPH_BG:
-					ClickThrough: true
-					Background: dialog4
-					X: WINDOW_WIDTH - 240
-					Y: WINDOW_HEIGHT - 240
-					Width: 210
-					Height: 210
-					Children:
-						PerfGraph@GRAPH:
-							X: 5
-							Y: 5
-							Width: 200
-							Height: 200
-
-Background@ABOUT_PANEL:
-	X: (WINDOW_WIDTH - WIDTH) / 2
-	Y: (WINDOW_HEIGHT - HEIGHT) / 2
-	Width: 620
-	Height: 420
-	Background: dialog4
+SpecialThanksPanel@SPECIAL_THANKS_PANEL:
+	X: 0
+	Y: 0
+	Width: WINDOW_WIDTH
+	Height: WINDOW_HEIGHT
+	Background: thanks-honor-surface
+	PreserveAspectRatio: true
+	ClickThrough: false
 	Children:
-		Label@ABOUT_TITLE:
-			X: 40
-			Y: 30
-			Width: PARENT_WIDTH - 80
-			Height: 48
+		Label@TITLE:
+			X: PARENT_WIDTH * 37 / 100
+			Y: PARENT_HEIGHT * 85 / 1000
+			Width: PARENT_WIDTH * 26 / 100
+			Height: PARENT_HEIGHT * 12 / 100
 			Align: Center
 			VAlign: Middle
-			Font: BigBold
-			Text: label-nuke-hour-about-title
-		Label@ABOUT_DESCRIPTION:
-			X: 55
-			Y: 102
-			Width: PARENT_WIDTH - 110
-			Height: 88
+			Font: SettingsTitle
+			TextColor: F2D5A0
+			Shadow: true
+			Text: label-nuke-hour-special-thanks-title
+		Label@INTRO:
+			X: PARENT_WIDTH * 27 / 100
+			Y: PARENT_HEIGHT * 23 / 100
+			Width: PARENT_WIDTH * 46 / 100
+			Height: PARENT_HEIGHT * 7 / 100
 			Align: Center
 			VAlign: Middle
-			Font: Regular
+			Font: SettingsBold
 			WordWrap: true
-			Text: label-nuke-hour-about-description
-		Label@VERSION_CAPTION:
-			X: 90
-			Y: 218
-			Width: 190
-			Height: 30
-			Align: Right
+			TextColor: DCCAB0
+			Text: label-nuke-hour-special-thanks-intro
+		SpecialThanksRoll@SUPPORTER_ROLL:
+			X: PARENT_WIDTH * 31 / 100
+			Y: PARENT_HEIGHT * 295 / 1000
+			Width: PARENT_WIDTH * 38 / 100
+			Height: PARENT_HEIGHT * 245 / 1000
+			Children:
+				Label@SUPPORTER_01:
+					X: 0
+					Y: PARENT_HEIGHT * 20 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 装殓殇
+				Label@SUPPORTER_02:
+					X: 0
+					Y: PARENT_HEIGHT * 75 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 麦麦
+				Label@SUPPORTER_03:
+					X: 0
+					Y: PARENT_HEIGHT * 130 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: Imply-
+				Label@SUPPORTER_04:
+					X: 0
+					Y: PARENT_HEIGHT * 185 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: Imply_
+				Label@SUPPORTER_05:
+					X: 0
+					Y: PARENT_HEIGHT * 240 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: dick
+				Label@SUPPORTER_06:
+					X: 0
+					Y: PARENT_HEIGHT * 295 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 咕咕嘎嘎
+				Label@SUPPORTER_07:
+					X: 0
+					Y: PARENT_HEIGHT * 350 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: H
+				Label@SUPPORTER_08:
+					X: 0
+					Y: PARENT_HEIGHT * 405 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 幸福门窗
+				Label@SUPPORTER_09:
+					X: 0
+					Y: PARENT_HEIGHT * 460 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 驴兄
+				Label@SUPPORTER_10:
+					X: 0
+					Y: PARENT_HEIGHT * 515 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: djh
+				Label@SUPPORTER_11:
+					X: 0
+					Y: PARENT_HEIGHT * 570 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: Ralnw
+				Label@SUPPORTER_12:
+					X: 0
+					Y: PARENT_HEIGHT * 625 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: VELPROO
+				Label@SUPPORTER_13:
+					X: 0
+					Y: PARENT_HEIGHT * 680 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 小易
+				Label@SUPPORTER_14:
+					X: 0
+					Y: PARENT_HEIGHT * 735 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 风月
+				Label@SUPPORTER_15:
+					X: 0
+					Y: PARENT_HEIGHT * 790 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 抽象男
+				Label@SUPPORTER_16:
+					X: 0
+					Y: PARENT_HEIGHT * 845 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 红色大长嘴
+				Label@SUPPORTER_17:
+					X: 0
+					Y: PARENT_HEIGHT * 900 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 平原
+				Label@SUPPORTER_18:
+					X: 0
+					Y: PARENT_HEIGHT * 955 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 江衍
+				Label@SUPPORTER_19:
+					X: 0
+					Y: PARENT_HEIGHT * 1010 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 我热爱的
+				Label@SUPPORTER_20:
+					X: 0
+					Y: PARENT_HEIGHT * 1065 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: cwx
+				Label@SUPPORTER_21:
+					X: 0
+					Y: PARENT_HEIGHT * 1120 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: Zhc
+				Label@SUPPORTER_22:
+					X: 0
+					Y: PARENT_HEIGHT * 1175 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: yanbing2017
+				Label@SUPPORTER_23:
+					X: 0
+					Y: PARENT_HEIGHT * 1230 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 铲子888
+				Label@SUPPORTER_24:
+					X: 0
+					Y: PARENT_HEIGHT * 1285 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: Yolo
+				Label@SUPPORTER_25:
+					X: 0
+					Y: PARENT_HEIGHT * 1340 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: Boris
+				Label@SUPPORTER_26:
+					X: 0
+					Y: PARENT_HEIGHT * 1395 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: Yuyuyu
+				Label@SUPPORTER_27:
+					X: 0
+					Y: PARENT_HEIGHT * 1450 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 1111
+				Label@SUPPORTER_28:
+					X: 0
+					Y: PARENT_HEIGHT * 1505 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 哇哒西蛙
+				Label@SUPPORTER_29:
+					X: 0
+					Y: PARENT_HEIGHT * 1560 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 寺贰七
+				Label@SUPPORTER_30:
+					X: 0
+					Y: PARENT_HEIGHT * 1615 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 滑雪侯🏂🏻
+				Label@SUPPORTER_31:
+					X: 0
+					Y: PARENT_HEIGHT * 1670 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 贺儿
+				Label@SUPPORTER_32:
+					X: 0
+					Y: PARENT_HEIGHT * 1725 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 山月
+				Label@SUPPORTER_33:
+					X: 0
+					Y: PARENT_HEIGHT * 1780 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 游械师
+				Label@SUPPORTER_34:
+					X: 0
+					Y: PARENT_HEIGHT * 1835 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: GGGGGLK
+				Label@SUPPORTER_35:
+					X: 0
+					Y: PARENT_HEIGHT * 1890 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: ellHam
+				Label@SUPPORTER_36:
+					X: 0
+					Y: PARENT_HEIGHT * 1945 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 奶龙
+				Label@SUPPORTER_37:
+					X: 0
+					Y: PARENT_HEIGHT * 2000 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: Axuan
+				Label@SUPPORTER_38:
+					X: 0
+					Y: PARENT_HEIGHT * 2055 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 平安
+				Label@SUPPORTER_39:
+					X: 0
+					Y: PARENT_HEIGHT * 2110 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: nne007
+				Label@SUPPORTER_40:
+					X: 0
+					Y: PARENT_HEIGHT * 2165 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: Lonely
+				Label@SUPPORTER_41:
+					X: 0
+					Y: PARENT_HEIGHT * 2220 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: Juveniless
+				Label@SUPPORTER_42:
+					X: 0
+					Y: PARENT_HEIGHT * 2275 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 姜堰刘华强
+				Label@SUPPORTER_43:
+					X: 0
+					Y: PARENT_HEIGHT * 2330 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 80后族
+				Label@SUPPORTER_44:
+					X: 0
+					Y: PARENT_HEIGHT * 2385 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: zh c
+				Label@SUPPORTER_45:
+					X: 0
+					Y: PARENT_HEIGHT * 2440 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: G
+				Label@SUPPORTER_46:
+					X: 0
+					Y: PARENT_HEIGHT * 2495 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 深秋
+				Label@SUPPORTER_47:
+					X: 0
+					Y: PARENT_HEIGHT * 2550 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 海阔天空
+				Label@SUPPORTER_48:
+					X: 0
+					Y: PARENT_HEIGHT * 2605 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: zc
+				Label@SUPPORTER_49:
+					X: 0
+					Y: PARENT_HEIGHT * 2660 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: xm
+				Label@SUPPORTER_50:
+					X: 0
+					Y: PARENT_HEIGHT * 2715 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 灯火楼台
+				Label@SUPPORTER_51:
+					X: 0
+					Y: PARENT_HEIGHT * 2770 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 雨季小水
+				Label@SUPPORTER_52:
+					X: 0
+					Y: PARENT_HEIGHT * 2825 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 大哥
+				Label@SUPPORTER_53:
+					X: 0
+					Y: PARENT_HEIGHT * 2880 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: Lucky譚
+				Label@SUPPORTER_54:
+					X: 0
+					Y: PARENT_HEIGHT * 2935 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 入戏太深
+				Label@SUPPORTER_55:
+					X: 0
+					Y: PARENT_HEIGHT * 2990 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 舒克
+				Label@SUPPORTER_56:
+					X: 0
+					Y: PARENT_HEIGHT * 3045 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: Yung
+				Label@SUPPORTER_57:
+					X: 0
+					Y: PARENT_HEIGHT * 3100 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: Freedoom
+				Label@SUPPORTER_58:
+					X: 0
+					Y: PARENT_HEIGHT * 3155 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 💰峰轻云淡
+				Label@SUPPORTER_59:
+					X: 0
+					Y: PARENT_HEIGHT * 3210 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 艾力哥
+				Label@SUPPORTER_60:
+					X: 0
+					Y: PARENT_HEIGHT * 3265 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 萌新
+				Label@SUPPORTER_61:
+					X: 0
+					Y: PARENT_HEIGHT * 3320 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: Zsn
+				Label@SUPPORTER_62:
+					X: 0
+					Y: PARENT_HEIGHT * 3375 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 美食
+				Label@SUPPORTER_63:
+					X: 0
+					Y: PARENT_HEIGHT * 3430 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 北海
+				Label@SUPPORTER_64:
+					X: 0
+					Y: PARENT_HEIGHT * 3485 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 小杰
+				Label@SUPPORTER_65:
+					X: 0
+					Y: PARENT_HEIGHT * 3540 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 美食4
+				Label@SUPPORTER_66:
+					X: 0
+					Y: PARENT_HEIGHT * 3595 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 姜
+				Label@SUPPORTER_67:
+					X: 0
+					Y: PARENT_HEIGHT * 3650 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 龙华力宏
+				Label@SUPPORTER_68:
+					X: 0
+					Y: PARENT_HEIGHT * 3705 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: 许
+				Label@SUPPORTER_69:
+					X: 0
+					Y: PARENT_HEIGHT * 3760 / 100
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT * 22 / 100
+					Align: Center
+					VAlign: Middle
+					Font: SettingsTitle
+					TextColor: F2D5A0
+					Shadow: true
+					Text: Zzz77zzZ
+		Label@PRIVACY_NOTE:
+			X: PARENT_WIDTH * 27 / 100
+			Y: PARENT_HEIGHT * 67 / 100
+			Width: PARENT_WIDTH * 46 / 100
+			Height: PARENT_HEIGHT * 5 / 100
+			Align: Center
 			VAlign: Middle
-			Font: MediumBold
-			Text: label-nuke-hour-about-version
-		Label@VERSION_VALUE:
-			Logic: VersionLabelLogic
-			X: 295
-			Y: 218
-			Width: 235
-			Height: 30
-			VAlign: Middle
-			Font: Regular
-		Label@WEBSITE_CAPTION:
-			X: 90
-			Y: 260
-			Width: 190
-			Height: 30
-			Align: Right
-			VAlign: Middle
-			Font: MediumBold
-			Text: label-nuke-hour-about-website
-		Label@WEBSITE_URL:
-			X: 295
-			Y: 260
-			Width: 235
-			Height: 30
-			VAlign: Middle
-			Font: Regular
-			Text: label-nuke-hour-about-url
+			Font: SettingsRegular
+			TextColor: AFA395
+			Text: label-nuke-hour-special-thanks-privacy
+		Button@SUPPORT_BUTTON:
+			X: PARENT_WIDTH * 175 / 1000
+			Y: PARENT_HEIGHT * 8155 / 10000
+			Width: PARENT_WIDTH * 18 / 100
+			Height: PARENT_HEIGHT * 55 / 1000
+			Background: ""
+			Font: SettingsBold
+			Text: button-nuke-hour-special-thanks-support
+		Button@MORE_BUTTON:
+			X: PARENT_WIDTH * 41 / 100
+			Y: PARENT_HEIGHT * 8155 / 10000
+			Width: PARENT_WIDTH * 18 / 100
+			Height: PARENT_HEIGHT * 55 / 1000
+			Background: ""
+			Font: SettingsBold
+			Text: button-nuke-hour-special-thanks-more
 		Button@BACK_BUTTON:
-			X: (PARENT_WIDTH - WIDTH) / 2
-			Y: 332
-			Width: 220
-			Height: 54
-			Font: BigBold
+			X: PARENT_WIDTH * 645 / 1000
+			Y: PARENT_HEIGHT * 8155 / 10000
+			Width: PARENT_WIDTH * 18 / 100
+			Height: PARENT_HEIGHT * 55 / 1000
+			Background: ""
+			Font: SettingsBold
 			Text: button-back
+			Key: escape
+
+StretchBackground@ABOUT_PANEL:
+	X: 0
+	Y: 0
+	Width: WINDOW_WIDTH
+	Height: WINDOW_HEIGHT
+	Background: cc-about-panel
+	PreserveAspectRatio: false
+	ClickThrough: false
+	Children:
+		Image@ABOUT_HERO:
+			ImageCollection: tactical-about-hero
+			ImageName: hero
+			StretchToFit: true
+			Visible: false
+		LogicTicker@ABOUT_LAYOUT_WATCHER:
+		Label@ABOUT_TITLE:
+			X: 48
+			Y: 48
+			Width: PARENT_WIDTH - 96
+			Height: 56
+			Align: Center
+			VAlign: Middle
+			Font: SettingsTitle
+			Text: label-nuke-hour-about-title
+		ScrollPanel@ABOUT_SCROLL:
+			X: 48
+			Y: 120
+			Width: PARENT_WIDTH - 96
+			Height: PARENT_HEIGHT - 240
+			Background: cc-mp-scrollpanel
+			ScrollBarBackground: cc-mp-surface
+			Button: cc-mp-control
+			EnableContentDragging: true
+			ItemSpacing: 20
+			TopBottomSpacing: 20
+			Children:
+				Label@ABOUT_DESCRIPTION:
+					X: 20
+					Width: PARENT_WIDTH - 88
+					Height: 48
+					VAlign: Top
+					Font: SettingsBold
+					WordWrap: true
+					Text: label-nuke-hour-about-description
+				Label@VERSION_CAPTION:
+					X: 20
+					Width: PARENT_WIDTH - 88
+					Height: 48
+					VAlign: Top
+					Font: SettingsBold
+					WordWrap: true
+					Text: label-nuke-hour-about-version
+				Label@VERSION_VALUE:
+					Logic: VersionLabelLogic
+					X: 20
+					Width: PARENT_WIDTH - 88
+					Height: 48
+					VAlign: Top
+					Font: SettingsRegular
+					WordWrap: true
+				Label@COPYRIGHT_TITLE:
+					X: 20
+					Width: PARENT_WIDTH - 88
+					Height: 48
+					VAlign: Top
+					Font: SettingsBold
+					WordWrap: true
+					Text: label-nuke-hour-about-copyright-title
+				Label@COPYRIGHT_PROJECT:
+					X: 20
+					Width: PARENT_WIDTH - 88
+					Height: 48
+					VAlign: Top
+					Font: SettingsRegular
+					WordWrap: true
+					Text: label-nuke-hour-about-copyright-project
+				Label@COPYRIGHT_ENGINE:
+					X: 20
+					Width: PARENT_WIDTH - 88
+					Height: 48
+					VAlign: Top
+					Font: SettingsRegular
+					WordWrap: true
+					Text: label-nuke-hour-about-copyright-engine
+				Label@COPYRIGHT_THIRD_PARTY:
+					X: 20
+					Width: PARENT_WIDTH - 88
+					Height: 48
+					VAlign: Top
+					Font: SettingsRegular
+					WordWrap: true
+					Text: label-nuke-hour-about-copyright-third-party
+				Label@COPYRIGHT_IMPORT:
+					X: 20
+					Width: PARENT_WIDTH - 88
+					Height: 48
+					VAlign: Top
+					Font: SettingsRegular
+					WordWrap: true
+					Text: label-nuke-hour-about-copyright-import
+		Button@WEBSITE_BUTTON:
+			Background: settings-v2-control
+			X: 48
+			Y: PARENT_HEIGHT - 104
+			Width: (PARENT_WIDTH - 116) / 2
+			Height: 56
+			Font: SettingsBold
+			Text: button-nuke-hour-about-website
+		Button@BACK_BUTTON:
+			Background: settings-v2-control
+			X: (PARENT_WIDTH + 20) / 2
+			Y: PARENT_HEIGHT - 104
+			Width: (PARENT_WIDTH - 116) / 2
+			Height: 56
+			Font: SettingsBold
+			Text: button-back
+			Key: escape
+
+StretchBackground@GAME_RECOMMENDATIONS_PANEL:
+	Width: WINDOW_WIDTH
+	Height: WINDOW_HEIGHT
+	Background: cc-about-panel
+	PreserveAspectRatio: false
+	ClickThrough: false
+	Children:
+		Image@SURFACE:
+			ImageCollection: recommendations-approved-a
+			ImageName: surface
+			StretchToFit: true
+		LogicTicker@LAYOUT_WATCHER:
+		Image@TITLE_FRAME:
+			ImageCollection: recommendations-approved-a
+			ImageName: header
+			StretchToFit: true
+		CoverCarousel@CATALOG_SCROLL:
+			DragThreshold: 8
+			ShowScrollIndicator: true
+			Children:
+				Container@CATALOG_GRID:
+					Children:
+						Button@PROJECT_ra2:
+							Background: none
+							Children:
+								Image@POSTER:
+									ImageCollection: recommendation-cover-ra2
+									ImageName: poster
+									StretchToFit: true
+						Button@PROJECT_ra95:
+							Background: none
+							Children:
+								Image@POSTER:
+									ImageCollection: recommendation-cover-ra95
+									ImageName: poster
+									StretchToFit: true
+						Button@PROJECT_diablo:
+							Background: none
+							Children:
+								Image@POSTER:
+									ImageCollection: recommendation-cover-diablo
+									ImageName: poster
+									StretchToFit: true
+						Button@PROJECT_mm7:
+							Background: none
+							Children:
+								Image@POSTER:
+									ImageCollection: recommendation-cover-mm7
+									ImageName: poster
+									StretchToFit: true
+						Button@PROJECT_meteor:
+							Background: none
+							Children:
+								Image@POSTER:
+									ImageCollection: recommendation-cover-meteor
+									ImageName: poster
+									StretchToFit: true
+		Button@BACK_BUTTON:
+			Background: none
 			Key: escape

@@ -182,6 +182,13 @@ namespace OpenRA.Mods.Common.Widgets
 		long lastScrollTime = 0;
 		public override void Draw()
 		{
+			edgeDirections = ScrollDirection.None;
+			var focused = Game.Renderer.WindowHasInputFocus;
+			var mouseAllowed = (!Platform.IsIOS || ExternalMousePolicy.Active) &&
+				RoomInputPolicy.AllowsSource(RoomInputPolicy.ForWorld(world), false);
+			if (!focused || !mouseAllowed)
+				Ui.MouseEdgeScroll.Reset();
+
 			if (IsJoystickScrolling)
 			{
 				// Base the JoystickScrolling speed on the Scroll Speed slider
@@ -192,9 +199,9 @@ namespace OpenRA.Mods.Common.Widgets
 			}
 			else if (!isStandardScrolling)
 			{
-				edgeDirections = ScrollDirection.None;
-				if (Game.Settings.Game.ViewportEdgeScroll && Game.Renderer.WindowHasInputFocus)
-					edgeDirections = CheckForDirections();
+				edgeDirections = Ui.MouseEdgeScroll.Directions(Game.Renderer.Resolution,
+					Game.Settings.Game.ViewportEdgeScrollMargin, Game.Settings.Game.ViewportEdgeScroll,
+					focused, mouseAllowed, Ui.CurrentWindow() != null || Ui.KeyboardFocusWidget != null);
 
 				if (Ui.KeyboardFocusWidget != null)
 					keyboardDirections = ScrollDirection.None;
@@ -310,6 +317,12 @@ namespace OpenRA.Mods.Common.Widgets
 			joystickScrollStart.HasValue && joystickScrollEnd.HasValue &&
 			(joystickScrollStart.Value - joystickScrollEnd.Value).Length > Game.Settings.Game.MouseScrollDeadzone;
 
+		public static float2 ScaleTouchPan(int2 delta, bool isTouch, float speed, bool invertX = false, bool invertY = false)
+		{
+			var multiplier = isTouch ? (float.IsFinite(speed) ? Math.Clamp(speed, 0.5f, 3f) : 1f) : 1f;
+			return new float2(delta.X * multiplier * (isTouch && invertX ? -1 : 1), delta.Y * multiplier * (isTouch && invertY ? -1 : 1));
+		}
+
 		public override bool HandleMouseInput(MouseInput mi)
 		{
 			if (mi.Event == MouseInputEvent.Scroll && mi.Modifiers.HasModifier(Game.Settings.Game.ZoomModifier))
@@ -331,6 +344,10 @@ namespace OpenRA.Mods.Common.Widgets
 				gs.UseClassicMouseStyle &&
 				scrollButton == MouseButton.Right &&
 				mi.Button.HasFlag(MouseButton.Right))
+				scrollType = MouseScrollType.Standard;
+
+			// Two-finger gestures always follow the fingers, independent of mouse drag style.
+			if (mi.IsTouch && mi.Button.HasFlag(scrollButton))
 				scrollType = MouseScrollType.Standard;
 
 			if (scrollType == MouseScrollType.Disabled)
@@ -355,7 +372,8 @@ namespace OpenRA.Mods.Common.Widgets
 				{
 					isStandardScrolling = true;
 					var d = scrollType == MouseScrollType.Inverted ? -1 : 1;
-					worldRenderer.Viewport.Scroll((Viewport.LastMousePos - mi.Location) * d, false);
+					worldRenderer.Viewport.Scroll(ScaleTouchPan((Viewport.LastMousePos - mi.Location) * d,
+						mi.IsTouch, gs.TouchPanSpeed, gs.TouchPanInvertX, gs.TouchPanInvertY), false);
 					return true;
 				}
 				else if (mi.Event == MouseInputEvent.Up)
@@ -510,20 +528,5 @@ namespace OpenRA.Mods.Common.Widgets
 			return world.OrderGenerator.HandleKeyPress(e);
 		}
 
-		static ScrollDirection CheckForDirections()
-		{
-			var margin = Game.Settings.Game.ViewportEdgeScrollMargin;
-			var directions = ScrollDirection.None;
-			if (Viewport.LastMousePos.X < margin)
-				directions |= ScrollDirection.Left;
-			if (Viewport.LastMousePos.Y < margin)
-				directions |= ScrollDirection.Up;
-			if (Viewport.LastMousePos.X >= Game.Renderer.Resolution.Width - margin)
-				directions |= ScrollDirection.Right;
-			if (Viewport.LastMousePos.Y >= Game.Renderer.Resolution.Height - margin)
-				directions |= ScrollDirection.Down;
-
-			return directions;
-		}
 	}
 }

@@ -25,12 +25,23 @@ namespace OpenRA.Graphics
 		readonly Dictionary<string, MutablePalette> mutablePalettes = new();
 		readonly Dictionary<string, int> indices = new();
 		byte[] buffer = Array.Empty<byte>();
+		byte[] uploadedPaletteBuffer;
+		bool paletteTextureDirty;
 		float[] colorShiftBuffer = Array.Empty<float>();
+		bool colorShiftsDirty = true;
 
 		public HardwarePalette()
 		{
 			Texture = Game.Renderer.Context.CreateTexture();
-			ColorShifts = Game.Renderer.Context.CreateTexture();
+			try
+			{
+				ColorShifts = Game.Renderer.Context.CreateTexture();
+			}
+			catch
+			{
+				Texture.Dispose();
+				throw;
+			}
 		}
 
 		public bool Contains(string name)
@@ -71,6 +82,8 @@ namespace OpenRA.Graphics
 				Height = Exts.NextPowerOf2(index + 1);
 				Array.Resize(ref buffer, Height * Palette.Size * 4);
 				Array.Resize(ref colorShiftBuffer, Height * 8);
+				paletteTextureDirty = true;
+				colorShiftsDirty = true;
 			}
 
 			if (allowModifiers)
@@ -99,6 +112,12 @@ namespace OpenRA.Graphics
 		public void SetColorShift(string name, float hueOffset, float satOffset, float valueMultiplier, float minHue, float maxHue)
 		{
 			var index = GetPaletteIndex(name);
+			if (colorShiftBuffer[8 * index] == minHue && colorShiftBuffer[8 * index + 1] == maxHue &&
+				colorShiftBuffer[8 * index + 4] == hueOffset && colorShiftBuffer[8 * index + 5] == satOffset &&
+				colorShiftBuffer[8 * index + 6] == valueMultiplier)
+				return;
+
+			colorShiftsDirty = true;
 			colorShiftBuffer[8 * index + 0] = minHue;
 			colorShiftBuffer[8 * index + 1] = maxHue;
 			colorShiftBuffer[8 * index + 4] = hueOffset;
@@ -114,6 +133,8 @@ namespace OpenRA.Graphics
 
 		public void Initialize()
 		{
+			paletteTextureDirty = true;
+			colorShiftsDirty = true;
 			CopyModifiablePalettesToBuffer();
 			CopyBufferToTexture();
 		}
@@ -131,8 +152,23 @@ namespace OpenRA.Graphics
 
 		void CopyBufferToTexture()
 		{
-			Texture.SetData(buffer, Palette.Size, Height);
-			ColorShifts.SetFloatData(colorShiftBuffer, 2, Height);
+			// Modifiers may produce identical colors on consecutive render frames.
+			// Compare exact bytes and remember only successfully uploaded data.
+			if (paletteTextureDirty || uploadedPaletteBuffer == null || !buffer.AsSpan().SequenceEqual(uploadedPaletteBuffer))
+			{
+				Texture.SetData(buffer, Palette.Size, Height);
+				if (uploadedPaletteBuffer == null || uploadedPaletteBuffer.Length != buffer.Length)
+					uploadedPaletteBuffer = new byte[buffer.Length];
+				Array.Copy(buffer, uploadedPaletteBuffer, buffer.Length);
+				paletteTextureDirty = false;
+			}
+
+			// Color shifts usually remain constant while palette animations still update.
+			if (colorShiftsDirty)
+			{
+				ColorShifts.SetFloatData(colorShiftBuffer, 2, Height);
+				colorShiftsDirty = false;
+			}
 		}
 
 		public void ApplyModifiers(IEnumerable<IPaletteModifier> paletteMods)

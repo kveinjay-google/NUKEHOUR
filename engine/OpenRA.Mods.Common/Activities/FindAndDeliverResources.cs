@@ -18,6 +18,20 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common.Activities
 {
+	public static class HarvesterSearchPolicy
+	{
+		public static IReadOnlyList<int?> SearchRadiusSquared(int localRadius, bool searchEntireMapOnFailure)
+		{
+			if (localRadius <= 0)
+				return new int?[] { null };
+
+			var localRadiusSquared = localRadius * localRadius;
+			return searchEntireMapOnFailure
+				? new int?[] { localRadiusSquared, null }
+				: new int?[] { localRadiusSquared };
+		}
+	}
+
 	public class FindAndDeliverResources : Activity
 	{
 		readonly Harvester harv;
@@ -88,6 +102,10 @@ namespace OpenRA.Mods.Common.Activities
 
 				QueueChild(new MoveToDock(self, dockLineColor: dockClient.DockLineColor));
 				hasDeliveredLoad = true;
+
+				// A delivery can relocate the actor (e.g. a Chrono Miner). Search for the next
+				// field only after unloading, using the actor's new position.
+				return false;
 			}
 
 			// After a failed search, wait and sit still for a bit before searching again.
@@ -100,15 +118,20 @@ namespace OpenRA.Mods.Common.Activities
 
 			hasWaited = false;
 
-			// Scan for resources. If no resources are found near the current field, search near the refinery
-			// instead. If that doesn't help, give up for now.
+			// Scan the current field first, then use the configured complete-map fallback when needed.
+			// If no reachable resource exists, wait before trying again.
 			var closestHarvestableCell = ClosestHarvestablePos(self);
 			if (!closestHarvestableCell.HasValue)
 			{
 				if (lastHarvestedCell != null)
 				{
 					lastHarvestedCell = null; // Forces search from backup position.
-					closestHarvestableCell = ClosestHarvestablePos(self);
+
+					// A complete-map fallback already searched from the harvester position,
+					// so repeating the backup search would only duplicate an expensive path scan.
+					if (!harvInfo.SearchEntireMapOnFailure && harvInfo.SearchFromHarvesterRadius > 0)
+						closestHarvestableCell = ClosestHarvestablePos(self);
+
 					LastSearchFailed = !closestHarvestableCell.HasValue;
 				}
 				else
@@ -145,6 +168,9 @@ namespace OpenRA.Mods.Common.Activities
 			moveCooldownHelper.NotifyMoveQueued();
 			QueueChild(new HarvestResource(self, closestHarvestableCell.Value));
 			lastHarvestedCell = closestHarvestableCell.Value;
+			// The explicit order directs the first harvest. Subsequent searches retain
+			// this field as their preference, but must check reachability from the actor.
+			orderLocation = null;
 			hasHarvestedCell = true;
 			return false;
 		}
@@ -189,52 +215,63 @@ namespace OpenRA.Mods.Common.Activities
 					searchFromLoc = self.Location;
 			}
 
-			var searchRadiusSquared = searchRadius * searchRadius;
-
 			var map = self.World.Map;
 			var harvPos = self.CenterPosition;
 
-			// Find any harvestable resources:
-			var path = mobile.PathFinder.FindPathToTargetCellByPredicate(
-				self,
-				new[] { searchFromLoc, self.Location },
-				loc =>
-					harv.CanHarvestCell(loc) &&
-					claimLayer.CanClaimCell(self, loc),
-				BlockedByActor.Stationary,
-				loc =>
-				{
-					if ((loc - searchFromLoc).LengthSquared > searchRadiusSquared)
-						return PathGraph.PathCostForInvalidPath;
+			// Search the current field first to keep routine harvest cycles cheap. If that field is
+			// exhausted, optionally fall back to a complete-map search from the harvester itself.
+			// The predicate pathfinder returns the closest reachable matching cell by path cost.
+			foreach (var searchRadiusSquared in HarvesterSearchPolicy.SearchRadiusSquared(
+				searchRadius,
+				harvInfo.SearchEntireMapOnFailure))
+			{
+				// The previous field defines the search radius, never a path origin. It may
+				// now be across impassable terrain after teleportation or transport.
+				var searchSources = new[] { self.Location };
 
-					// Add a cost modifier to harvestable cells to prefer resources that are closer to the refinery.
-					// This reduces the tendency for harvesters to move in straight lines
-					if (dockPos.HasValue && harvInfo.ResourceRefineryDirectionPenalty > 0 && harv.CanHarvestCell(loc))
+				var path = mobile.PathFinder.FindPathToTargetCellByPredicate(
+					self,
+					searchSources,
+					loc =>
+						harv.CanHarvestCell(loc) &&
+						claimLayer.CanClaimCell(self, loc),
+					BlockedByActor.Stationary,
+					loc =>
 					{
-						var pos = map.CenterOfCell(loc);
+						if (searchRadiusSquared.HasValue &&
+							(loc - searchFromLoc).LengthSquared > searchRadiusSquared.Value)
+							return PathGraph.PathCostForInvalidPath;
 
-						// Calculate harv-cell-refinery angle (cosine rule)
-						var b = pos - dockPos.Value;
-
-						if (b != WVec.Zero)
+						// Add a cost modifier to harvestable cells to prefer resources that are closer to the refinery.
+						// This reduces the tendency for harvesters to move in straight lines.
+						if (dockPos.HasValue && harvInfo.ResourceRefineryDirectionPenalty > 0 && harv.CanHarvestCell(loc))
 						{
-							var c = pos - harvPos;
-							if (c != WVec.Zero)
-							{
-								var a = harvPos - dockPos.Value;
-								var cosA = (int)(512 * (b.LengthSquared + c.LengthSquared - a.LengthSquared) / b.Length / c.Length);
+							var pos = map.CenterOfCell(loc);
 
-								// Cost modifier varies between 0 and ResourceRefineryDirectionPenalty
-								return Math.Abs(harvInfo.ResourceRefineryDirectionPenalty / 2) + harvInfo.ResourceRefineryDirectionPenalty * cosA / 2048;
+							// Calculate harv-cell-refinery angle (cosine rule)
+							var b = pos - dockPos.Value;
+
+							if (b != WVec.Zero)
+							{
+								var c = pos - harvPos;
+								if (c != WVec.Zero)
+								{
+									var a = harvPos - dockPos.Value;
+									var cosA = (int)(512 * (b.LengthSquared + c.LengthSquared - a.LengthSquared) / b.Length / c.Length);
+
+									// Cost modifier varies between 0 and ResourceRefineryDirectionPenalty
+									return Math.Abs(harvInfo.ResourceRefineryDirectionPenalty / 2) +
+										harvInfo.ResourceRefineryDirectionPenalty * cosA / 2048;
+								}
 							}
 						}
-					}
 
-					return 0;
-				});
+						return 0;
+					});
 
-			if (path.Count > 0)
-				return path[0];
+				if (path.Count > 0)
+					return path[0];
+			}
 
 			return null;
 		}

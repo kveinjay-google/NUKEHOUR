@@ -1,0 +1,91 @@
+pla-robot-dog:
+	Inherits: ^Vehicle
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	Tooltip:
+		Name: eastasia-pla-robot-dog-name
+	Buildable:
+		Queue: Vehicle
+		Prerequisites: ~cn-naweap, cn-naradr
+		BuildPaletteOrder: 40
+		Icon: eas-pla-robot-dog-icon
+		Description: eastasia-pla-robot-dog-desc
+	Valued:
+		Cost: 650
+	Health:
+		HP: 180
+	Armor:
+		Type: Light
+	Mobile:
+		Locomotor: foot
+		Speed: 95
+	RevealsShroud:
+		Range: 7c0
+	HitShape:
+		Type: Circle
+			Radius: 200
+	AttackFrontal:
+		Voice: Attack
+		FacingTolerance: 16
+		WaitForFacingBeforeAttack: true
+	Armament:
+		Weapon: PLAHeavyMG
+		LocalOffset: 360,0,1152
+		MuzzleSequence: muzzle
+	WithMuzzleOverlay:
+	WithVoxelWalkerBody:
+		TickRate: 3
+	RenderSprites:
+		Image: pla-robot-dog
+	RenderVoxels:
+		Image: pla-robot-dog
+		PlayerPalette: pla-desert
+		NormalsPalette: normals
+	Voiced:
+		VoiceSet: TerrorDroneVoice
+
+pla-recon-drone:
+	Inherits: shad
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	Tooltip:
+		Name: eastasia-pla-recon-drone-name
+	Buildable:
+		Prerequisites: ~cn-naweap, cn-naradr
+		BuildPaletteOrder: 41
+		Icon: eas-pla-recon-drone-icon
+		Description: eastasia-pla-recon-drone-desc
+	Valued:
+		Cost: 700
+	Health:
+		HP: 100
+	Aircraft:
+		CruiseAltitude: 1800
+		Speed: 155
+	RevealsShroud:
+		Range: 12c0
+	-Cargo:
+	-WithCargoPipsDecoration:
+	-Armament:
+	-AttackAircraft:
+	-AutoTarget:
+	-AutoTargetPriority@DEFAULT:
+	-AutoTargetPriority@ATTACKANYTHING:
+	-WithMuzzleOverlay:
+	WithVoxelHelicopterBody:
+		TickRate: 2
+	RenderSprites:
+		Image: pla-recon-drone
+	RenderVoxels:
+		Image: pla-recon-drone
+		PlayerPalette: pla-air-gray
+		NormalsPalette: normals
+	SpawnActorOnDeath:
+		Actor: pla-recon-drone-husk
+
+pla-recon-drone-husk:
+	Inherits: shadhusk
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	RenderVoxels:
+		Image: pla-recon-drone
+		PlayerPalette: pla-air-gray
+		NormalsPalette: normals

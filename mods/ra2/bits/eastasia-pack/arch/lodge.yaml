@@ -1,0 +1,34 @@
+arch-lodge:
+	Inherits: gapill
+	idle:
+		-TilesetFilenames:
+		Filename: ra2|bits/eastasia-pack/arch/lodge.shp
+		Offset: 0,-15,15
+		Start: 0
+		Length: 8
+		ShadowStart: 24
+		Tick: 110
+	damaged-idle:
+		-TilesetFilenames:
+		Filename: ra2|bits/eastasia-pack/arch/lodge.shp
+		Offset: 0,-15,15
+		Start: 8
+		Length: 8
+		ShadowStart: 32
+		Tick: 110
+	critical-idle:
+		-TilesetFilenames:
+		Filename: ra2|bits/eastasia-pack/arch/lodge.shp
+		Offset: 0,-15,15
+		Start: 8
+		Length: 8
+		ShadowStart: 32
+		Tick: 110
+	make:
+		-TilesetFilenames:
+		Filename: ra2|bits/eastasia-pack/arch/lodge.shp
+		Offset: 0,-15,15
+		Start: 16
+		Length: 8
+		ShadowStart: 40
+		Tick: 40

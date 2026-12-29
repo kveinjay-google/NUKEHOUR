@@ -9,6 +9,7 @@
  */
 #endregion
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.Common.Commands;
@@ -20,7 +21,7 @@ using OpenRA.Widgets;
 
 namespace OpenRA.Mods.Common.Widgets.Logic
 {
-	[ChromeLogicArgsHotkeys("OpenTeamChat", "OpenGeneralChat")]
+	[ChromeLogicArgsHotkeys("OpenTeamChatKey", "OpenGeneralChatKey", "OpenAllChatKey")]
 	public class IngameChatLogic : ChromeLogic, INotificationHandler<TextNotification>
 	{
 		[FluentReference]
@@ -37,6 +38,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		readonly Ruleset modRules;
 		readonly World world;
+		readonly bool missionMode;
 
 		readonly ContainerWidget chatOverlay;
 		readonly TextNotificationsDisplayWidget chatOverlayDisplay;
@@ -47,6 +49,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		readonly CachedTransform<int, string> chatAvailableIn;
 		readonly string chatDisabled;
 		readonly Dictionary<TextNotificationPool, Widget> templates = new();
+		readonly List<TextNotification> history = new();
+		bool commandMenuStyle;
+		bool commandMenuTouch;
+		int commandMenuWidth;
 
 		readonly TabCompletionLogic tabCompletion = new();
 
@@ -62,7 +68,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			modRules = modData.DefaultRules;
 			this.isMenuChat = isMenuChat;
 			this.world = world;
+			missionMode = world.Map.Visibility.HasFlag(MapVisibility.MissionSelector);
 
+			var beaconMessages = logicArgs.TryGetValue("RetailBeaconMessages", out var beaconArg) &&
+				FieldLoader.GetValue<bool>("RetailBeaconMessages", beaconArg.Value);
 			var chatTraits = world.WorldActor.TraitsImplementing<INotifyChat>().ToArray();
 			var players = world.Players.Where(p => p != world.LocalPlayer && !p.NonCombatant && !p.IsBot);
 			var isObserver = orderManager.LocalClient != null && orderManager.LocalClient.IsObserver;
@@ -154,6 +163,8 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 							teamNumber = (isObserver || world.LocalPlayer.WinState != WinState.Undefined) ? uint.MaxValue : (uint)orderManager.LocalClient.Team;
 
 						orderManager.IssueOrder(Order.Chat(chatText.Text.Trim(), teamNumber));
+							if (beaconMessages && world.LocalPlayer?.PlayerActor.TraitOrDefault<PlaceBeacon>()?.AwaitingMessage == true)
+								world.IssueOrder(new Order("SetBeaconText", world.LocalPlayer.PlayerActor, false) { TargetString = chatText.Text.Trim() });
 					}
 					else if (chatTraits != null)
 					{
@@ -206,6 +217,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				if (logicArgs.TryGetValue("OpenGeneralChatKey", out hotkeyArg))
 					openGeneralChatKey = modData.Hotkeys[hotkeyArg.Value];
 
+				var openAllChatKey = new HotkeyReference();
+				if (logicArgs.TryGetValue("OpenAllChatKey", out hotkeyArg))
+					openAllChatKey = modData.Hotkeys[hotkeyArg.Value];
+
 				var chatClose = chatChrome.Get<ButtonWidget>("CHAT_CLOSE");
 				chatClose.OnClick += CloseChat;
 
@@ -213,12 +228,12 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 				openChatKeyListener.AddHandler(e =>
 				{
-					if (e.Event == KeyInputEvent.Up)
+					if (e.Event == KeyInputEvent.Up || e.IsRepeat)
 						return false;
 
-					if (!chatChrome.IsVisible() && (openTeamChatKey.IsActivatedBy(e) || openGeneralChatKey.IsActivatedBy(e)))
+					if (!chatChrome.IsVisible() && (openTeamChatKey.IsActivatedBy(e) || openGeneralChatKey.IsActivatedBy(e) || openAllChatKey.IsActivatedBy(e)))
 					{
-						teamChat = !disableTeamChat && !openGeneralChatKey.IsActivatedBy(e);
+						teamChat = !disableTeamChat && openTeamChatKey.IsActivatedBy(e);
 
 						OpenChat();
 						return true;
@@ -233,7 +248,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			chatScrollPanel.ScrollToBottom();
 
 			foreach (var notification in TextNotificationsManager.Notifications)
-				if (IsNotificationEligible(notification))
+				if (ShouldDisplayNotification(missionMode, notification.Pool))
 					AddNotification(notification, true);
 
 			chatText.IsDisabled = () => !chatEnabled || (world.IsReplay && !Game.Settings.Debug.EnableDebugCommandsInReplays);
@@ -283,13 +298,19 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		void INotificationHandler<TextNotification>.Handle(TextNotification notification)
 		{
-			if (!IsNotificationEligible(notification))
+			if (!ShouldDisplayNotification(missionMode, notification.Pool))
 				return;
 
 			if (notification.ClientId != TextNotificationsManager.SystemClientId && TextNotificationsManager.MutedPlayers[notification.ClientId])
 				return;
 
-			if (!IsNotificationMuted(notification))
+			// Mods may provide a dedicated upper-HUD mission display. Keep mission
+			// entries in chat history, but do not duplicate them into the lower
+			// chat overlay where touch command bars can cover them.
+			var hasDedicatedMissionDisplay =
+				Ui.Root.GetOrNull<TextNotificationsDisplayWidget>("MISSION_NOTIFICATIONS_DISPLAY") != null;
+			if (!IsNotificationMuted(notification) &&
+				(notification.Pool != TextNotificationPool.Mission || !hasDedicatedMissionDisplay))
 				chatOverlayDisplay?.AddNotification(notification);
 
 			// HACK: Force disable the chat notification sound for the in-menu chat dialog
@@ -299,7 +320,9 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		void AddNotification(TextNotification notification, bool suppressSound)
 		{
+			history.Add(notification);
 			var chatLine = templates[notification.Pool].Clone();
+			PrepareCommandLine(chatLine);
 			WidgetUtils.SetupTextNotification(chatLine, notification, chatScrollPanel.Bounds.Width - chatScrollPanel.ScrollbarWidth, isMenuChat && !world.IsReplay);
 
 			var scrolledToBottom = chatScrollPanel.ScrolledToBottom;
@@ -309,6 +332,45 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 			if (!suppressSound && !IsNotificationMuted(notification))
 				Game.Sound.PlayNotification(modRules, null, "Sounds", chatLineSound, null);
+		}
+
+		void PrepareCommandLine(Widget line)
+		{
+			if (!commandMenuStyle) return;
+			LobbyLogic.ApplySovietLobbyStyle(line, commandMenuTouch);
+			PrepareCommandLineMetrics(line, (label, text) => Game.Renderer.Fonts[label.Font].Measure(text));
+		}
+
+		internal static void PrepareCommandLineMetrics(Widget line, Func<LabelWidget, string, int2> measure)
+		{
+			foreach (var label in line.Children.OfType<LabelWidget>())
+			{
+				label.Bounds.Height = measure(label, "Ag").Y;
+				label.VAlign = TextVAlign.Top;
+				if (label.Id == "TIME") label.Bounds.Width = measure(label, "00:00").X;
+				line.Bounds.Height = Math.Max(line.Bounds.Height, label.Bounds.Bottom);
+			}
+		}
+
+		public void ApplyCommandMenuLayout(bool touch)
+		{
+			var width = chatScrollPanel.Bounds.Width - chatScrollPanel.ScrollbarWidth;
+			if (commandMenuStyle && commandMenuTouch == touch && commandMenuWidth == width) return;
+			commandMenuStyle = true;
+			commandMenuTouch = touch;
+			commandMenuWidth = width;
+			var bottom = chatScrollPanel.ScrolledToBottom;
+			chatScrollPanel.RemoveChildren();
+			// Rewrap original messages, never an already wrapped label or enlarged row.
+			foreach (var notification in history)
+			{
+				var line = templates[notification.Pool].Clone();
+				PrepareCommandLine(line);
+				WidgetUtils.SetupTextNotification(line, notification, width, isMenuChat && !world.IsReplay);
+				chatScrollPanel.AddChild(line);
+			}
+			chatScrollPanel.Layout.AdjustChildren();
+			if (bottom) chatScrollPanel.ScrollToBottom();
 		}
 
 		public override void Tick()
@@ -332,11 +394,14 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			}
 		}
 
-		static bool IsNotificationEligible(TextNotification notification)
+		internal static bool ShouldDisplayNotification(bool missionMode, TextNotificationPool pool)
 		{
-			return notification.Pool == TextNotificationPool.Chat ||
-				notification.Pool == TextNotificationPool.System ||
-				notification.Pool == TextNotificationPool.Mission;
+			if (missionMode)
+				return pool == TextNotificationPool.Mission;
+
+			return pool == TextNotificationPool.Chat ||
+				pool == TextNotificationPool.System ||
+				pool == TextNotificationPool.Mission;
 		}
 
 		bool IsNotificationMuted(TextNotification notification)

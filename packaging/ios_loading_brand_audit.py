@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import plistlib
 import re
 import struct
@@ -181,6 +182,28 @@ def _manifest_list_entries(manifest_text: str, section: str) -> tuple[str, ...]:
     )
 
 
+def audit_startup_wallpapers(bundled_mod: Path, source_mod: Path) -> tuple[str, ...]:
+    catalog = source_mod / "uibits/startup-wallpapers/catalog.json"
+    if not catalog.exists():
+        return ()
+    errors = []
+    entries = json.loads(catalog.read_text())["wallpapers"]
+    for entry in entries:
+        relative = Path("uibits/startup-wallpapers") / entry["file"]
+        source = source_mod / relative
+        bundled = _bundle_member(bundled_mod, relative)
+        if not bundled.is_file():
+            errors.append(f"startup wallpaper missing: {relative}")
+        elif _sha256(source) != _sha256(bundled):
+            errors.append(f"startup wallpaper differs from source: {relative}")
+        elif _png_dimensions(bundled) != (2048, 1024):
+            errors.append(f"startup wallpaper must use a POT container: {relative}")
+    bundled_catalog = _bundle_member(bundled_mod, "uibits/startup-wallpapers/catalog.json")
+    if not bundled_catalog.is_file() or _sha256(catalog) != _sha256(bundled_catalog):
+        errors.append("startup wallpaper catalog missing or differs from source")
+    return tuple(errors)
+
+
 def audit_bundle(app_bundle: Path, source_mod_root: Path) -> tuple[str, ...]:
     errors: list[str] = []
     try:
@@ -264,6 +287,8 @@ def audit_bundle(app_bundle: Path, source_mod_root: Path) -> tuple[str, ...]:
     for legacy in legacy_paths:
         if legacy.exists():
             errors.append(f"legacy brand artwork remains in the app bundle: {legacy}")
+
+    errors.extend(audit_startup_wallpapers(app_bundle / "mods/ra2", source_mod_root))
 
     source_wallpaper = source_mod_root / WALLPAPER_RELATIVE_PATH
     if not source_wallpaper.is_file():

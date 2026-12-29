@@ -491,6 +491,9 @@ namespace OpenRA.Mods.Common.Graphics
 			}
 		}
 
+		public IEnumerable<int> ReferencedSpriteTokens => spritesToLoad.Select(s => s.Token)
+			.Concat(depthSpriteReservation.HasValue ? new[] { depthSpriteReservation.Value } : Array.Empty<int>());
+
 		public virtual void ResolveSprites(SpriteCache cache)
 		{
 			if (bounds != null)

@@ -1,0 +1,657 @@
+# Ground-damaging impacts expose the original terrain beneath ore and gems.
+# Keep healing/support and air-only weapons free of this effect.
+
+AGGatling:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+AGGatlingE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+M1Carbine:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+M1CarbineE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+M60:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+M60E:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+CRM60:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+para:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+paraE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+MP5:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+MP5E:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+CRMP5:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+20mm:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+20mme:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+vulcan:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+vulcan2:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+BlackHawkCannon:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+AKM:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+AKME:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+GuardianM60:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+GuardianM60E:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+UCM1Carbine:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+UCEliteM1Carbine:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+UCPara:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+UCElitePara:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+Maverick:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+Maverick2:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+HoverMissile:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+HoverMissileE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+HornetBomb:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+HornetBombE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+BorisMaverick:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+MissileLauncher:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+MissileLauncherE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+CRMissileLauncher:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+IFVHoverMissile:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+IFVHoverMissileE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+VirusGas:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+DiskLaser:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+DiskLaserE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+CruiseWeapon:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+CruiseWeaponE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+PsychicDomination:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+FlakGuyGun:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+FlakGuyGunE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+CRFlakGuyGun:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+FlakTrackGun:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RetailMapTRexInfBite:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RetailMapTRexBite:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RetailMapMummypunch:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RetailMapMummysmash:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RetailMapChimpBite:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RetailMapSTALGUN:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RetailMapSTALGREN:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RetailMapCLINTGUN:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RetailMapLunarlaser:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RetailMapTERMIGUN:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RetailMapBlackHawkCannon:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RetailMapBlackHawkCannonE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RetailMap160mm:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RetailMap160mmE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+GrandCannonWeapon:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+sabot:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+sabotE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+MirageGun:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+MirageGunE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+Robogun:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+20mmrapid:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+20mmrapidE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+105mm:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+105mmE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+120mm:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+120mmE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+120mmx:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+120mmxE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+155mm:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+155mmE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+ATGUN:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+ATGUNE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+BlimpBomb:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+BlimpBombE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+PsychicJab:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+PsychicJabE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+BorisMigCrash:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+ElectricBolt:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+ElectricBoltE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+CRElectricBolt:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+CoilBolt:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+OPCoilBolt:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+TankBolt:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+TankBoltE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+PrismShot:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+Comet:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+SuperComet:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+CometFragment:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+SuperCometFragment:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RadBeamWeapon:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RadBeamWeaponE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+CRRadBeamWeapon:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+LightningStorm:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+AlligatorBite:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+BearBite:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+ChimpBite:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+Punch:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+PunchE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+Shovel:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+LargeBarrelExplode:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+SmallBarrelExplode:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+DerrickExplode:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+KirovExplode:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+ApocExplode:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+PlaneExplode:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+IvanBomber:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+IvanBomberE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+IvanDeath:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+CRNuke:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+TerrorBomb:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+CRTerrorBomb:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+V3Weapon:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+V3WeaponE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+DredWeapon:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+DredWeaponE:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+# Specialized descendants must not inherit ground-resource damage.
+DoublePistols:
+	-Warhead@ResourceClear:
+
+ASWBomb:
+	-Warhead@ResourceClear:
+
+DiskLaserAA:
+	-Warhead@ResourceClear:
+
+DiskLaserAAE:
+	-Warhead@ResourceClear:
+
+PrismSupport:
+	-Warhead@ResourceClear:
+
+SquidPunch:
+	-Warhead@ResourceClear:
+
+
+HowitzerGun:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RetailGasCrate:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RetailGasCloud:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RetailNapalmCrate:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems
+
+RetailExplosionCrate:
+	Warhead@ResourceClear: DestroyResource
+		Size: 0
+		ResourceTypes: Ore, Gems

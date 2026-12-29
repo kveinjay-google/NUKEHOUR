@@ -1,4 +1,0 @@
-*
-!bundle
-!bundle/**
-!verify-bundle.py

@@ -1,0 +1,446 @@
+^BaseWorld:
+	PaletteFromFile@jp-garobo:
+		Name: jp-garobo-metal
+		Filename: ra2|uibits/frontiers/buildings/jp-garobo.pal
+		ShadowIndex: 1
+	PlayerColorPalette@jp-garobo:
+		BasePalette: jp-garobo-metal
+		BaseName: jp-garobo-team
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@jp-gaorep:
+		Name: jp-gaorep-metal
+		Filename: ra2|uibits/frontiers/buildings/jp-gaorep.pal
+		ShadowIndex: 1
+	PlayerColorPalette@jp-gaorep:
+		BasePalette: jp-gaorep-metal
+		BaseName: jp-gaorep-team
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@jp-gawall:
+		Name: jp-gawall-metal
+		Filename: ra2|uibits/frontiers/buildings/jp-gawall.pal
+		ShadowIndex: 1
+	PlayerColorPalette@jp-gawall:
+		BasePalette: jp-gawall-metal
+		BaseName: jp-gawall-team
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@jp-atesla:
+		Name: jp-atesla-metal
+		Filename: ra2|uibits/frontiers/buildings/jp-atesla.pal
+		ShadowIndex: 1
+	PlayerColorPalette@jp-atesla:
+		BasePalette: jp-atesla-metal
+		BaseName: jp-atesla-team
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@jp-gagap:
+		Name: jp-gagap-metal
+		Filename: ra2|uibits/frontiers/buildings/jp-gagap.pal
+		ShadowIndex: 1
+	PlayerColorPalette@jp-gagap:
+		BasePalette: jp-gagap-metal
+		BaseName: jp-gagap-team
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@jp-gaspysat:
+		Name: jp-gaspysat-metal
+		Filename: ra2|uibits/frontiers/buildings/jp-gaspysat.pal
+		ShadowIndex: 1
+	PlayerColorPalette@jp-gaspysat:
+		BasePalette: jp-gaspysat-metal
+		BaseName: jp-gaspysat-team
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@jp-clinic:
+		Name: jp-clinic-metal
+		Filename: ra2|uibits/frontiers/buildings/jp-clinic.pal
+		ShadowIndex: 1
+	PlayerColorPalette@jp-clinic:
+		BasePalette: jp-clinic-metal
+		BaseName: jp-clinic-team
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@jp-lookout:
+		Name: jp-lookout-metal
+		Filename: ra2|uibits/frontiers/buildings/jp-lookout.pal
+		ShadowIndex: 1
+	PlayerColorPalette@jp-lookout:
+		BasePalette: jp-lookout-metal
+		BaseName: jp-lookout-team
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@jp-dynamo:
+		Name: jp-dynamo-metal
+		Filename: ra2|uibits/frontiers/buildings/jp-dynamo.pal
+		ShadowIndex: 1
+	PlayerColorPalette@jp-dynamo:
+		BasePalette: jp-dynamo-metal
+		BaseName: jp-dynamo-team
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@jp-outpost:
+		Name: jp-outpost-metal
+		Filename: ra2|uibits/frontiers/buildings/jp-outpost.pal
+		ShadowIndex: 1
+	PlayerColorPalette@jp-outpost:
+		BasePalette: jp-outpost-metal
+		BaseName: jp-outpost-team
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@jp-dojo:
+		Name: jp-dojo-metal
+		Filename: ra2|uibits/frontiers/buildings/jp-dojo.pal
+		ShadowIndex: 1
+	PlayerColorPalette@jp-dojo:
+		BasePalette: jp-dojo-metal
+		BaseName: jp-dojo-team
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@jp-depot:
+		Name: jp-depot-metal
+		Filename: ra2|uibits/frontiers/buildings/jp-depot.pal
+		ShadowIndex: 1
+	PlayerColorPalette@jp-depot:
+		BasePalette: jp-depot-metal
+		BaseName: jp-depot-team
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+
+jp-garobo:
+	-WithIdleOverlay@ACTIVE:
+	RenderSprites:
+		Image: jp-garobo
+		PlayerPalette: jp-garobo-team
+	WithSpriteBody:
+		PauseOnCondition: lowpower
+
+jp-gaorep:
+	-WithIdleOverlay@glow:
+	RenderSprites:
+		Image: jp-gaorep
+		PlayerPalette: jp-gaorep-team
+	WithSpriteBody:
+		PauseOnCondition: lowpower
+
+jp-gawall:
+	RenderSprites:
+		Image: jp-gawall
+		PlayerPalette: jp-gawall-team
+
+jp-atesla:
+	-WithIdleOverlay@normal:
+	RenderSprites:
+		Image: jp-atesla
+		PlayerPalette: jp-atesla-team
+	WithSpriteBody:
+		PauseOnCondition: lowpower
+
+jp-gagap:
+	RenderSprites:
+		Image: jp-gagap
+		PlayerPalette: jp-gagap-team
+	WithSpriteBody:
+		PauseOnCondition: lowpower
+
+jp-gaspysat:
+	-WithIdleOverlay@dish:
+	RenderSprites:
+		Image: jp-gaspysat
+		PlayerPalette: jp-gaspysat-team
+	WithSpriteBody:
+		PauseOnCondition: lowpower
+
+jp-clinic:
+	Inherits: ^BaseBuilding
+	Inherits@shape: ^2x2Shape
+	Buildable:
+		Queue: Building
+		Prerequisites: ~eastasia.japan, jp-garefn, jp-gapile, ~techlevel.low
+		BuildPaletteOrder: 56
+		Icon: arch-clinic-portrait
+		Description: eastasia-jp-clinic-desc
+		BuildLimit: 1
+	Tooltip:
+		Name: eastasia-jp-clinic-name
+	Valued:
+		Cost: 950
+	Health:
+		HP: 550
+	Building:
+		Dimensions: 2,2
+		Footprint: xx xx
+	IsometricSelectable:
+		Height: 65
+	Armor:
+		Type: Concrete
+	Power:
+		Amount: -45
+		RequiresCondition: !build-incomplete
+	SpawnSurvivors:
+		Actors: jp-e1
+		DeathTypes: ExplosionDeath, BulletDeath
+	RevealsShroud:
+		Range: 5c0
+	GrantCondition@WORKING:
+		Condition: working
+		RequiresCondition: !build-incomplete && !chronodisable && !lowpower
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	ProvidesPrerequisite@renew:
+		Prerequisite: tech-hospital
+		RequiresCondition: working
+	RenderSprites:
+		Image: jp-clinic
+		PlayerPalette: jp-clinic-team
+	WithSpriteBody:
+		PauseOnCondition: !working
+
+jp-lookout:
+	Inherits: ^BaseBuilding
+	Inherits@shape: ^1x1Shape
+	Buildable:
+		Queue: Support
+		Prerequisites: ~eastasia.japan, jp-gapile, ~techlevel.low
+		BuildPaletteOrder: 61
+		Icon: arch-lookout-portrait
+		Description: eastasia-jp-lookout-desc
+	Tooltip:
+		Name: eastasia-jp-lookout-name
+	Valued:
+		Cost: 400
+	Health:
+		HP: 350
+	Building:
+		Dimensions: 1,1
+		Footprint: x
+	IsometricSelectable:
+		Height: 82
+	Armor:
+		Type: Concrete
+	Power:
+		Amount: -25
+		RequiresCondition: !build-incomplete
+	SpawnSurvivors:
+		Actors: jp-e1
+		DeathTypes: ExplosionDeath, BulletDeath
+	RevealsShroud:
+		Range: 12c0
+		RequiresCondition: working
+	-GivesBuildableArea:
+	GrantCondition@WORKING:
+		Condition: working
+		RequiresCondition: !build-incomplete && !chronodisable && !lowpower
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	RenderSprites:
+		Image: jp-lookout
+		PlayerPalette: jp-lookout-team
+	WithSpriteBody:
+		PauseOnCondition: !working
+
+jp-dynamo:
+	Inherits: ^BaseBuilding
+	Inherits@shape: ^2x2Shape
+	Buildable:
+		Queue: Building
+		Prerequisites: ~eastasia.japan, jp-gaweap, ~techlevel.low
+		BuildPaletteOrder: 66
+		Icon: arch-dynamo-portrait
+		Description: eastasia-jp-dynamo-desc
+	Tooltip:
+		Name: eastasia-jp-dynamo-name
+	Valued:
+		Cost: 1250
+	Health:
+		HP: 800
+	Building:
+		Dimensions: 2,2
+		Footprint: xx xx
+	IsometricSelectable:
+		Height: 65
+	Armor:
+		Type: Concrete
+	Power:
+		Amount: 350
+		RequiresCondition: !build-incomplete
+	SpawnSurvivors:
+		Actors: jp-e1
+		DeathTypes: ExplosionDeath, BulletDeath
+	RevealsShroud:
+		Range: 5c0
+	GrantCondition@WORKING:
+		Condition: working
+		RequiresCondition: !build-incomplete && !chronodisable && !lowpower
+	RenderSprites:
+		Image: jp-dynamo
+		PlayerPalette: jp-dynamo-team
+	WithSpriteBody:
+		PauseOnCondition: !working
+
+jp-outpost:
+	Inherits: ^BaseBuilding
+	Inherits@shape: ^2x2Shape
+	Buildable:
+		Queue: Building
+		Prerequisites: ~eastasia.japan, jp-garefn, ~techlevel.low
+		BuildPaletteOrder: 71
+		Icon: arch-outpost-portrait
+		Description: eastasia-jp-outpost-desc
+	Tooltip:
+		Name: eastasia-jp-outpost-name
+	Valued:
+		Cost: 800
+	Health:
+		HP: 520
+	Building:
+		Dimensions: 2,2
+		Footprint: xx xx
+	IsometricSelectable:
+		Height: 65
+	Armor:
+		Type: Concrete
+	Power:
+		Amount: -30
+		RequiresCondition: !build-incomplete
+	SpawnSurvivors:
+		Actors: jp-e1
+		DeathTypes: ExplosionDeath, BulletDeath
+	RevealsShroud:
+		Range: 7c0
+	GrantCondition@WORKING:
+		Condition: working
+		RequiresCondition: !build-incomplete && !chronodisable && !lowpower
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	RequiresBuildableArea:
+		Adjacent: 7
+	GivesBuildableArea:
+		RequiresCondition: working
+	RenderSprites:
+		Image: jp-outpost
+		PlayerPalette: jp-outpost-team
+	WithSpriteBody:
+		PauseOnCondition: !working
+
+jp-dojo:
+	Inherits: ^BaseBuilding
+	Inherits@shape: ^2x2Shape
+	Buildable:
+		Queue: Building
+		Prerequisites: ~eastasia.japan, jp-gapile, jp-gaairc, ~techlevel.low
+		BuildPaletteOrder: 76
+		Icon: arch-dojo-portrait
+		Description: eastasia-jp-dojo-desc
+		BuildLimit: 1
+	Tooltip:
+		Name: eastasia-jp-dojo-name
+	Valued:
+		Cost: 1150
+	Health:
+		HP: 650
+	Building:
+		Dimensions: 2,2
+		Footprint: xx xx
+	IsometricSelectable:
+		Height: 65
+	Armor:
+		Type: Concrete
+	Power:
+		Amount: -60
+		RequiresCondition: !build-incomplete
+	SpawnSurvivors:
+		Actors: jp-e1
+		DeathTypes: ExplosionDeath, BulletDeath
+	RevealsShroud:
+		Range: 5c0
+	GrantCondition@WORKING:
+		Condition: working
+		RequiresCondition: !build-incomplete && !chronodisable && !lowpower
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	ProvidesPrerequisite@renew:
+		Prerequisite: jp-dojo-active
+		RequiresCondition: working
+	RenderSprites:
+		Image: jp-dojo
+		PlayerPalette: jp-dojo-team
+	WithSpriteBody:
+		PauseOnCondition: !working
+
+jp-depot:
+	Inherits: ^BaseBuilding
+	Inherits@shape: ^2x2Shape
+	Buildable:
+		Queue: Building
+		Prerequisites: ~eastasia.japan, jp-gatech, ~techlevel.unrestricted
+		BuildPaletteOrder: 81
+		Icon: arch-depot-portrait
+		Description: eastasia-jp-depot-desc
+		BuildLimit: 1
+	Tooltip:
+		Name: eastasia-jp-depot-name
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 600
+	Building:
+		Dimensions: 2,2
+		Footprint: xx xx
+	IsometricSelectable:
+		Height: 65
+	Armor:
+		Type: Concrete
+	Power:
+		Amount: -70
+		RequiresCondition: !build-incomplete
+	SpawnSurvivors:
+		Actors: jp-e1
+		DeathTypes: ExplosionDeath, BulletDeath
+	RevealsShroud:
+		Range: 5c0
+	GrantCondition@WORKING:
+		Condition: working
+		RequiresCondition: !build-incomplete && !chronodisable && !lowpower
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	CashTrickler:
+		Interval: 125
+		InitialDelay: 125
+		Amount: 20
+		RequiresCondition: working
+	RenderSprites:
+		Image: jp-depot
+		PlayerPalette: jp-depot-team
+	WithSpriteBody:
+		PauseOnCondition: !working
+
+jp-gacnst:
+	SpawnSurvivors:
+		Actors: jp-engineer, jp-e1, jp-e1, jp-e1, jp-e1
+
+jp-gapowr:
+	SpawnSurvivors:
+		Actors: jp-e1, jp-e1, jp-e1
+
+jp-gapile:
+	SpawnSurvivors:
+		Actors: jp-e1, jp-e1
+
+jp-garefn:
+	SpawnSurvivors:
+		Actors: jp-e1, jp-e1
+
+jp-gaweap:
+	SpawnSurvivors:
+		Actors: jp-e1, jp-e1, jp-e1, jp-e1
+
+jp-gaairc:
+	SpawnSurvivors:
+		Actors: jp-e1, jp-e1
+
+jp-gadept:
+	SpawnSurvivors:
+		Actors: jp-e1, jp-e1
+
+jp-gatech:
+	SpawnSurvivors:
+		Actors: jp-e1, jp-e1, jp-e1, jp-e1
+
+jp-gaweat:
+	SpawnSurvivors:
+		Actors: jp-e1, jp-e1, jp-e1, jp-e1, jp-e1

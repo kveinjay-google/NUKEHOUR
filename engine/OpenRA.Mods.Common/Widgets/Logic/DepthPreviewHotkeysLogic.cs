@@ -24,6 +24,9 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		[ObjectCreator.UseCtor]
 		public DepthPreviewHotkeysLogic(Widget widget, World world, ModData modData, Dictionary<string, MiniYaml> logicArgs)
 		{
+			if (world.Type == WorldType.Regular && !MultiplayerCheatPolicy.AllowsCheats(world.LobbyInfo))
+				return;
+
 			var debugVis = world.WorldActor.TraitOrDefault<DebugVisualizations>();
 
 			var toggleKey = new HotkeyReference();

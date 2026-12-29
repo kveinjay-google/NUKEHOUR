@@ -47,10 +47,17 @@ namespace OpenRA.Mods.Common.Widgets
 				return;
 
 			loaded = true;
+			visible = true;
 			try
 			{
-				if (File.Exists(FilePath) && bool.TryParse(File.ReadAllText(FilePath), out var saved))
-					visible = saved;
+				if (File.Exists(FilePath))
+				{
+					var saved = File.ReadAllText(FilePath).Trim();
+					if (string.Equals(saved, "show", StringComparison.OrdinalIgnoreCase))
+						visible = true;
+					else if (bool.TryParse(saved, out var savedVisible))
+						visible = savedVisible;
+				}
 			}
 			catch (Exception e)
 			{
@@ -62,7 +69,7 @@ namespace OpenRA.Mods.Common.Widgets
 		{
 			try
 			{
-				File.WriteAllText(FilePath, visible.ToString());
+				File.WriteAllText(FilePath, visible ? "show" : visible.ToString());
 			}
 			catch (Exception e)
 			{

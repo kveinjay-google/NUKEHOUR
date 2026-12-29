@@ -112,9 +112,9 @@ camsc12:
 	Tooltip:
 		Name: actor-camsc12-name
 	Health:
-		HP: 10
+		HP: 100
 	Armor:
-		Type: Concrete
+		Type: Wood
 	MapEditorData:
 		Categories: Decoration
 
@@ -536,7 +536,7 @@ cakrmw:
 	Tooltip:
 		Name: actor-cakrmw-name
 	Armor:
-		Type: Concrete
+		Type: Wood
 
 gagate_a:
 	Inherits: ^Building

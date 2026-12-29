@@ -52,14 +52,16 @@ namespace OpenRA.Traits
 		public readonly string ImageReference;
 		public readonly bool Prefix;
 		public readonly bool AllowNullImage;
+		public readonly bool FallbackToActorImage;
 		public readonly LintDictionaryReference DictionaryReference;
 
 		public SequenceReferenceAttribute(string imageReference = null, bool prefix = false, bool allowNullImage = false,
-			LintDictionaryReference dictionaryReference = LintDictionaryReference.None)
+			LintDictionaryReference dictionaryReference = LintDictionaryReference.None, bool fallbackToActorImage = false)
 		{
 			ImageReference = imageReference;
 			Prefix = prefix;
 			AllowNullImage = allowNullImage;
+			FallbackToActorImage = fallbackToActorImage;
 			DictionaryReference = dictionaryReference;
 		}
 	}

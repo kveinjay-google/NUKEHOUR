@@ -25,7 +25,7 @@ namespace OpenRA.Mods.Cnc.Traits
 		public override object Create(ActorInitializer init) { return new VoxelCache(this, init.Self); }
 	}
 
-	public sealed class VoxelCache : IModelCache, INotifyActorDisposing, IDisposable
+	public sealed class VoxelCache : IModelCache, INotifyActorDisposing, IDisposable, IGameSaveSnapshotHostResource
 	{
 		readonly VoxelLoader loader;
 		readonly Dictionary<string, Dictionary<string, IModel>> models = new();
@@ -33,24 +33,39 @@ namespace OpenRA.Mods.Cnc.Traits
 		public VoxelCache(VoxelCacheInfo info, Actor self)
 		{
 			var map = self.World.Map;
-			loader = new VoxelLoader(map);
-			foreach (var kv in map.Rules.ModelSequences)
+			var deferGeometry = Platform.IsTouchFirst;
+			loader = new VoxelLoader(map, deferGeometry);
+			try
 			{
-				Game.ModData.LoadScreen.Display();
-				try
+				foreach (var kv in map.Rules.ModelSequences)
 				{
-					CacheModel(kv.Key, kv.Value.Value);
+					Game.ModData.LoadScreen?.Display();
+					try
+					{
+						CacheModel(kv.Key, kv.Value.Value);
+					}
+					catch (FileNotFoundException ex)
+					{
+						// Eat the FileNotFound exceptions from missing sprites.
+						Console.WriteLine(ex);
+						Log.Write("debug", ex.Message);
+					}
 				}
-				catch (FileNotFoundException ex)
-				{
-					// Eat the FileNotFound exceptions from missing sprites.
-					Console.WriteLine(ex);
-					Log.Write("debug", ex.Message);
-				}
-			}
 
-			loader.RefreshBuffer();
-			loader.Finish();
+				if (!deferGeometry)
+				{
+					loader.RefreshBuffer();
+					loader.Finish();
+				}
+
+				if (Platform.IsIOS)
+					IosLoadStageJournal.Record("voxels-ready", $"entries={models.Count} deferred={deferGeometry}");
+			}
+			catch
+			{
+				loader.Dispose();
+				throw;
+			}
 		}
 
 		public void CacheModel(string model, MiniYaml definition)
@@ -96,17 +111,14 @@ namespace OpenRA.Mods.Cnc.Traits
 
 		public bool HasModelSequence(string model, string sequence)
 		{
-			if (!models.TryGetValue(model, out var sequences))
-				throw new InvalidOperationException(
-					$"Model `{model}` does not have any sequences defined.");
-
-			return sequences.ContainsKey(sequence);
+			return models.TryGetValue(model, out var sequences) && sequences.ContainsKey(sequence);
 		}
 
 		public IVertexBuffer<ModelVertex> VertexBuffer => loader.VertexBuffer;
 
 		public void Dispose()
 		{
+			models.Clear();
 			loader.Dispose();
 		}
 
@@ -114,5 +126,13 @@ namespace OpenRA.Mods.Cnc.Traits
 		{
 			Dispose();
 		}
+
+		void IGameSaveSnapshotHostResource.ValidateSnapshotHostResource(object restoredTrait)
+		{
+			if (!ReferenceEquals(this, restoredTrait))
+				throw new InvalidOperationException("The snapshot must retain the fresh host voxel cache.");
+		}
+
+		void IGameSaveSnapshotHostResource.TransferSnapshotHostResource(object restoredTrait) { }
 	}
 }

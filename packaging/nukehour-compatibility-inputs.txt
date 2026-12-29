@@ -4,9 +4,260 @@ engine/VERSION
 # Lockstep order serialization and sync primitives.
 engine/OpenRA.Game/Network/Order.cs
 engine/OpenRA.Game/Network/OrderIO.cs
+engine/OpenRA.Game/Network/Session.cs
+engine/OpenRA.Game/Player.cs
 engine/OpenRA.Game/Sync.cs
+engine/OpenRA.Game/MultiplayerProductionSpeedPolicy.cs
+engine/OpenRA.Mods.Common/Traits/Player/ProductionQueue.cs
+engine/OpenRA.Mods.Common/ServerTraits/LobbyCommands.cs
+engine/OpenRA.Mods.Common/Traits/World/ValidateOrder.cs
+engine/OpenRA.Mods.Common/Traits/World/PopulationLimits.cs
+OpenRA.Mods.RA2/Traits/Attack/AttackOpenTopped.cs
+OpenRA.Mods.RA2/Traits/SlaveMinerAutomation.cs
 
 # NUKE HOUR simulation data. Maps have their own UID and are checked separately.
 mods/ra2/rules/**/*.yaml
 !mods/ra2/rules/*-base.yaml
 mods/ra2/weapons/**/*.yaml
+
+# Coordinated vertical bombing changes deterministic movement and firing.
+engine/OpenRA.Mods.Common/Activities/Air/CoordinatedVerticalBombingAttack.cs
+engine/OpenRA.Mods.Common/Traits/Attack/AttackFrontal.cs
+engine/OpenRA.Mods.Common/Traits/Air/Aircraft.cs
+
+# Captured secret lab changes deterministic production permissions.
+OpenRA.Mods.RA2/Traits/SecretLab.cs
+
+# AI difficulty snapshots and deterministic runtime behavior.
+engine/OpenRA.Game/AiDifficultyProfile.cs
+engine/OpenRA.Game/AiDifficultyLobbyPolicy.cs
+engine/OpenRA.Game/Network/GameSave.cs
+engine/OpenRA.Mods.Common/Traits/BotModules/BaseBuilderBotModule.cs
+engine/OpenRA.Mods.Common/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManager.cs
+engine/OpenRA.Mods.Common/Traits/BotModules/UnitBuilderBotModule.cs
+engine/OpenRA.Mods.Common/Traits/BotModules/SquadManagerBotModule.cs
+engine/OpenRA.Mods.Common/Traits/Buildings/Refinery.cs
+
+# Multiplayer built-in cheat prohibition changes deterministic order acceptance.
+engine/OpenRA.Game/MultiplayerCheatPolicy.cs
+engine/OpenRA.Game/Network/UnitOrders.cs
+engine/OpenRA.Mods.Common/Traits/Player/DeveloperMode.cs
+
+# Confirmed multiplayer disconnects resolve conquest defeat on the agreed frame.
+engine/OpenRA.Mods.Common/Traits/Player/ConquestVictoryConditions.cs
+
+# Ground radiation excludes airborne aircraft in the deterministic simulation.
+OpenRA.Mods.RA2/Traits/DamagedByTintedCells.cs
+OpenRA.Mods.RA2/Warheads/RadiationSpreadDamageWarhead.cs
+
+# Attached Ivan bombs track moving actors through their fuse.
+OpenRA.Mods.RA2/Projectiles/AttachedTimedBomb.cs
+
+engine/OpenRA.Game/World.cs
+OpenRA.Mods.RA2/Traits/BaseSpawnerMaster.cs
+OpenRA.Mods.RA2/Traits/BaseSpawnerParent.cs
+OpenRA.Mods.RA2/Traits/MissileSpawnerMaster.cs
+OpenRA.Mods.RA2/Traits/CarrierParent.cs
+
+# Elevated bridge passability and unit height are deterministic movement state.
+engine/OpenRA.Mods.Common/Traits/Mobile.cs
+engine/OpenRA.Mods.Common/Traits/World/ElevatedBridgeLayer.cs
+
+# Formation moves wait for vehicle traffic as part of synchronized movement.
+engine/OpenRA.Mods.Common/Activities/Move/Move.cs
+
+# Chrono miner return and reachable ore reacquisition change deterministic movement.
+OpenRA.Mods.RA2/Traits/ChronoResourceDelivery.cs
+OpenRA.Mods.RA2/Activities/ChronoResourceTeleport.cs
+engine/OpenRA.Mods.Common/TraitsInterfaces.cs
+engine/OpenRA.Mods.Common/Traits/DockClientManager.cs
+engine/OpenRA.Mods.Common/Activities/MoveToDock.cs
+engine/OpenRA.Mods.Common/Activities/FindAndDeliverResources.cs
+
+# Patriot can reconsider automatic targets while engaging aircraft.
+engine/OpenRA.Mods.Common/Traits/Attack/AttackFollow.cs
+
+# Retail crate eligibility, reward placement and full repair.
+OpenRA.Mods.RA2/Traits/Ra2CrateActions.cs
+
+# Sustained temporal erasure, firing inhibition and infantry teleport timing.
+engine/OpenRA.Mods.Common/Traits/CombatAndProductionPolicies.cs
+engine/OpenRA.Mods.Common/Traits/Armament.cs
+engine/OpenRA.Mods.Common/Activities/Attack.cs
+engine/OpenRA.Mods.Cnc/Traits/ChronoInfantryTiming.cs
+engine/OpenRA.Mods.Cnc/Traits/PortableChrono.cs
+engine/OpenRA.Mods.Cnc/Activities/Teleport.cs
+OpenRA.Mods.RA2/Traits/AffectedByTemporal.cs
+OpenRA.Mods.RA2/Warheads/TemporalDamageWarhead.cs
+OpenRA.Mods.RA2/Projectiles/RadBeam.cs
+
+engine/OpenRA.Mods.Common/Traits/MobileMoveOverride.cs
+
+engine/OpenRA.Mods.Common/Scripting/Properties/MobileProperties.cs
+
+engine/OpenRA.Mods.Common/Activities/Move/Nudge.cs
+
+engine/OpenRA.Mods.Cnc/Activities/ChronoMove.cs
+
+engine/OpenRA.Mods.Common/Traits/ChangesHealth.cs
+engine/OpenRA.Mods.Common/Traits/SeedsResource.cs
+engine/OpenRA.Mods.Common/Traits/World/ResourceLayer.cs
+
+# Already-completed turns no longer block production exit while movement is paused.
+engine/OpenRA.Mods.Common/Activities/Turn.cs
+
+OpenRA.Mods.RA2/Traits/FloatingDiskDrain.cs
+
+OpenRA.Mods.RA2/Warheads/FloatingDiskDrainWarhead.cs
+
+OpenRA.Mods.RA2/Traits/Infectable.cs
+
+OpenRA.Mods.RA2/Traits/Mirage.cs
+
+engine/OpenRA.Mods.Common/Traits/Power/Player/PowerManager.cs
+
+engine/OpenRA.Mods.Common/Traits/Power/AffectedByPowerOutage.cs
+
+# Grinder ownership, construction acceptance and cash delivery change deterministic simulation.
+engine/OpenRA.Mods.Common/Activities/DonateCash.cs
+engine/OpenRA.Mods.Common/Traits/AcceptsDeliveredCash.cs
+engine/OpenRA.Mods.Common/Traits/DeliversCash.cs
+
+# Friendly-fire lobby option and deterministic damage/target enforcement.
+engine/OpenRA.Mods.Common/Traits/World/FriendlyFirePolicy.cs
+engine/OpenRA.Mods.Common/Traits/World/MapOptions.cs
+engine/OpenRA.Mods.Common/Traits/Health.cs
+engine/OpenRA.Mods.Common/Traits/Attack/AttackBase.cs
+engine/OpenRA.Game/Input/RoomInputPolicy.cs
+
+# Chronosphere cross-terrain destruction changes deterministic outcomes.
+OpenRA.Mods.RA2/Traits/ChronoshiftableWithSpriteEffect.cs
+
+# Per-type superweapon construction bans are synchronized room rules.
+engine/OpenRA.Mods.Common/Traits/Player/SuperweaponBans.cs
+
+# Construction sprite completion releases combat pause conditions.
+engine/OpenRA.Mods.Common/Traits/Render/WithMakeAnimation.cs
+
+# Nighthawk idle landing changes deterministic aircraft movement.
+OpenRA.Mods.RA2/Traits/IdleAircraftLanding.cs
+
+# Missile terrain prediction uses actual isometric and ramp elevation.
+engine/OpenRA.Mods.Common/Projectiles/Missile.cs
+
+engine/OpenRA.Mods.Common/Activities/Air/Fly.cs
+engine/OpenRA.Mods.Common/Activities/Air/TakeOff.cs
+engine/OpenRA.Mods.Common/Activities/Air/FlyIdle.cs
+
+engine/OpenRA.Mods.Common/Activities/HarvestResource.cs
+
+OpenRA.Mods.RA2/Traits/MindController.cs
+
+OpenRA.Mods.RA2/Traits/MagneticLiftable.cs
+
+# Campaign orders, transport rules and boundary movement are deterministic.
+engine/OpenRA.Mods.Common/Traits/Cargo.cs
+engine/OpenRA.Mods.Common/Traits/World/Locomotor.cs
+OpenRA.Mods.RA2/Traits/RetailCampaignRuntime.cs
+OpenRA.Mods.RA2/Traits/RetailCampaignRuntime.Guidance.cs
+OpenRA.Mods.RA2/Traits/RetailCampaignRuntime.LegalPlaythrough.cs
+OpenRA.Mods.RA2/Traits/RetailCampaignDamageEvents.cs
+OpenRA.Mods.RA2/Missions/Ra2MissionSource.cs
+OpenRA.Mods.RA2/Missions/Ra2MissionRuntimeSemantics.cs
+OpenRA.Mods.RA2/Missions/Ra2MissionEventSemantics.cs
+OpenRA.Mods.RA2/Missions/Ra2MissionHouseReference.cs
+
+OpenRA.Mods.RA2/Warheads/VirusTerrainCloudWarhead.cs
+
+OpenRA.Mods.RA2/Traits/RetailVirusCloud.cs
+
+# Match-wide crate choices and synchronized purchases.
+OpenRA.Mods.RA2/Traits/Ra2CrateRules.cs
+OpenRA.Mods.RA2/Traits/Ra2CratePurchase.cs
+engine/OpenRA.Mods.Common/Traits/Crates/Crate.cs
+engine/OpenRA.Mods.Common/Traits/Crates/CrateAction.cs
+engine/OpenRA.Mods.Common/Traits/World/CrateSpawner.cs
+engine/OpenRA.Mods.Common/Traits/ParaDrop.cs
+
+# Shared match economy options, oil payouts and gem regeneration.
+OpenRA.Mods.RA2/Traits/Ra2EconomyRules.cs
+
+# Foundation height changes deterministic building placement and AI orders.
+engine/OpenRA.Mods.Common/Traits/Buildings/BuildingUtils.cs
+
+# Original keyboard diplomacy introduces synchronized player relationship commands.
+OpenRA.Mods.RA2/Traits/RetailKeyboardCommands.cs
+
+OpenRA.Mods.RA2/Traits/RetailPatrolActivity.cs
+engine/OpenRA.Mods.Common/Traits/Player/PlaceBeacon.cs
+
+# Reviewed Republic source-rule adaptation and deterministic weapon lifecycles.
+OpenRA.Mods.RA2/Activities/BallisticMissileFly.cs
+OpenRA.Mods.RA2/Traits/ExplodesForMaster.cs
+OpenRA.Mods.RA2/Traits/WeatherControlSupportPower.cs
+OpenRA.Mods.RA2/Traits/RepublicGunner.cs
+OpenRA.Mods.RA2/Projectiles/RepublicAreaFire.cs
+OpenRA.Mods.RA2/Content/RepublicModeMechanics.cs
+OpenRA.Mods.RA2/Content/RepublicModeGunner.cs
+OpenRA.Mods.RA2/Content/RepublicModeProfile.cs
+OpenRA.Mods.RA2/Content/LegacyMapRuleCompatibility.Actors.cs
+OpenRA.Mods.RA2/Content/LegacyMapRuleCompatibility.Weapons.cs
+OpenRA.Mods.RA2/Content/LegacyMapRuleCompatibility.Fire.cs
+
+# Bind reviewed state animation timings to each generated core fingerprint.
+packaging/network-animation-contract.json
+
+engine/OpenRA.Mods.Common/Traits/Player/PlayerResources.cs
+
+engine/OpenRA.Mods.Common/Traits/BotModules/Squads/States/GroundStates.cs
+
+engine/OpenRA.Mods.Common/Traits/SupportPowers/SupportPowerManager.cs
+
+OpenRA.Mods.RA2/Traits/RetailCampaignRuntime.Superweapons.cs
+
+# East Asia player queues, rules and deterministic traits
+OpenRA.Mods.RA2/EastAsia/**/*.cs
+engine/OpenRA.Mods.Common/Traits/Player/ProductionRoster.cs
+mods/ra2/bits/eastasia-pack/jointdeploy/protection-array-trial-rules.yaml
+mods/ra2/bits/eastasia-pack/jointdeploy/reinforcement-center-trial-rules.yaml
+mods/ra2/bits/eastasia-pack/jointdeploy/reactor-v8-rules.yaml
+mods/ra2/bits/eastasia-pack/jointdeploy/aa-retail-rules.yaml
+mods/ra2/bits/eastasia-pack/eastasia/rules/world.yaml
+mods/ra2/bits/eastasia-pack/eastasia/rules/ai.yaml
+mods/ra2/bits/eastasia-pack/eastasia/rules/base-gates.yaml
+mods/ra2/bits/eastasia-pack/eastasia/rules/pla.yaml
+mods/ra2/bits/eastasia-pack/eastasia/rules/pla-infantry.yaml
+mods/ra2/bits/eastasia-pack/eastasia/rules/pla-naval.yaml
+mods/ra2/bits/eastasia-pack/eastasia/rules/pla-aircraft.yaml
+mods/ra2/bits/eastasia-pack/eastasia/rules/pla-specialists.yaml
+mods/ra2/bits/eastasia-pack/eastasia/rules/pla-unmanned.yaml
+mods/ra2/bits/eastasia-pack/eastasia/rules/pla-buildings.yaml
+mods/ra2/bits/eastasia-pack/jointdeploy/power-fan-v7-redesign-rules.yaml
+mods/ra2/bits/eastasia-pack/jointdeploy/support56.yaml
+mods/ra2/bits/eastasia-pack/jointdeploy/barracks-v3-redesign-rules.yaml
+mods/ra2/bits/eastasia-pack/jointdeploy/radar-v6-redesign-rules.yaml
+mods/ra2/bits/eastasia-pack/jointdeploy/service-depot-trial-rules.yaml
+mods/ra2/bits/eastasia-pack/arch/rules.yaml
+mods/ra2/bits/eastasia-pack/arch/fleet.yaml
+mods/ra2/bits/eastasia-pack/arch/repair.yaml
+mods/ra2/bits/eastasia-pack/arch/menu.yaml
+mods/ra2/bits/eastasia-pack/arch/profiles.yaml
+mods/ra2/bits/eastasia-pack/jointdeploy/refinery-material-trial-rules.yaml
+mods/ra2/bits/eastasia-pack/jointdeploy/factory-v3-trial-rules.yaml
+mods/ra2/bits/eastasia-pack/jointdeploy/battle-lab-trial-rules.yaml
+mods/ra2/bits/eastasia-pack/jointdeploy/construction-yard-trial-rules.yaml
+mods/ra2/bits/eastasia-pack/docktest/naval-yard-trial-rules.yaml
+mods/ra2/bits/eastasia-pack/jointdeploy/wall-trial-rules.yaml
+mods/ra2/bits/eastasia-pack/jointdeploy/silo-linear-trial-rules.yaml
+mods/ra2/bits/eastasia-pack/jointdeploy/electromagnetic-redesign-rules.yaml
+mods/ra2/bits/eastasia-pack/jointdeploy/air-defense-v8-redesign-rules.yaml
+mods/ra2/bits/eastasia-pack/jointdeploy/sentry-v3-redesign-rules.yaml
+mods/ra2/bits/eastasia-pack/eastasia/weapons.yaml
+mods/ra2/bits/eastasia-pack/eastasia/pla-infantry-weapons.yaml
+mods/ra2/bits/eastasia-pack/eastasia/pla-vehicle-weapons.yaml
+mods/ra2/bits/eastasia-pack/eastasia/pla-air-defense-weapons.yaml
+mods/ra2/bits/eastasia-pack/eastasia/pla-naval-weapons.yaml
+mods/ra2/bits/eastasia-pack/eastasia/pla-aircraft-weapons.yaml
+mods/ra2/bits/eastasia-pack/eastasia/pla-specialist-weapons.yaml
+
+mods/ra2/bits/longmen/longmen-rules.yaml

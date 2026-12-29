@@ -577,10 +577,16 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		static void AddPlayerFlagAndName(ScrollItemWidget template, Player player)
 		{
 			var flag = template.Get<ImageWidget>("FLAG");
-			flag.GetImageCollection = () => "flags";
+			var playerName = template.Get<LabelWidget>("PLAYER");
+			// Some classic rows leave the flag width implicit. Keep the whole
+			// flag within the space preceding the name, including a small gap.
+			var available = playerName.Bounds.X - flag.Bounds.X - 2;
+			if (Game.ModData.Manifest.Id == "ra2" && available > 0 && (flag.Bounds.Width <= 0 || flag.Bounds.Width > available))
+				flag.Bounds.Width = available;
+
+			FactionFlagPresentation.ConfigureForWorld(flag, player.World);
 			flag.GetImageName = () => player.Faction.InternalName;
 
-			var playerName = template.Get<LabelWidget>("PLAYER");
 			WidgetUtils.BindPlayerNameAndStatus(playerName, player);
 
 			playerName.GetColor = () => player.Color;

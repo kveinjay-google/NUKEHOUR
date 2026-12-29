@@ -1,0 +1,34 @@
+arch-pad:
+	Inherits: nasam
+	floor:
+		Filename: ra2|bits/eastasia-pack/arch/pad.shp
+		Offset: 0,-15,15
+		Start: 0
+		Length: 8
+		ShadowStart: 24
+		Tick: 110
+		ZOffset: -512
+	damaged-floor:
+		Filename: ra2|bits/eastasia-pack/arch/pad.shp
+		Offset: 0,-15,15
+		Start: 8
+		Length: 8
+		ShadowStart: 32
+		Tick: 110
+		ZOffset: -512
+	critical-floor:
+		Filename: ra2|bits/eastasia-pack/arch/pad.shp
+		Offset: 0,-15,15
+		Start: 8
+		Length: 8
+		ShadowStart: 32
+		Tick: 110
+		ZOffset: -512
+	pave:
+		Filename: ra2|bits/eastasia-pack/arch/pad.shp
+		Offset: 0,-15,15
+		Start: 16
+		Length: 8
+		ShadowStart: 40
+		Tick: 40
+		ZOffset: -512

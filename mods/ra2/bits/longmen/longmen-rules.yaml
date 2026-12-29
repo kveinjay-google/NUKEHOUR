@@ -1,0 +1,443 @@
+^BaseWorld:
+	PaletteFromFile@lm-nacnst:
+		Name: lm-nacnst
+		Filename: ra2|bits/longmen/cn-nacnst.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-nacnst:
+		BasePalette: lm-nacnst
+		BaseName: lm-nacnst-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-napowr:
+		Name: lm-napowr
+		Filename: ra2|bits/longmen/cn-napowr.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-napowr:
+		BasePalette: lm-napowr
+		BaseName: lm-napowr-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-nahand:
+		Name: lm-nahand
+		Filename: ra2|bits/longmen/cn-nahand.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-nahand:
+		BasePalette: lm-nahand
+		BaseName: lm-nahand-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-narefn:
+		Name: lm-narefn
+		Filename: ra2|bits/longmen/cn-narefn.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-narefn:
+		BasePalette: lm-narefn
+		BaseName: lm-narefn-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-naweap:
+		Name: lm-naweap
+		Filename: ra2|bits/longmen/cn-naweap.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-naweap:
+		BasePalette: lm-naweap
+		BaseName: lm-naweap-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-nadept:
+		Name: lm-nadept
+		Filename: ra2|bits/longmen/cn-nadept.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-nadept:
+		BasePalette: lm-nadept
+		BaseName: lm-nadept-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-nayard:
+		Name: lm-nayard
+		Filename: ra2|bits/longmen/cn-nayard.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-nayard:
+		BasePalette: lm-nayard
+		BaseName: lm-nayard-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-gaairc:
+		Name: lm-gaairc
+		Filename: ra2|bits/longmen/cn-gaairc.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-gaairc:
+		BasePalette: lm-gaairc
+		BaseName: lm-gaairc-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-naradr:
+		Name: lm-naradr
+		Filename: ra2|bits/longmen/cn-naradr.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-naradr:
+		BasePalette: lm-naradr
+		BaseName: lm-naradr-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-natech:
+		Name: lm-natech
+		Filename: ra2|bits/longmen/cn-natech.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-natech:
+		BasePalette: lm-natech
+		BaseName: lm-natech-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-nanrct:
+		Name: lm-nanrct
+		Filename: ra2|bits/longmen/cn-nanrct.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-nanrct:
+		BasePalette: lm-nanrct
+		BaseName: lm-nanrct-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-naclon:
+		Name: lm-naclon
+		Filename: ra2|bits/longmen/cn-naclon.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-naclon:
+		BasePalette: lm-naclon
+		BaseName: lm-naclon-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-nairon:
+		Name: lm-nairon
+		Filename: ra2|bits/longmen/cn-nairon.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-nairon:
+		BasePalette: lm-nairon
+		BaseName: lm-nairon-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-namisl:
+		Name: lm-namisl
+		Filename: ra2|bits/longmen/cn-namisl.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-namisl:
+		BasePalette: lm-namisl
+		BaseName: lm-namisl-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-nalasr:
+		Name: lm-nalasr
+		Filename: ra2|bits/longmen/cn-nalasr.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-nalasr:
+		BasePalette: lm-nalasr
+		BaseName: lm-nalasr-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-naflak:
+		Name: lm-naflak
+		Filename: ra2|bits/longmen/cn-naflak.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-naflak:
+		BasePalette: lm-naflak
+		BaseName: lm-naflak-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-tesla:
+		Name: lm-tesla
+		Filename: ra2|bits/longmen/cn-tesla.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-tesla:
+		BasePalette: lm-tesla
+		BaseName: lm-tesla-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-bunker:
+		Name: lm-bunker
+		Filename: ra2|bits/longmen/cn-bunker.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-bunker:
+		BasePalette: lm-bunker
+		BaseName: lm-bunker-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-sense56:
+		Name: lm-sense56
+		Filename: ra2|bits/longmen/cn-sense56.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-sense56:
+		BasePalette: lm-sense56
+		BaseName: lm-sense56-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-shelter56:
+		Name: lm-shelter56
+		Filename: ra2|bits/longmen/cn-shelter56.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-shelter56:
+		BasePalette: lm-shelter56
+		BaseName: lm-shelter56-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@lm-nawall:
+		Name: lm-nawall
+		Filename: ra2|bits/longmen/cn-nawall.pal
+		ShadowIndex: 1
+	PlayerColorPalette@lm-nawall:
+		BasePalette: lm-nawall
+		BaseName: lm-nawall-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+
+cn-nacnst:
+	RenderSprites:
+		Image: lm-nacnst
+		FactionImages:
+			china: lm-nacnst
+		PlayerPalette: lm-nacnst-player
+	WithSynchronizedSpriteBody@trial-shadow:
+		Palette: lm-nacnst
+
+cn-napowr:
+	RenderSprites:
+		Image: lm-napowr
+		FactionImages:
+			china: lm-napowr
+		PlayerPalette: lm-napowr-player
+	WithSynchronizedSpriteBody@ground-shadow:
+		Palette: lm-napowr
+	WithSynchronizedSpriteBody@offline-shadow:
+		Palette: lm-napowr
+	WithSynchronizedSpriteBody@offline:
+		Palette: lm-napowr-player
+	WithIdleOverlay@lm-vent-0:
+		Sequence: vent-0
+		Palette: effect50alpha
+		RequiresCondition: !build-incomplete && !(power-outage || diskdrain)
+	WithIdleOverlay@lm-vent-1:
+		Sequence: vent-1
+		Palette: effect50alpha
+		RequiresCondition: !build-incomplete && !(power-outage || diskdrain)
+
+cn-nahand:
+	RenderSprites:
+		Image: lm-nahand
+		FactionImages:
+			china: lm-nahand
+		PlayerPalette: lm-nahand-player
+	WithSynchronizedSpriteBody@ground-shadow:
+		Palette: lm-nahand
+	WithSynchronizedSpriteBody@offline-shadow:
+		Palette: lm-nahand
+	WithSynchronizedSpriteBody@offline:
+		Palette: lm-nahand-player
+
+cn-narefn:
+	RenderSprites:
+		Image: lm-narefn
+		FactionImages:
+			china: lm-narefn
+		PlayerPalette: lm-narefn-player
+	WithSynchronizedSpriteBody@ground-shadow:
+		Palette: lm-narefn
+	WithIdleOverlay@lm-vent-0:
+		Sequence: vent-0
+		Palette: effect50alpha
+		RequiresCondition: !build-incomplete
+	WithDockedOverlay:
+		Sequence: docking-overlay
+		Palette: lm-narefn
+		RequiresCondition: !build-incomplete
+
+cn-naweap:
+	RenderSprites:
+		Image: lm-naweap
+		FactionImages:
+			china: lm-naweap
+		PlayerPalette: lm-naweap-player
+	WithSynchronizedSpriteBody@ground-shadow:
+		Palette: lm-naweap
+	WithIdleOverlay@lm-vent-0:
+		Sequence: vent-0
+		Palette: effect50alpha
+		RequiresCondition: !build-incomplete && !factory-dark
+	WithIdleOverlay@lm-vent-1:
+		Sequence: vent-1
+		Palette: effect50alpha
+		RequiresCondition: !build-incomplete && !factory-dark
+	WithProductionDoorBody:
+		OperatingPhases: 12
+	-WithSynchronizedSpriteBody@work:
+	WithProductionOverlay@assembly:
+		Palette: lm-naweap
+
+cn-nadept:
+	RenderSprites:
+		Image: lm-nadept
+		FactionImages:
+			china: lm-nadept
+		PlayerPalette: lm-nadept-player
+	WithIdleOverlay@trial-shadow:
+		Palette: lm-nadept
+
+cn-nayard:
+	RenderSprites:
+		Image: lm-nayard
+		FactionImages:
+			china: lm-nayard
+		PlayerPalette: lm-nayard-player
+	WithSynchronizedSpriteBody@trial-shadow:
+		Palette: lm-nayard
+
+cn-gaairc:
+	RenderSprites:
+		Image: lm-gaairc
+		FactionImages:
+			china: lm-gaairc
+		PlayerPalette: lm-gaairc-player
+	-WithIdleOverlay@top:
+	-WithIdleOverlay@bottom:
+	-WithIdleOverlay@mid:
+	-WithIdleOverlay@lights:
+
+cn-naradr:
+	RenderSprites:
+		Image: lm-naradr
+		FactionImages:
+			china: lm-naradr
+		PlayerPalette: lm-naradr-player
+	WithSynchronizedSpriteBody@ground-shadow:
+		Palette: lm-naradr
+	WithSynchronizedSpriteBody@offline-shadow:
+		Palette: lm-naradr
+	WithSynchronizedSpriteBody@offline:
+		Palette: lm-naradr-player
+
+cn-natech:
+	RenderSprites:
+		Image: lm-natech
+		FactionImages:
+			china: lm-natech
+		PlayerPalette: lm-natech-player
+	WithSynchronizedSpriteBody@ground-shadow:
+		Palette: lm-natech
+	WithSynchronizedSpriteBody@offline-shadow:
+		Palette: lm-natech
+	WithSynchronizedSpriteBody@offline:
+		Palette: lm-natech-player
+
+cn-nanrct:
+	RenderSprites:
+		Image: lm-nanrct
+		FactionImages:
+			china: lm-nanrct
+		PlayerPalette: lm-nanrct-player
+	WithSynchronizedSpriteBody@ground-shadow:
+		Palette: lm-nanrct
+	WithSynchronizedSpriteBody@offline-shadow:
+		Palette: lm-nanrct
+	WithSynchronizedSpriteBody@offline:
+		Palette: lm-nanrct-player
+
+cn-naclon:
+	RenderSprites:
+		Image: lm-naclon
+		FactionImages:
+			china: lm-naclon
+		PlayerPalette: lm-naclon-player
+	WithSynchronizedSpriteBody@offline:
+		Palette: lm-naclon-player
+	WithProductionDoorBody:
+		Palette: lm-naclon
+		OperatingPhases: 32
+	WithSynchronizedSpriteBody@lit:
+		Palette: lm-naclon-player
+
+cn-nairon:
+	RenderSprites:
+		Image: lm-nairon
+		FactionImages:
+			china: lm-nairon
+		PlayerPalette: lm-nairon-player
+	WithSynchronizedSpriteBody@trial-shadow:
+		Palette: lm-nairon
+	WithSynchronizedSpriteBody@offline:
+		Palette: lm-nairon-player
+	WithSupportPowerActivationAnimation:
+		Sequence: active
+		Body: body
+
+cn-namisl:
+	RenderSprites:
+		Image: lm-namisl
+		FactionImages:
+			china: lm-namisl
+		PlayerPalette: lm-namisl-player
+	WithSynchronizedSpriteBody@offline:
+		Palette: lm-namisl-player
+	WithSpriteBody:
+		Palette: lm-namisl
+	WithSynchronizedSpriteBody@idle:
+		Palette: lm-namisl-player
+	WithSupportPowerChargedOverlay:
+		Palette: lm-namisl
+	WithSupportPowerActivationOverlay:
+		Palette: lm-namisl
+
+cn-nalasr:
+	RenderSprites:
+		Image: lm-nalasr
+		FactionImages:
+			china: lm-nalasr
+		PlayerPalette: lm-nalasr-player
+
+cn-naflak:
+	RenderSprites:
+		Image: lm-naflak
+		FactionImages:
+			china: lm-naflak
+		PlayerPalette: lm-naflak-player
+	-WithSpriteTurret@sensor-pulse:
+
+cn-tesla:
+	RenderSprites:
+		Image: lm-tesla
+		FactionImages:
+			china: lm-tesla
+		PlayerPalette: lm-tesla-player
+
+cn-bunker:
+	RenderSprites:
+		Image: lm-bunker
+		FactionImages:
+			china: lm-bunker
+		PlayerPalette: lm-bunker-player
+	WithSpriteTurret@ground-shadow:
+		RequiresCondition: !build-incomplete
+		Sequence: ground-shadow
+		Recoils: false
+
+cn-sense56:
+	RenderSprites:
+		Image: lm-sense56
+		FactionImages:
+			china: lm-sense56
+		PlayerPalette: lm-sense56-player
+
+cn-shelter56:
+	RenderSprites:
+		Image: lm-shelter56
+		FactionImages:
+			china: lm-shelter56
+		PlayerPalette: lm-shelter56-player
+
+cn-nawall:
+	RenderSprites:
+		Image: lm-nawall
+		FactionImages:
+			china: lm-nawall
+		PlayerPalette: lm-nawall-player
+	ExternalCondition@wallrise:
+		Condition: build-incomplete
+	WithIdleOverlay@interlock:
+		RequiresCondition: !build-incomplete
+		Sequence: interlock
+	SpawnActorsOnSell@lmwall:
+		ActorTypes: lm-wall-fold
+		GuaranteedActorTypes: lm-wall-fold
+		ValuePercent: 0
+
+lm-wall-fold:
+	Immobile:
+		OccupiesSpace: false
+	HiddenUnderFog:
+		Type: CenterPosition
+	BodyOrientation:
+		QuantizedFacings: 1
+	RenderSprites:
+		Image: lm-nawall
+		PlayerPalette: lm-nawall-player
+	WithSpriteBody:
+		Sequence: fold
+	KillsSelf:
+		RemoveInstead: true
+		Delay: 16

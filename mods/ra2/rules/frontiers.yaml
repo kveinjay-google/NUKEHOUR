@@ -1,0 +1,541 @@
+^BaseWorld:
+	Faction@allies:
+		RandomFactionMembers: america, germany, england, france, korea, india, turkey
+	Faction@soviets:
+		RandomFactionMembers: cuba, libya, iraq, russia, vietnam, mongolia
+	Faction@frontier-vietnam:
+		Name: frontier-vietnam
+		InternalName: vietnam
+		Side: Soviets
+		Description: frontier-vietnam-desc
+	Faction@frontier-india:
+		Name: frontier-india
+		InternalName: india
+		Side: Allies
+		Description: frontier-india-desc
+	Faction@frontier-mongolia:
+		Name: frontier-mongolia
+		InternalName: mongolia
+		Side: Soviets
+		Description: frontier-mongolia-desc
+	Faction@frontier-turkey:
+		Name: frontier-turkey
+		InternalName: turkey
+		Side: Allies
+		Description: frontier-turkey-desc
+
+World:
+	StartingUnits@frontier-vietnam-none:
+		Class: none
+		ClassName: options-starting-units.mcv-only
+		Factions: vietnam
+		BaseActor: smcv
+		BaseActorFacing: 896
+	StartingUnits@frontier-vietnam-light:
+		Class: light
+		ClassName: options-starting-units.light
+		Factions: vietnam
+		BaseActor: smcv
+		BaseActorFacing: 896
+		SupportActors: e2, e2
+		InnerSupportRadius: 3
+		OuterSupportRadius: 5
+	StartingUnits@frontier-vietnam-medium:
+		Class: medium
+		ClassName: options-starting-units.medium
+		Factions: vietnam
+		BaseActor: smcv
+		BaseActorFacing: 896
+		SupportActors: e2, e2, e2, e2, htnk
+		InnerSupportRadius: 3
+		OuterSupportRadius: 5
+	StartingUnits@frontier-vietnam-heavy:
+		Class: heavy
+		ClassName: options-starting-units.heavy
+		Factions: vietnam
+		BaseActor: smcv
+		BaseActorFacing: 896
+		SupportActors: e2, e2, e2, e2, htnk, htnk
+		InnerSupportRadius: 3
+		OuterSupportRadius: 5
+	StartingUnits@frontier-india-none:
+		Class: none
+		ClassName: options-starting-units.mcv-only
+		Factions: india
+		BaseActor: amcv
+		BaseActorFacing: 896
+	StartingUnits@frontier-india-light:
+		Class: light
+		ClassName: options-starting-units.light
+		Factions: india
+		BaseActor: amcv
+		BaseActorFacing: 896
+		SupportActors: e1, e1
+		InnerSupportRadius: 3
+		OuterSupportRadius: 5
+	StartingUnits@frontier-india-medium:
+		Class: medium
+		ClassName: options-starting-units.medium
+		Factions: india
+		BaseActor: amcv
+		BaseActorFacing: 896
+		SupportActors: e1, e1, e1, e1, mtnk
+		InnerSupportRadius: 3
+		OuterSupportRadius: 5
+	StartingUnits@frontier-india-heavy:
+		Class: heavy
+		ClassName: options-starting-units.heavy
+		Factions: india
+		BaseActor: amcv
+		BaseActorFacing: 896
+		SupportActors: e1, e1, e1, e1, mtnk, mtnk
+		InnerSupportRadius: 3
+		OuterSupportRadius: 5
+	StartingUnits@frontier-mongolia-none:
+		Class: none
+		ClassName: options-starting-units.mcv-only
+		Factions: mongolia
+		BaseActor: smcv
+		BaseActorFacing: 896
+	StartingUnits@frontier-mongolia-light:
+		Class: light
+		ClassName: options-starting-units.light
+		Factions: mongolia
+		BaseActor: smcv
+		BaseActorFacing: 896
+		SupportActors: e2, e2
+		InnerSupportRadius: 3
+		OuterSupportRadius: 5
+	StartingUnits@frontier-mongolia-medium:
+		Class: medium
+		ClassName: options-starting-units.medium
+		Factions: mongolia
+		BaseActor: smcv
+		BaseActorFacing: 896
+		SupportActors: e2, e2, e2, e2, htnk
+		InnerSupportRadius: 3
+		OuterSupportRadius: 5
+	StartingUnits@frontier-mongolia-heavy:
+		Class: heavy
+		ClassName: options-starting-units.heavy
+		Factions: mongolia
+		BaseActor: smcv
+		BaseActorFacing: 896
+		SupportActors: e2, e2, e2, e2, htnk, htnk
+		InnerSupportRadius: 3
+		OuterSupportRadius: 5
+	StartingUnits@frontier-turkey-none:
+		Class: none
+		ClassName: options-starting-units.mcv-only
+		Factions: turkey
+		BaseActor: amcv
+		BaseActorFacing: 896
+	StartingUnits@frontier-turkey-light:
+		Class: light
+		ClassName: options-starting-units.light
+		Factions: turkey
+		BaseActor: amcv
+		BaseActorFacing: 896
+		SupportActors: e1, e1
+		InnerSupportRadius: 3
+		OuterSupportRadius: 5
+	StartingUnits@frontier-turkey-medium:
+		Class: medium
+		ClassName: options-starting-units.medium
+		Factions: turkey
+		BaseActor: amcv
+		BaseActorFacing: 896
+		SupportActors: e1, e1, e1, e1, mtnk
+		InnerSupportRadius: 3
+		OuterSupportRadius: 5
+	StartingUnits@frontier-turkey-heavy:
+		Class: heavy
+		ClassName: options-starting-units.heavy
+		Factions: turkey
+		BaseActor: amcv
+		BaseActorFacing: 896
+		SupportActors: e1, e1, e1, e1, mtnk, mtnk
+		InnerSupportRadius: 3
+		OuterSupportRadius: 5
+
+Player:
+	ProvidesPrerequisite@frontier-vietnam:
+		Prerequisite: frontier.vietnam
+		Factions: vietnam
+	ProvidesPrerequisite@frontier-india:
+		Prerequisite: frontier.india
+		Factions: india
+	ProvidesPrerequisite@frontier-mongolia:
+		Prerequisite: frontier.mongolia
+		Factions: mongolia
+	ProvidesPrerequisite@frontier-turkey:
+		Prerequisite: frontier.turkey
+		Factions: turkey
+
+vn-pathfinder:
+	Inherits: e2
+	Buildable:
+		Queue: Infantry
+		Prerequisites: ~frontier.vietnam, ~nahand
+		BuildPaletteOrder: 35
+		Icon: icon
+		Description: frontier-vn-pathfinder-desc
+	Tooltip:
+		Name: frontier-vn-pathfinder
+	Valued:
+		Cost: 200
+	Health:
+		HP: 120
+	RevealsShroud:
+		Range: 8c0
+	Mobile:
+		Speed: 84
+
+vn-river:
+	Inherits: ^Vehicle
+	Buildable:
+		Queue: Vehicle
+		Prerequisites: ~frontier.vietnam, ~naweap
+		BuildPaletteOrder: 45
+		Icon: icon
+		Description: frontier-vn-river-desc
+	Tooltip:
+		Name: frontier-vn-river
+	Valued:
+		Cost: 750
+	Health:
+		HP: 290
+	RevealsShroud:
+		Range: 6c0
+	Mobile:
+		Speed: 99
+		Locomotor: lcraft
+	Inherits@MC: ^MindControllable
+	RenderSprites:
+		Image: vn-river
+	Armor:
+		Type: Light
+	Voiced:
+		VoiceSet: SovietVehicleVoice
+	HitShape:
+		Type: Circle
+			Radius: 400
+	Cargo:
+		Types: Infantry
+		MaxWeight: 6
+		LoadSounds: genter1a.wav
+		UnloadSounds: gexit1a.wav
+		UnloadVoice: Move
+		UnloadTerrainTypes: Clear, Rough, Rail, Road, DirtRoad, Beach, Ore, Gems
+		PassengerConditions:
+			vn-pathfinder: river-guide
+	GrantConditionOnPrerequisite@RIVERGUIDE:
+		Prerequisites: frontier.vietnam
+		Condition: river-owner
+	SpeedMultiplier@RIVERGUIDE:
+		RequiresCondition: river-owner && river-guide
+		Modifier: 110
+
+vn-relay:
+	Inherits: ^BaseBuilding
+	Buildable:
+		Queue: Building
+		Prerequisites: ~frontier.vietnam, ~structures.soviets, narefn, ~techlevel.low
+		BuildPaletteOrder: 55
+		Icon: icon
+		Description: frontier-vn-relay-desc
+	Tooltip:
+		Name: frontier-vn-relay
+	Valued:
+		Cost: 650
+	Health:
+		HP: 550
+	RevealsShroud:
+		Range: 13c0
+		RequiresCondition: working
+	Inherits@shape: ^2x2Shape
+	Building:
+		Dimensions: 2,2
+		Footprint: xx xx
+	IsometricSelectable:
+		Height: 52
+	Armor:
+		Type: Concrete
+	Power:
+		Amount: -35
+		RequiresCondition: !build-incomplete
+	GrantCondition@WORKING:
+		Condition: working
+		RequiresCondition: !build-incomplete && !chronodisable && !lowpower
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+
+in-medic:
+	Inherits: jp-medic
+	Buildable:
+		Queue: Infantry
+		Prerequisites: ~frontier.india, ~gapile
+		BuildPaletteOrder: 35
+		Icon: icon
+		Description: frontier-in-medic-desc
+	Tooltip:
+		Name: frontier-in-medic
+	Valued:
+		Cost: 350
+	Health:
+		HP: 120
+	RevealsShroud:
+		Range: 6c0
+	Mobile:
+		Speed: 75
+
+in-recovery:
+	Inherits: ^Vehicle
+	Buildable:
+		Queue: Vehicle
+		Prerequisites: ~frontier.india, ~gaweap
+		BuildPaletteOrder: 45
+		Icon: icon
+		Description: frontier-in-recovery-desc
+	Tooltip:
+		Name: frontier-in-recovery
+	Valued:
+		Cost: 850
+	Health:
+		HP: 280
+	RevealsShroud:
+		Range: 6c0
+	Mobile:
+		Speed: 80
+		Locomotor: tracked
+	Inherits@MC: ^MindControllable
+	RenderSprites:
+		Image: in-recovery
+	Armor:
+		Type: Light
+	Voiced:
+		VoiceSet: AlliedVehicleVoice
+	HitShape:
+		Type: Circle
+			Radius: 400
+	Turreted:
+		TurnSpeed: 16
+	RecoveryRepair:
+		RequiresCondition: !chronodisable
+
+in-solar:
+	Inherits: ^BaseBuilding
+	Buildable:
+		Queue: Building
+		Prerequisites: ~frontier.india, ~structures.allies, garefn, ~techlevel.low
+		BuildPaletteOrder: 55
+		Icon: icon
+		Description: frontier-in-solar-desc
+	Tooltip:
+		Name: frontier-in-solar
+	Valued:
+		Cost: 900
+	Health:
+		HP: 650
+	RevealsShroud:
+		Range: 4c0
+	Inherits@shape: ^2x2Shape
+	Building:
+		Dimensions: 2,2
+		Footprint: xx xx
+	IsometricSelectable:
+		Height: 52
+	Armor:
+		Type: Concrete
+	Power:
+		Amount: 200
+		RequiresCondition: !build-incomplete
+	GrantCondition@WORKING:
+		Condition: working
+		RequiresCondition: !build-incomplete && !chronodisable && !lowpower
+
+mn-rider:
+	Inherits: pla-cavalry
+	Buildable:
+		Queue: Infantry
+		Prerequisites: ~frontier.mongolia, ~nahand
+		BuildPaletteOrder: 35
+		Icon: icon
+		Description: frontier-mn-rider-desc
+	Tooltip:
+		Name: frontier-mn-rider
+	Valued:
+		Cost: 450
+	Health:
+		HP: 220
+	RevealsShroud:
+		Range: 7c0
+	Mobile:
+		Speed: 101
+
+mn-supply:
+	Inherits: ^Vehicle
+	Buildable:
+		Queue: Vehicle
+		Prerequisites: ~frontier.mongolia, ~naweap
+		BuildPaletteOrder: 45
+		Icon: icon
+		Description: frontier-mn-supply-desc
+	Tooltip:
+		Name: frontier-mn-supply
+	Valued:
+		Cost: 800
+	Health:
+		HP: 240
+	RevealsShroud:
+		Range: 6c0
+	Mobile:
+		Speed: 96
+		Locomotor: wheeled
+	Inherits@MC: ^MindControllable
+	RenderSprites:
+		Image: mn-supply
+	Armor:
+		Type: Light
+	Voiced:
+		VoiceSet: SovietVehicleVoice
+	HitShape:
+		Type: Circle
+			Radius: 400
+	GrantConditionOnDeploy:
+		DeployedCondition: deployed
+		Voice: Move
+		UndeployOnMove: True
+	DeployableVoxelMotion:
+		OpenTicks: 30
+		CloseTicks: 25
+	SupplyRecovery:
+		RequiresCondition: deployed && !chronodisable
+		Range: 3c0
+		Interval: 25
+		HpPerStep: 2
+
+mn-clinic:
+	Inherits: ^BaseBuilding
+	Buildable:
+		Queue: Building
+		Prerequisites: ~frontier.mongolia, ~structures.soviets, narefn, ~techlevel.low
+		BuildPaletteOrder: 55
+		Icon: icon
+		Description: frontier-mn-clinic-desc
+	Tooltip:
+		Name: frontier-mn-clinic
+	Valued:
+		Cost: 950
+	Health:
+		HP: 550
+	RevealsShroud:
+		Range: 5c0
+	Inherits@shape: ^2x2Shape
+	Building:
+		Dimensions: 2,2
+		Footprint: xx xx
+	IsometricSelectable:
+		Height: 52
+	Armor:
+		Type: Concrete
+	Power:
+		Amount: -45
+		RequiresCondition: !build-incomplete
+	GrantCondition@WORKING:
+		Condition: working
+		RequiresCondition: !build-incomplete && !chronodisable && !lowpower
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	ProvidesPrerequisite@frontier:
+		Prerequisite: tech-hospital
+		RequiresCondition: working
+
+tr-warden:
+	Inherits: e2
+	Buildable:
+		Queue: Infantry
+		Prerequisites: ~frontier.turkey, ~gapile
+		BuildPaletteOrder: 35
+		Icon: icon
+		Description: frontier-tr-warden-desc
+	Tooltip:
+		Name: frontier-tr-warden
+	Valued:
+		Cost: 240
+	Health:
+		HP: 210
+	RevealsShroud:
+		Range: 5c0
+	Mobile:
+		Speed: 53
+
+tr-survey:
+	Inherits: ^Vehicle
+	Buildable:
+		Queue: Vehicle
+		Prerequisites: ~frontier.turkey, ~gaweap
+		BuildPaletteOrder: 45
+		Icon: icon
+		Description: frontier-tr-survey-desc
+	Tooltip:
+		Name: frontier-tr-survey
+	Valued:
+		Cost: 600
+	Health:
+		HP: 190
+	RevealsShroud:
+		Range: 11c0
+	Mobile:
+		Speed: 121
+		Locomotor: wheeled
+	Inherits@MC: ^MindControllable
+	RenderSprites:
+		Image: tr-survey
+	Armor:
+		Type: Light
+	Voiced:
+		VoiceSet: AlliedVehicleVoice
+	HitShape:
+		Type: Circle
+			Radius: 400
+
+
+tr-works:
+	Inherits: ^BaseBuilding
+	Buildable:
+		Queue: Building
+		Prerequisites: ~frontier.turkey, ~structures.allies, garefn, ~techlevel.low
+		BuildPaletteOrder: 55
+		Icon: icon
+		Description: frontier-tr-works-desc
+	Tooltip:
+		Name: frontier-tr-works
+	Valued:
+		Cost: 1250
+	Health:
+		HP: 700
+	RevealsShroud:
+		Range: 5c0
+	Inherits@shape: ^2x2Shape
+	Building:
+		Dimensions: 2,2
+		Footprint: xx xx
+	IsometricSelectable:
+		Height: 52
+	Armor:
+		Type: Concrete
+	Power:
+		Amount: -55
+		RequiresCondition: !build-incomplete
+	GrantCondition@WORKING:
+		Condition: working
+		RequiresCondition: !build-incomplete && !chronodisable && !lowpower
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	ProvidesPrerequisite@frontier:
+		Prerequisite: machine-shop
+		RequiresCondition: working

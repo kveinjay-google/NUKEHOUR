@@ -20,6 +20,8 @@ namespace OpenRA.Mods.Common.Widgets
 	public enum TextFieldType { General, Filename, Integer }
 	public class TextFieldWidget : InputWidget
 	{
+		public override bool RequiresSystemTextInput => IsVisible() && !IsDisabled();
+
 		string text = "";
 		public string Text
 		{
@@ -35,9 +37,12 @@ namespace OpenRA.Mods.Common.Widgets
 
 		public int MaxLength = 0;
 		public int VisualHeight = 1;
+		public bool CenterText;
+		public bool SelectAllOnTouchFocus;
 		public int LeftMargin = 5;
 		public int RightMargin = 5;
 		public string Background = "textfield";
+		public bool RankedPhoneMetalStyle;
 
 		TextFieldType type = TextFieldType.General;
 		public TextFieldType Type
@@ -81,8 +86,11 @@ namespace OpenRA.Mods.Common.Widgets
 		protected TextFieldWidget(TextFieldWidget widget)
 			: base(widget)
 		{
+			RankedPhoneMetalStyle = widget.RankedPhoneMetalStyle;
 			Text = widget.Text;
 			MaxLength = widget.MaxLength;
+			CenterText = widget.CenterText;
+			SelectAllOnTouchFocus = widget.SelectAllOnTouchFocus;
 			LeftMargin = widget.LeftMargin;
 			RightMargin = widget.RightMargin;
 			Type = widget.Type;
@@ -169,12 +177,27 @@ namespace OpenRA.Mods.Common.Widgets
 		bool ActivateMouseSelection(MouseInput mi)
 		{
 			// Attempt to take keyboard focus
+			var alreadyFocused = HasKeyboardFocus;
 			if (!RenderBounds.Contains(mi.Location) || !TakeKeyboardFocus())
 				return false;
 
 			mouseSelectionActive = true;
+			if (mi.Event == MouseInputEvent.Down && mi.Button == MouseButton.Left)
+				Ui.RequestSystemTextInput(this);
 
 			ResetBlinkCycle();
+
+			// Existing names should be easy to replace with a touch keyboard. Later taps
+			// keep normal caret placement; other text fields and mouse input are unchanged.
+			if (SelectAllOnTouchFocus && !alreadyFocused && mi.IsTouch &&
+				mi.Event == MouseInputEvent.Down && mi.Button == MouseButton.Left)
+			{
+				CursorPosition = Text.Length;
+				ClearSelection();
+				if (Text.Length > 0)
+					HandleSelectionUpdate(0, Text.Length);
+				return true;
+			}
 
 			var cachedCursorPos = CursorPosition;
 			CursorPosition = ClosestCursorPosition(mi.Location.X);
@@ -203,6 +226,8 @@ namespace OpenRA.Mods.Common.Widgets
 			var textSize = font.Measure(apparentText);
 
 			var start = RenderOrigin.X + LeftMargin;
+			if (CenterText && textSize.X <= Bounds.Width - LeftMargin - RightMargin)
+				start += (Bounds.Width - LeftMargin - RightMargin - textSize.X) / 2;
 			if (textSize.X > Bounds.Width - LeftMargin - RightMargin && HasKeyboardFocus)
 				start += Bounds.Width - LeftMargin - RightMargin - textSize.X;
 
@@ -611,8 +636,14 @@ namespace OpenRA.Mods.Common.Widgets
 			var hover = Ui.MouseOverWidget == this || Children.Any(c => c == Ui.MouseOverWidget);
 			var state = WidgetUtils.GetStatefulImageName(Background, disabled, false, hover, HasKeyboardFocus);
 
-			WidgetUtils.DrawPanel(state,
-				new Rectangle(pos.X, pos.Y, Bounds.Width, Bounds.Height));
+			if (RankedPhoneMetalStyle)
+			{
+				var edge = HasKeyboardFocus ? Color.FromArgb(255, 190, 133, 65) : Color.FromArgb(255, 106, 106, 100);
+				WidgetUtils.FillRectWithColor(new Rectangle(pos.X, pos.Y, Bounds.Width, Bounds.Height), edge);
+				WidgetUtils.FillRectWithColor(new Rectangle(pos.X + 2, pos.Y + 2, Bounds.Width - 4, Bounds.Height - 4), Color.FromArgb(255, 17, 18, 18));
+			}
+			else
+				WidgetUtils.DrawPanel(state, new Rectangle(pos.X, pos.Y, Bounds.Width, Bounds.Height));
 
 			// Inset text by the margin and center vertically
 			var verticalMargin = (Bounds.Height - textSize.Y) / 2 - VisualHeight;
@@ -622,6 +653,8 @@ namespace OpenRA.Mods.Common.Widgets
 			// Right-align while editing when the text overflows the field.
 			// Always scissor to the inner field so glyphs never spill outside.
 			var isTextOverflowing = textSize.X > innerWidth;
+			if (CenterText && !isTextOverflowing)
+				textPos += new int2((innerWidth - textSize.X) / 2, 0);
 			if (isTextOverflowing && HasKeyboardFocus)
 				textPos += new int2(innerWidth - textSize.X, 0);
 

@@ -46,7 +46,7 @@ namespace OpenRA.Mods.Common.Traits
 		[Sync]
 		WDist cachedRange;
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashCachedTraitDisabled), AllowInheritedIosReader = true)]
 		protected bool CachedTraitDisabled { get; private set; }
 
 		WPos cachedPos;
@@ -61,7 +61,9 @@ namespace OpenRA.Mods.Common.Traits
 				footprint = new HashSet<PPos>();
 		}
 
-		PPos[] ProjectedCells(Actor self)
+		PPos[] ProjectedCells(Actor self) => ProjectCells(self, null);
+
+		PPos[] ProjectCells(Actor self, Shroud previous)
 		{
 			var map = self.World.Map;
 			var minRange = Info.MinRange;
@@ -71,8 +73,13 @@ namespace OpenRA.Mods.Common.Traits
 
 			if (Info.Type == VisibilityType.Footprint)
 			{
+				var occupied = self.OccupiesSpace.OccupiedCells();
+				if (minRange == WDist.Zero && Info.MaxHeightDelta < 0 && occupied.Length is 1 or 2 &&
+					Shroud.TryReprojectAdjacentCells(map, occupied[0].Cell, occupied[^1].Cell, maxRange, previous, this, out var projected))
+					return projected;
+
 				// PERF: Reuse collection to avoid allocations.
-				footprint.UnionWith(self.OccupiesSpace.OccupiedCells()
+				footprint.UnionWith(occupied
 					.SelectMany(kv => Shroud.ProjectedCellsInRange(map, map.CenterOfCell(kv.Cell), minRange, maxRange, Info.MaxHeightDelta)));
 				var cells = footprint.ToArray();
 				footprint.Clear();
@@ -126,7 +133,17 @@ namespace OpenRA.Mods.Common.Traits
 
 		void UpdateShroudCells(Actor self)
 		{
-			var cells = ProjectedCells(self);
+			// Custom traits may mutate the arrays they receive.
+			var reveal = GetType() == typeof(RevealsShroud) ? (RevealsShroud)this : null;
+			var cells = ProjectCells(self, reveal != null ? self.Owner?.Shroud : null);
+			if (reveal != null)
+			{
+				foreach (var p in self.World.Players)
+					reveal.RefreshPlayerShroud(self, p, cells);
+
+				return;
+			}
+
 			foreach (var p in self.World.Players)
 			{
 				RemoveCellsFromPlayerShroud(self, p);
@@ -171,5 +188,7 @@ namespace OpenRA.Mods.Common.Traits
 				UpdateShroudCells(self);
 			}
 		}
+
+		static int HashCachedTraitDisabled(object trait) => Sync.HashBool(((AffectsShroud)trait).CachedTraitDisabled);
 	}
 }

@@ -22,7 +22,7 @@ namespace OpenRA.Mods.Common.Traits.Render
 		public override object Create(ActorInitializer init) { return new SelectionDecorations(init.Self, this); }
 	}
 
-	public class SelectionDecorations : SelectionDecorationsBase, IRender
+	public class SelectionDecorations : SelectionDecorationsBase, IRender, IScreenBoundsContributor
 	{
 		readonly Interactable interactable;
 
@@ -88,6 +88,15 @@ namespace OpenRA.Mods.Common.Traits.Render
 		IEnumerable<Rectangle> IRender.ScreenBounds(Actor self, WorldRenderer wr)
 		{
 			yield return interactable.DecorationBounds(self, wr);
+		}
+
+		bool IScreenBoundsContributor.TryAddBounds(Actor self, WorldRenderer wr, ref ScreenBoundsAccumulator bounds)
+		{
+			if (GetType() != typeof(SelectionDecorations))
+				return false;
+
+			bounds.Add(interactable.DecorationBounds(self, wr));
+			return true;
 		}
 	}
 }

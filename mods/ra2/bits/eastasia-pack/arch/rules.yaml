@@ -1,0 +1,607 @@
+^BaseWorld:
+	Faction@eastasia-japan:
+		Name: archipelago-name
+		Description: archipelago-summary
+	PaletteFromFile@arch-kumo:
+		Name: arch-kumo
+		Filename: ra2|bits/eastasia-pack/arch/kumo.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-kumo:
+		BasePalette: arch-kumo
+		BaseName: arch-kumo
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-swallow:
+		Name: arch-swallow
+		Filename: ra2|bits/eastasia-pack/arch/swallow.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-swallow:
+		BasePalette: arch-swallow
+		BaseName: arch-swallow
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-kite:
+		Name: arch-kite
+		Filename: ra2|bits/eastasia-pack/arch/kite.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-kite:
+		BasePalette: arch-kite
+		BaseName: arch-kite
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-mcv:
+		Name: arch-mcv
+		Filename: ra2|bits/eastasia-pack/arch/kizuna.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-mcv:
+		BasePalette: arch-mcv
+		BaseName: arch-mcv
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-engineer:
+		Name: arch-engineer
+		Filename: ra2|bits/eastasia-pack/arch/arch-engineer.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-engineer:
+		BasePalette: arch-engineer
+		BaseName: arch-engineer
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-plant:
+		Name: arch-plant
+		Filename: ra2|bits/eastasia-pack/arch/shion.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-plant:
+		BasePalette: arch-plant
+		BaseName: arch-plant
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-ore:
+		Name: arch-ore
+		Filename: ra2|bits/eastasia-pack/arch/kogan.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-ore:
+		BasePalette: arch-ore
+		BaseName: arch-ore
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-road:
+		Name: arch-road
+		Filename: ra2|bits/eastasia-pack/arch/road.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-road:
+		BasePalette: arch-road
+		BaseName: arch-road
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-sky:
+		Name: arch-sky
+		Filename: ra2|bits/eastasia-pack/arch/sky.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-sky:
+		BasePalette: arch-sky
+		BaseName: arch-sky
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-sea:
+		Name: arch-sea
+		Filename: ra2|bits/eastasia-pack/arch/sea.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-sea:
+		BasePalette: arch-sea
+		BaseName: arch-sea
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-ferry:
+		Name: arch-ferry
+		Filename: ra2|bits/eastasia-pack/arch/ferry.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-ferry:
+		BasePalette: arch-ferry
+		BaseName: arch-ferry
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-yard:
+		Name: arch-yard
+		Filename: ra2|bits/eastasia-pack/arch/yard.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-yard:
+		BasePalette: arch-yard
+		BaseName: arch-yard
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-training:
+		Name: arch-training
+		Filename: ra2|bits/eastasia-pack/arch/training.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-training:
+		BasePalette: arch-training
+		BaseName: arch-training
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-refinery:
+		Name: arch-refinery
+		Filename: ra2|bits/eastasia-pack/arch/refinery.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-refinery:
+		BasePalette: arch-refinery
+		BaseName: arch-refinery
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-factory:
+		Name: arch-factory
+		Filename: ra2|bits/eastasia-pack/arch/factory.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-factory:
+		BasePalette: arch-factory
+		BaseName: arch-factory
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-service:
+		Name: arch-service
+		Filename: ra2|bits/eastasia-pack/arch/service.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-service:
+		BasePalette: arch-service
+		BaseName: arch-service
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-relay:
+		Name: arch-relay
+		Filename: ra2|bits/eastasia-pack/arch/relay.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-relay:
+		BasePalette: arch-relay
+		BaseName: arch-relay
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-lab:
+		Name: arch-lab
+		Filename: ra2|bits/eastasia-pack/arch/lab.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-lab:
+		BasePalette: arch-lab
+		BaseName: arch-lab
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-harbor:
+		Name: arch-harbor
+		Filename: ra2|bits/eastasia-pack/arch/harbor.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-harbor:
+		BasePalette: arch-harbor
+		BaseName: arch-harbor
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-hound:
+		Name: arch-hound
+		Filename: ra2|bits/eastasia-pack/arch/hound.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-hound:
+		BasePalette: arch-hound
+		BaseName: arch-hound
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-marine:
+		Name: arch-marine
+		Filename: ra2|bits/eastasia-pack/arch/marine.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-marine:
+		BasePalette: arch-marine
+		BaseName: arch-marine
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-alpine:
+		Name: arch-alpine
+		Filename: ra2|bits/eastasia-pack/arch/alpine.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-alpine:
+		BasePalette: arch-alpine
+		BaseName: arch-alpine
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-weather:
+		Name: arch-weather
+		Filename: ra2|bits/eastasia-pack/arch/weather.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-weather:
+		BasePalette: arch-weather
+		BaseName: arch-weather
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-pad:
+		Name: arch-pad
+		Filename: ra2|bits/eastasia-pack/arch/pad.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-pad:
+		BasePalette: arch-pad
+		BaseName: arch-pad
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-pier:
+		Name: arch-pier
+		Filename: ra2|bits/eastasia-pack/arch/pier.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-pier:
+		BasePalette: arch-pier
+		BaseName: arch-pier
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@arch-lodge:
+		Name: arch-lodge
+		Filename: ra2|bits/eastasia-pack/arch/lodge.pal
+		ShadowIndex: 1
+	PlayerColorPalette@arch-lodge:
+		BasePalette: arch-lodge
+		BaseName: arch-lodge
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+
+jp-amcv:
+	Tooltip:
+		Name: arch-mcv-name
+	RenderVoxels:
+		Image: arch-mcv
+		PlayerPalette: arch-mcv
+		NormalsPalette: normals
+		LightAmbientColor: 0.06,0.06,0.06
+		LightDiffuseColor: 0.53,0.53,0.53
+jp-engineer:
+	Tooltip:
+		Name: arch-engineer-name
+	RenderSprites:
+		Image: arch-mechanic
+		PlayerPalette: arch-engineer
+
+jp-gapowr:
+	Tooltip:
+		Name: arch-plant-name
+	RenderSprites:
+		Image: arch-plant
+		PlayerPalette: arch-plant
+	-WithIdleOverlay@glow:
+	-WithSpriteBody:
+	WithScanMakeBody:
+		RequiresCondition: !(power-outage || diskdrain) || build-incomplete
+		PauseOnCondition: (power-outage || diskdrain) && !build-incomplete
+	WithSynchronizedSpriteBody@ground-shadow:
+		Name: ground-shadow
+		Sequence: ground-shadow
+		SequenceMap:
+			make: make-shadow
+		RequiresCondition: !(power-outage || diskdrain) || build-incomplete
+		ForceToGround: True
+		Palette: arch-plant
+	WithSynchronizedSpriteBody@offline-shadow:
+		Name: offline-shadow
+		Sequence: offline-shadow
+		RequiresCondition: (power-outage || diskdrain) && !build-incomplete
+		Palette: arch-plant
+		ForceToGround: True
+	WithSynchronizedSpriteBody@offline:
+		Name: offline
+		Sequence: offline
+		RequiresCondition: (power-outage || diskdrain) && !build-incomplete
+		Palette: arch-plant
+		IsPlayerPalette: True
+
+jp-cmin:
+	Tooltip:
+		Name: arch-miner-name
+	RenderVoxels:
+		Image: arch-ore
+		PlayerPalette: arch-ore
+		NormalsPalette: normals
+		LightAmbientColor: 0.06,0.06,0.06
+		LightDiffuseColor: 0.53,0.53,0.53
+
+jp-lcrf:
+	Tooltip:
+		Name: arch-ferry-name
+	RenderVoxels:
+		Image: arch-ferry
+		PlayerPalette: arch-ferry
+		NormalsPalette: normals
+		LightAmbientColor: 0.06,0.06,0.06
+		LightDiffuseColor: 0.53,0.53,0.53
+	-WithVoxelBody:
+	WithVoxelWalkerBody:
+		Sequence: idle
+		TickRate: 1
+
+
+
+jp-gacnst:
+	Tooltip:
+		Name: arch-yard-name
+	RenderSprites:
+		Image: arch-yard
+		PlayerPalette: arch-yard
+	-WithIdleOverlay@fans@LOWPOWER:
+	-WithIdleOverlay@fans:
+	-WithBuildingPlacedOverlay:
+	-WithSpriteBody:
+	WithScanMakeBody:
+	WithSynchronizedSpriteBody@yard-shadow:
+		Name: yard-shadow
+		Sequence: ground-shadow
+		SequenceMap:
+			make: make-shadow
+		ForceToGround: True
+		Palette: arch-yard
+
+
+
+
+jp-gapile:
+	Tooltip:
+		Name: arch-training-name
+	RenderSprites:
+		Image: arch-training
+		PlayerPalette: arch-training
+	-WithIdleOverlay@flag:
+	-WithSpriteBody:
+	WithScanMakeBody:
+	WithSynchronizedSpriteBody@ground-shadow:
+		Name: ground-shadow
+		Sequence: ground-shadow
+		SequenceMap:
+			make: make-shadow
+		ForceToGround: True
+		Palette: arch-training
+	Exit@0_n1:
+		Priority: 0
+	Exit@0_2:
+		Priority: 0
+	Exit@2_n1:
+		Priority: 0
+	Exit@2_2:
+		Priority: 0
+	Exit@training-main:
+		SpawnOffset: 870,870,0
+		ExitCell: 3,1
+		Priority: 2
+	Exit@training-alt:
+		SpawnOffset: 870,870,0
+		ExitCell: 3,0
+	RallyPoint:
+		Path: 4,1
+
+
+
+jp-garefn:
+	RenderSprites:
+		Image: arch-refinery
+		PlayerPalette: arch-refinery
+	-WithIdleOverlay@bib:
+	-WithIdleOverlay@drill:
+	-WithSpriteBody:
+	WithScanMakeBody:
+		PauseOnCondition: lowpower && !build-incomplete
+	WithDockedOverlay:
+		Palette: arch-refinery
+	WithSynchronizedSpriteBody@ground-shadow:
+		Name: ground-shadow
+		Sequence: ground-shadow
+		SequenceMap:
+			make: make-shadow
+		ForceToGround: True
+		Palette: arch-refinery
+	Tooltip:
+		Name: arch-refinery-name
+
+
+jp-gaweap:
+	Tooltip:
+		Name: arch-factory-name
+	RenderSprites:
+		Image: arch-factory
+		PlayerPalette: arch-factory
+	-WithIdleOverlay@flag:
+	-WithIdleOverlay@fan:
+	-WithIdleOverlay@bib:
+	-WithIdleOverlay@air-open:
+	-WithIdleOverlay@air-inside:
+	-WithExitOverlay@top-vehicles:
+	-WithExitOverlay@ramp:
+	-GrantConditionOnProduction@helicopters:
+	-GrantConditionOnProduction@zeppelins:
+	-WithSpriteBody:
+	WithProductionDoorBody:
+		ClearanceCells: 2
+		OperatingPhases: 8
+		TicksPerPhase: 2
+	WithSynchronizedSpriteBody@ground-shadow:
+		Name: ground-shadow
+		Sequence: ground-shadow
+		SequenceMap:
+			make: make-shadow
+		ForceToGround: True
+		Palette: arch-factory
+	Exit@1:
+		ProductionTypes: Vehicle
+		ExitDelay: 16
+	RallyPoint:
+		Path: 7,1
+	Production:
+		Produces: Vehicle, ArchipelagoVTOL
+	FactoryApron:
+		Offset: 5,0
+	Exit@arch-vtol:
+		RequiresCondition: !apron-blocked
+		ProductionTypes: ArchipelagoVTOL
+		ExitCell: 5,0
+		SpawnOffset: 2896,1448,0
+		Facing: 640
+
+jp-shad:
+	Buildable:
+		BuildAtProductionType: ArchipelagoVTOL
+
+
+jp-gadept:
+	Tooltip:
+		Name: arch-service-name
+	RenderSprites:
+		Image: arch-service
+		PlayerPalette: arch-service
+	-WithIdleOverlay@side:
+	-WithIdleOverlay@bib:
+	-WithSpriteBody:
+	WithScanMakeBody:
+	WithSynchronizedSpriteBody@service-shadow:
+		Name: service-shadow
+		Sequence: ground-shadow
+		SequenceMap:
+			make: make-shadow
+			repair: repair-shadow
+		ForceToGround: True
+		Palette: arch-service
+
+
+
+
+jp-gaairc:
+	Tooltip:
+		Name: arch-relay-name
+	RenderSprites:
+		Image: arch-relay
+		PlayerPalette: arch-relay
+	-WithIdleOverlay@top:
+	-WithIdleOverlay@bottom:
+	-WithIdleOverlay@mid:
+	-WithIdleOverlay@lights:
+	-WithSpriteBody:
+	WithScanMakeBody:
+		RequiresCondition: !lowpower || build-incomplete
+		PauseOnCondition: lowpower && !build-incomplete
+	WithSynchronizedSpriteBody@ground-shadow:
+		Name: ground-shadow
+		Sequence: ground-shadow
+		SequenceMap:
+			make: make-shadow
+		RequiresCondition: !lowpower || build-incomplete
+		ForceToGround: True
+		Palette: arch-relay
+	WithSynchronizedSpriteBody@offline-shadow:
+		Name: offline-shadow
+		Sequence: offline-shadow
+		RequiresCondition: lowpower && !build-incomplete
+		Palette: arch-relay
+		ForceToGround: True
+	WithSynchronizedSpriteBody@offline:
+		Name: offline
+		Sequence: offline
+		RequiresCondition: lowpower && !build-incomplete
+		Palette: arch-relay
+		IsPlayerPalette: True
+
+
+
+jp-gatech:
+	Tooltip:
+		Name: arch-lab-name
+	RenderSprites:
+		Image: arch-lab
+		PlayerPalette: arch-lab
+	-WithIdleOverlay@lights:
+	-WithSpriteBody:
+	WithScanMakeBody:
+		PauseOnCondition: lowpower && !build-incomplete
+	WithSynchronizedSpriteBody@ground-shadow:
+		Name: ground-shadow
+		Sequence: ground-shadow
+		SequenceMap:
+			make: make-shadow
+		ForceToGround: True
+		Palette: arch-lab
+
+
+
+jp-gayard:
+	Tooltip:
+		Name: arch-harbor-name
+	RenderSprites:
+		Image: arch-harbor
+		PlayerPalette: arch-harbor
+	-WithIdleOverlay@crane:
+	-WithIdleOverlay@waves:
+	-WithSpriteBody:
+	WithScanMakeBody:
+	WithSynchronizedSpriteBody@ground-shadow:
+		Name: ground-shadow
+		Sequence: ground-shadow
+		SequenceMap:
+			make: make-shadow
+		ForceToGround: True
+		Palette: arch-harbor
+	WithProductionDoorOverlay:
+		RequiresCondition: !build-incomplete
+		Sequence: build-door
+	WithRepairOverlay:
+		Palette: arch-harbor
+
+
+jp-dog:
+	Tooltip:
+		Name: arch-hound-name
+	RenderSprites:
+		Image: arch-hound
+		PlayerPalette: arch-hound
+
+
+jp-e1:
+	Tooltip:
+		Name: arch-marine-name
+	RenderSprites:
+		Image: arch-marine
+		PlayerPalette: arch-marine
+
+
+jp-ggi:
+	Tooltip:
+		Name: arch-alpine-name
+	RenderSprites:
+		Image: arch-alpine
+		PlayerPalette: arch-alpine
+
+
+jp-gaweat:
+	Tooltip:
+		Name: arch-weather-name
+	RenderSprites:
+		Image: arch-weather
+		PlayerPalette: arch-weather
+	-WithIdleOverlay:
+	-WithSpriteBody:
+	WithScanMakeBody:
+		RequiresCondition: !lowpower || build-incomplete
+		PauseOnCondition: lowpower && !build-incomplete
+	WithSynchronizedSpriteBody@ground-shadow:
+		Name: ground-shadow
+		Sequence: ground-shadow
+		SequenceMap:
+			make: make-shadow
+		RequiresCondition: !lowpower || build-incomplete
+		ForceToGround: True
+		Palette: arch-weather
+	WithSynchronizedSpriteBody@offline-shadow:
+		Name: offline-shadow
+		Sequence: offline-shadow
+		RequiresCondition: lowpower && !build-incomplete
+		Palette: arch-weather
+		ForceToGround: True
+	WithSynchronizedSpriteBody@offline:
+		Name: offline
+		Sequence: offline
+		RequiresCondition: lowpower && !build-incomplete
+		Palette: arch-weather
+		IsPlayerPalette: True
+
+
+
+jp-nasam:
+	RenderSprites:
+		Image: arch-pad
+	WithSpriteBody:
+		Sequence: floor
+		Palette: arch-pad
+		IsPlayerPalette: True
+	WithMakeAnimation:
+		Sequence: pave
+
+
+
+jp-gtgcan:
+	RenderSprites:
+		Image: arch-pier
+	WithSpriteBody:
+		Sequence: floor
+		Palette: arch-pier
+		IsPlayerPalette: True
+	WithMakeAnimation:
+		Sequence: pave
+
+
+
+jp-gapill:
+	RenderSprites:
+		Image: arch-lodge
+	WithSpriteBody:
+		Palette: arch-lodge
+		IsPlayerPalette: True
+

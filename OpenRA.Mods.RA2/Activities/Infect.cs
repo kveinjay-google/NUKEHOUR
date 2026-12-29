@@ -40,20 +40,21 @@ namespace OpenRA.Mods.RA2.Activities
 		protected override void OnLastRun(Actor self)
 		{
 			attackInfect.IsAiming = false;
+			CancelInfection(self);
+		}
+
+		protected override void OnActorDispose(Actor self)
+		{
+			CancelInfection(self);
 		}
 
 		protected override void OnEnterComplete(Actor self, Actor targetActor)
 		{
 			self.World.AddFrameEndTask(w =>
 			{
-				if (self.IsDead || attackInfect.IsTraitDisabled)
+				CancelInfection(self);
+				if (self.IsDead || !self.IsInWorld || !targetActor.IsInWorld || !IsValidInfection(self, targetActor))
 					return;
-
-				if (isPlayingInfectAnimation)
-				{
-					attackInfect.RevokeJoustCondition(self);
-					isPlayingInfectAnimation = false;
-				}
 
 				attackInfect.DoAttack(self, target);
 
@@ -78,6 +79,8 @@ namespace OpenRA.Mods.RA2.Activities
 
 		void CancelInfection(Actor self)
 		{
+			// Invalid targets must be able to cancel an otherwise uninterruptible leap.
+			IsInterruptible = true;
 			if (isPlayingInfectAnimation)
 			{
 				attackInfect.RevokeJoustCondition(self);
@@ -91,10 +94,8 @@ namespace OpenRA.Mods.RA2.Activities
 				return;
 
 			var infectable = target.Actor.TraitOrDefault<Infectable>();
-			if (infectable == null || infectable.IsTraitDisabled || infectable.Infector != null)
-				return;
-
-			infectable.RevokeCondition(target.Actor, self);
+			if (infectable != null)
+				infectable.RevokeCondition(target.Actor, self);
 		}
 
 		bool IsValidInfection(Actor self, Actor targetActor)
@@ -132,6 +133,7 @@ namespace OpenRA.Mods.RA2.Activities
 			{
 				CancelInfection(self);
 				Cancel(self, true);
+				return false;
 			}
 
 			// Can't leap yet

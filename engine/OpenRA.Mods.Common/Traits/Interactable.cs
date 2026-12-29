@@ -81,10 +81,10 @@ namespace OpenRA.Mods.Common.Traits
 			return screenVertices;
 		}
 
-		Polygon Bounds(Actor self, WorldRenderer wr, WDist[] bounds)
+		Rectangle Bounds(Actor self, WorldRenderer wr, WDist[] bounds)
 		{
 			if (bounds == null)
-				return new Polygon(AutoBounds(self, wr));
+				return AutoBounds(self, wr);
 
 			// Convert from WDist to pixels
 			var size = new int2(bounds[0].Length * wr.TileSize.Width / wr.TileScale, bounds[1].Length * wr.TileSize.Height / wr.TileScale);
@@ -94,7 +94,7 @@ namespace OpenRA.Mods.Common.Traits
 				offset += new int2(bounds[2].Length * wr.TileSize.Width / wr.TileScale, bounds[3].Length * wr.TileSize.Height / wr.TileScale);
 
 			var xy = wr.ScreenPxPosition(self.CenterPosition) + offset;
-			return new Polygon(new Rectangle(xy.X, xy.Y, size.X, size.Y));
+			return new Rectangle(xy.X, xy.Y, size.X, size.Y);
 		}
 
 		Polygon IMouseBounds.MouseoverBounds(Actor self, WorldRenderer wr)
@@ -102,12 +102,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (info.Polygon != null)
 				return new Polygon(PolygonBounds(self, wr));
 
-			return Bounds(self, wr, info.Bounds);
+			return new Polygon(Bounds(self, wr, info.Bounds));
 		}
 
 		public Rectangle DecorationBounds(Actor self, WorldRenderer wr)
 		{
-			return Bounds(self, wr, info.DecorationBounds ?? info.Bounds).BoundingRect;
+			return Bounds(self, wr, info.DecorationBounds ?? info.Bounds);
 		}
 	}
 }

@@ -25,7 +25,7 @@ namespace OpenRA.Mods.Common.Traits
 		}
 	}
 
-	public class PlayerRadarTerrain : IWorldLoaded
+	public class PlayerRadarTerrain : IWorldLoaded, IGameSaveSnapshotPresentation
 	{
 		public bool IsInitialized { get; private set; }
 
@@ -56,6 +56,8 @@ namespace OpenRA.Mods.Common.Traits
 				UpdateTerrainCellColor(uv);
 		}
 
+		void UpdateTerrainCell(CPos cell) => UpdateTerrainCell(cell.ToMPos(world.Map));
+
 		void UpdateTerrainCellColor(MPos uv)
 		{
 			terrainColor[uv] = GetColor(world.Map, radarTerrainLayers, uv);
@@ -74,12 +76,31 @@ namespace OpenRA.Mods.Common.Traits
 				foreach (var uv in world.Map.AllCells.MapCoords)
 					UpdateTerrainCellColor(uv);
 
-				world.Map.Tiles.CellEntryChanged += cell => UpdateTerrainCell(cell.ToMPos(world.Map));
-				foreach (var rtl in radarTerrainLayers)
-					rtl.CellEntryChanged += cell => UpdateTerrainCell(cell.ToMPos(world.Map));
+				BindTerrainChanges();
 
 				IsInitialized = true;
 			});
+		}
+
+		void BindTerrainChanges()
+		{
+			world.Map.Tiles.CellEntryChanged -= UpdateTerrainCell;
+			world.Map.Tiles.CellEntryChanged += UpdateTerrainCell;
+			foreach (var layer in radarTerrainLayers)
+			{
+				layer.CellEntryChanged -= UpdateTerrainCell;
+				layer.CellEntryChanged += UpdateTerrainCell;
+			}
+		}
+
+		GameSaveSnapshotPresentationStage IGameSaveSnapshotPresentation.SnapshotPresentationStage => GameSaveSnapshotPresentationStage.RenderLayers;
+		void IGameSaveSnapshotPresentation.RestoreSnapshotPresentation(World world, WorldRenderer renderer)
+		{
+			radarTerrainLayers = world.WorldActor.TraitsImplementing<IRadarTerrainLayer>().ToArray();
+			shroud.OnShroudChanged -= UpdateShroudCell;
+			shroud.OnShroudChanged += UpdateShroudCell;
+			if (IsInitialized)
+				BindTerrainChanges();
 		}
 
 		public (uint Left, uint Right) this[MPos uv] => terrainColor[uv];

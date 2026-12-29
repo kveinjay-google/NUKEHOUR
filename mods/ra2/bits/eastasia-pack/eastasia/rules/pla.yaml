@@ -1,0 +1,601 @@
+# Tripo photo-reference PLA models. Per-model calibrated turret and muzzle origins.
+^BaseWorld:
+	PaletteFromFile@pla-pgz09:
+		Name: pla-pgz09
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-pgz09.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-pgz09:
+		BasePalette: pla-pgz09
+		BaseName: pla-pgz09
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@pla-mcv:
+		Name: pla-mcv
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-mcv.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-mcv:
+		BasePalette: pla-mcv
+		BaseName: pla-mcv
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@pla-plz05:
+		Name: pla-plz05
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-plz05.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-plz05:
+		BasePalette: pla-plz05
+		BaseName: pla-plz05
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@pla-zbl08-camo:
+		Name: pla-zbl08-camo
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-zbl08-camo.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-zbl08-camo:
+		BasePalette: pla-zbl08-camo
+		BaseName: pla-zbl08-camo
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@pla-zbd04a:
+		Name: pla-zbd04a
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-zbd04a.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-zbd04a:
+		BasePalette: pla-zbd04a
+		BaseName: pla-zbd04a
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@pla-miner:
+		Name: pla-miner
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-miner.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-miner:
+		BasePalette: pla-miner
+		BaseName: pla-miner
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@pla-desert:
+		Name: pla-desert
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-desert.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-desert:
+		BasePalette: pla-desert
+		BaseName: pla-desert
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@pla-navy:
+		Name: pla-navy
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-navy.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-navy:
+		BasePalette: pla-navy
+		BaseName: pla-navy
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@pla-air-gray:
+		Name: pla-air-gray
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-air-gray.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-air-gray:
+		BasePalette: pla-air-gray
+		BaseName: pla-air-gray
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@pla-air-light:
+		Name: pla-air-light
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-air-light.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-air-light:
+		BasePalette: pla-air-light
+		BaseName: pla-air-light
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@pla-submarine:
+		Name: pla-submarine
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-submarine.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-submarine:
+		BasePalette: pla-submarine
+		BaseName: pla-submarine
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@pla-ztq15-20261113:
+		Name: pla-ztq15-20261113
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-ztq15-tripo-20261113.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-ztq15-20261113:
+		BasePalette: pla-ztq15-20261113
+		BaseName: pla-ztq15-20261113
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@pla-ztz99a-20261113:
+		Name: pla-ztz99a-20261113
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-ztz99a-tripo-20261113.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-ztz99a-20261113:
+		BasePalette: pla-ztz99a-20261113
+		BaseName: pla-ztz99a-20261113
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@pla-supply-20261113:
+		Name: pla-supply-20261113
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-supply-tripo-20261113.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-supply-20261113:
+		BasePalette: pla-supply-20261113
+		BaseName: pla-supply-20261113
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@pla-recovery:
+		Name: pla-recovery
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-recovery.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-recovery:
+		BasePalette: pla-recovery
+		BaseName: pla-recovery
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@pla-ztd05:
+		Name: pla-ztd05
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-ztd05.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-ztd05:
+		BasePalette: pla-ztd05
+		BaseName: pla-ztd05
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+
+pla-ztz96a:
+	Inherits: cn-htnk
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	Tooltip:
+		Name: eastasia-pla-ztz96a-name
+	Buildable:
+		Icon: eas-pla-ztz96a-icon
+		BuildPaletteOrder: 30
+		Description: eastasia-pla-ztz96a-desc
+	Valued:
+		Cost: 950
+	Health:
+		HP: 480
+	Mobile:
+		Speed: 85
+	RenderVoxels:
+		PlayerPalette: pla-desert
+		Image: pla-ztz96a
+		LightAmbientColor: 0.05,0.05,0.05
+		LightDiffuseColor: 0.55,0.55,0.55
+	Turreted:
+		Offset: -118,0,612
+	Armament@primary:
+		LocalOffset: 1212,0,265
+	Armament@elite:
+		LocalOffset: 1212,0,265
+pla-ztz99a:
+	Inherits: cn-htnk
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	Tooltip:
+		Name: eastasia-pla-ztz99a-name
+	Buildable:
+		Icon: eas-pla-ztz99a-icon
+		BuildPaletteOrder: 31
+		Prerequisites: ~cn-naweap, cn-natech
+		Description: eastasia-pla-ztz99a-desc
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 650
+	Mobile:
+		Speed: 78
+	RenderVoxels:
+		PlayerPalette: pla-ztz99a-20261113
+		Image: pla-ztz99a
+		NormalsPalette: normals
+		LightAmbientColor: 0.25,0.25,0.25
+		LightDiffuseColor: 0.80,0.80,0.80
+	Turreted:
+		Offset: -188,0,531
+	Armament@primary:
+		LocalOffset: 1035,0,82
+		Recoil: 64
+		RecoilRecovery: 8
+	Armament@elite:
+		LocalOffset: 1035,0,82
+		Recoil: 64
+		RecoilRecovery: 8
+
+pla-zbl08:
+	Inherits: cn-htk
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	Tooltip:
+		Name: eastasia-pla-zbl08-name
+	Buildable:
+		BuildPaletteOrder: 32
+		Icon: eas-pla-zbl08-icon
+		Description: eastasia-pla-zbl08-desc
+	Valued:
+		Cost: 800
+	Health:
+		HP: 280
+	Armor:
+		Type: Light
+	Mobile:
+		Locomotor: wheeled
+		Speed: 105
+	Cargo:
+		MaxWeight: 6
+	RenderVoxels:
+		PlayerPalette: pla-zbl08-camo
+		LightAmbientColor: -0.2,-0.2,-0.2
+		LightDiffuseColor: 0.9,0.9,0.9
+		Image: pla-zbl08
+	Turreted:
+		Offset: -165,0,519
+	Armament@primary:
+		Weapon: PLA30mm
+		LocalOffset: 731,0,165
+		Recoil: 64
+		RecoilRecovery: 8
+	-Armament@secondary:
+	WithVoxelBarrel:
+	WithVoxelWalkerBody@wheels:
+		Sequence: wheels
+		TickRate: 1
+
+pla-zbd04a:
+	Inherits: pla-zbl08
+	Tooltip:
+		Name: eastasia-pla-zbd04a-name
+	Buildable:
+		BuildPaletteOrder: 36
+		Icon: eas-pla-zbd04a-icon
+		Description: eastasia-pla-zbd04a-desc
+	Valued:
+		Cost: 650
+	Mobile:
+		Locomotor: tracked
+	RenderVoxels:
+		Image: pla-zbd04a
+		PlayerPalette: pla-zbd04a
+		LightAmbientColor: 0.12,0.12,0.12
+		LightDiffuseColor: 0.42,0.42,0.42
+	-Armament@primary:
+	-AttackTurreted:
+	-AutoTarget:
+	-AutoTargetPriority@DEFAULT:
+	-AutoTargetPriority@ATTACKANYTHING:
+	-AttackMove:
+	-Turreted:
+	-WithMuzzleOverlay:
+	-WithVoxelTurret:
+	-WithVoxelBarrel:
+	-WithVoxelWalkerBody@wheels:
+
+pla-hq17a:
+	Inherits: cn-htk
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	Tooltip:
+		Name: eastasia-pla-hq17a-name
+	Buildable:
+		BuildPaletteOrder: 33
+		Prerequisites: ~cn-naweap, cn-naradr
+		Icon: eas-pla-hq17a-icon
+		Description: eastasia-pla-hq17a-desc
+	Valued:
+		Cost: 1200
+	Health:
+		HP: 320
+	Armor:
+		Type: Light
+	Mobile:
+		Locomotor: wheeled
+		Speed: 95
+		PauseOnCondition: chronodisable
+	-Cargo:
+	-WithCargoPipsDecoration:
+	RenderVoxels:
+		PlayerPalette: pla-desert
+		Image: pla-hq17a
+		LightAmbientColor: 0.05,0.05,0.05
+		LightDiffuseColor: 0.55,0.55,0.55
+	Turreted:
+		Offset: -71,0,857
+	Armament@primary:
+		Weapon: PLAHQ17Missile
+		LocalOffset: 71,-118,286, 71,118,286
+		-MuzzleSequence:
+	-Armament@secondary:
+	-WithMuzzleOverlay:
+
+cn-smcv:
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	RenderVoxels:
+		PlayerPalette: pla-mcv
+		Image: pla-mcv
+		Scale: 15.2
+		LightAmbientColor: 0.48,0.48,0.48
+		LightDiffuseColor: 0.52,0.52,0.52
+	WithVoxelWalkerBody@wheels:
+		Sequence: wheels
+		TickRate: 1
+cn-nalasr:
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	RenderVoxels:
+		PlayerPalette: pla-desert
+cn-naflak:
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	RenderVoxels:
+		PlayerPalette: pla-desert
+cn-harv:
+	RenderVoxels:
+		Image: pla-miner
+		PlayerPalette: pla-miner
+		LightAmbientColor: -0.2,-0.2,-0.2
+		LightDiffuseColor: 0.9,0.9,0.9
+	WithVoxelBody@drum:
+		Sequence: drum
+	WithVoxelWalkerBody@wheels:
+		Sequence: wheels
+		TickRate: 1
+cn-htnk:
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	RenderVoxels:
+		PlayerPalette: pla-desert
+cn-apoc:
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	RenderVoxels:
+		PlayerPalette: pla-desert
+cn-v3:
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	RenderVoxels:
+		PlayerPalette: pla-desert
+cn-htk:
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	RenderVoxels:
+		PlayerPalette: pla-desert
+cn-zep:
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	RenderVoxels:
+		PlayerPalette: pla-air-gray
+cn-sapc:
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	RenderVoxels:
+		PlayerPalette: pla-navy
+cn-sub:
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	RenderVoxels:
+		PlayerPalette: pla-submarine
+cn-hyd:
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	RenderVoxels:
+		PlayerPalette: pla-navy
+cn-dred:
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	RenderVoxels:
+		PlayerPalette: pla-navy
+cn-zephusk:
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	RenderVoxels:
+		PlayerPalette: pla-air-gray
+
+# The engine includes homogeneous W=1 in the normal/light dot product.
+# These coefficients bound the resulting intensity to 0.12..0.96.
+^PLAVoxelLighting:
+	RenderVoxels:
+		LightAmbientColor: 0.12,0.12,0.12
+		LightDiffuseColor: 0.42,0.42,0.42
+
+pla-ztq15:
+	Inherits: cn-htnk
+	Tooltip:
+		Name: eastasia-pla-ztq15-name
+	Buildable:
+		Icon: eas-pla-ztq15-icon
+		BuildPaletteOrder: 29
+		Prerequisites: ~cn-naweap
+		Description: eastasia-pla-ztq15-desc
+	Valued:
+		Cost: 800
+	Health:
+		HP: 320
+	Mobile:
+		Speed: 110
+	RevealsShroud:
+		Range: 9c0
+	RenderVoxels:
+		Image: pla-ztq15
+		PlayerPalette: pla-ztq15-20261113
+		NormalsPalette: normals
+		LightAmbientColor: -0.10,-0.10,-0.10
+		LightDiffuseColor: 0.85,0.85,0.85
+	Turreted:
+		Offset: -141,0,449
+	Armament@primary:
+		LocalOffset: 894,0,82
+		Recoil: 64
+		RecoilRecovery: 8
+	Armament@elite:
+		LocalOffset: 894,0,82
+		Recoil: 64
+		RecoilRecovery: 8
+
+# Tripo source geometry retained; independent side hatches animate via HVA.
+pla-supply:
+	Inherits: cn-htnk
+	Tooltip:
+		Name: eastasia-pla-supply-name
+	Buildable:
+		Icon: eas-pla-supply-icon
+		BuildPaletteOrder: 45
+		Prerequisites: ~cn-naweap, cn-naradr
+		Description: eastasia-pla-supply-desc
+	Valued:
+		Cost: 850
+	Health:
+		HP: 260
+	Armor:
+		Type: Light
+	Mobile:
+		Speed: 90
+		Locomotor: wheeled
+	RenderVoxels:
+		Image: pla-supply
+		PlayerPalette: pla-supply-20261113
+		NormalsPalette: normals
+		LightAmbientColor: -0.5,-0.5,-0.5
+		LightDiffuseColor: 1.4,1.4,1.4
+	-WithVoxelTurret:
+	-WithVoxelBarrel:
+	-Turreted:
+	-AttackTurreted:
+	-Armament@primary:
+	-Armament@elite:
+	-WithMuzzleOverlay:
+	-AutoTarget:
+	-AutoTargetPriority@DEFAULT:
+	-AutoTargetPriority@ATTACKANYTHING:
+	GrantConditionOnDeploy:
+		DeployedCondition: deployed
+		Voice: Move
+		UndeployOnMove: True
+	DeployableVoxelMotion:
+		OpenTicks: 30
+		CloseTicks: 25
+	SupplyRecovery:
+		Range: 3c0
+		Interval: 25
+		HpPerStep: 2
+	WithDeployableVoxelPart@48:
+		Sequence: hatch48
+	WithDeployableVoxelPart@56:
+		Sequence: hatch56
+	WithDeployableVoxelPart@61:
+		Sequence: hatch61
+	WithDeployableVoxelPart@62:
+		Sequence: hatch62
+
+pla-plz05:
+	Inherits: cn-htnk
+	Tooltip:
+		Name: eastasia-pla-plz05-name
+	Buildable:
+		Icon: eas-pla-plz05-icon
+		BuildPaletteOrder: 34
+		Prerequisites: ~cn-naweap, cn-natech
+		Description: eastasia-pla-plz05-desc
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 360
+	Mobile:
+		Speed: 65
+	RenderVoxels:
+		Image: pla-plz05
+		PlayerPalette: pla-plz05
+		LightAmbientColor: -0.2,-0.2,-0.2
+		LightDiffuseColor: 0.9,0.9,0.9
+	Turreted:
+		Offset: -542,0,353
+	Armament@primary:
+		Weapon: PLZ05Shell
+		LocalOffset: 1469,0,116
+		Recoil: 96
+		RecoilRecovery: 8
+	Armament@elite:
+		Weapon: PLZ05Shell
+		LocalOffset: 1469,0,116
+		Recoil: 96
+		RecoilRecovery: 8
+
+pla-recovery:
+	Inherits: cn-htnk
+	Tooltip:
+		Name: eastasia-pla-recovery-name
+	Buildable:
+		Icon: eas-pla-recovery-icon
+		BuildPaletteOrder: 46
+		Prerequisites: ~cn-naweap, cn-natech
+		Description: eastasia-pla-recovery-desc
+	Valued:
+		Cost: 900
+	Health:
+		HP: 360
+	Mobile:
+		Speed: 75
+	RenderVoxels:
+		Image: pla-recovery
+		PlayerPalette: pla-recovery
+		LightAmbientColor: -0.5,-0.5,-0.5
+		LightDiffuseColor: 1.4,1.4,1.4
+	Turreted:
+		Offset: -24,24,734
+		RealignDelay: -1
+	-WithVoxelBarrel:
+	-AttackTurreted:
+	-Armament@primary:
+	-Armament@elite:
+	-WithMuzzleOverlay:
+	-AutoTarget:
+	-AutoTargetPriority@DEFAULT:
+	-AutoTargetPriority@ATTACKANYTHING:
+	RecoveryRepair:
+		RequiresCondition: !chronodisable
+
+pla-ztd05:
+	Inherits: cn-htnk
+	Tooltip:
+		Name: eastasia-pla-ztd05-name
+	Buildable:
+		Icon: eas-pla-ztd05-icon
+		BuildPaletteOrder: 35
+		Prerequisites: ~cn-naweap, cn-naradr
+		Description: eastasia-pla-ztd05-desc
+	Valued:
+		Cost: 1150
+	Mobile:
+		Locomotor: lcraft
+	LeavesTrails:
+		Image: wake
+		Palette: effect50alpha
+		TerrainTypes: Water
+		MovingInterval: 6
+	Turreted:
+		Offset: -165,0,460
+	Armament@primary:
+		LocalOffset: 1128,0,72
+	Armament@elite:
+		LocalOffset: 1128,0,72
+	RenderVoxels:
+		Image: pla-ztd05
+		PlayerPalette: pla-ztd05
+		LightAmbientColor: 0,0,0
+		LightDiffuseColor: 0.65,0.65,0.65
+
+pla-pgz09:
+	Inherits: cn-htk
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	Tooltip:
+		Name: eastasia-pla-pgz09-name
+	Buildable:
+		BuildPaletteOrder: 34
+		Icon: eas-pla-pgz09-icon
+		Description: eastasia-pla-pgz09-desc
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 300
+	-Cargo:
+	-WithCargoPipsDecoration:
+	Mobile:
+		PauseOnCondition: chronodisable
+	RenderVoxels:
+		Image: pla-pgz09
+		Scale: 5
+		PlayerPalette: pla-pgz09
+	Turreted:
+		Offset: -108,0,311
+	Turreted@radar:
+		Turret: radar
+	SpinsTurret@radar:
+		Turret: radar
+		Speed: 8
+	WithMountedVoxelTurret:
+		MountOffset: -276,0,320
+	-Armament@primary:
+	-Armament@secondary:
+	PitchTrackingArmament@primary:
+		Weapon: PLAPGZ09Ground
+		LocalOffset: 455,-210,290, 455,210,290
+		MuzzleSequence: muzzle
+		MuzzlePalette: effect
+	PitchTrackingArmament@secondary:
+		Name: secondary
+		Weapon: PLAPGZ09Air
+		LocalOffset: 455,-210,290, 455,210,290
+		MuzzleSequence: muzzle
+		MuzzlePalette: effect
+	WithPitchTrackingBarrels:

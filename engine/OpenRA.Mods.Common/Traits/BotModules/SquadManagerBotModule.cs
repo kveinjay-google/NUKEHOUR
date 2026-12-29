@@ -50,6 +50,9 @@ namespace OpenRA.Mods.Common.Traits
 		[Desc("Actor types that should generally be excluded from attack squads.")]
 		public readonly HashSet<string> ExcludeFromSquadsTypes = new();
 
+		[Desc("Enemy actor types to prioritize when selecting a strategic attack target.")]
+		public readonly HashSet<string> PriorityAttackActorTypes = new();
+
 		[ActorReference]
 		[Desc("Actor types that are considered construction yards (base builders).")]
 		public readonly HashSet<string> ConstructionYardTypes = new();
@@ -127,6 +130,9 @@ namespace OpenRA.Mods.Common.Traits
 	{
 		public CPos GetRandomBaseCenter()
 		{
+			if (World.ScriptedBaseCenter(Player) is { } center)
+				return center;
+
 			var randomConstructionYard = constructionYardBuildings.Actors
 				.Where(a => a.Owner == Player)
 				.RandomOrDefault(World.LocalRandom);
@@ -171,7 +177,9 @@ namespace OpenRA.Mods.Common.Traits
 		// Use for proactive targeting.
 		public bool IsPreferredEnemyUnit(Actor a)
 		{
-			if (a == null || a.IsDead || Player.RelationshipWith(a.Owner) != PlayerRelationship.Enemy || a.Info.HasTraitInfo<HuskInfo>())
+			// Strategic orders must not reveal a disguise that ordinary unit scans respect.
+			// Explicit player orders and already acquired combat targets are unaffected.
+			if (a == null || a.IsDead || !a.AppearsHostileTo(Player.PlayerActor) || a.Info.HasTraitInfo<HuskInfo>())
 				return false;
 
 			var targetTypes = a.GetEnabledTargetTypes();
@@ -202,16 +210,20 @@ namespace OpenRA.Mods.Common.Traits
 			notifyIdleBaseUnits = self.Owner.PlayerActor.TraitsImplementing<IBotNotifyIdleBaseUnits>().ToArray();
 		}
 
+		int DifficultyAttackInterval => AiDifficultyRuntime.AttackIntervalTicks(Player.AiDifficulty, World.Timestep, Info.MinimumAttackForceDelay, (long)World.WorldTick * World.Timestep);
+		int DifficultyRushInterval => AiDifficultyRuntime.AttackIntervalTicks(Player.AiDifficulty, World.Timestep, Info.RushInterval);
+		int DifficultyWaveSize => Player.AiDifficulty == null ? Info.SquadSize : AiDifficultyRuntime.AttackWaveSize(Player.AiDifficulty, (long)World.WorldTick * World.Timestep);
+
 		protected override void TraitEnabled(Actor self)
 		{
 			// Avoid all AIs trying to rush in the same tick, randomize their initial rush a little.
-			var smallFractionOfRushInterval = Info.RushInterval / 20;
-			rushTicks = World.LocalRandom.Next(Info.RushInterval - smallFractionOfRushInterval, Info.RushInterval + smallFractionOfRushInterval);
+			var smallFractionOfRushInterval = DifficultyRushInterval / 20;
+			rushTicks = World.LocalRandom.Next(DifficultyRushInterval - smallFractionOfRushInterval, DifficultyRushInterval + smallFractionOfRushInterval);
 
 			// Avoid all AIs reevaluating assignments on the same tick, randomize their initial evaluation delay.
 			assignRolesTicks = World.LocalRandom.Next(0, Info.AssignRolesInterval);
 			attackForceTicks = World.LocalRandom.Next(0, Info.AttackForceInterval);
-			minAttackForceDelayTicks = World.LocalRandom.Next(0, Info.MinimumAttackForceDelay);
+			minAttackForceDelayTicks = Player.AiDifficulty == null ? World.LocalRandom.Next(0, Info.MinimumAttackForceDelay) : DifficultyAttackInterval;
 		}
 
 		void IBotEnabled.BotEnabled(IBot bot)
@@ -305,6 +317,14 @@ namespace OpenRA.Mods.Common.Traits
 
 		internal (Actor Actor, WVec Offset) FindClosestEnemy(Actor sourceActor)
 		{
+			if (Info.PriorityAttackActorTypes.Count > 0)
+			{
+				var objective = FindClosestEnemy(World.Actors.Where(a => Info.PriorityAttackActorTypes.Contains(a.Info.Name)
+					&& Player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy), sourceActor);
+				if (objective.Actor != null)
+					return objective;
+			}
+
 			return FindClosestEnemy(World.Actors, sourceActor);
 		}
 
@@ -359,8 +379,9 @@ namespace OpenRA.Mods.Common.Traits
 
 			if (--rushTicks <= 0)
 			{
-				rushTicks = Info.RushInterval;
-				TryToRushAttack(bot);
+				rushTicks = DifficultyRushInterval;
+				if (Player.AiDifficulty == null || Player.AiDifficulty.Style == "rush")
+					TryToRushAttack(bot);
 			}
 
 			if (--attackForceTicks <= 0)
@@ -387,7 +408,7 @@ namespace OpenRA.Mods.Common.Traits
 
 			if (--minAttackForceDelayTicks <= 0)
 			{
-				minAttackForceDelayTicks = Info.MinimumAttackForceDelay;
+				minAttackForceDelayTicks = DifficultyAttackInterval;
 				CreateAttackForce(bot);
 			}
 		}
@@ -430,13 +451,15 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			// Create an attack force when we have enough units around our base.
 			// (don't bother leaving any behind for defense)
-			var randomizedSquadSize = Info.SquadSize + World.LocalRandom.Next(Info.SquadSizeRandomBonus);
+			var reserve = AiDifficultyRuntime.DefenseReserve(Player.AiDifficulty);
+			var randomizedSquadSize = DifficultyWaveSize + reserve +
+				(Player.AiDifficulty == null ? World.LocalRandom.Next(Info.SquadSizeRandomBonus) : 0);
 
 			if (unitsHangingAroundTheBase.Count >= randomizedSquadSize)
 			{
 				var attackForce = RegisterNewSquad(bot, SquadType.Assault);
 				var transferCount = AiLoadSheddingPolicy.UnitsToTransfer(
-					unitsHangingAroundTheBase.Count, 0, Info.MaximumAttackForceSize);
+					unitsHangingAroundTheBase.Count - reserve, 0, Info.MaximumAttackForceSize);
 				var transferredUnits = unitsHangingAroundTheBase.Take(transferCount).ToArray();
 				attackForce.Units.UnionWith(transferredUnits);
 				foreach (var unit in transferredUnits)
@@ -466,7 +489,7 @@ namespace OpenRA.Mods.Common.Traits
 				.Take(transferCount)
 				.ToList();
 
-			if (rushUnits.Count < Info.SquadSize)
+			if (rushUnits.Count < DifficultyWaveSize)
 				return;
 
 			var allEnemyBaseBuilder = FindEnemies(

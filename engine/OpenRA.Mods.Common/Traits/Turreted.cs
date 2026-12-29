@@ -133,7 +133,7 @@ namespace OpenRA.Mods.Common.Traits
 		IFacing facing;
 		BodyOrientation body;
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashQuantizedFacings), AllowInheritedIosReader = true)]
 		public int QuantizedFacings = 0;
 
 		WVec desiredDirection;
@@ -161,6 +161,12 @@ namespace OpenRA.Mods.Common.Traits
 
 		public WVec Offset => Info.Offset + localOffset;
 		public string Name => Info.Turret;
+
+		public void Rotate(WAngle delta)
+		{
+			if (!IsTraitDisabled && !IsTraitPaused)
+				LocalOrientation = LocalOrientation.WithYaw(LocalOrientation.Yaw + delta);
+		}
 
 		public Turreted(ActorInitializer init, TurretedInfo info)
 			: base(info)
@@ -235,19 +241,20 @@ namespace OpenRA.Mods.Common.Traits
 			}
 		}
 
-		void MoveTurret()
+		bool MoveTurret()
 		{
 			var desired = realignDesired ? Info.InitialFacing : DesiredLocalFacing;
 			if (desired == LocalOrientation.Yaw)
-				return;
+				return true;
 
 			LocalOrientation = LocalOrientation.WithYaw(Util.TickFacing(LocalOrientation.Yaw, desired, Info.TurnSpeed));
 
-			if (desired == LocalOrientation.Yaw)
-			{
-				realignDesired = false;
-				desiredDirection = WVec.Zero;
-			}
+			if (desired != LocalOrientation.Yaw)
+				return false;
+
+			realignDesired = false;
+			desiredDirection = WVec.Zero;
+			return true;
 		}
 
 		public bool FaceTarget(Actor self, in Target target)
@@ -266,7 +273,13 @@ namespace OpenRA.Mods.Common.Traits
 			desiredDirection = targetPos - turretPos;
 			realignDesired = false;
 
-			MoveTurret();
+			var aligned = MoveTurret();
+
+			// Only reuse the result when the body orientation is stable during this call.
+			// Keep virtual overrides (e.g. TakeCover) and custom facing providers live.
+			if (GetType() == typeof(Turreted) && (facing == null || facing.GetType() == typeof(Mobile)))
+				return aligned;
+
 			return HasAchievedDesiredFacing;
 		}
 
@@ -282,8 +295,16 @@ namespace OpenRA.Mods.Common.Traits
 		// Turret offset in world-space
 		public WVec Position(Actor self)
 		{
+			var offset = Offset;
+			if (offset == WVec.Zero)
+			{
+				// Still resolve the synchronized lazy facing count at the original tick.
+				_ = body.QuantizedFacings;
+				return WVec.Zero;
+			}
+
 			var bodyOrientation = body.QuantizeOrientation(self.Orientation);
-			return body.LocalToWorld(Offset.Rotate(bodyOrientation));
+			return body.LocalToWorld(offset.Rotate(bodyOrientation));
 		}
 
 		public void ModifyDeathActorInit(Actor self, TypeDictionary init)
@@ -301,6 +322,8 @@ namespace OpenRA.Mods.Common.Traits
 			if (attack != null && attack.IsAiming)
 				attack.OnStopOrder(self);
 		}
+
+		static int HashQuantizedFacings(object trait) => ((Turreted)trait).QuantizedFacings;
 	}
 
 	public class TurretFacingInit : ValueActorInit<WAngle>

@@ -72,7 +72,7 @@ namespace OpenRA
 		public IEffectiveOwner EffectiveOwner { get; }
 		public IOccupySpace OccupiesSpace { get; }
 		public ITargetable[] Targetables { get; }
-		public IEnumerable<ITargetablePositions> EnabledTargetablePositions { get; }
+		public IEnumerable<ITargetablePositions> EnabledTargetablePositions { get; private set; }
 		readonly ICrushable[] crushables;
 		public ICrushable[] Crushables
 		{
@@ -109,7 +109,7 @@ namespace OpenRA
 		/// <summary>Read-only version of conditionCache that is passed to IConditionConsumers.</summary>
 		readonly IReadOnlyDictionary<string, int> readOnlyConditionCache;
 
-		internal SyncHash[] SyncHashes { get; }
+		internal SyncHash[] SyncHashes { get; private set; }
 
 		readonly IFacing facing;
 		readonly IHealth health;
@@ -121,7 +121,7 @@ namespace OpenRA
 		readonly IDefaultVisibility defaultVisibility;
 		readonly INotifyBecomingIdle[] becomingIdles;
 		readonly INotifyIdle[] tickIdles;
-		readonly IEnumerable<WPos> enabledTargetableWorldPositions;
+		IEnumerable<WPos> enabledTargetableWorldPositions;
 		bool created;
 
 		internal Actor(World world, string name, TypeDictionary initDict)
@@ -202,9 +202,22 @@ namespace OpenRA
 				var targetablePositions = targetablePositionsList.ToArray();
 				EnabledTargetablePositions = targetablePositions.Where(Exts.IsTraitEnabled);
 				enabledTargetableWorldPositions = EnabledTargetablePositions.SelectMany(tp => tp.TargetablePositions(this));
+				if (targetablePositions.Length == 1)
+					enabledTargetableWorldPositions = new SinglePositionSource(this, targetablePositions[0], enabledTargetableWorldPositions);
 				SyncHashes = syncHashesList.ToArray();
 				crushables = crushablesList.ToArray();
 			}
+		}
+
+		// Call after every restored trait has been registered in TraitDict.
+		internal void RestoreSnapshotDerivedCaches()
+		{
+			var targetablePositions = TraitsImplementing<ITargetablePositions>().ToArray();
+			EnabledTargetablePositions = targetablePositions.Where(Exts.IsTraitEnabled);
+			enabledTargetableWorldPositions = EnabledTargetablePositions.SelectMany(tp => tp.TargetablePositions(this));
+			if (targetablePositions.Length == 1)
+				enabledTargetableWorldPositions = new SinglePositionSource(this, targetablePositions[0], enabledTargetableWorldPositions);
+			SyncHashes = TraitsImplementing<ISync>().Select(trait => new SyncHash(trait)).ToArray();
 		}
 
 		internal void Initialize(bool addToWorld = true)
@@ -266,11 +279,22 @@ namespace OpenRA
 				World.Add(this);
 		}
 
+		void TickActivity()
+		{
+			if (!PerformanceCategoryProfiler.Global.Enabled)
+			{
+				CurrentActivity = ActivityUtils.RunActivity(this, CurrentActivity);
+				return;
+			}
+
+			using (PerformanceCategoryProfiler.Global.Measure("Actor Activity", currentActivity?.GetType()))
+				CurrentActivity = ActivityUtils.RunActivity(this, CurrentActivity);
+		}
+
 		public void Tick()
 		{
 			var wasIdle = IsIdle;
-			using (PerformanceCategoryProfiler.Global.Measure("Actor Activity", currentActivity?.GetType()))
-				CurrentActivity = ActivityUtils.RunActivity(this, CurrentActivity);
+			TickActivity();
 
 			if (!wasIdle && IsIdle)
 			{
@@ -280,8 +304,7 @@ namespace OpenRA
 				// If IsIdle is true, it means the last CurrentActivity.Tick returned null.
 				// If a next activity has been queued via OnBecomingIdle, we need to start running it now,
 				// to avoid an 'empty' null tick where the actor will (visibly, if moving) do nothing.
-				using (PerformanceCategoryProfiler.Global.Measure("Actor Activity", currentActivity?.GetType()))
-					CurrentActivity = ActivityUtils.RunActivity(this, CurrentActivity);
+				TickActivity();
 			}
 			else if (wasIdle)
 				foreach (var tickIdle in tickIdles)
@@ -307,8 +330,14 @@ namespace OpenRA
 			// For small amounts of renderables, allocating a small collection can often be faster and require less
 			// memory than creating the objects needed to represent a sequence.
 			foreach (var render in renders)
+			{
+				// Keep the trait in renders for Bounds and its empty iterator for old saves.
+				if (render is IAnnotationOnlyRender { CanRenderAnnotationsOnly: true })
+					continue;
+
 				foreach (var renderable in render.Render(this, wr))
 					yield return renderable;
+			}
 		}
 
 		public IEnumerable<Rectangle> ScreenBounds(WorldRenderer wr)
@@ -539,9 +568,22 @@ namespace OpenRA
 			return false;
 		}
 
+		// A single disabled source is an empty result, distinct from the multi-source fallback.
+		public bool TryGetSingleTargetableSource(out ITargetablePositions enabled)
+		{
+			if (enabledTargetableWorldPositions is SinglePositionSource single)
+			{
+				enabled = single.Enabled ? single.Source : null;
+				return true;
+			}
+
+			enabled = null;
+			return false;
+		}
+
 		public IEnumerable<WPos> GetTargetablePositions()
 		{
-			if (EnabledTargetablePositions.Any())
+			if (enabledTargetableWorldPositions is SinglePositionSource single ? single.Enabled : EnabledTargetablePositions.Any())
 				return enabledTargetableWorldPositions;
 
 			return new[] { CenterPosition };
@@ -639,5 +681,64 @@ namespace OpenRA
 		}
 
 		#endregion
+
+		/// <summary>Tests traits in registration order without allocating a query or boxing its enumerator.</summary>
+		public bool AnyTrait<T, TState>(TState state, Func<T, Actor, TState, bool> predicate)
+		{
+			return World.TraitDict.AnyTrait(this, state, predicate);
+		}
+
+		// Keep public enumeration deferred (including enabled-state changes) but allow
+		// immediate consumers to read a single hit shape's cached array directly.
+		sealed class SinglePositionSource : IEnumerable<WPos>
+		{
+			readonly Actor actor;
+			readonly ITargetablePositions source;
+			readonly IEnumerable<WPos> deferred;
+
+			public SinglePositionSource(Actor actor, ITargetablePositions source, IEnumerable<WPos> deferred)
+			{
+				this.actor = actor;
+				this.source = source;
+				this.deferred = deferred;
+			}
+
+			public ITargetablePositions Source => source;
+			public bool Enabled => source.IsTraitEnabled();
+			public IEnumerable<WPos> Read() => Enabled ? source.TargetablePositions(actor) : Array.Empty<WPos>();
+			public IEnumerator<WPos> GetEnumerator() => deferred.GetEnumerator();
+			System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+		}
+
+		internal static IEnumerable<WPos> ReadPositions(IEnumerable<WPos> positions) =>
+			positions is SinglePositionSource single ? single.Read() : positions;
+
+		// Preserve modifier ordering, including lazy replacements. Only the
+		// original untransformed sequence may be folded directly by traits.
+		public Rectangle ScreenBoundsUnion(WorldRenderer wr)
+		{
+			if (renderModifiers.Length != 0)
+			{
+				var original = Bounds(wr);
+				var modified = original;
+				foreach (var modifier in renderModifiers)
+					modified = modifier.ModifyScreenBounds(this, wr, modified);
+
+				if (!ReferenceEquals(original, modified))
+					return modified.Union();
+			}
+
+			var bounds = new ScreenBoundsAccumulator();
+			foreach (var render in renders)
+			{
+				if (render is IScreenBoundsContributor contributor && contributor.TryAddBounds(this, wr, ref bounds))
+					continue;
+
+				foreach (var rect in render.ScreenBounds(this, wr))
+					bounds.Add(rect);
+			}
+
+			return bounds.Result;
+		}
 	}
 }

@@ -37,14 +37,28 @@ namespace OpenRA
 			this.world = world;
 		}
 
+		static Widget RestrictedMenuRoot()
+		{
+			var window = Ui.CurrentWindow();
+			return RoomInputPolicy.IsNavigationWindow(window?.Id) ? window : Ui.Root.GetOrNull("MENU_ROOT");
+		}
+
+		public bool AllowsTouchInput => RoomInputPolicy.AllowsSource(RoomInputPolicy.ForWorld(world), true);
+		public Modifiers FilterHardwareModifiers(Modifiers mods) => RoomInputPolicy.HardwareModifiers(RoomInputPolicy.ForWorld(world), mods);
+
 		public void ModifierKeys(Modifiers mods)
 		{
-			Game.HandleModifierKeys(mods);
+			Game.HandleModifierKeys(FilterHardwareModifiers(mods));
 		}
 
 		public void OnKeyInput(KeyInput input)
 		{
-			Sync.RunUnsynced(world, () => Ui.HandleKeyPress(input));
+			Sync.RunUnsynced(world, () =>
+			{
+				// Keyboard commands remain available alongside either pointer input mode.
+				// Ui retains text focus and modal dispatch for the active interface.
+				Ui.HandleKeyPress(input);
+			});
 		}
 
 		public void OnTextInput(string text)
@@ -54,7 +68,28 @@ namespace OpenRA
 
 		public void OnMouseInput(MouseInput input)
 		{
-			Sync.RunUnsynced(world, () => Ui.HandleInput(input));
+			Sync.RunUnsynced(world, () =>
+			{
+				if (input.Event == MouseInputEvent.Cancel ||
+					RoomInputPolicy.AllowsSource(RoomInputPolicy.ForWorld(world), input.IsTouch))
+				{
+					Ui.HandleInput(input);
+					return;
+				}
+
+				var menu = RestrictedMenuRoot();
+				var options = Ui.Root.GetOrNull("OPTIONS_BUTTON");
+				var focus = Ui.MouseFocusWidget;
+				var menuFocus = false;
+				for (var ancestor = focus; ancestor != null; ancestor = ancestor.Parent)
+					menuFocus |= ancestor == menu || ancestor == options;
+				// A forbidden device may remain connected while a permitted touch drag
+				// owns focus. Its motion must not cancel or release that gesture.
+				if (menuFocus && focus.HandleMouseInputOuter(input))
+					return;
+				if (menu?.HandleMouseInputOuter(input) != true)
+					options?.HandleMouseInputOuter(input);
+			});
 		}
 	}
 

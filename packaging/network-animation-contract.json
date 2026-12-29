@@ -1,0 +1,1421 @@
+{
+  "animations": {
+    "arch-alpine.deploy": [
+      "8",
+      "85",
+      "",
+      "False"
+    ],
+    "arch-alpine.undeploy": [
+      "8",
+      "85",
+      "",
+      "False"
+    ],
+    "arch-factory.build": [
+      "56",
+      "80",
+      "",
+      "False"
+    ],
+    "arch-factory.make": [
+      "25",
+      "80",
+      "",
+      "False"
+    ],
+    "arch-harbor.build": [
+      "1",
+      "100",
+      "",
+      "False"
+    ],
+    "arch-harbor.make": [
+      "25",
+      "80",
+      "",
+      "False"
+    ],
+    "arch-lab.build": [
+      "20",
+      "120",
+      "",
+      "False"
+    ],
+    "arch-lab.make": [
+      "29",
+      "80",
+      "",
+      "False"
+    ],
+    "arch-lodge.make": [
+      "8",
+      "40",
+      "",
+      "False"
+    ],
+    "arch-marine.deploy": [
+      "8",
+      "85",
+      "",
+      "False"
+    ],
+    "arch-marine.undeploy": [
+      "8",
+      "85",
+      "",
+      "False"
+    ],
+    "arch-pad.make": [
+      "8",
+      "40",
+      "",
+      "False"
+    ],
+    "arch-pier.make": [
+      "12",
+      "40",
+      "",
+      "False"
+    ],
+    "arch-plant.build": [
+      "1",
+      "100",
+      "",
+      "False"
+    ],
+    "arch-plant.make": [
+      "25",
+      "80",
+      "",
+      "False"
+    ],
+    "arch-refinery.build": [
+      "1",
+      "100",
+      "",
+      "False"
+    ],
+    "arch-refinery.make": [
+      "25",
+      "80",
+      "",
+      "False"
+    ],
+    "arch-relay.build": [
+      "1",
+      "100",
+      "",
+      "False"
+    ],
+    "arch-relay.make": [
+      "25",
+      "80",
+      "",
+      "False"
+    ],
+    "arch-service.build": [
+      "12",
+      "120",
+      "",
+      "False"
+    ],
+    "arch-service.make": [
+      "25",
+      "80",
+      "",
+      "False"
+    ],
+    "arch-training.build": [
+      "1",
+      "100",
+      "",
+      "False"
+    ],
+    "arch-training.make": [
+      "25",
+      "80",
+      "",
+      "False"
+    ],
+    "arch-weather.build": [
+      "1",
+      "100",
+      "",
+      "False"
+    ],
+    "arch-weather.make": [
+      "25",
+      "80",
+      "",
+      "False"
+    ],
+    "arch-yard.build": [
+      "20",
+      "120",
+      "",
+      "False"
+    ],
+    "arch-yard.make": [
+      "29",
+      "80",
+      "",
+      "False"
+    ],
+    "atesla.make": [
+      "8",
+      "160",
+      "",
+      "False"
+    ],
+    "battle-lab-operating.make": [
+      "33",
+      "40",
+      "",
+      "False"
+    ],
+    "civan.deploy": [
+      "15",
+      "40",
+      "",
+      "False"
+    ],
+    "cn-sense56.make": [
+      "31",
+      "40",
+      "",
+      "False"
+    ],
+    "cn-shelter56.make": [
+      "34",
+      "40",
+      "",
+      "False"
+    ],
+    "construction-yard-operating.build": [
+      "24",
+      "60",
+      "",
+      "False"
+    ],
+    "construction-yard-operating.make": [
+      "42",
+      "40",
+      "",
+      "False"
+    ],
+    "deso.deploy": [
+      "15",
+      "80",
+      "",
+      "False"
+    ],
+    "e1.deploy": [
+      "15",
+      "40",
+      "",
+      "False"
+    ],
+    "e1.undeploy": [
+      "15",
+      "40",
+      "314, 313, 312, 311, 310, 309, 308, 307, 306, 305, 304, 303, 302, 301, 300",
+      "False"
+    ],
+    "eas-china-engineer.deploy": [
+      "2",
+      "100",
+      "",
+      "False"
+    ],
+    "eas-china-engineer.undeploy": [
+      "2",
+      "100",
+      "",
+      "False"
+    ],
+    "eas-china-rifle.deploy": [
+      "2",
+      "100",
+      "",
+      "False"
+    ],
+    "eas-china-rifle.undeploy": [
+      "2",
+      "100",
+      "",
+      "False"
+    ],
+    "eas-china-rocket.deploy": [
+      "2",
+      "100",
+      "",
+      "False"
+    ],
+    "eas-china-rocket.undeploy": [
+      "2",
+      "100",
+      "",
+      "False"
+    ],
+    "eas-japan-engineer.deploy": [
+      "2",
+      "100",
+      "",
+      "False"
+    ],
+    "eas-japan-engineer.undeploy": [
+      "2",
+      "100",
+      "",
+      "False"
+    ],
+    "eas-japan-rifle.deploy": [
+      "2",
+      "100",
+      "",
+      "False"
+    ],
+    "eas-japan-rifle.undeploy": [
+      "2",
+      "100",
+      "",
+      "False"
+    ],
+    "eas-japan-rocket.deploy": [
+      "2",
+      "100",
+      "",
+      "False"
+    ],
+    "eas-japan-rocket.undeploy": [
+      "2",
+      "100",
+      "",
+      "False"
+    ],
+    "factory-v3-trial.make": [
+      "31",
+      "40",
+      "",
+      "False"
+    ],
+    "gaairc.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "gacnst.make": [
+      "29",
+      "40",
+      "",
+      "False"
+    ],
+    "gacsph.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "gadept.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "gagap.make": [
+      "9",
+      "90",
+      "",
+      "False"
+    ],
+    "gagate_a.make": [
+      "1",
+      "40",
+      "9, 8, 7, 6, 5, 4, 3, 2, 1, 0",
+      "False"
+    ],
+    "gaorep.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "gapile.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "gapill.make": [
+      "8",
+      "40",
+      "",
+      "False"
+    ],
+    "gapowr.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "garefn.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "garobo.make": [
+      "40",
+      "40",
+      "",
+      "False"
+    ],
+    "gaspysat.make": [
+      "25",
+      "90",
+      "",
+      "False"
+    ],
+    "gatech.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "gaweap.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "gaweat.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "gayard.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "ggi.deploy": [
+      "15",
+      "40",
+      "",
+      "False"
+    ],
+    "ggi.undeploy": [
+      "2",
+      "40",
+      "",
+      "False"
+    ],
+    "gtgcan.make": [
+      "12",
+      "40",
+      "",
+      "False"
+    ],
+    "in-solar.make": [
+      "26",
+      "40",
+      "",
+      "False"
+    ],
+    "ivan.deploy": [
+      "15",
+      "40",
+      "",
+      "False"
+    ],
+    "jp-atesla.make": [
+      "8",
+      "160",
+      "",
+      "False"
+    ],
+    "jp-clinic.make": [
+      "26",
+      "40",
+      "",
+      "False"
+    ],
+    "jp-depot.make": [
+      "26",
+      "40",
+      "",
+      "False"
+    ],
+    "jp-dojo.make": [
+      "26",
+      "40",
+      "",
+      "False"
+    ],
+    "jp-dynamo.make": [
+      "28",
+      "40",
+      "",
+      "False"
+    ],
+    "jp-gagap.make": [
+      "9",
+      "90",
+      "",
+      "False"
+    ],
+    "jp-gaorep.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "jp-garobo.make": [
+      "40",
+      "40",
+      "",
+      "False"
+    ],
+    "jp-gaspysat.make": [
+      "25",
+      "90",
+      "",
+      "False"
+    ],
+    "jp-lookout.make": [
+      "20",
+      "40",
+      "",
+      "False"
+    ],
+    "jp-outpost.make": [
+      "26",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-bunker.build": [
+      "1",
+      "150",
+      "",
+      "False"
+    ],
+    "lm-bunker.make": [
+      "32",
+      "32",
+      "",
+      "False"
+    ],
+    "lm-gaairc.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-naclon.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-naclon.make": [
+      "36",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-nacnst.build": [
+      "24",
+      "60",
+      "",
+      "False"
+    ],
+    "lm-nacnst.make": [
+      "42",
+      "40",
+      "3,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43",
+      "False"
+    ],
+    "lm-nadept.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-nadept.make": [
+      "53",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-naflak.build": [
+      "1",
+      "100",
+      "",
+      "False"
+    ],
+    "lm-naflak.make": [
+      "24",
+      "40",
+      "3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,0",
+      "False"
+    ],
+    "lm-nahand.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-nahand.make": [
+      "30",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-nairon.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-nairon.make": [
+      "51",
+      "40",
+      "3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,52",
+      "False"
+    ],
+    "lm-nalasr.build": [
+      "1",
+      "100",
+      "",
+      "False"
+    ],
+    "lm-nalasr.make": [
+      "26",
+      "40",
+      "3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,0",
+      "False"
+    ],
+    "lm-namisl.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-namisl.make": [
+      "17",
+      "60",
+      "3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,1",
+      "False"
+    ],
+    "lm-nanrct.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-nanrct.make": [
+      "32",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-napowr.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-napowr.make": [
+      "44",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-naradr.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-naradr.make": [
+      "47",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-narefn.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-narefn.make": [
+      "50",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-natech.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-natech.make": [
+      "33",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-naweap.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-naweap.make": [
+      "31",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-nayard.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-nayard.make": [
+      "57",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-sense56.make": [
+      "31",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-shelter56.make": [
+      "34",
+      "40",
+      "",
+      "False"
+    ],
+    "lm-tesla.build": [
+      "1",
+      "100",
+      "",
+      "False"
+    ],
+    "lm-tesla.make": [
+      "25",
+      "60",
+      "",
+      "False"
+    ],
+    "mn-clinic.make": [
+      "26",
+      "40",
+      "",
+      "False"
+    ],
+    "nabnkr.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "naclon.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "nacnst.build": [
+      "21",
+      "150",
+      "",
+      "False"
+    ],
+    "nacnst.make": [
+      "31",
+      "40",
+      "",
+      "False"
+    ],
+    "nadept.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "naflak.make": [
+      "9",
+      "40",
+      "",
+      "False"
+    ],
+    "nahand.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "naindp.make": [
+      "26",
+      "40",
+      "",
+      "False"
+    ],
+    "nairon.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "nalasr.make": [
+      "12",
+      "40",
+      "",
+      "False"
+    ],
+    "namisl.make": [
+      "26",
+      "40",
+      "",
+      "False"
+    ],
+    "nanrct.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "napowr.make": [
+      "26",
+      "40",
+      "",
+      "False"
+    ],
+    "napsis.make": [
+      "24",
+      "40",
+      "",
+      "False"
+    ],
+    "naradr.make": [
+      "30",
+      "40",
+      "",
+      "False"
+    ],
+    "narefn.make": [
+      "26",
+      "40",
+      "",
+      "False"
+    ],
+    "nasam.make": [
+      "8",
+      "40",
+      "",
+      "False"
+    ],
+    "natbnk.make": [
+      "10",
+      "40",
+      "",
+      "False"
+    ],
+    "natech.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "naval-yard-v4-operating.make": [
+      "57",
+      "40",
+      "",
+      "False"
+    ],
+    "naweap.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "nayard.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-aa-retail.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-aa-retail.make": [
+      "32",
+      "32",
+      "",
+      "False"
+    ],
+    "pla-aa.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-aa.make": [
+      "32",
+      "32",
+      "",
+      "False"
+    ],
+    "pla-air-defense-v8.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-air-defense-v8.make": [
+      "24",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-barracks-v3.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-barracks-v3.make": [
+      "30",
+      "40",
+      "48,292,49,293,50,294,51,295,296,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72",
+      "False"
+    ],
+    "pla-barracks.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-barracks.make": [
+      "32",
+      "32",
+      "",
+      "False"
+    ],
+    "pla-battlelab.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-battlelab.make": [
+      "32",
+      "100",
+      "",
+      "False"
+    ],
+    "pla-breacher.deploy": [
+      "3",
+      "80",
+      "",
+      "False"
+    ],
+    "pla-bunker.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-bunker.make": [
+      "32",
+      "32",
+      "",
+      "False"
+    ],
+    "pla-command-retail.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-command-retail.make": [
+      "30",
+      "100",
+      "",
+      "False"
+    ],
+    "pla-command.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-command.make": [
+      "30",
+      "100",
+      "",
+      "False"
+    ],
+    "pla-controller.deploy": [
+      "4",
+      "130",
+      "",
+      "False"
+    ],
+    "pla-controller.undeploy": [
+      "4",
+      "130",
+      "",
+      "False"
+    ],
+    "pla-electromagnetic-redesign.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-electromagnetic-redesign.make": [
+      "25",
+      "60",
+      "",
+      "False"
+    ],
+    "pla-emtower.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-emtower.make": [
+      "32",
+      "32",
+      "",
+      "False"
+    ],
+    "pla-power-baseline.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-power-baseline.make": [
+      "32",
+      "32",
+      "",
+      "False"
+    ],
+    "pla-power-fan-v7.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-power-fan-v7.make": [
+      "44",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-power-retail.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-power-retail.make": [
+      "32",
+      "80",
+      "",
+      "False"
+    ],
+    "pla-power.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-power.make": [
+      "32",
+      "32",
+      "",
+      "False"
+    ],
+    "pla-radar-v6.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-radar-v6.make": [
+      "47",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-radar.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-radar.make": [
+      "32",
+      "32",
+      "",
+      "False"
+    ],
+    "pla-refinery.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-refinery.make": [
+      "32",
+      "32",
+      "",
+      "False"
+    ],
+    "pla-repair-retail.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-repair-retail.make": [
+      "32",
+      "32",
+      "",
+      "False"
+    ],
+    "pla-repair.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-repair.make": [
+      "32",
+      "32",
+      "",
+      "False"
+    ],
+    "pla-rifle.deploy": [
+      "2",
+      "100",
+      "",
+      "False"
+    ],
+    "pla-rifle.undeploy": [
+      "2",
+      "100",
+      "",
+      "False"
+    ],
+    "pla-sapper.deploy": [
+      "6",
+      "120",
+      "",
+      "False"
+    ],
+    "pla-sentry-v3.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-sentry-v3.make": [
+      "26",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-shipyard.make": [
+      "32",
+      "80",
+      "",
+      "False"
+    ],
+    "pla-warfactory-retail.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-warfactory-retail.make": [
+      "32",
+      "32",
+      "",
+      "False"
+    ],
+    "pla-warfactory.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "pla-warfactory.make": [
+      "32",
+      "32",
+      "",
+      "False"
+    ],
+    "pla-zone.deploy": [
+      "4",
+      "100",
+      "",
+      "False"
+    ],
+    "pla-zone.undeploy": [
+      "4",
+      "100",
+      "",
+      "False"
+    ],
+    "protection-array-operating.build": [
+      "1",
+      "40",
+      "",
+      "False"
+    ],
+    "protection-array-operating.make": [
+      "51",
+      "40",
+      "",
+      "False"
+    ],
+    "reactor-v8.make": [
+      "32",
+      "40",
+      "",
+      "False"
+    ],
+    "refinery-static-trial.make": [
+      "50",
+      "40",
+      "",
+      "False"
+    ],
+    "reinforcement-center-operating.make": [
+      "36",
+      "40",
+      "",
+      "False"
+    ],
+    "schp.deploy": [
+      "11",
+      "100",
+      "",
+      "False"
+    ],
+    "service-depot-trial.make": [
+      "53",
+      "40",
+      "",
+      "False"
+    ],
+    "silo-linear-trial.make": [
+      "17",
+      "60",
+      "42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58",
+      "False"
+    ],
+    "terror.deploy": [
+      "15",
+      "80",
+      "",
+      "False"
+    ],
+    "tesla.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "tr-works.make": [
+      "26",
+      "40",
+      "",
+      "False"
+    ],
+    "vn-barracks.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "vn-power.make": [
+      "26",
+      "40",
+      "",
+      "False"
+    ],
+    "vn-refinery.make": [
+      "26",
+      "40",
+      "",
+      "False"
+    ],
+    "vn-relay.make": [
+      "26",
+      "40",
+      "",
+      "False"
+    ],
+    "vn-yard.build": [
+      "21",
+      "150",
+      "",
+      "False"
+    ],
+    "vn-yard.make": [
+      "31",
+      "40",
+      "",
+      "False"
+    ],
+    "yabrck.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "yacnst.build": [
+      "18",
+      "150",
+      "",
+      "False"
+    ],
+    "yacnst.make": [
+      "27",
+      "40",
+      "",
+      "False"
+    ],
+    "yadept.make": [
+      "24",
+      "40",
+      "",
+      "False"
+    ],
+    "yadome.make": [
+      "13",
+      "40",
+      "",
+      "False"
+    ],
+    "yaggun.make": [
+      "13",
+      "40",
+      "",
+      "False"
+    ],
+    "yagntc.make": [
+      "26",
+      "40",
+      "",
+      "False"
+    ],
+    "yagrnd.make": [
+      "30",
+      "40",
+      "",
+      "False"
+    ],
+    "yapowr.make": [
+      "23",
+      "40",
+      "",
+      "False"
+    ],
+    "yappet.make": [
+      "24",
+      "40",
+      "",
+      "False"
+    ],
+    "yapsyt.make": [
+      "31",
+      "40",
+      "",
+      "False"
+    ],
+    "yarefn.make": [
+      "17",
+      "40",
+      "",
+      "False"
+    ],
+    "yatech.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "yaweap.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "yayard.make": [
+      "25",
+      "40",
+      "",
+      "False"
+    ],
+    "yuri.deploy": [
+      "7",
+      "40",
+      "",
+      "False"
+    ],
+    "yuri.undeploy": [
+      "6",
+      "40",
+      "",
+      "False"
+    ],
+    "yuripr.deploy": [
+      "7",
+      "40",
+      "",
+      "False"
+    ],
+    "yuripr.undeploy": [
+      "6",
+      "40",
+      "",
+      "False"
+    ],
+    "yurix.deploy": [
+      "7",
+      "40",
+      "",
+      "False"
+    ],
+    "yurix.undeploy": [
+      "6",
+      "40",
+      "",
+      "False"
+    ]
+  },
+  "schema": 1
+}

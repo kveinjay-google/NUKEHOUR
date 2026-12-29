@@ -1,0 +1,18 @@
+--- SDL_uikitopenglview.m.orig
++++ SDL_uikitopenglview.m
+@@ -27,6 +27,8 @@
+ #import "SDL_uikitopenglview.h"
+ #include "SDL_uikitwindow.h"
+
++extern BOOL OpenRA_MetalPresent(UIView *view);
++
+ @implementation SDL_uikitopenglview {
+     /* The renderbuffer and framebuffer used to render to this layer. */
+     GLuint viewRenderbuffer, viewFramebuffer;
+@@ -279,6 +281,7 @@
+
+ - (void)swapBuffers
+ {
++    if (OpenRA_MetalPresent(self)) return;
+     if (msaaFramebuffer) {
+         const GLenum attachments[] = {GL_COLOR_ATTACHMENT0};

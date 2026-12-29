@@ -78,11 +78,13 @@ namespace OpenRA.Mods.Common.Traits
 
 		void INotifyGameLoaded.GameLoaded(World world)
 		{
-			// HACK: Let the menu opening trigger the fade for game saves
-			// to avoid glitches resulting from trying to trigger both
-			// the standard and menu fades at the same time
-			if (world.IsReplay)
-				Fade(Info.Effect);
+			Fade(Info.Effect);
+		}
+
+		protected override void RestoreSnapshotPresentation(World world, WorldRenderer renderer)
+		{
+			base.RestoreSnapshotPresentation(world, renderer);
+			Fade(Info.Effect);
 		}
 	}
 }

@@ -24,6 +24,9 @@ namespace OpenRA.Mods.Common.Traits
 			"A value of zero disables auto-removal.")]
 		public readonly int Duration = 0;
 
+		[Desc("Disable expiry for preplaced map crates without an explicit lifetime.")]
+		public readonly bool KeepPreplaced = false;
+
 		[Desc("Allowed to land on.")]
 		public readonly HashSet<string> TerrainTypes = new();
 
@@ -71,11 +74,20 @@ namespace OpenRA.Mods.Common.Traits
 		}
 	}
 
+	public interface INotifyCrateCollected
+	{
+		void CrateCollected(Actor collector);
+	}
+
 	public class Crate : ITick, IPositionable, ICrushable, ISync, INotifyCreated,
 		INotifyParachute, INotifyAddedToWorld, INotifyRemovedFromWorld, INotifyCrushed
 	{
 		readonly Actor self;
 		readonly CrateInfo info;
+		readonly string rewardType;
+		readonly int duration;
+		readonly bool canReplaceOnPickup;
+		public bool UsesPlacementSlot { get; }
 		bool collected;
 		INotifyCenterPositionChanged[] notifyCenterPositionChanged;
 
@@ -89,6 +101,13 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			self = init.Self;
 			this.info = info;
+			rewardType = init.GetOrDefault<CrateRewardTypeInit>()?.Value;
+			UsesPlacementSlot = init.GetOrDefault<CratePlacementSlotInit>()?.Value ?? false;
+			var durationInit = init.GetOrDefault<CrateDurationInit>();
+			duration = durationInit?.Value ?? (info.KeepPreplaced && init.Contains<SpawnedByMapInit>() ? 0 : info.Duration);
+			if (UsesPlacementSlot && durationInit == null)
+				duration = self.World.WorldActor.TraitOrDefault<CrateSpawner>()?.RegisteredCrateDuration(duration) ?? duration;
+			canReplaceOnPickup = !(init.GetOrDefault<CrateSkipPickupReplacementInit>()?.Value ?? false);
 
 			var locationInit = init.GetOrDefault<LocationInit>();
 			if (locationInit != null)
@@ -159,19 +178,35 @@ namespace OpenRA.Mods.Common.Traits
 			self.Dispose();
 			collected = true;
 
+			foreach (var listener in self.World.WorldActor.TraitsImplementing<INotifyCrateCollected>())
+				listener.CrateCollected(crusher);
+
 			var shares = crateActions
+				.Where(a => rewardType == null || a.Info.RewardType == rewardType)
 				.Select(a => (Action: a, Shares: a.GetSelectionSharesOuter(crusher)))
 				.ToList();
 			if (shares.Count != 0)
 			{
 				var totalShares = shares.Sum(a => a.Shares);
+				if (totalShares <= 0)
+					return;
 				var n = self.World.SharedRandom.Next(totalShares);
 
 				foreach (var (action, share) in shares)
 				{
 					if (n < share)
 					{
-						action.Activate(crusher);
+						var fallback = action.Info.WaterFallbackReward;
+						if (!string.IsNullOrEmpty(fallback) &&
+							!self.World.Map.Visibility.HasFlag(MapVisibility.MissionSelector) &&
+							self.World.Map.GetTerrainInfo(Location).Type == "Water")
+						{
+							if (!self.World.WorldActor.TraitsImplementing<ICrateRuleModifier>().Any(r => !r.AllowsReward(fallback)))
+								crateActions.FirstOrDefault(a => a.Info.RewardType == fallback)?.Activate(crusher);
+						}
+						else
+							action.Activate(crusher);
+
 						return;
 					}
 
@@ -182,7 +217,7 @@ namespace OpenRA.Mods.Common.Traits
 
 		void ITick.Tick(Actor self)
 		{
-			if (info.Duration != 0 && self.IsInWorld && ++ticks >= info.Duration)
+			if (duration != 0 && self.IsInWorld && ++ticks >= duration)
 				self.Dispose();
 		}
 
@@ -226,7 +261,7 @@ namespace OpenRA.Mods.Common.Traits
 			self.World.ActorMap.AddInfluence(self, this);
 		}
 
-		public bool IsLeavingCell(CPos location, SubCell subCell = SubCell.Any) { return self.Location == location && ticks + 1 == info.Duration; }
+		public bool IsLeavingCell(CPos location, SubCell subCell = SubCell.Any) { return self.Location == location && ticks + 1 == duration; }
 		public SubCell GetValidSubCell(SubCell preferred = SubCell.Any) { return SubCell.FullCell; }
 		public SubCell GetAvailableSubCell(CPos cell, SubCell preferredSubCell = SubCell.Any, Actor ignoreActor = null, BlockedByActor check = BlockedByActor.All)
 		{
@@ -254,7 +289,7 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			self.World.AddToMaps(self, this);
 
-			self.World.WorldActor.TraitOrDefault<CrateSpawner>()?.IncrementCrates();
+			self.World.WorldActor.TraitOrDefault<CrateSpawner>()?.IncrementCrates(UsesPlacementSlot);
 
 			if (self.World.Map.DistanceAboveTerrain(CenterPosition) > WDist.Zero && self.TraitOrDefault<Parachutable>() != null)
 				self.QueueActivity(new Parachute(self));
@@ -264,7 +299,33 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			self.World.RemoveFromMaps(self, this);
 
-			self.World.WorldActor.TraitOrDefault<CrateSpawner>()?.DecrementCrates();
+			var replace = (collected && canReplaceOnPickup) || (UsesPlacementSlot && duration > 0 && ticks >= duration);
+			self.World.WorldActor.TraitOrDefault<CrateSpawner>()?.DecrementCrates(UsesPlacementSlot, replace);
 		}
+	}
+
+	public sealed class CrateSkipPickupReplacementInit : ValueActorInit<bool>, ISingleInstanceInit
+	{
+		public CrateSkipPickupReplacementInit(bool value)
+			: base(value) { }
+	}
+
+	public sealed class CratePlacementSlotInit : ValueActorInit<bool>, ISingleInstanceInit
+	{
+		public CratePlacementSlotInit(bool value)
+			: base(value) { }
+	}
+
+	// A value of zero leaves the crate in the world until it is collected.
+	public sealed class CrateDurationInit : ValueActorInit<int>, ISingleInstanceInit
+	{
+		public CrateDurationInit(int value)
+			: base(value) { }
+	}
+
+	public sealed class CrateRewardTypeInit : ValueActorInit<string>, ISingleInstanceInit
+	{
+		public CrateRewardTypeInit(string value)
+			: base(value) { }
 	}
 }

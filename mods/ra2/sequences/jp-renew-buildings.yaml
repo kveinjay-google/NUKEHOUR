@@ -1,0 +1,261 @@
+jp-garobo:
+	Defaults:
+		Filename: uibits/frontiers/buildings/jp-garobo.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -58, 58
+	idle:
+		Start: 0
+		Length: 16
+		ShadowStart: 72
+		Tick: 100
+	damaged-idle:
+		Start: 16
+		Length: 16
+		ShadowStart: 88
+		Tick: 100
+	make:
+		Start: 32
+		Length: 40
+		ShadowStart: 104
+		Tick: 40
+
+jp-gaorep:
+	Defaults:
+		Filename: uibits/frontiers/buildings/jp-gaorep.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -58, 58
+	idle:
+		Start: 0
+		Length: 16
+		ShadowStart: 57
+		Tick: 100
+	damaged-idle:
+		Start: 16
+		Length: 16
+		ShadowStart: 73
+		Tick: 100
+	make:
+		Start: 32
+		Length: 25
+		ShadowStart: 89
+		Tick: 40
+
+jp-gawall:
+	Defaults:
+		Filename: uibits/frontiers/buildings/jp-gawall.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -58, 58
+	idle:
+		Start: 0
+		Length: 16
+		ShadowStart: 48
+		Tick: 40
+	damaged-idle:
+		Start: 16
+		Length: 16
+		ShadowStart: 64
+		Tick: 40
+	critical-idle:
+		Start: 32
+		Length: 16
+		ShadowStart: 80
+		Tick: 40
+
+jp-atesla:
+	Defaults:
+		Filename: uibits/frontiers/buildings/jp-atesla.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -58, 58
+	idle:
+		Start: 0
+		Length: 9
+		ShadowStart: 46
+		Tick: 100
+	damaged-idle:
+		Start: 9
+		Length: 9
+		ShadowStart: 55
+		Tick: 180
+	make:
+		Start: 18
+		Length: 8
+		ShadowStart: 64
+		Tick: 160
+	active:
+		Start: 26
+		Length: 10
+		ShadowStart: 72
+		Tick: 60
+	damaged-active:
+		Start: 36
+		Length: 10
+		ShadowStart: 82
+		Tick: 60
+
+jp-gagap:
+	Defaults:
+		Filename: uibits/frontiers/buildings/jp-gagap.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -58, 58
+	idle:
+		Start: 0
+		Length: 16
+		ShadowStart: 41
+		Tick: 100
+	damaged-idle:
+		Start: 16
+		Length: 16
+		ShadowStart: 57
+		Tick: 100
+	make:
+		Start: 32
+		Length: 9
+		ShadowStart: 73
+		Tick: 90
+
+jp-gaspysat:
+	Defaults:
+		Filename: uibits/frontiers/buildings/jp-gaspysat.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -58, 58
+	idle:
+		Start: 0
+		Length: 16
+		ShadowStart: 57
+		Tick: 100
+	damaged-idle:
+		Start: 16
+		Length: 16
+		ShadowStart: 73
+		Tick: 100
+	make:
+		Start: 32
+		Length: 25
+		ShadowStart: 89
+		Tick: 90
+
+jp-clinic:
+	Defaults:
+		Filename: uibits/frontiers/buildings/jp-clinic.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -58, 58
+	idle:
+		Start: 0
+		Length: 16
+		ShadowStart: 58
+		Tick: 100
+	damaged-idle:
+		Start: 16
+		Length: 16
+		ShadowStart: 74
+		Tick: 100
+	make:
+		Start: 32
+		Length: 26
+		ShadowStart: 90
+		Tick: 40
+
+jp-lookout:
+	Defaults:
+		Filename: uibits/frontiers/buildings/jp-lookout.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -58, 58
+	idle:
+		Start: 0
+		Length: 16
+		ShadowStart: 52
+		Tick: 100
+	damaged-idle:
+		Start: 16
+		Length: 16
+		ShadowStart: 68
+		Tick: 100
+	make:
+		Start: 32
+		Length: 20
+		ShadowStart: 84
+		Tick: 40
+
+jp-dynamo:
+	Defaults:
+		Filename: uibits/frontiers/buildings/jp-dynamo.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -58, 58
+	idle:
+		Start: 0
+		Length: 16
+		ShadowStart: 60
+		Tick: 100
+	damaged-idle:
+		Start: 16
+		Length: 16
+		ShadowStart: 76
+		Tick: 100
+	make:
+		Start: 32
+		Length: 28
+		ShadowStart: 92
+		Tick: 40
+
+jp-outpost:
+	Defaults:
+		Filename: uibits/frontiers/buildings/jp-outpost.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -58, 58
+	idle:
+		Start: 0
+		Length: 16
+		ShadowStart: 58
+		Tick: 100
+	damaged-idle:
+		Start: 16
+		Length: 16
+		ShadowStart: 74
+		Tick: 100
+	make:
+		Start: 32
+		Length: 26
+		ShadowStart: 90
+		Tick: 40
+
+jp-dojo:
+	Defaults:
+		Filename: uibits/frontiers/buildings/jp-dojo.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -58, 58
+	idle:
+		Start: 0
+		Length: 16
+		ShadowStart: 58
+		Tick: 100
+	damaged-idle:
+		Start: 16
+		Length: 16
+		ShadowStart: 74
+		Tick: 100
+	make:
+		Start: 32
+		Length: 26
+		ShadowStart: 90
+		Tick: 40
+
+jp-depot:
+	Defaults:
+		Filename: uibits/frontiers/buildings/jp-depot.shp
+		DepthSprite: isodepth.shp
+		Offset: 0, -58, 58
+	idle:
+		Start: 0
+		Length: 16
+		ShadowStart: 58
+		Tick: 100
+	damaged-idle:
+		Start: 16
+		Length: 16
+		ShadowStart: 74
+		Tick: 100
+	make:
+		Start: 32
+		Length: 26
+		ShadowStart: 90
+		Tick: 40

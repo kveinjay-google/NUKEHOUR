@@ -9,12 +9,34 @@
  */
 #endregion
 
+using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common
 {
 	public static class ShroudExts
 	{
+		internal static bool AnyFootprintCell(this Shroud shroud, IOccupySpace space, bool requireVisible)
+		{
+			// Only the standard Mobile footprint is known here. Custom occupants can redefine OccupiedCells.
+			if (space.GetType() != typeof(Mobile))
+			{
+				var cells = space.OccupiedCells();
+				return requireVisible ? shroud.AnyVisible(cells) : shroud.AnyExplored(cells);
+			}
+
+			// Mirror Mobile.OccupiedCells in order, without allocating a temporary array.
+			// Moving shared-cell units occupy the destination only.
+			var mobile = (Mobile)space;
+			var from = mobile.FromCell;
+			var to = mobile.ToCell;
+			if (from != to && !mobile.Info.LocomotorInfo.SharesCell &&
+				(requireVisible ? shroud.IsVisible(from) : shroud.IsExplored(from)))
+				return true;
+
+			return requireVisible ? shroud.IsVisible(to) : shroud.IsExplored(to);
+		}
+
 		public static bool AnyExplored(this Shroud shroud, (CPos Cell, SubCell SubCell)[] cells)
 		{
 			// PERF: Avoid LINQ.

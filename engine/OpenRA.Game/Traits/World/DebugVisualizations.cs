@@ -21,6 +21,7 @@ namespace OpenRA.Traits
 		public bool RenderGeometry;
 		public bool ScreenMap;
 		public bool ActorTags;
+		public bool EnemyRadarMarkers;
 
 		// The depth buffer may have been left enabled by the previous world
 		// Initializing this as dirty forces us to reset the default rendering before the first render

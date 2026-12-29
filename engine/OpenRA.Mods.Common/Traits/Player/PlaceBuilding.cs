@@ -101,6 +101,9 @@ namespace OpenRA.Mods.Common.Traits
 				}
 
 				var producer = queue.MostLikelyProducer();
+				if (queue is ClassicProductionQueue && producer.Actor == null)
+					return;
+
 				var faction = producer.Trait?.Faction ?? self.Owner.Faction.InternalName;
 				var buildingInfo = actorInfo.TraitInfo<BuildingInfo>();
 

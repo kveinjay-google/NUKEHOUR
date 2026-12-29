@@ -32,6 +32,10 @@ namespace OpenRA.Mods.Common.Installer
 					continue;
 				}
 
+				if (sourcePath == null || !File.Exists(sourcePath))
+					throw new FileNotFoundException("Required game resource is missing: " + node.Value.Value,
+						Path.Combine(sourceDir, node.Value.Value));
+
 				Log.Write("install", $"Copying {sourcePath} -> {targetPath}");
 				extracted.Add(targetPath);
 				Directory.CreateDirectory(Path.GetDirectoryName(targetPath));

@@ -1,6 +1,6 @@
 #version {VERSION}
 #ifdef GL_ES
-precision highp float;
+precision mediump float;
 #endif
 
 uniform sampler2D Palette, DiffuseTexture;
@@ -10,7 +10,7 @@ uniform float PaletteRows;
 uniform vec4 LightDirection;
 uniform vec3 AmbientLight, DiffuseLight;
 
-in highp vec4 vTexCoord;
+in vec4 vTexCoord;
 in vec4 vChannelMask;
 in vec4 vNormalsMask;
 out vec4 fragColor;

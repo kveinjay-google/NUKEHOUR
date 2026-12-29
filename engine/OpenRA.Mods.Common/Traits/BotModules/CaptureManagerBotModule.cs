@@ -28,6 +28,12 @@ namespace OpenRA.Mods.Common.Traits
 			"Leave this empty to include all actors.")]
 		public readonly HashSet<string> CapturableActorTypes = new();
 
+		[Desc("Strategic capture targets to prioritize, including enemy-owned targets.")]
+		public readonly HashSet<string> PriorityCaptureActorTypes = new();
+
+		[Desc("Unit to request when a strategic capture target exists and no capturer is available.")]
+		public readonly string PriorityCaptureUnit = null;
+
 		[Desc("Minimum delay (in ticks) between trying to capture with CapturingActorTypes.")]
 		public readonly int MinimumCaptureDelay = 375;
 
@@ -88,20 +94,6 @@ namespace OpenRA.Mods.Common.Traits
 			}
 		}
 
-		IEnumerable<Actor> GetVisibleActorsBelongingToPlayer(Player owner)
-		{
-			foreach (var actor in GetActorsThatCanBeOrderedByPlayer(owner))
-				if (actor.CanBeViewedByPlayer(player))
-					yield return actor;
-		}
-
-		IEnumerable<Actor> GetActorsThatCanBeOrderedByPlayer(Player owner)
-		{
-			foreach (var actor in world.Actors)
-				if (actor.Owner == owner && !actor.IsDead && actor.IsInWorld)
-					yield return actor;
-		}
-
 		void QueueCaptureOrders(IBot bot)
 		{
 			if (Info.CapturingActorTypes.Count == 0 || player.WinState != WinState.Undefined)
@@ -109,44 +101,41 @@ namespace OpenRA.Mods.Common.Traits
 
 			activeCapturers.RemoveAll(unitCannotBeOrderedOrIsIdle);
 
-			var capturers = capturingActors.Actors
+			var ownedCapturers = capturingActors.Actors
+				.Where(a => !a.IsDead && a.IsInWorld)
+				.ToArray();
+			var capturers = ownedCapturers
 				.Where(a => a.IsIdle && a.Info.HasTraitInfo<IPositionableInfo>() && !activeCapturers.Contains(a))
 				.Select(a => new TraitPair<CaptureManager>(a, a.TraitOrDefault<CaptureManager>()))
 				.Where(tp => tp.Trait != null)
 				.ToArray();
 
+			if (capturers.Length == 0 && (ownedCapturers.Length != 0 || Info.PriorityCaptureUnit == null))
+				return;
+
+			var priorityTargets = Info.PriorityCaptureActorTypes.Count == 0 ? Array.Empty<Actor>() : world.Actors
+				.Where(a => Info.PriorityCaptureActorTypes.Contains(a.Info.Name) && IsCaptureCandidate(a)
+					&& (player.RelationshipWith(a.Owner) & (PlayerRelationship.Enemy | PlayerRelationship.Neutral)) != 0)
+				.ToArray();
+
 			if (capturers.Length == 0)
+			{
+				if (priorityTargets.Length > 0)
+					RequestPriorityCapturer(bot);
+
 				return;
+			}
 
-			var randPlayer = world.Players.Where(p => !p.Spectating
-				&& Info.CapturableRelationships.HasRelationship(player.RelationshipWith(p))).Random(world.LocalRandom);
-
-			var targetOptions = Info.CheckCaptureTargetsForVisibility
-				? GetVisibleActorsBelongingToPlayer(randPlayer)
-				: GetActorsThatCanBeOrderedByPlayer(randPlayer);
-
-			var capturableTargetOptions = targetOptions
-				.Where(target =>
-				{
-					var captureManager = target.TraitOrDefault<CaptureManager>();
-					if (captureManager == null)
-						return false;
-
-					return capturers.Any(tp => tp.Trait.CanTarget(captureManager));
-				})
-				.OrderByDescending(target => target.GetSellValue())
-				.Take(maximumCaptureTargetOptions);
-
-			if (Info.CapturableActorTypes.Count > 0)
-				capturableTargetOptions = capturableTargetOptions.Where(target => Info.CapturableActorTypes.Contains(target.Info.Name.ToLowerInvariant()));
-
-			var capturableTargetOptionsList = capturableTargetOptions.ToList();
-			if (capturableTargetOptionsList.Count == 0)
-				return;
+			var targetOptions = world.Actors
+				.Where(a => IsCaptureCandidate(a) && Info.CapturableRelationships.HasRelationship(player.RelationshipWith(a.Owner))
+					&& (Info.CapturableActorTypes.Count == 0 || Info.CapturableActorTypes.Contains(a.Info.Name)))
+				.OrderByDescending(a => a.GetSellValue())
+				.ToArray();
 
 			foreach (var capturer in capturers)
 			{
-				var targetActor = capturableTargetOptionsList.ClosestToWithPathFrom(capturer.Actor);
+				var targetActor = priorityTargets.Where(a => CanCapture(capturer.Trait, a)).ClosestToWithPathFrom(capturer.Actor)
+					?? targetOptions.Where(a => CanCapture(capturer.Trait, a)).Take(maximumCaptureTargetOptions).ClosestToWithPathFrom(capturer.Actor);
 				if (targetActor == null)
 					continue;
 
@@ -154,6 +143,31 @@ namespace OpenRA.Mods.Common.Traits
 				AIUtils.BotDebug("AI ({0}): Ordered {1} to capture {2}", player.ClientIndex, capturer.Actor, targetActor);
 				activeCapturers.Add(capturer.Actor);
 			}
+		}
+
+		bool IsCaptureCandidate(Actor actor)
+		{
+			return actor.IsInWorld && !actor.IsDead && !actor.Owner.Spectating && actor.Owner != player
+				&& (!Info.CheckCaptureTargetsForVisibility || actor.CanBeViewedByPlayer(player));
+		}
+
+		static bool CanCapture(CaptureManager capturer, Actor target)
+		{
+			var manager = target.TraitOrDefault<CaptureManager>();
+			return manager != null && capturer.CanTarget(manager);
+		}
+
+		void RequestPriorityCapturer(IBot bot)
+		{
+			var unit = Info.PriorityCaptureUnit;
+			var builder = player.PlayerActor.TraitsImplementing<IBotRequestUnitProduction>().FirstEnabledTraitOrDefault();
+			if (builder == null || builder.RequestedProductionCount(bot, unit) > 0)
+				return;
+
+			var queues = AIUtils.FindQueuesByCategory(player).SelectMany(group => group).ToArray();
+			if (!queues.Any(q => q.AllQueued().Any(item => item.Item == unit))
+				&& queues.Any(q => q.BuildableItems().Any(item => item.Name == unit)))
+				builder.RequestUnitProduction(bot, unit);
 		}
 
 		void INotifyActorDisposing.Disposing(Actor self)

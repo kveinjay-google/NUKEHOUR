@@ -1,0 +1,67 @@
+<Project>
+  <PropertyGroup>
+    <!-- Final package identity is verified from defined native symbols, including
+         the renderer's source/target anchor. Retain them through postprocessing. -->
+    <NoSymbolStrip>true</NoSymbolStrip>
+    <NativeMetalOutputRoot Condition="'$(NativeMetalOutputRoot)' == ''">$(MSBuildProjectDirectory)/../../artifacts/native-metal</NativeMetalOutputRoot>
+    <NativeMetalOutput>$(NativeMetalOutputRoot)/$(SupportedOSPlatformVersion)/$(RuntimeIdentifier)</NativeMetalOutput>
+    <NativeMetalLibrary>$(NativeMetalOutput)/libOpenRAMetal.a</NativeMetalLibrary>
+    <NativeMetalSdk Condition="'$(RuntimeIdentifier)' == 'ios-arm64'">iphoneos</NativeMetalSdk>
+    <NativeMetalSdk Condition="'$(RuntimeIdentifier)' == 'iossimulator-arm64' Or '$(RuntimeIdentifier)' == 'iossimulator-x64'">iphonesimulator</NativeMetalSdk>
+    <NativeMetalArch Condition="'$(RuntimeIdentifier)' == 'ios-arm64' Or '$(RuntimeIdentifier)' == 'iossimulator-arm64'">arm64</NativeMetalArch>
+    <NativeMetalArch Condition="'$(RuntimeIdentifier)' == 'iossimulator-x64'">x86_64</NativeMetalArch>
+  </PropertyGroup>
+  <ItemGroup>
+    <ReferenceNativeSymbol Include="OpenRA_UIKitMouseFallbackRevision2" SymbolType="Field" />
+    <NativeMetalInput Include="$(MSBuildProjectDirectory)/../../engine/OpenRA.Platforms.Default/Metal/native/**/*.h;$(MSBuildProjectDirectory)/../../engine/OpenRA.Platforms.Default/Metal/native/**/*.m;$(MSBuildProjectDirectory)/../../engine/OpenRA.Platforms.Default/Metal/native/**/*.inc;$(MSBuildProjectDirectory)/../../engine/OpenRA.Platforms.Default/Metal/native/**/*.metal;$(MSBuildProjectDirectory)/../../packaging/build_native_metal.py;$(MSBuildThisFileFullPath)" />
+    <NativeReference Include="$(NativeMetalLibrary)">
+      <Kind>Static</Kind>
+      <ForceLoad>true</ForceLoad>
+      <SmartLink>false</SmartLink>
+      <Frameworks>Foundation Metal QuartzCore</Frameworks>
+    </NativeReference>
+    <BundleResource Include="$(NativeMetalOutput)/openra.metallib" Link="metal/openra.metallib" LogicalName="metal/openra.metallib" />
+    <BundleResource Include="$(NativeMetalOutput)/identity.json" Link="metal/identity.json" LogicalName="metal/identity.json" />
+  </ItemGroup>
+  <Target Name="ValidateIosNativeMetal" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Error Condition="'$(NativeMetalSdk)' == '' Or '$(NativeMetalArch)' == ''" Text="Native Metal does not support RuntimeIdentifier $(RuntimeIdentifier)." />
+    <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../../packaging/audit_ios_sdl_metal.py&quot; &quot;$(NukeHourIosNativeRoot)/$(RuntimeIdentifier)/libSDL2.a&quot;" />
+  </Target>
+  <Target Name="BuildIosNativeMetal" BeforeTargets="_ExpandNativeReferences;_CollectBundleResources" DependsOnTargets="ValidateIosNativeMetal"
+    Condition="'$(DesignTimeBuild)' != 'true'"
+    Inputs="@(NativeMetalInput)"
+    Outputs="$(NativeMetalLibrary);$(NativeMetalOutput)/openra.metallib;$(NativeMetalOutput)/identity.json">
+    <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../../packaging/build_native_metal.py&quot; --sdk &quot;$(NativeMetalSdk)&quot; --arch &quot;$(NativeMetalArch)&quot; --minimum-os &quot;$(SupportedOSPlatformVersion)&quot; --output &quot;$(NativeMetalOutput)&quot;" />
+  </Target>
+  <Target Name="AuditIosNativeMetal" AfterTargets="BuildIosNativeMetal" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../../packaging/audit_native_metal.py&quot; &quot;$(NativeMetalOutput)&quot; --source-root &quot;$(MSBuildProjectDirectory)/../..&quot; --sdk &quot;$(NativeMetalSdk)&quot; --arch &quot;$(NativeMetalArch)&quot;" />
+  </Target>
+  <!-- The SDK exports only its explicitly referenced native symbols. ForceLoad
+       and NoSymbolStrip retain the anchor's bytes but do not prevent the linker
+       from localizing it. Register the current field before SDK linker analysis,
+       including incremental builds where BuildIosNativeMetal is up to date. -->
+  <Target Name="RegisterIosNativeMetalIdentity" BeforeTargets="_ComputeLinkerArguments"
+    DependsOnTargets="BuildIosNativeMetal;AuditIosNativeMetal" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Exec Command="python3 -c &quot;import json,re,sys; symbol=json.load(open(sys.argv[1]))['link_identity_symbol']; assert re.fullmatch('nh_metal_build_[0-9a-f]{64}', symbol), 'Invalid native Metal identity symbol'; print(symbol)&quot; &quot;$(NativeMetalOutput)/identity.json&quot;"
+      ConsoleToMSBuild="true" StandardOutputImportance="Low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="NativeMetalLinkIdentitySymbol" />
+    </Exec>
+    <ItemGroup>
+      <ReferenceNativeSymbol Include="$(NativeMetalLinkIdentitySymbol)" SymbolType="Field" />
+      <_LinkNativeExecutableInputs Include="$(NativeMetalOutput)/identity.json;$(MSBuildThisFileFullPath)" />
+    </ItemGroup>
+  </Target>
+  <!-- The iOS SDK reads its export list from processed linker items, even
+       when linker analysis is reused from an incremental build. -->
+  <Target Name="ExportIosNativeMetalIdentity" BeforeTargets="_ComputeLinkNativeExecutableInputs"
+    DependsOnTargets="RegisterIosNativeMetalIdentity" Condition="'$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <_ProcessedReferenceNativeSymbol Remove="_$(NativeMetalLinkIdentitySymbol)" />
+      <_ProcessedReferenceNativeSymbol Include="_$(NativeMetalLinkIdentitySymbol)" />
+    </ItemGroup>
+  </Target>
+  <Target Name="AuditFinalIosNativeMetal" AfterTargets="_CodesignAppBundle" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../../packaging/audit_ios_sdl_metal.py&quot; --app &quot;$(AppBundleDir)&quot;" />
+    <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../../packaging/audit_ios_high_refresh.py&quot; &quot;$(AppBundleDir)&quot; --source-root &quot;$(MSBuildProjectDirectory)/../..&quot; --native-build &quot;$(NativeMetalOutput)&quot; --require-native-metal" />
+  </Target>
+</Project>

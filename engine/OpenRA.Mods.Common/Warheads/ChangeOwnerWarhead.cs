@@ -31,7 +31,7 @@ namespace OpenRA.Mods.Common.Warheads
 
 			foreach (var a in actors)
 			{
-				if (!IsValidAgainst(a, firedBy))
+				if (!IsValidAgainst(a, firedBy) || PeaceTime.Blocks(firedBy, a.Owner))
 					continue;
 
 				// Don't do anything on friendly fire

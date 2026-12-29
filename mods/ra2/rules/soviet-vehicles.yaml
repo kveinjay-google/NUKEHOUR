@@ -1,5 +1,8 @@
 smcv:
+	DeliversCash:
+		Payload: 3000
 	Inherits: ^Vehicle
+	-Crushable@BATTLEFORTRESS:
 	Inherits@MC: ^MindControllable
 	Buildable:
 		Queue: Vehicle
@@ -41,8 +44,24 @@ smcv:
 	Voiced:
 		VoiceSet: SovietVehicleVoice
 	HitShape:
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 harv:
+	DeliversCash:
+		Payload: 1400
 	Inherits: ^Vehicle
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Buildable:
@@ -64,6 +83,9 @@ harv:
 		BaleUnloadDelay: 1
 		SearchFromProcRadius: 24
 		SearchFromHarvesterRadius: 12
+		SearchEntireMapOnFailure: true
+		SearchOnIdle: true
+		ResourceRefineryDirectionPenalty: 0
 		HarvestVoice: Move
 	Health:
 		HP: 1000
@@ -117,8 +139,12 @@ harv:
 		Resources: Ore, Gems
 	DockClientManager:
 		Voice: Move
+	ReloadDelayMultiplier@VETERAN:
+		Modifier: 100
 
 dron:
+	DeliversCash:
+		Payload: 500
 	Inherits: ^Vehicle
 	-FirepowerMultiplier@CHAOS:
 	-Berserkable@CHAOS:
@@ -180,9 +206,28 @@ dron:
 	Voiced:
 		VoiceSet: TerrorDroneVoice
 	HitShape:
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 htk:
+	DeliversCash:
+		Payload: 500
 	Inherits: ^Vehicle
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: warfactory.infiltrated
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@MC: ^MindControllable
 	Valued:
@@ -210,6 +255,8 @@ htk:
 	RevealsShroud:
 		Range: 8c0
 	Cargo:
+		LoadSounds: genter1a.wav
+		UnloadSounds: gexit1a.wav
 		Types: Infantry
 		MaxWeight: 5
 		PassengerFacing: 0
@@ -249,9 +296,16 @@ htk:
 			yellow: pip-yellow
 			green: pip-green
 			red: pip-red
+	ReloadDelayMultiplier@VETERAN:
+		Modifier: 100
 
 htnk:
+	DeliversCash:
+		Payload: 900
 	Inherits: ^Vehicle
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: warfactory.infiltrated
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Inherits@MC: ^MindControllable
 	Valued:
@@ -304,9 +358,16 @@ htnk:
 	ProducibleWithLevel:
 		Prerequisites: warfactory.infiltrated
 	HitShape:
+	ReloadDelayMultiplier@VETERAN:
+		Modifier: 100
 
 apoc:
+	DeliversCash:
+		Payload: 1750
 	Inherits: ^Vehicle
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: warfactory.infiltrated
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@MC: ^MindControllable
 	Valued:
@@ -367,7 +428,12 @@ apoc:
 	HitShape:
 
 ttnk:
+	DeliversCash:
+		Payload: 1200
 	Inherits: ^Vehicle
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: warfactory.infiltrated
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Inherits@MC: ^MindControllable
 	Valued:
@@ -379,7 +445,7 @@ ttnk:
 	Buildable:
 		Queue: Vehicle
 		BuildPaletteOrder: 50
-		Prerequisites: ~naweap, naradr, ~vehicles.russia
+		Prerequisites: ~can-build-ttnk
 		Description: actor-ttnk.description
 	Mobile:
 		Speed: 90
@@ -414,14 +480,18 @@ ttnk:
 	ProducibleWithLevel:
 		Prerequisites: warfactory.infiltrated
 	HitShape:
+	ReloadDelayMultiplier@VETERAN:
+		Modifier: 100
 
 dtruck:
+	DeliversCash:
+		Payload: 1500
 	Inherits: ^Vehicle
 	Inherits@MC: ^MindControllable
 	Buildable:
 		Queue: Vehicle
 		BuildPaletteOrder: 60
-		Prerequisites: naradr, ~vehicles.libya
+		Prerequisites: ~can-build-dtruck
 		Description: actor-dtruck.description
 	Valued:
 		Cost: 1500
@@ -466,8 +536,24 @@ dtruck:
 	Voiced:
 		VoiceSet: DemolitionTruckVoice
 	HitShape:
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 v3:
+	DeliversCash:
+		Payload: 800
 	Inherits: ^Vehicle
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Inherits@MC: ^MindControllable
@@ -553,7 +639,7 @@ v3rocket:
 		TargetTypes: Ground, Vehicle
 		RequiresCondition: !airborne
 	Targetable@AIRBORNE:
-		TargetTypes: Air
+		TargetTypes: Air, Missile
 		RequiresCondition: airborne
 	HitShape:
 	BodyOrientation:

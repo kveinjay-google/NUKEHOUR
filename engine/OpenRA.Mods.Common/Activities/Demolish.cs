@@ -26,12 +26,14 @@ namespace OpenRA.Mods.Common.Activities
 		readonly BitSet<DamageType> damageTypes;
 		readonly INotifyDemolition[] notifiers;
 		readonly EnterBehaviour enterBehaviour;
+		readonly bool enterMobileTargets;
 
 		Actor enterActor;
 		IDemolishable[] enterDemolishables;
 
 		public Demolish(Actor self, in Target target, EnterBehaviour enterBehaviour, int delay, int flashes,
-			int flashesDelay, int flashInterval, BitSet<DamageType> damageTypes, Color? targetLineColor)
+			int flashesDelay, int flashInterval, BitSet<DamageType> damageTypes, Color? targetLineColor,
+			bool enterMobileTargets = true)
 			: base(self, target, targetLineColor)
 		{
 			notifiers = self.TraitsImplementing<INotifyDemolition>().ToArray();
@@ -41,6 +43,7 @@ namespace OpenRA.Mods.Common.Activities
 			this.flashInterval = flashInterval;
 			this.damageTypes = damageTypes;
 			this.enterBehaviour = enterBehaviour;
+			this.enterMobileTargets = enterMobileTargets;
 		}
 
 		protected override bool TryStartEnter(Actor self, Actor targetActor)
@@ -56,6 +59,16 @@ namespace OpenRA.Mods.Common.Activities
 				return false;
 			}
 
+			// Enter only calls this after reaching an adjacent cell. Moving into a
+			// ship's center can abort as it sails away, silently losing the charge.
+			// Opted-in saboteurs plant here and remain in their valid terrain cell.
+			if (!enterMobileTargets && targetActor.TraitOrDefault<Mobile>() != null)
+			{
+				OnEnterComplete(self, targetActor);
+				Cancel(self, true);
+				return false;
+			}
+
 			return true;
 		}
 
@@ -65,7 +78,7 @@ namespace OpenRA.Mods.Common.Activities
 			{
 				// Make sure the target hasn't changed while entering
 				// OnEnterComplete is only called if targetActor is alive
-				if (targetActor != enterActor)
+				if (targetActor != enterActor || targetActor.IsDead || !targetActor.IsInWorld)
 					return;
 
 				if (!enterDemolishables.Any(i => i.IsValidTarget(enterActor, self)))

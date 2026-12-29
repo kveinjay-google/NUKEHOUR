@@ -40,9 +40,21 @@ namespace OpenRA.Mods.Common.Traits
 		[Desc("Terrain types that this actor is allowed to eject actors onto. Leave empty for all terrain types.")]
 		public readonly HashSet<string> UnloadTerrainTypes = new();
 
+		[Desc("Body-relative exit point for ordered unloading. A nonzero horizontal offset restricts exits to that side of the transport.")]
+		public readonly WVec UnloadOffset = WVec.Zero;
+
 		[VoiceReference]
 		[Desc("Voice to play when ordered to unload the passengers.")]
 		public readonly string UnloadVoice = "Action";
+
+		[Desc("World sounds played after a passenger successfully boards.")]
+		public readonly string[] LoadSounds = Array.Empty<string>();
+
+		[Desc("World sounds played after a passenger successfully unloads.")]
+		public readonly string[] UnloadSounds = Array.Empty<string>();
+
+		[Desc("Volume of passenger transfer sounds.")]
+		public readonly float CargoSoundVolume = 0.6f;
 
 		[Desc("Radius to search for a load/unload location if the ordered cell is blocked.")]
 		public readonly WDist LoadRange = WDist.FromCells(5);
@@ -84,6 +96,20 @@ namespace OpenRA.Mods.Common.Traits
 		[GrantedConditionReference]
 		public IEnumerable<string> LinterPassengerConditions => PassengerConditions.Values;
 
+		[Desc("Allow empty transports as passengers. Loaded or reserved holds and recursive boarding remain forbidden.")]
+		public readonly bool AllowEmptyTransports = false;
+
+		public bool CanAcceptPassenger(ActorInfo actor)
+		{
+			var passenger = actor.TraitInfoOrDefault<PassengerInfo>();
+			// Initial cargo must be provably empty before actor construction, otherwise
+			// an InitialUnits cycle could recurse before runtime validation is possible.
+			var holds = actor.TraitInfos<CargoInfo>().ToArray();
+			return passenger != null && actor.HasTraitInfo<IPositionableInfo>() &&
+				(holds.Length == 0 || (AllowEmptyTransports && holds.All(h => h.InitialUnits.Length == 0))) && passenger.Weight > 0 && passenger.Weight <= MaxWeight &&
+				(Types.Count == 0 || Types.Contains(passenger.CargoType));
+		}
+
 		public override object Create(ActorInitializer init) { return new Cargo(init, this); }
 	}
 
@@ -122,32 +148,32 @@ namespace OpenRA.Mods.Common.Traits
 			var cargoInit = init.GetOrDefault<CargoInit>(info);
 			if (runtimeCargoInit != null)
 			{
-				cargo = runtimeCargoInit.Value.ToList();
-				totalWeight = cargo.Sum(c => GetWeight(c));
-			}
-			else if (cargoInit != null)
-			{
-				foreach (var u in cargoInit.Value)
+				foreach (var unit in runtimeCargoInit.Value)
 				{
-					var unit = self.World.CreateActor(false, u.ToLowerInvariant(),
-						new TypeDictionary { new OwnerInit(self.Owner) });
+					if (unit == null || unit == self || unit.IsDead || cargo.Contains(unit) ||
+						!info.CanAcceptPassenger(unit.Info) || !HasEmptyHolds(unit) || !HasSpace(GetWeight(unit)))
+						continue;
 
 					cargo.Add(unit);
+					totalWeight += GetWeight(unit);
 				}
-
-				totalWeight = cargo.Sum(c => GetWeight(c));
 			}
 			else
 			{
-				foreach (var u in info.InitialUnits)
+				foreach (var name in cargoInit?.Value ?? info.InitialUnits)
 				{
-					var unit = self.World.CreateActor(false, u.ToLowerInvariant(),
+					// Validate before creating actors: an InitialUnits cycle would recurse
+					// in actor constructors, before runtime loading checks could run.
+					if (string.IsNullOrWhiteSpace(name) ||
+						!self.World.Map.Rules.Actors.TryGetValue(name.ToLowerInvariant(), out var actorInfo) ||
+						!info.CanAcceptPassenger(actorInfo) || !HasSpace(actorInfo.TraitInfo<PassengerInfo>().Weight))
+						continue;
+
+					var unit = self.World.CreateActor(false, name.ToLowerInvariant(),
 						new TypeDictionary { new OwnerInit(self.Owner) });
-
 					cargo.Add(unit);
+					totalWeight += GetWeight(unit);
 				}
-
-				totalWeight = cargo.Sum(c => GetWeight(c));
 			}
 
 			facing = Exts.Lazy(self.TraitOrDefault<IFacing>);
@@ -161,11 +187,14 @@ namespace OpenRA.Mods.Common.Traits
 			if (cargo.Count > 0)
 			{
 				foreach (var c in cargo)
+				{
 					if (Info.PassengerConditions.TryGetValue(c.Info.Name, out var passengerCondition))
 						passengerTokens.GetOrAdd(c.Info.Name).Push(self.GrantCondition(passengerCondition));
 
-				if (!string.IsNullOrEmpty(Info.LoadedCondition))
-					loadedTokens.Push(self.GrantCondition(Info.LoadedCondition));
+					// Unload revokes one token per passenger, including initial cargo.
+					if (!string.IsNullOrEmpty(Info.LoadedCondition))
+						loadedTokens.Push(self.GrantCondition(Info.LoadedCondition));
+				}
 			}
 
 			// Defer notifications until we are certain all traits on the transport are initialised
@@ -231,6 +260,26 @@ namespace OpenRA.Mods.Common.Traits
 			return Util.AdjacentCells(self.World, Target.FromActor(self)).Where(c => self.Location != c);
 		}
 
+		public WVec UnloadWorldOffset()
+		{
+			var body = self.TraitOrDefault<BodyOrientation>();
+			return body == null ? Info.UnloadOffset
+				: body.LocalToWorld(Info.UnloadOffset.Rotate(body.QuantizeOrientation(self.Orientation)));
+		}
+
+		public IEnumerable<CPos> CurrentUnloadCells()
+		{
+			var adjacent = CurrentAdjacentCells();
+			if (Info.UnloadOffset.HorizontalLengthSquared == 0)
+				return adjacent;
+
+			var offset = UnloadWorldOffset();
+			var horizontal = new WVec(offset.X, offset.Y, 0);
+			var center = self.CenterPosition;
+			return adjacent.Where(c => self.World.Map.Contains(c)
+				&& WVec.Dot(self.World.Map.CenterOfCell(c) - center, horizontal) > 0);
+		}
+
 		public bool CanUnload(BlockedByActor check = BlockedByActor.None)
 		{
 			if (IsTraitDisabled)
@@ -246,23 +295,48 @@ namespace OpenRA.Mods.Common.Traits
 			}
 
 			return !IsEmpty() && (aircraft == null || aircraft.CanLand(self.Location, blockedByMobile: false))
-				&& CurrentAdjacentCells().Any(c => Passengers.Any(p => !p.IsDead && p.Trait<IPositionable>().CanEnterCell(c, null, check)));
+				&& CurrentUnloadCells().Any(c => Passengers.Any(p => !p.IsDead && p.Trait<IPositionable>().CanEnterCell(c, null, check)));
 		}
 
 		public bool CanLoad(Actor a)
 		{
-			return !IsTraitDisabled && (reserves.Contains(a) || HasSpace(GetWeight(a)));
+			// An empty type list is reserved for script-loaded transports such as
+			// paratrooper planes. It must not expose player boarding orders.
+			return Info.Types.Count > 0 && CanLoadPassenger(a);
+		}
+
+		static bool HasEmptyHolds(Actor actor)
+		{
+			// Do not trust type metadata for live actors: a formerly empty truck may
+			// have loaded or reserved infantry since it was selected.
+			return !actor.Info.HasTraitInfo<CargoInfo>() || actor.TraitsImplementing<Cargo>().Any() &&
+				actor.TraitsImplementing<Cargo>().All(h => h.cargo.Count == 0 && h.reserves.Count == 0 && h.reservedWeight == 0);
+		}
+
+		bool CanLoadPassenger(Actor a)
+		{
+			if (IsTraitDisabled || self.IsDead || self.WillDispose || a == null || a == self ||
+				a.IsDead || a.WillDispose || cargo.Contains(a) || !Info.CanAcceptPassenger(a.Info) || !HasEmptyHolds(a))
+				return false;
+
+			var passenger = a.TraitOrDefault<Passenger>();
+			var carrierPassenger = self.TraitOrDefault<Passenger>();
+			if (passenger == null || passenger.Transport != null ||
+				(carrierPassenger != null && (carrierPassenger.Transport != null || carrierPassenger.ReservedCargo != null)))
+				return false;
+
+			return reserves.Contains(a) || HasSpace(passenger.Info.Weight);
 		}
 
 		internal bool ReserveSpace(Actor a)
 		{
+			if (!CanLoad(a))
+				return false;
+
 			if (reserves.Contains(a))
 				return true;
 
 			var w = GetWeight(a);
-			if (!HasSpace(w))
-				return false;
-
 			if (loadingToken == Actor.InvalidConditionToken)
 				loadingToken = self.GrantCondition(Info.LoadingCondition);
 
@@ -328,7 +402,7 @@ namespace OpenRA.Mods.Common.Traits
 			return Info.UnloadVoice;
 		}
 
-		public bool HasSpace(int weight) { return totalWeight + reservedWeight + weight <= Info.MaxWeight; }
+		public bool HasSpace(int weight) { return weight > 0 && (long)totalWeight + reservedWeight + weight <= Info.MaxWeight; }
 		public bool IsEmpty() { return cargo.Count == 0; }
 
 		public Actor Peek() { return cargo.Last(); }
@@ -358,6 +432,7 @@ namespace OpenRA.Mods.Common.Traits
 			if (loadedTokens.Count > 0)
 				self.RevokeCondition(loadedTokens.Pop());
 
+			PlayTransferSound(self, Info.UnloadSounds);
 			return passenger;
 		}
 
@@ -371,9 +446,13 @@ namespace OpenRA.Mods.Common.Traits
 				passengerFacing.Facing = facing.Value.Facing + Info.PassengerFacing;
 		}
 
-		public void Load(Actor self, Actor a)
+		public bool Load(Actor self, Actor a)
 		{
+			if (self != this.self || !CanLoadPassenger(a))
+				return false;
+
 			cargo.Add(a);
+			a.Trait<Passenger>().Transport = self;
 			var w = GetWeight(a);
 			totalWeight += w;
 			if (reserves.Contains(a))
@@ -389,8 +468,6 @@ namespace OpenRA.Mods.Common.Traits
 			// Don't initialise (effectively twice) if this runs before the FrameEndTask from Created
 			if (initialised)
 			{
-				a.Trait<Passenger>().Transport = self;
-
 				foreach (var nec in a.TraitsImplementing<INotifyEnteredCargo>())
 					nec.OnEnteredCargo(a, self);
 
@@ -403,6 +480,23 @@ namespace OpenRA.Mods.Common.Traits
 
 			if (!string.IsNullOrEmpty(Info.LoadedCondition))
 				loadedTokens.Push(self.GrantCondition(Info.LoadedCondition));
+
+			PlayTransferSound(self, Info.LoadSounds);
+			return true;
+		}
+
+		void PlayTransferSound(Actor actor, string[] sounds)
+		{
+			// Initial/script-created cargo and destruction cleanup are not boarding actions.
+			if (initialised && actor.IsInWorld && !actor.IsDead && !actor.WillDispose && sounds.Length > 0)
+				PlayCargoSound(actor, sounds);
+		}
+
+		protected virtual void PlayCargoSound(Actor actor, string[] sounds)
+		{
+			var position = actor.CenterPosition;
+			if (!actor.World.ShroudObscures(position) && !actor.World.FogObscures(position))
+				Game.Sound.Play(SoundType.World, sounds, actor.World, position, null, Info.CargoSoundVolume);
 		}
 
 		void INotifyKilled.Killed(Actor self, AttackInfo e)

@@ -1,0 +1,21 @@
+jp-isuzu:
+	idle: ra2|uibits/frontiers/vehicles/jp-isuzu
+
+jp-raicho:
+	idle: ra2|uibits/frontiers/vehicles/jp-raicho
+	turret: ra2|uibits/frontiers/vehicles/jp-raicho-top
+
+jp-kame:
+	idle: ra2|uibits/frontiers/vehicles/jp-kame
+	turret: ra2|uibits/frontiers/vehicles/jp-kame-top
+
+jp-yama:
+	idle: ra2|uibits/frontiers/vehicles/jp-yama
+	turret: ra2|uibits/frontiers/vehicles/jp-yama-top
+
+jp-hotaru:
+	idle: ra2|uibits/frontiers/vehicles/jp-hotaru
+	turret: ra2|uibits/frontiers/vehicles/jp-hotaru-top
+
+jp-nami:
+	idle: ra2|uibits/frontiers/vehicles/jp-nami

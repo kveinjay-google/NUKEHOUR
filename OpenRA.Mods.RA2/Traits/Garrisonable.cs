@@ -178,7 +178,7 @@ namespace OpenRA.Mods.RA2.Traits
 			{
 				foreach (var c in garrisonable)
 				{
-					c.Trait<Passenger>().Transport = self;
+					c.Trait<Garrisoner>().Transport = self;
 
 					foreach (var nec in c.TraitsImplementing<INotifyEnteredGarrison>())
 						nec.OnEnteredGarrison(c, self);

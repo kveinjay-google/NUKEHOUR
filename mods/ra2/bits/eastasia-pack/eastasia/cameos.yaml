@@ -1,0 +1,176 @@
+# Portraits rendered from the same original geometry as battlefield units.
+apoc:
+	eas-qilin-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/qilin-cameo.png
+sref:
+	eas-raijin-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/raijin-cameo.png
+smcv:
+	eas-cn-smcv-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/cn-smcv-cameo.png
+harv:
+	eas-cn-harv-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/cn-harv-cameo.png
+eas-china-rifle:
+	eas-cn-e2-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/cn-e2-cameo.png
+eas-china-rocket:
+	eas-cn-flakt-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/cn-flakt-cameo.png
+eas-china-engineer:
+	eas-cn-engineer-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/cn-engineer-cameo.png
+eas-china-scout:
+	eas-cn-dog-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/cn-dog-cameo.png
+htnk:
+	eas-pla-recovery-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-recovery-cameo.png
+	eas-pla-plz05-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-plz05-cameo.png
+	eas-cn-htnk-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/cn-htnk-cameo.png
+v3:
+	eas-cn-v3-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/cn-v3-cameo.png
+htk:
+	eas-cn-htk-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/cn-htk-cameo.png
+zep:
+	eas-cn-zep-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/cn-zep-cameo.png
+sapc:
+	eas-cn-sapc-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/cn-sapc-cameo.png
+sub:
+	eas-pla-type039b-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-type039b-cameo.png
+	eas-cn-sub-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/cn-sub-cameo.png
+hyd:
+	eas-cn-hyd-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/cn-hyd-cameo.png
+dred:
+	eas-cn-dred-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/cn-dred-cameo.png
+amcv:
+	eas-jp-amcv-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/jp-amcv-cameo.png
+cmin:
+	eas-jp-cmin-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/jp-cmin-cameo.png
+eas-japan-rifle:
+	eas-jp-e1-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/jp-e1-cameo.png
+eas-japan-rocket:
+	eas-jp-ggi-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/jp-ggi-cameo.png
+eas-japan-engineer:
+	eas-jp-engineer-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/jp-engineer-cameo.png
+eas-japan-scout:
+	eas-jp-dog-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/jp-dog-cameo.png
+mtnk:
+	eas-jp-mtnk-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/jp-mtnk-cameo.png
+tnkd:
+	eas-jp-tnkd-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/jp-tnkd-cameo.png
+fv:
+	eas-jp-fv-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/jp-fv-cameo.png
+beag:
+	eas-jp-beag-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/jp-beag-cameo.png
+shad:
+	eas-jp-shad-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/jp-shad-cameo.png
+lcrf:
+	eas-jp-lcrf-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/jp-lcrf-cameo.png
+	eas-pla-type071-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-type071-cameo.png
+	eas-pla-type075-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-type075-cameo.png
+dest:
+	eas-pla-type052d-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-type052d-cameo.png
+	eas-pla-type054a-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-type054a-cameo.png
+	eas-pla-type056a-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-type056a-cameo.png
+	eas-jp-dest-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/jp-dest-cameo.png
+aegis:
+	eas-jp-aegis-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/jp-aegis-cameo.png
+carrier:
+	eas-jp-carrier-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/jp-carrier-cameo.png
+	eas-pla-fujian-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-fujian-cameo.png
+htk:
+	eas-pla-zbd04a-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-zbd04a-cameo.png
+htk:
+	eas-pla-zbl08-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-zbl08-cameo.png
+htk:
+	eas-pla-hq17a-icon:
+		Filename: uibits/eastasia/icons/pla-hq17a.png
+	eas-pla-pgz09-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-pgz09-cameo.png
+htnk:
+	eas-pla-ztz96a-icon:
+		Filename: uibits/eastasia/icons/pla-ztz96a.png
+htnk:
+	eas-pla-ztz99a-icon:
+		Filename: uibits/eastasia/icons/pla-ztz99a.png
+
+hyd:
+	eas-pla-usv-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-usv-cameo.png
+
+falc:
+	eas-pla-j10c-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-j10c-cameo.png
+	eas-pla-j16-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-j16-cameo.png
+	eas-pla-j20-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-j20-cameo.png
+	eas-pla-gj2-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-gj2-cameo.png
+	eas-pla-j35a-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-j35a-cameo.png
+	eas-pla-h6k-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-h6k-cameo.png
+falc:
+	eas-pla-kj500-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-kj500-cameo.png
+
+aegis:
+	eas-pla-type055-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-type055-cameo.png
+
+htnk:
+	eas-pla-ztq15-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-ztq15-icon.png
+
+htnk:
+	eas-pla-supply-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-supply-icon.png
+
+icon:
+	eas-pla-wz7-recon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-wz7-recon.png
+
+shad:
+	eas-pla-z20-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-z20-cameo.png
+	eas-pla-z10-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/pla-z10-cameo.png
+
+htnk:
+	eas-pla-ztd05-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-ztd05-icon.png

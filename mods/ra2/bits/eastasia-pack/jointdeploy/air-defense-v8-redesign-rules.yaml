@@ -1,0 +1,47 @@
+^BaseWorld:
+	PaletteFromFile@aa-v8-sensor:
+		Name: pla-aa-v8-sensor
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-air-defense-v8-sensor.pal
+	PaletteFromFile@air-defense-v8:
+		Name: pla-air-defense-v8
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-air-defense-v8.pal
+		ShadowIndex: 1
+	PlayerColorPalette@air-defense-v8:
+		BasePalette: pla-air-defense-v8
+		BaseName: pla-air-defense-v8
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+cn-naflak:
+	RenderSprites:
+		Image: pla-air-defense-v8
+		PlayerPalette: pla-air-defense-v8
+	Turreted:
+		Offset: 0,0,0
+		InitialFacing: 640
+		RealignDelay: -1
+	AttackTurreted:
+		WaitForFacingBeforeAttack: true
+	WithRangeCircle:
+		Range: 9c0
+	WithSpriteTurret:
+		Sequence: turret
+		Recoils: false
+	WithSpriteTurret@ground-shadow:
+		RequiresCondition: !build-incomplete
+		Sequence: ground-shadow
+		Recoils: false
+	-WithSpriteBody:
+	WithTurretMakeBody:
+	BodyOrientation:
+		QuantizedFacings: 32
+	Armament:
+		Weapon: PLAHQ17Missile
+		-MuzzleSequence:
+		# Populated from the four measured Tripo canister endcaps by the installer.
+		LocalOffset: 303,173,2971, 405,-327,3051, 374,-148,3083, 285,356,2978
+
+	WithSpriteTurret@sensor-pulse:
+		Sequence: sensor-pulse
+		Palette: pla-aa-v8-sensor
+		RequiresCondition: !build-incomplete && !lowpower
+		Recoils: false

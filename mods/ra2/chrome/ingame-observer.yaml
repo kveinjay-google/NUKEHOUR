@@ -1,9 +1,10 @@
 Container@OBSERVER_WIDGETS:
-	Logic: MenuButtonsChromeLogic, LoadIngameChatLogic
+	Logic: MenuButtonsChromeLogic, LoadIngameChatLogic, ObserverHudButtonsLogic
 	Children:
 		Container@CHAT_ROOT:
 		LogicKeyListener@OBSERVER_KEY_LISTENER:
-		MenuButton@OPTIONS_BUTTON:
+		ReplayMenuButton@OPTIONS_BUTTON:
+			Background: observer-hud-panel
 			X: 5
 			Y: 5
 			Width: 160
@@ -33,7 +34,8 @@ Container@OBSERVER_WIDGETS:
 					Align: Center
 					Font: Bold
 					Contrast: true
-		Background@RADAR_BG:
+		ReplayPanel@RADAR_BG:
+			Background: observer-hud-panel
 			X: WINDOW_WIDTH - 255
 			Y: 5
 			Width: 250
@@ -51,13 +53,15 @@ Container@OBSERVER_WIDGETS:
 					Width: PARENT_WIDTH - 20
 					Height: PARENT_HEIGHT - 20
 					Skippable: false
-		Background@OBSERVER_CONTROL_BG:
+		ReplayPanel@OBSERVER_CONTROL_BG:
+			Background: observer-hud-panel
 			X: WINDOW_WIDTH - 255
 			Y: 260
 			Width: 250
 			Height: 55
 			Children:
-				DropDownButton@SHROUD_SELECTOR:
+				ReplayDropDown@SHROUD_SELECTOR:
+					Background: observer-hud-panel
 					Logic: ObserverShroudSelectorLogic
 						CombinedViewKey: ObserverCombinedView
 						WorldViewKey: ObserverWorldView
@@ -85,76 +89,78 @@ Container@OBSERVER_WIDGETS:
 							Shadow: True
 				Container@REPLAY_PLAYER:
 					Logic: ReplayControlBarLogic
-					Y: 39
-					Width: 160
-					Height: 35
+					Y: 48
+					Width: 250
+					Height: 48
 					Visible: false
 					Children:
-						Button@BUTTON_PAUSE:
-							X: 15
-							Y: 10
-							Width: 26
-							Height: 26
+						ReplayAction@BUTTON_PAUSE:
+							X: 8
+							Y: 8
+							Width: 34
+							Height: 32
 							Key: Pause
 							TooltipText: button-replay-player-pause-tooltip
 							TooltipContainer: TOOLTIP_CONTAINER
 							IgnoreChildMouseOver: true
 							Children:
-								Image@IMAGE_PAUSE:
-									X: 5
-									Y: 5
-									ImageCollection: music
+								ReplayIcon@IMAGE_PAUSE:
+									X: 8
+									Y: 7
+									Width: 18
+									Height: 18
 									ImageName: pause
-						Button@BUTTON_PLAY:
-							X: 15
-							Y: 10
-							Width: 26
-							Height: 26
+						ReplayAction@BUTTON_PLAY:
+							X: 8
+							Y: 8
+							Width: 34
+							Height: 32
 							Key: Pause
 							IgnoreChildMouseOver: true
 							TooltipText: button-replay-player-play-tooltip
 							TooltipContainer: TOOLTIP_CONTAINER
 							Children:
-								Image@IMAGE_PLAY:
-									X: 5
-									Y: 5
-									ImageCollection: music
+								ReplayIcon@IMAGE_PLAY:
+									X: 8
+									Y: 7
+									Width: 18
+									Height: 18
 									ImageName: play
-						Button@BUTTON_SLOW:
-							X: 55
-							Y: 13
-							Width: 36
-							Height: 20
+						ReplayAction@BUTTON_SLOW:
+							X: 48
+							Y: 8
+							Width: 42
+							Height: 32
 							Key: ReplaySpeedSlow
 							TooltipText: button-replay-player-slow.tooltip
 							TooltipContainer: TOOLTIP_CONTAINER
 							Text: button-replay-player-slow.label
 							Font: TinyBold
-						Button@BUTTON_REGULAR:
-							X: 55 + 45
-							Y: 13
-							Width: 38
-							Height: 20
+						ReplayAction@BUTTON_REGULAR:
+							X: 95
+							Y: 8
+							Width: 42
+							Height: 32
 							Key: ReplaySpeedRegular
 							TooltipText: button-replay-player-regular.tooltip
 							TooltipContainer: TOOLTIP_CONTAINER
 							Text: button-replay-player-regular.label
 							Font: TinyBold
-						Button@BUTTON_FAST:
-							X: 55 + 45 * 2
-							Y: 13
-							Width: 38
-							Height: 20
+						ReplayAction@BUTTON_FAST:
+							X: 142
+							Y: 8
+							Width: 42
+							Height: 32
 							Key: ReplaySpeedFast
 							TooltipText: button-replay-player-fast.tooltip
 							TooltipContainer: TOOLTIP_CONTAINER
 							Text: button-replay-player-fast.label
 							Font: TinyBold
-						Button@BUTTON_MAXIMUM:
-							X: 55 + 45 * 3
-							Y: 13
-							Width: 38
-							Height: 20
+						ReplayAction@BUTTON_MAXIMUM:
+							X: 189
+							Y: 8
+							Width: 42
+							Height: 32
 							Key: ReplaySpeedMax
 							TooltipText: button-replay-player-maximum.tooltip
 							TooltipContainer: TOOLTIP_CONTAINER
@@ -176,7 +182,8 @@ Container@OBSERVER_WIDGETS:
 			Width: 760
 			Height: 250
 			Children:
-				DropDownButton@STATS_DROPDOWN:
+				ReplayDropDown@STATS_DROPDOWN:
+					Background: observer-hud-panel
 					X: 165
 					Y: 0
 					Width: 185

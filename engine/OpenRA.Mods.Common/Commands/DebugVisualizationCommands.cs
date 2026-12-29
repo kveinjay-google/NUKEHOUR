@@ -48,12 +48,13 @@ namespace OpenRA.Mods.Common.Commands
 				{ "actor-tags", (ActorTagsOverlayDescripition, ActorTags) },
 			};
 
+		World world;
 		DebugVisualizations debugVis;
 		DeveloperMode devMode;
 
 		public void WorldLoaded(World w, WorldRenderer wr)
 		{
-			var world = w;
+			world = w;
 			debugVis = world.WorldActor.TraitOrDefault<DebugVisualizations>();
 
 			if (world.LocalPlayer != null)
@@ -103,7 +104,7 @@ namespace OpenRA.Mods.Common.Commands
 
 		public void InvokeCommand(string name, string arg)
 		{
-			if (commandHandlers.TryGetValue(name, out var command))
+			if (MultiplayerCheatPolicy.AllowsCheats(world.LobbyInfo) && commandHandlers.TryGetValue(name, out var command))
 				command.Handler(debugVis, devMode);
 		}
 	}

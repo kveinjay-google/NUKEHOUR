@@ -1,0 +1,252 @@
+arch-plant:
+	arch-gapowr-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-gapowr.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+arch-training:
+	arch-gapile-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-gapile.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+arch-refinery:
+	arch-garefn-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-garefn.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+arch-factory:
+	arch-gaweap-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-gaweap.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+arch-harbor:
+	arch-gayard-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-gayard.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+arch-relay:
+	arch-gaairc-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-gaairc.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+arch-service:
+	arch-gadept-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-gadept.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+arch-lab:
+	arch-gatech-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-gatech.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+arch-weather:
+	arch-gaweat-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-gaweat.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+amcv:
+	arch-amcv-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-amcv.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+cmin:
+	arch-cmin-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-cmin.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+lcrf:
+	arch-lcrf-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-lcrf.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+arch-marine:
+	arch-e1-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-e1.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+arch-alpine:
+	arch-ggi-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-ggi.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+arch-mechanic:
+	arch-engineer-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-engineer.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+arch-hound:
+	arch-dog-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-dog.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+mtnk:
+	arch-mtnk-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-mtnk.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+sref:
+	arch-sref-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-sref.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+tnkd:
+	arch-tnkd-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-tnkd.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+fv:
+	arch-fv-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-fv.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+beag:
+	arch-beag-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-beag.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+shad:
+	arch-shad-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-shad.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+dest:
+	arch-dest-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-dest.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+aegis:
+	arch-aegis-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-aegis.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+carrier:
+	arch-carrier-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-carrier.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+arch-lodge:
+	arch-gapill-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-gapill.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+arch-pad:
+	arch-nasam-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-nasam.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1
+arch-pier:
+	arch-gtgcan-portrait:
+		Filename: ra2|bits/eastasia-pack/arch/icon-jp-gtgcan.png
+		Offset: 0,0,0
+		DepthSprite:
+		Start: 0
+		Length: 1
+		Facings: 1
+		ShadowStart: -1

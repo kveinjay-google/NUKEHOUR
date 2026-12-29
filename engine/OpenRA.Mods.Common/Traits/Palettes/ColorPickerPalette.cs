@@ -41,7 +41,8 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new ColorPickerPalette(this); }
 	}
 
-	sealed class ColorPickerPalette : ILoadsPalettes, IProvidesAssetBrowserColorPickerPalettes, ITickRender
+	sealed class ColorPickerPalette : ILoadsPalettes, IProvidesAssetBrowserColorPickerPalettes, ITickRender,
+		INotifyActorDisposing, IGameSaveSnapshotHostResource
 	{
 		readonly ColorPickerPaletteInfo info;
 		Color color;
@@ -52,9 +53,31 @@ namespace OpenRA.Mods.Common.Traits
 			this.info = info;
 
 			// All users need to use the same TraitInfo instance, chosen as the default mod rules
-			var colorManager = Game.ModData.DefaultRules.Actors[SystemActors.World].TraitInfo<IColorPickerManagerInfo>();
-			colorManager.OnColorPickerColorUpdate += c => preferredColor = c;
+			ColorManager.OnColorPickerColorUpdate += SetPreferredColor;
 			preferredColor = Game.Settings.Player.Color;
+		}
+
+		static IColorPickerManagerInfo ColorManager => Game.ModData.DefaultRules.Actors[SystemActors.World].TraitInfo<IColorPickerManagerInfo>();
+		void SetPreferredColor(Color value) { preferredColor = value; }
+
+		void IGameSaveSnapshotHostResource.ValidateSnapshotHostResource(object restoredTrait)
+		{
+			if (restoredTrait is not ColorPickerPalette restored || !ReferenceEquals(info, restored.info))
+				throw new InvalidOperationException("The restored color palette differs from its host rules.");
+		}
+
+		void IGameSaveSnapshotHostResource.TransferSnapshotHostResource(object restoredTrait)
+		{
+			var restored = (ColorPickerPalette)restoredTrait;
+			var manager = ColorManager;
+			manager.OnColorPickerColorUpdate -= SetPreferredColor;
+			manager.OnColorPickerColorUpdate -= restored.SetPreferredColor;
+			manager.OnColorPickerColorUpdate += restored.SetPreferredColor;
+		}
+
+		void INotifyActorDisposing.Disposing(Actor self)
+		{
+			ColorManager.OnColorPickerColorUpdate -= SetPreferredColor;
 		}
 
 		void ILoadsPalettes.LoadPalettes(WorldRenderer wr)

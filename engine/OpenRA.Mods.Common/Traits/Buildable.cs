@@ -39,6 +39,10 @@ namespace OpenRA.Mods.Common.Traits
 		[Desc("Sequence of the actor that contains the icon.")]
 		public readonly string Icon = "icon";
 
+		[Desc("Optional localized caption for artwork without a baked-in title.")]
+		[FluentReference(optional: true)]
+		public readonly string IconCaption = null;
+
 		[PaletteReference(nameof(IconPaletteIsPlayerPalette))]
 		[Desc("Palette used for the production icon.")]
 		public readonly string IconPalette = "chrome";

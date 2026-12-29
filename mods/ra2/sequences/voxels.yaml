@@ -1,6 +1,12 @@
 amcv:
 	idle: mcv
 
+mtrs:
+	idle:
+
+mtrb:
+	idle:
+
 aegis:
 	idle:
 
@@ -118,9 +124,8 @@ limo:
 	idle:
 
 ltnk:
-	idle:
-	turret: ltnktur
-	barrel: ltnkbarl
+	idle: localmd|ltnk
+	turret: localmd|ltnktur
 
 apoc:
 	idle: mtnk
@@ -155,6 +160,13 @@ shad:
 	idle:
 
 smcv:
+	idle:
+
+robo:
+	idle:
+	turret: robotur
+
+bfrt:
 	idle:
 
 sref:
@@ -241,6 +253,9 @@ dred:
 dmisl:
 	idle:
 
+mislchem:
+	idle:
+
 #zbomb: #Kirov bomb needs voxel projectiles
 #	idle:
 
@@ -282,3 +297,41 @@ smin:
 
 yaggun:
 	turret: localmd|yaggun
+
+spyp:
+	idle: localmd|spyp
+
+bpln:
+	idle: localmd|bpln
+
+jeep:
+	idle:
+
+ycab:
+	idle:
+
+bcab:
+	idle:
+
+ddbx:
+	idle:
+
+cblc:
+	idle:
+
+civp:
+	idle:
+
+ambu:
+	idle:
+
+ftrk:
+	idle:
+
+doly:
+	idle:
+
+schp:
+	idle:
+	deployed-body: schd
+	deployed-turret: schdtur

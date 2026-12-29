@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using OpenRA.GameRules;
 using OpenRA.Graphics;
 using OpenRA.Mods.RA2.Graphics;
+using OpenRA.Mods.RA2.Traits;
 using OpenRA.Primitives;
 using OpenRA.Traits;
 
@@ -38,6 +39,12 @@ namespace OpenRA.Mods.RA2.Projectiles
 
 		[Desc("Duration of the beam.")]
 		public readonly int BeamDuration = 15;
+
+		[Desc("Deliver impact to the tracked actor instead of only its position.")]
+		public readonly bool HitTargetActor = false;
+
+		[Desc("Keep this beam visible while its temporal erasure channel remains active.")]
+		public readonly bool TrackTemporalChannel = false;
 
 		public readonly bool ScaleAmplitudeWithDuration = true;
 
@@ -69,6 +76,8 @@ namespace OpenRA.Mods.RA2.Projectiles
 		readonly Animation hitanim;
 		int ticks = 0;
 		bool doneDamage;
+		AffectedByTemporal temporal;
+		int temporalToken;
 		bool animationComplete;
 		WPos target;
 
@@ -84,6 +93,12 @@ namespace OpenRA.Mods.RA2.Projectiles
 
 		public void Tick(World world)
 		{
+			if (doneDamage && info.TrackTemporalChannel && !TemporalChannelActive)
+			{
+				world.AddFrameEndTask(w => w.Remove(this));
+				return;
+			}
+
 			// Beam tracks target
 			if (args.GuidedTarget.IsValidFor(args.SourceActor))
 				target = args.GuidedTarget.CenterPosition;
@@ -95,15 +110,24 @@ namespace OpenRA.Mods.RA2.Projectiles
 				else
 					animationComplete = true;
 
-				args.Weapon.Impact(Target.FromPos(target), new WarheadArgs(args));
+				var impactTarget = info.HitTargetActor && args.GuidedTarget.IsValidFor(args.SourceActor)
+					? args.GuidedTarget : Target.FromPos(target);
+				args.Weapon.Impact(impactTarget, new WarheadArgs(args) { ImpactPosition = target });
 				doneDamage = true;
+				if (info.TrackTemporalChannel && impactTarget.Type == TargetType.Actor)
+				{
+					temporal = impactTarget.Actor.TraitOrDefault<AffectedByTemporal>();
+					temporalToken = temporal?.ChannelTokenFor(args.SourceActor) ?? 0;
+				}
 			}
 
 			hitanim?.Tick();
 
-			if (++ticks >= info.BeamDuration && animationComplete)
+			if (++ticks >= info.BeamDuration && animationComplete && !info.TrackTemporalChannel)
 				world.AddFrameEndTask(w => w.Remove(this));
 		}
+
+		bool TemporalChannelActive => temporal?.ChannelActive(args.SourceActor, temporalToken) == true;
 
 		public IEnumerable<IRenderable> Render(WorldRenderer wr)
 		{
@@ -111,7 +135,7 @@ namespace OpenRA.Mods.RA2.Projectiles
 				wr.World.FogObscures(args.Source))
 				yield break;
 
-			if (ticks < info.BeamDuration)
+			if (info.TrackTemporalChannel ? TemporalChannelActive : ticks < info.BeamDuration)
 			{
 				var amp = info.ScaleAmplitudeWithDuration
 					? info.Amplitude * ticks / info.BeamDuration

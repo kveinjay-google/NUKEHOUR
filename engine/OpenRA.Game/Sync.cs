@@ -20,7 +20,14 @@ using OpenRA.Traits;
 namespace OpenRA
 {
 	[AttributeUsage(AttributeTargets.Field | AttributeTargets.Property)]
-	public sealed class SyncAttribute : Attribute { }
+	public sealed class SyncAttribute : Attribute
+	{
+		// Optional static int Method(object trait) for this synced member on iOS.
+		public string IosHashMethod { get; set; }
+
+		// Only opt in for readers that cast to the declaring class and read this exact member.
+		public bool AllowInheritedIosReader { get; set; }
+	}
 
 	// Marker interface
 	public interface ISync { }
@@ -78,11 +85,9 @@ namespace OpenRA
 
 		static Func<object, int> GenerateHashFunc(Type t)
 		{
-			// iOS forbids Reflection.Emit. Sync checks are infrequent during normal
-			// play, so use a deterministic reflection fallback there while keeping
-			// the generated fast path on desktop runtimes.
+			// iOS forbids Reflection.Emit.
 			if (OperatingSystem.IsIOS())
-				return GenerateReflectionHashFunc(t);
+				return GenerateIosHashFunc(t);
 
 			var d = new DynamicMethod($"hash_{t.Name}", typeof(int), new Type[] { typeof(object) }, t);
 			var il = d.GetILGenerator();
@@ -113,12 +118,128 @@ namespace OpenRA
 			return (Func<object, int>)d.CreateDelegate(typeof(Func<object, int>));
 		}
 
-		static Func<object, int> GenerateReflectionHashFunc(Type t)
+		static (FieldInfo[] Fields, PropertyInfo[] Properties) SyncMembers(Type t)
 		{
 			const BindingFlags Binding = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
-			var fields = t.GetFields(Binding).Where(x => x.HasAttribute<SyncAttribute>()).ToArray();
-			var properties = t.GetProperties(Binding).Where(x => x.HasAttribute<SyncAttribute>()).ToArray();
+			return (t.GetFields(Binding).Where(x => x.HasAttribute<SyncAttribute>()).ToArray(),
+				t.GetProperties(Binding).Where(x => x.HasAttribute<SyncAttribute>()).ToArray());
+		}
 
+		static Func<object, int> GenerateIosHashFunc(Type t)
+		{
+			// Dense maps can have thousands of trees. Bind once per concrete type so
+			// their sync checks don't box values or invoke methods via reflection.
+			var (fields, properties) = SyncMembers(t);
+			try
+			{
+				if (fields.Length + properties.Length == 1)
+				{
+					var reader = TryBindIosReader(t, fields.Length == 1 ? fields[0] : properties[0]);
+					if (reader != null)
+						return reader;
+				}
+				else if (fields.Length == 0 && properties.Length == 2)
+				{
+					// Preserve both the order of the two reads and the original boolean XOR.
+					var pausedFirst = properties[0].Name == nameof(IPausedTrait.IsTraitPaused);
+					if (MapsToGetter(t, properties[pausedFirst ? 0 : 1], typeof(IPausedTrait), nameof(IPausedTrait.IsTraitPaused)) &&
+						MapsToGetter(t, properties[pausedFirst ? 1 : 0], typeof(IDisabledTrait), nameof(IDisabledTrait.IsTraitDisabled)))
+					{
+						if (pausedFirst)
+							return static value => HashBool(((IPausedTrait)value).IsTraitPaused) ^ HashBool(((IDisabledTrait)value).IsTraitDisabled);
+
+						return static value => HashBool(((IDisabledTrait)value).IsTraitDisabled) ^ HashBool(((IPausedTrait)value).IsTraitPaused);
+					}
+				}
+
+				if (fields.Length + properties.Length > 1)
+				{
+					var combined = TryCombineIosReaders(t, fields, properties);
+					if (combined != null)
+						return combined;
+				}
+			}
+			catch (Exception e) when (e is ArgumentException or AmbiguousMatchException or MemberAccessException or
+				NotImplementedException or NotSupportedException or InvalidOperationException or TypeLoadException)
+			{
+				// Optional metadata or delegate bindings may be unavailable on AOT runtimes.
+			}
+
+			return BindReflectionReader(fields, properties);
+		}
+
+		static bool MapsToGetter(Type t, PropertyInfo property, Type contract, string name)
+		{
+			// A subclass may reimplement an inherited interface without changing the synced property.
+			if (property.Name != name || property.PropertyType != typeof(bool) || !contract.IsAssignableFrom(t) ||
+				property.GetGetMethod(true) is not MethodInfo getter)
+				return false;
+
+			var map = t.GetInterfaceMap(contract);
+			var expected = contract.GetProperty(name)?.GetMethod;
+			return expected != null && map.InterfaceMethods.Length == 1 && map.InterfaceMethods[0] == expected &&
+				map.TargetMethods.Length == 1 && map.TargetMethods[0] is MethodInfo target &&
+				target.DeclaringType == getter.DeclaringType && target.Module == getter.Module &&
+				getter.MetadataToken != 0 && target.MetadataToken == getter.MetadataToken;
+		}
+
+		static Func<object, int> TryBindIosReader(Type t, MemberInfo member)
+		{
+			if (member is PropertyInfo property && MapsToGetter(t, property, typeof(IDisabledTrait), nameof(IDisabledTrait.IsTraitDisabled)))
+				return static value => HashBool(((IDisabledTrait)value).IsTraitDisabled);
+
+			if (member is PropertyInfo paused && MapsToGetter(t, paused, typeof(IPausedTrait), nameof(IPausedTrait.IsTraitPaused)))
+				return static value => HashBool(((IPausedTrait)value).IsTraitPaused);
+
+			// Look up only members that SyncMembers actually returned. In particular, don't
+			// import private fields from base classes or resolve a shadowing static reader.
+			var attribute = member.GetCustomAttribute<SyncAttribute>(false);
+			if (attribute?.IosHashMethod is not string name || member.DeclaringType is not Type owner)
+				return null;
+
+			if (owner != t && (!attribute.AllowInheritedIosReader || !t.IsSubclassOf(owner) ||
+				(member is PropertyInfo inherited && inherited.GetGetMethod(true)?.IsVirtual != false)))
+				return null;
+
+			const BindingFlags MethodBinding = BindingFlags.Static | BindingFlags.NonPublic |
+				BindingFlags.Public | BindingFlags.DeclaredOnly;
+			var method = owner.GetMethod(name, MethodBinding, null, new[] { typeof(object) }, null);
+			if (method == null || method.ReturnType != typeof(int) || method.ContainsGenericParameters)
+				return null;
+
+			return (Func<object, int>)Delegate.CreateDelegate(typeof(Func<object, int>), method, throwOnBindFailure: false);
+		}
+
+		// Bind once per concrete type, in the same field-then-property order as the
+		// desktop and reflection paths. Never accept a partial set of readers.
+		static Func<object, int> TryCombineIosReaders(Type t, FieldInfo[] fields, PropertyInfo[] properties)
+		{
+			var readers = new Func<object, int>[fields.Length + properties.Length];
+			for (var i = 0; i < readers.Length; i++)
+			{
+				readers[i] = TryBindIosReader(t, i < fields.Length ? fields[i] : properties[i - fields.Length]);
+				if (readers[i] == null)
+					return null;
+			}
+
+			return value =>
+			{
+				var hash = 0;
+				foreach (var read in readers)
+					hash ^= read(value);
+
+				return hash;
+			};
+		}
+
+		static Func<object, int> GenerateReflectionHashFunc(Type t)
+		{
+			var (fields, properties) = SyncMembers(t);
+			return BindReflectionReader(fields, properties);
+		}
+
+		static Func<object, int> BindReflectionReader(FieldInfo[] fields, PropertyInfo[] properties)
+		{
 			return value =>
 			{
 				var hash = 0;
@@ -132,13 +253,15 @@ namespace OpenRA
 			};
 		}
 
+		public static int HashBool(bool value) => value ? 0xaaa : 0x555;
+
 		static int HashSyncValue(Type type, object value)
 		{
 			if (CustomHashFunctions.TryGetValue(type, out var hashFunction))
 				return (int)hashFunction.Invoke(null, new[] { value });
 
 			if (type == typeof(bool))
-				return (bool)value ? 0xaaa : 0x555;
+				return HashBool((bool)value);
 
 			if (type == typeof(int))
 				return (int)value;

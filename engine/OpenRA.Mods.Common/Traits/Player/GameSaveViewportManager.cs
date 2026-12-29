@@ -10,7 +10,9 @@
 #endregion
 
 using System.Collections.Generic;
+using System.IO;
 using OpenRA.Graphics;
+using OpenRA.Primitives;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common.Traits
@@ -21,11 +23,14 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new GameSaveViewportManager(); }
 	}
 
-	public class GameSaveViewportManager : IWorldLoaded, IGameSaveTraitData
+	public class GameSaveViewportManager : IWorldLoaded, IGameSaveTraitData, IGameSaveSnapshotPresentation
 	{
 		WorldRenderer worldRenderer;
 
 		void IWorldLoaded.WorldLoaded(World w, WorldRenderer wr) { worldRenderer = wr; }
+
+		GameSaveSnapshotPresentationStage IGameSaveSnapshotPresentation.SnapshotPresentationStage => GameSaveSnapshotPresentationStage.RendererBindings;
+		void IGameSaveSnapshotPresentation.RestoreSnapshotPresentation(World world, WorldRenderer renderer) { worldRenderer = renderer; }
 
 		List<MiniYamlNode> IGameSaveTraitData.IssueTraitData(Actor self)
 		{
@@ -38,7 +43,11 @@ namespace OpenRA.Mods.Common.Traits
 
 			var nodes = new List<MiniYamlNode>()
 			{
-				new("Viewport", FieldSaver.FormatValue(worldRenderer.Viewport.CenterPosition))
+				new("Viewport", FieldSaver.FormatValue(worldRenderer.Viewport.CenterPosition)),
+				new("ViewportCenter", FieldSaver.FormatValue(worldRenderer.Viewport.CenterLocation)),
+				new("ViewportZoom", FieldSaver.FormatValue(worldRenderer.Viewport.Zoom)),
+				new("LocalPlayer", localPlayer?.InternalName ?? ""),
+				new("RenderPlayerName", worldRenderer.World.RenderPlayer?.InternalName ?? "")
 			};
 
 			var renderPlayer = worldRenderer.World.RenderPlayer;
@@ -50,16 +59,57 @@ namespace OpenRA.Mods.Common.Traits
 
 		void IGameSaveTraitData.ResolveTraitData(Actor self, MiniYaml data)
 		{
-			var viewportNode = data.NodeWithKeyOrDefault("Viewport");
-			if (viewportNode != null)
-				worldRenderer.Viewport.Center(FieldLoader.GetValue<WPos>("Viewport", viewportNode.Value.Value));
+			var world = worldRenderer.World;
+			var localPlayerNode = data.NodeWithKeyOrDefault("LocalPlayer");
+			if (localPlayerNode != null && (localPlayerNode.Value.Value ?? "") != (world.LocalPlayer?.InternalName ?? ""))
+				throw new InvalidDataException("The saved human player does not match the restored local player.");
 
+			var renderPlayer = world.RenderPlayer;
+			var renderPlayerNameNode = data.NodeWithKeyOrDefault("RenderPlayerName");
 			var renderPlayerNode = data.NodeWithKeyOrDefault("RenderPlayer");
-			if (renderPlayerNode != null)
+			if (renderPlayerNameNode != null)
+			{
+				var name = renderPlayerNameNode.Value.Value;
+				renderPlayer = string.IsNullOrEmpty(name) ? null : world.Players.FirstOrDefault(player => player.InternalName == name);
+				if (!string.IsNullOrEmpty(name) && renderPlayer == null)
+					throw new InvalidDataException($"The saved view player '{name}' is missing.");
+			}
+			else if (renderPlayerNode != null)
 			{
 				var renderPlayerActorID = FieldLoader.GetValue<uint>("RenderPlayer", renderPlayerNode.Value.Value);
-				worldRenderer.World.RenderPlayer = worldRenderer.World.GetActorById(renderPlayerActorID).Owner;
+				var actor = world.GetActorById(renderPlayerActorID);
+				if (actor?.Owner == null || actor.Owner.PlayerActor != actor)
+					throw new InvalidDataException($"The saved view player actor '{renderPlayerActorID}' is missing.");
+
+				renderPlayer = actor.Owner;
 			}
+
+			if (renderPlayer != world.RenderPlayer && world.LocalPlayer != null && !world.LocalPlayer.UnlockedRenderPlayer)
+				throw new InvalidDataException("The saved view cannot be assigned to the restored local player.");
+
+			var viewport = worldRenderer.Viewport;
+			var center = viewport.CenterLocation;
+			var centerNode = data.NodeWithKeyOrDefault("ViewportCenter");
+			var viewportNode = data.NodeWithKeyOrDefault("Viewport");
+			if (centerNode != null)
+				center = FieldLoader.GetValue<int2>("ViewportCenter", centerNode.Value.Value);
+			else if (viewportNode != null)
+				center = worldRenderer.ScreenPxPosition(FieldLoader.GetValue<WPos>("Viewport", viewportNode.Value.Value));
+
+			float? zoom = null;
+			var zoomNode = data.NodeWithKeyOrDefault("ViewportZoom");
+			if (zoomNode != null)
+			{
+				zoom = FieldLoader.GetValue<float>("ViewportZoom", zoomNode.Value.Value);
+				if (!float.IsFinite(zoom.Value) || zoom.Value <= 0)
+					throw new InvalidDataException("The saved viewport zoom must be a finite positive value.");
+			}
+
+			if (centerNode != null || viewportNode != null || zoom.HasValue)
+				viewport.RestoreSavedView(center, zoom);
+
+			if (renderPlayerNameNode != null || renderPlayerNode != null)
+				world.RenderPlayer = renderPlayer;
 		}
 	}
 }

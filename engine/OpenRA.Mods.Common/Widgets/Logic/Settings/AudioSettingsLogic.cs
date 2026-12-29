@@ -20,6 +20,12 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 {
 	public class AudioSettingsLogic : ChromeLogic
 	{
+		[FluentReference]
+		const string DefaultOutput = "label-audio-default-output";
+
+		static string DeviceLabel(SoundDevice device) => string.IsNullOrEmpty(device.Device)
+			? FluentProvider.GetMessage(DefaultOutput) : device.Label;
+
 		static readonly string OriginalSoundDevice;
 
 		readonly WorldRenderer worldRenderer;
@@ -119,13 +125,16 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 			var deviceFont = Game.Renderer.Fonts[audioDeviceDropdown.Font];
 			var deviceLabel = new CachedTransform<SoundDevice, string>(
-				s => WidgetUtils.TruncateText(s.Label, audioDeviceDropdown.UsableWidth, deviceFont));
+				s => WidgetUtils.TruncateText(DeviceLabel(s), audioDeviceDropdown.UsableWidth, deviceFont));
 			audioDeviceDropdown.GetText = () => deviceLabel.Update(soundDevice);
 
 			var restartDesc = panel.Get("AUDIO_RESTART_REQUIRED_DESC");
 			restartDesc.IsVisible = () => soundDevice.Device != OriginalSoundDevice;
 
 			SettingsUtils.AdjustSettingsScrollPanelLayout(scrollPanel);
+			if (Game.Settings.Game.MenuTheme == MenuThemeMode.TacticalRounded && !Game.Sound.DummyEngine &&
+				!Platform.IsIOS)
+				LayoutTacticalAudio(panel, scrollPanel);
 
 			return () =>
 			{
@@ -133,6 +142,55 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 				return ss.Device != OriginalSoundDevice;
 			};
+		}
+
+		// Keep one setting per row, matching the approved audio screen. Reparent
+		// the existing bound controls so preferences and mute behavior stay intact.
+		static void LayoutTacticalAudio(Widget panel, ScrollPanelWidget scroll)
+		{
+			var ids = new[] { "SOUND_VOLUME", "MUSIC_VOLUME", "VIDEO_VOLUME", "MUTE_SOUND", "MUTE_BACKGROUND_MUSIC", "CASH_TICKS", "AUDIO_DEVICE" };
+			var restart = panel.Get("RESTART_REQUIRED_CONTAINER");
+			restart.Parent.RemoveChild(restart);
+			var blocks = ids.Select(id => panel.Get(id + "_CONTAINER")).ToArray();
+			foreach (var block in blocks)
+				block.Parent.RemoveChild(block);
+			scroll.RemoveChildren();
+			var width = Math.Max(200, scroll.Bounds.Width - 28);
+			var y = 6;
+			for (var i = 0; i < blocks.Length; i++)
+			{
+				var block = blocks[i];
+				if (!block.IsVisible())
+					continue;
+				var row = new BackgroundWidget { Background = "settings-section-header", Bounds = new WidgetBounds(6, y, width, 60) };
+				scroll.AddChild(row);
+				row.AddChild(block);
+				block.Bounds = new WidgetBounds(14, 0, width - 28, 60);
+				var slider = block.GetOrNull(ids[i]) as SliderWidget;
+				if (slider != null)
+				{
+					var label = block.Children.OfType<LabelWidget>().First();
+					label.Bounds = new WidgetBounds(0, 0, width / 3 - 20, 60);
+					label.Font = "Bold";
+					slider.Bounds = new WidgetBounds(width / 3, 16, Math.Max(80, width * 2 / 3 - 104), 28);
+					var valueLabel = (LabelWidget)label.Clone();
+					valueLabel.Id = ids[i] + "_VALUE";
+					valueLabel.Bounds = new WidgetBounds(width - 92, 0, 60, 60);
+					valueLabel.Align = TextAlign.Right;
+					valueLabel.GetText = () => Math.Round(slider.GetValue() * 100) + "%";
+					block.AddChild(valueLabel);
+				}
+				else if (block.GetOrNull(ids[i]) is CheckboxWidget checkbox)
+					checkbox.Bounds = new WidgetBounds(0, 12, width - 40, 36);
+				else
+				{
+					block.Get<LabelWidget>("AUDIO_DEVICE_LABEL").Bounds = new WidgetBounds(0, 0, width / 3 - 20, 60);
+					block.Get<DropDownButtonWidget>("AUDIO_DEVICE").Bounds = new WidgetBounds(width / 3, 12, width * 2 / 3 - 42, 36);
+				}
+				y += 66;
+			}
+			restart.Bounds = new WidgetBounds(6, y, width, 24);
+			scroll.AddChild(restart);
 		}
 
 		Action ResetPanel(Widget panel)
@@ -177,7 +235,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 				var deviceLabel = item.Get<LabelWidget>("LABEL");
 				var font = Game.Renderer.Fonts[deviceLabel.Font];
-				var label = WidgetUtils.TruncateText(options[o].Label, deviceLabel.Bounds.Width, font);
+				var label = WidgetUtils.TruncateText(DeviceLabel(options[o]), deviceLabel.Bounds.Width, font);
 				deviceLabel.GetText = () => label;
 				return item;
 			}

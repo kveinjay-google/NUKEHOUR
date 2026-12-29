@@ -9,10 +9,28 @@
  */
 #endregion
 
+using System.Globalization;
+using OpenRA.Server;
+
 namespace OpenRA.Support
 {
 	public static class PerformanceBenchmarkPolicy
 	{
+		// Keep the historical per-category profiler on unless a benchmark explicitly
+		// requests aggregate timings. Per-trait instrumentation is costly at scale.
+		public static bool ProfileCategories(string setting) => setting != "0";
+
+		// A controlled local measurement may opt into the same initial game seed.
+		// Never replace a server, replay or restored game's synchronization state.
+		public static int LocalSeed(ServerType type, bool restoring, bool active, string value, int fallback)
+		{
+			if (active && !restoring && (type == ServerType.Local || type == ServerType.Skirmish) &&
+				int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var seed))
+				return seed;
+
+			return fallback;
+		}
+
 		public static bool IsActive { get; set; }
 		public static bool RecordFrameDiagnostics => !IsActive;
 		public static bool RunWatchdog => true;

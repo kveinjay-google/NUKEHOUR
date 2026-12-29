@@ -14,6 +14,66 @@
 		Tileset: URBAN
 		Filename: isourb.pal
 		ShadowIndex: 1
+	PaletteFromFile@expanded-terrain-des:
+		Name: terrain
+		Tileset: DESERT
+		Filename: isodes.pal
+		ShadowIndex: 1
+	PaletteFromFile@expanded-player-des:
+		Name: player
+		Tileset: DESERT
+		Filename: unitdes.pal
+		ShadowIndex: 1
+	PaletteFromFile@expanded-city-des:
+		Name: city
+		Tileset: DESERT
+		Filename: citytem.pal
+		ShadowIndex: 1
+	PaletteFromFile@expanded-liberty-des:
+		Name: liberty
+		Tileset: DESERT
+		Filename: libdes.pal
+		ShadowIndex: 1
+	PaletteFromFile@expanded-terrain-ubn:
+		Name: terrain
+		Tileset: NEWURBAN
+		Filename: isoubn.pal
+		ShadowIndex: 1
+	PaletteFromFile@expanded-player-ubn:
+		Name: player
+		Tileset: NEWURBAN
+		Filename: unitubn.pal
+		ShadowIndex: 1
+	PaletteFromFile@expanded-city-ubn:
+		Name: city
+		Tileset: NEWURBAN
+		Filename: citytem.pal
+		ShadowIndex: 1
+	PaletteFromFile@expanded-liberty-ubn:
+		Name: liberty
+		Tileset: NEWURBAN
+		Filename: libubn.pal
+		ShadowIndex: 1
+	PaletteFromFile@expanded-terrain-lun:
+		Name: terrain
+		Tileset: LUNAR
+		Filename: isolun.pal
+		ShadowIndex: 1
+	PaletteFromFile@expanded-player-lun:
+		Name: player
+		Tileset: LUNAR
+		Filename: unitlun.pal
+		ShadowIndex: 1
+	PaletteFromFile@expanded-city-lun:
+		Name: city
+		Tileset: LUNAR
+		Filename: citytem.pal
+		ShadowIndex: 1
+	PaletteFromFile@expanded-liberty-lun:
+		Name: liberty
+		Tileset: LUNAR
+		Filename: liblun.pal
+		ShadowIndex: 1
 	PlayerColorPalette:
 		BasePalette: player
 		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31

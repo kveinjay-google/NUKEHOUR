@@ -31,8 +31,9 @@ namespace OpenRA
 		public int2 Delta;
 		public Modifiers Modifiers;
 		public int MultiTapCount;
+		public bool IsTouch;
 
-		public MouseInput(MouseInputEvent ev, MouseButton button, int2 location, int2 delta, Modifiers mods, int multiTapCount)
+		public MouseInput(MouseInputEvent ev, MouseButton button, int2 location, int2 delta, Modifiers mods, int multiTapCount, bool isTouch = false)
 		{
 			Event = ev;
 			Button = button;
@@ -40,6 +41,7 @@ namespace OpenRA
 			Delta = delta;
 			Modifiers = mods;
 			MultiTapCount = multiTapCount;
+			IsTouch = isTouch;
 		}
 	}
 
@@ -96,6 +98,7 @@ namespace OpenRA
 		public Keycode Key;
 		public Modifiers Modifiers;
 		public int MultiTapCount;
+		public bool IsTouch;
 		public char UnicodeChar;
 		public bool IsRepeat;
 	}

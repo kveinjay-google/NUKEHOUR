@@ -58,7 +58,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				var mapSize = Math.Min(width,
 					Math.Max(policy.MinimumTarget, Join.Y - reservedBelowMap));
 				mapSize = Math.Min(mapSize, Math.Max(1, Join.Y - policy.Gap - rowHeight));
-				MapBackground = new WidgetBounds(0, 0, mapSize, mapSize);
+				MapBackground = new WidgetBounds((width - mapSize) / 2, 0, mapSize, mapSize);
 				MapPreview = Inset(MapBackground);
 				var textY = Math.Min(Join.Y, MapBackground.Bottom + policy.Gap);
 				TextColumn = new WidgetBounds(0, textY, width,
@@ -94,6 +94,12 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				selected.Bounds.Width <= 0 || selected.Bounds.Height <= 0)
 				return;
 
+			if (Direct(selected, "SELECTED_ONLINE_MODE")?.IsVisible() == true)
+			{
+				ApplyOnlineDetails(selected, policy);
+				return;
+			}
+
 			var join = Direct(selected, "JOIN_BUTTON");
 			var clientContainer = Direct(selected, "CLIENT_LIST_CONTAINER");
 			var clientListWidget = clientContainer?.Children.FirstOrDefault();
@@ -106,7 +112,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				background.Bounds = layout.MapBackground;
 				var preview = Direct(background, "SELECTED_MAP_PREVIEW");
 				if (preview != null)
-					preview.Bounds = layout.MapPreview;
+					preview.Bounds = new WidgetBounds(
+						layout.MapPreview.X - layout.MapBackground.X,
+						layout.MapPreview.Y - layout.MapBackground.Y,
+						layout.MapPreview.Width, layout.MapPreview.Height);
 			}
 
 			var ids = new[]
@@ -125,6 +134,36 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 					text.WordWrap = false;
 					text.VAlign = TextVAlign.Middle;
 					IosResponsiveText.Configure(text, false);
+				}
+			}
+
+			// Online rooms hide IP/version details. Reclaim those rows on phones so
+			// compatibility explanations remain readable without shrinking the font.
+			var statusLabel = Direct(selected, "SELECTED_STATUS") as LabelWidget;
+			var ipLabel = Direct(selected, "SELECTED_IP");
+			var versionLabel = Direct(selected, "SELECTED_MOD_VERSION");
+			if (policy.IsPhone && statusLabel != null &&
+				ipLabel?.IsVisible?.Invoke() == false && versionLabel?.IsVisible?.Invoke() == false)
+			{
+				var first = layout.DetailRows[1];
+				statusLabel.Bounds = new WidgetBounds(first.X, first.Y, first.Width,
+					layout.DetailRows[3].Bottom - first.Y);
+				IosResponsiveText.Configure(statusLabel, true);
+			}
+
+			var mapPreview = Direct(background, "SELECTED_MAP_PREVIEW") as MapPreviewWidget;
+			if (mapPreview != null)
+			{
+				background.IsVisible = () => mapPreview.Preview == null || mapPreview.Preview() != null;
+				if (mapPreview.Preview != null && mapPreview.Preview() == null)
+				{
+					var title = Direct(selected, "SELECTED_MAP");
+					if (title != null)
+					{
+						var titleHeight = Math.Min(policy.MinimumTarget, layout.Window.Height);
+						title.Bounds = new WidgetBounds(0, (layout.Window.Height - titleHeight) / 2,
+							layout.Window.Width, titleHeight);
+					}
 				}
 			}
 
@@ -151,6 +190,66 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 			if (join != null)
 				join.Bounds = layout.Join;
+
+		}
+
+		public static WidgetBounds[] OnlineDetailBounds(int width, int height, IosMenuLayoutPolicy policy)
+		{
+			var gap = Math.Min(policy.Gap, Math.Max(0, height / 40));
+			var row = Math.Min(policy.MinimumTarget, Math.Max(1, height / 12));
+			var joinHeight = Math.Min(policy.MinimumTarget, Math.Max(1, height / 6));
+			var mapHeight = Math.Max(1, height - 4 * row - joinHeight - 5 * gap);
+			var bounds = new WidgetBounds[6];
+			bounds[0] = new WidgetBounds(0, 0, width, row);
+			bounds[1] = new WidgetBounds(0, row + gap, width, mapHeight);
+			for (var i = 2; i < 5; i++)
+				bounds[i] = new WidgetBounds(0, bounds[i - 1].Bottom + gap, width, row);
+			bounds[5] = new WidgetBounds(0, height - joinHeight, width, joinHeight);
+			return bounds;
+		}
+
+		static void ApplyOnlineDetails(Widget selected, IosMenuLayoutPolicy policy)
+		{
+			var bounds = OnlineDetailBounds(selected.Bounds.Width, selected.Bounds.Height, policy);
+			var ids = new[] { "SELECTED_MAP", "MAP_BG", "SELECTED_ONLINE_MODE",
+				"SELECTED_PLAYERS", "SELECTED_CONNECTION", "JOIN_BUTTON" };
+			for (var i = 0; i < ids.Length; i++)
+			{
+				var widget = Direct(selected, ids[i]);
+				if (widget == null)
+					continue;
+
+				widget.Bounds = bounds[i];
+				if (widget is LabelWidget label)
+				{
+					label.Font = i == 0 ? "SettingsTitle" : "IosRegular";
+					if (bounds[i].Height < 32)
+						label.Font = i == 0 ? "SettingsBold" : "SettingsRegular";
+					label.VAlign = TextVAlign.Middle;
+					label.WordWrap = false;
+					IosResponsiveText.Configure(label, false);
+				}
+			}
+
+			var background = Direct(selected, "MAP_BG");
+			if (background != null)
+			{
+				background.IsVisible = () => true;
+				if (background is BackgroundWidget surface)
+					surface.Background = null;
+				var preview = Direct(background, "SELECTED_MAP_PREVIEW");
+				if (preview != null)
+					preview.Bounds = new WidgetBounds(policy.Gap, policy.Gap,
+						Math.Max(1, bounds[1].Width - 2 * policy.Gap), Math.Max(1, bounds[1].Height - 2 * policy.Gap));
+			}
+
+			// Online room details use the compact summary instead of the LAN client list.
+			var status = Direct(selected, "SELECTED_STATUS");
+			if (status != null)
+				status.Bounds = new WidgetBounds(0, 0, 0, 0);
+			var clients = Direct(selected, "CLIENT_LIST_CONTAINER");
+			if (clients != null)
+				clients.Bounds = new WidgetBounds(0, 0, 0, 0);
 		}
 
 		public static void ApplyClientRow(Widget row, IosMenuLayoutPolicy policy, bool isHeader)

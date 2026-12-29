@@ -1,0 +1,48 @@
+^BaseWorld:
+	PaletteFromFile@strategic-glow:
+		Name: strategic-glow
+		Filename: ra2|bits/eastasia-pack/eastasia/models/strategic-charge-v4.pal
+		ShadowIndex: 1
+	PaletteFromFile@silo-linear:
+		Name: silo-linear
+		Filename: ra2|bits/eastasia-pack/eastasia/models/strategic-lift-v3.pal
+		ShadowIndex: 1
+	PlayerColorPalette@silo-linear:
+		BasePalette: silo-linear
+		BaseName: silo-linear
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+cn-namisl:
+	WithSupportPowerChargedOverlay:
+		Palette: strategic-glow
+		IsPlayerPalette: False
+		RequiresCondition: !lowpower && !build-incomplete
+	WithSupportPowerActivationOverlay:
+		Palette: strategic-glow
+		IsPlayerPalette: False
+		RequiresCondition: !lowpower && !build-incomplete
+		Sequence: active
+	RenderSprites:
+		Image: silo-linear-trial
+		PlayerPalette: silo-linear
+	WithSpriteBody:
+		PauseOnCondition: lowpower && !build-incomplete
+		Sequence: ground-shadow
+		Palette: silo-linear
+		ForceToGround: True
+	WithSynchronizedSpriteBody@idle:
+		Name: idle
+		Sequence: idle
+		RequiresCondition: !lowpower
+		Palette: silo-linear
+		IsPlayerPalette: True
+		SequenceMap:
+			make: make-body
+	WithSynchronizedSpriteBody@offline:
+		Name: offline
+		Sequence: offline
+		RequiresCondition: lowpower
+		Palette: silo-linear
+		IsPlayerPalette: True
+		SequenceMap:
+			make: make-body

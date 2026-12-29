@@ -57,6 +57,17 @@ namespace OpenRA.Mods.Common.Widgets
 			return delta.X < 0 ? ProductionSwipeDirection.Next : ProductionSwipeDirection.Previous;
 		}
 
+		public static ProductionSwipeDirection ResolveMobileRelease(int2 delta, int paletteWidth,
+			int tapSlop, int swipeThreshold, bool scrolledRows)
+		{
+			if (scrolledRows)
+				return ProductionSwipeDirection.None;
+
+			// Narrow touch palettes have less room before reaching the system gesture edge.
+			var distance = Math.Max(tapSlop + 1, Math.Min(swipeThreshold, Math.Clamp(paletteWidth / 6, 20, 28)));
+			return Resolve(delta, distance);
+		}
+
 		public static int ResolveVerticalRows(int deltaY, int pixelsPerRow)
 		{
 			return pixelsPerRow > 0 ? -deltaY / pixelsPerRow : 0;

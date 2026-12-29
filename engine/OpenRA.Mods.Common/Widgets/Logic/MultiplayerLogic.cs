@@ -20,19 +20,24 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 	{
 		static readonly Action DoNothing = () => { };
 
+		readonly ModData modData;
+		string passwordRequiredAddress;
 		readonly Action onStart;
 		readonly Action onExit;
 		readonly ServerListLogic serverListLogic;
 
 		[ObjectCreator.UseCtor]
-		public MultiplayerLogic(Widget widget, ModData modData, Action onStart, Action onExit, ConnectionTarget directConnectEndPoint)
+		public MultiplayerLogic(Widget widget, ModData modData, Action onStart, Action onExit,
+			ConnectionTarget directConnectEndPoint, MultiplayerServerMode initialMode = MultiplayerServerMode.Local)
 		{
 			// MultiplayerLogic is a superset of the ServerListLogic
 			// but cannot be a direct subclass because it needs to pass object-level state to the constructor
 			serverListLogic = new ServerListLogic(widget, modData, Join);
 
+			this.modData = modData;
 			this.onStart = onStart;
 			this.onExit = onExit;
+			serverListLogic.SetMode(initialMode, true);
 
 			var directConnectButton = widget.Get<ButtonWidget>("DIRECTCONNECT_BUTTON");
 			directConnectButton.IsVisible = () =>
@@ -44,6 +49,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 					{ "openLobby", OpenLobby },
 					{ "onExit", DoNothing },
 					{ "directConnectEndPoint", null },
+					{ "initialMode", serverListLogic.Mode },
 				});
 			};
 
@@ -90,15 +96,16 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 			void OnLobbyExit()
 			{
+				// Restore the base runtime before the browser captures its ModData.
+				Game.Disconnect();
 				// Open a fresh copy of the multiplayer browser
 				Ui.OpenWindow("MULTIPLAYER_PANEL", new WidgetArgs
 				{
 					{ "onStart", onStart },
 					{ "onExit", onExit },
 					{ "directConnectEndPoint", null },
+					{ "initialMode", serverListLogic.Mode },
 				});
-
-				Game.Disconnect();
 
 				DiscordService.UpdateStatus(DiscordState.InMenu);
 			}
@@ -122,7 +129,44 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				return;
 			}
 
-			ConnectionLogic.Connect(target, "", OpenLobby, DoNothing);
+			if (serverListLogic.Mode != MultiplayerServerMode.Online)
+			{
+				ConnectionLogic.Connect(target, "", OpenLobby, DoNothing);
+				return;
+			}
+
+			Action<string> showPassword = null;
+			void ConnectOnline(string password)
+			{
+				if (disposed)
+					return;
+				serverListLogic.SetConnectionMessage(null);
+				ConnectionLogic.Connect(target, password, OpenLobby, Game.Disconnect, (om, connection) =>
+				{
+					var reason = om.ServerError != null ? FluentProvider.GetMessage(om.ServerError)
+						: connection.ErrorMessage ?? FluentProvider.GetMessage("label-unknown-error");
+					if (om.AuthenticationFailed)
+						passwordRequiredAddress = server.Address;
+					Game.Disconnect();
+					if (!disposed)
+					{
+						if (om.AuthenticationFailed)
+							showPassword(reason);
+						else
+							serverListLogic.SetConnectionMessage(FluentProvider.GetMessage("label-connection-failed") + ": " + reason);
+					}
+				});
+			}
+
+			// Password entry is a deliberate join action, not a full-screen failure page.
+			showPassword = error => ConfirmationDialogs.TextInputPrompt(modData, "label-room-password-title", "label-connectionfailed-panel-password",
+				"", ConnectOnline, acceptText: "button-directconnect-panel-join", password: true,
+				inputValidator: value => value.Length >= 4 && value.Length <= 6,
+				roomName: server.Name, roomError: error);
+			if (server.Protected || passwordRequiredAddress == server.Address)
+				showPassword(null);
+			else
+				ConnectOnline("");
 		}
 
 		bool disposed;

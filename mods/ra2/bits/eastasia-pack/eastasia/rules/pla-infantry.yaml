@@ -1,0 +1,94 @@
+cn-e2:
+	Inherits: e1
+	Tooltip:
+		Name: eastasia-cn-e2-name
+	Buildable:
+		Icon: eas-cn-e2-icon
+		Prerequisites: ~cn-nahand
+		Description: eastasia-cn-e2-desc
+	Valued:
+		Cost: 120
+	Health:
+		HP: 150
+	Mobile:
+		Speed: 60
+	RenderSprites:
+		Image: pla-rifle
+		PlayerPalette: pla-infantry
+	AttackTurreted@deployed:
+		Armaments: deployed, deployed-elite, grenade
+	Armament@primary:
+		Weapon: M1Carbine
+		LocalOffset: 465,-68,1126
+		MuzzleSequence: muzzle
+	Armament@elite:
+		Weapon: M1CarbineE
+		LocalOffset: 465,-68,1126
+		MuzzleSequence: muzzle
+	Armament@deployed:
+		Weapon: PLAHeavyMG
+		LocalOffset: 601,-68,790
+		MuzzleSequence: muzzle
+		PauseOnCondition: throwing
+	Armament@elite-deployed:
+		Weapon: PLAHeavyMGE
+		LocalOffset: 601,-68,790
+		MuzzleSequence: muzzle
+		PauseOnCondition: throwing
+	Armament@grenade:
+		Name: grenade
+		Weapon: PLAHandGrenade
+		Turret: deploy
+		LocalOffset: 17,-172,1034
+		RequiresCondition: deployed
+	GrantConditionOnAttack@grenade:
+		Condition: throwing
+		ArmamentNames: grenade
+		RevokeDelay: 20
+	WithTurretAttackAnimation:
+		RequiresCondition: !undeployed && !rank-elite && !throwing
+	WithTurretAttackAnimation@elite:
+		RequiresCondition: !undeployed && rank-elite && !throwing
+	WithTurretAttackAnimation@grenade:
+		Turret: deploy
+		Armament: grenade
+		Sequence: throw-deployed
+		RequiresCondition: deployed
+	DamageMultiplier@emplacement:
+		Modifier: 65
+		RequiresCondition: deployed
+	WithMuzzleOverlay:
+
+^BaseWorld:
+	PaletteFromFile@pla-arc:
+		Name: pla-arc
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-arc.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-arc:
+		BasePalette: pla-arc
+		BaseName: pla-arc
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@pla-infantry:
+		Name: pla-infantry
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-infantry.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-infantry:
+		BasePalette: pla-infantry
+		BaseName: pla-infantry
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@pla-airdefense-missile:
+		Name: pla-airdefense-missile
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-airdefense-missile.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-airdefense-missile:
+		BasePalette: pla-airdefense-missile
+		BaseName: pla-airdefense-missile
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@pla-antitank-missile:
+		Name: pla-antitank-missile
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-antitank-missile.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-antitank-missile:
+		BasePalette: pla-antitank-missile
+		BaseName: pla-antitank-missile
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31

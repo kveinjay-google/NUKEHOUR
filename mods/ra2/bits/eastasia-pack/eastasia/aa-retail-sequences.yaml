@@ -1,0 +1,31 @@
+pla-aa-retail:
+	Inherits@Muzzle: ^WithFlakMuzzle
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-aa-retail.shp
+		Offset: 0, -48, 48
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 150
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 150
+	make:
+		Start: 48
+		Length: 32
+		Tick: 32
+	build:
+		Start: 0
+	damaged-build:
+		Start: 24
+	icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-aa-icon.png
+		Offset: 0, 0
+	turret:
+		Start: 80
+		Facings: 32
+	damaged-turret:
+		Start: 112
+		Facings: 32

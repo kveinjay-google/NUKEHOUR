@@ -1,10 +1,13 @@
 pcv:
+	DeliversCash:
+		Payload: 3000
 	Inherits: ^Vehicle
+	-Crushable@BATTLEFORTRESS:
 	Inherits@MC: ^MindControllable
 	Buildable:
 		Queue: Vehicle
 		BuildPaletteOrder: 80
-		Prerequisites: ~vehicles.yuri
+		Prerequisites: ~vehicles.yuri, yagrnd
 		Description: actor-pcv.description
 	Valued:
 		Cost: 3000
@@ -35,17 +38,36 @@ pcv:
 		Facing: 384
 		TransformSounds: uplace.wav
 		NoTransformNotification: BuildingCannotPlaceAudio
+	Guard:
+		Voice: Move
 	RenderSprites:
 		Image: pcv
 	RenderVoxels:
 		Image: pcv
 	WithVoxelBody:
 	Voiced:
-		VoiceSet: SovietVehicleVoice
+		VoiceSet: YuriConstructionVehicleVoice
 	HitShape:
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 smin:
+	DeliversCash:
+		Payload: 1500
 	Inherits: ^Vehicle
+	-Crushable@BATTLEFORTRESS:
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Buildable:
 		Queue: Vehicle
@@ -58,13 +80,20 @@ smin:
 		AddToArmyValue: true
 	Tooltip:
 		Name: actor-smin.name
+	# Both deployed and mobile forms keep the refinery tech unlock.
+	ProvidesPrerequisite@refinery:
+		Prerequisite: refinery
+	ProvidesPrerequisite@psirefn:
+		Prerequisite: psirefn
 	Selectable:
 		Priority: 7
 		Bounds: 1544, 2509, 0, -289
 	Health:
-		HP: 900
+		HP: 2000
 	Armor:
 		Type: Medium
+	Targetable@RadiationImmunity:
+		TargetTypes: ImmuneToRadiation
 	Mobile:
 		Speed: 60
 		TurnSpeed: 20
@@ -107,8 +136,26 @@ smin:
 	Voiced:
 		VoiceSet: SlaveMinerVoice
 	HitShape:
+	FirepowerMultiplier@VETERAN:
+		Modifier: 100
+	DamageMultiplier@VETERAN:
+		Modifier: 100
+	SpeedMultiplier@VETERAN:
+		Modifier: 100
+	ReloadDelayMultiplier@VETERAN:
+		Modifier: 100
+	FirepowerMultiplier@ELITE:
+		Modifier: 100
+	DamageMultiplier@ELITE:
+		Modifier: 100
+	SpeedMultiplier@ELITE:
+		Modifier: 100
+	ReloadDelayMultiplier@ELITE:
+		Modifier: 100
 
 ltnk:
+	DeliversCash:
+		Payload: 700
 	Inherits: ^Vehicle
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Inherits@MC: ^MindControllable
@@ -159,8 +206,12 @@ ltnk:
 	Voiced:
 		VoiceSet: LasherTankVoice
 	HitShape:
+	ReloadDelayMultiplier@VETERAN:
+		Modifier: 100
 
 ytnk:
+	DeliversCash:
+		Payload: 600
 	Inherits: ^Vehicle
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@MC: ^MindControllable
@@ -223,6 +274,8 @@ ytnk:
 	Voiced:
 		VoiceSet: GatlingTankVoice
 	HitShape:
+	ReloadDelayMultiplier@VETERAN:
+		Modifier: 100
 
 caos:
 	Inherits: ^Vehicle
@@ -245,7 +298,7 @@ caos:
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	DeliversCash:
-		Payload: 350
+		Payload: 800
 		PlayerExperience: 35
 		Voice: Move
 	Tooltip:
@@ -253,9 +306,11 @@ caos:
 	Selectable:
 		Bounds: 1158, 1930, 0, -289
 	Health:
-		HP: 250
+		HP: 200
 	Armor:
 		Type: Light
+	Targetable@RadiationImmunity:
+		TargetTypes: ImmuneToRadiation
 	Mobile:
 		Speed: 120
 		TurnSpeed: 32
@@ -268,7 +323,7 @@ caos:
 		UndeployedCondition: undeployed
 		CanDeployOnRamps: true
 		UndeployOnMove: true
-		Voice: Deploy
+		Voice: Attack
 	PeriodicExplosion:
 		Weapon: ChaosAttack
 		LocalOffset: 0,0,128
@@ -286,10 +341,24 @@ caos:
 		Image: caos
 	WithVoxelBody:
 	Voiced:
-		VoiceSet: SlaveMinerVoice
+		VoiceSet: ChaosDroneVoice
 	HitShape:
 	Targetable@NOBERSERK:
 		TargetTypes: NoBerserkAutoTarget
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 tele:
 	Inherits: ^Vehicle
@@ -305,7 +374,7 @@ tele:
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	DeliversCash:
-		Payload: 400
+		Payload: 1000
 		PlayerExperience: 40
 		Voice: Move
 	Tooltip:
@@ -347,8 +416,14 @@ tele:
 	WithVoxelBody:
 	WithVoxelTurret:
 	Voiced:
-		VoiceSet: SovietVehicleVoice
+		VoiceSet: MagnetronVoice
 	HitShape:
+	FirepowerMultiplier@VETERAN:
+		Modifier: 100
+	ReloadDelayMultiplier@VETERAN:
+		Modifier: 100
+	FirepowerMultiplier@ELITE:
+		Modifier: 100
 
 mind:
 	Inherits: ^Vehicle
@@ -373,7 +448,7 @@ mind:
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	DeliversCash:
-		Payload: 875
+		Payload: 1750
 		PlayerExperience: 85
 		Voice: Move
 	Tooltip:
@@ -417,8 +492,22 @@ mind:
 		Image: mind
 	WithVoxelBody:
 	Voiced:
-		VoiceSet: SovietVehicleVoice
+		VoiceSet: MasterMindVoice
 	HitShape:
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 disk:
 	Inherits: ^Aircraft
@@ -433,10 +522,6 @@ disk:
 		Cost: 1750
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
-	DeliversCash:
-		Payload: 875
-		PlayerExperience: 85
-		Voice: Move
 	Tooltip:
 		Name: actor-disk.name
 	Selectable:
@@ -447,55 +532,91 @@ disk:
 		Type: Light
 	Aircraft:
 		CruiseAltitude: 2560
-		LandableTerrainTypes: Clear, Rough, Road, DirtRoad, Ore, Gems
 		TurnSpeed: 28
 		Speed: 140
 		AltitudeVelocity: 100
 		CruisingCondition: cruising
-		IdleBehavior: Land
+		AirborneCondition: airborne
+		IdleBehavior: None
+		TakeOffOnCreation: true
+		CanForceLand: false
 		CanHover: true
 		VTOL: true
 		Crushes: crate
 	Hovers@CRUISING:
-		RequiresCondition: cruising
-		BobDistance: -45
+		RequiresCondition: airborne
+		MinHoveringAltitude: 1
+		InitialHeight: 128
+		BobDistance: -120
+		Ticks: 24
+		RiseTicks: 24
 	RevealsShroud:
 		Range: 8c0
-		Type: CenterPosition
+		Type: GroundPosition
 	Turreted:
 		TurnSpeed: 40
+	SpinsTurret:
+		Speed: 8
 	Armament@primary:
 		Weapon: DiskLaser
 		LocalOffset: 0,0,128
-		MuzzleSequence: muzzle
 		RequiresCondition: !rank-elite
 	Armament@elite:
 		Weapon: DiskLaserE
 		LocalOffset: 0,0,128
-		MuzzleSequence: muzzle
 		RequiresCondition: rank-elite
 	Armament@aa:
 		Name: secondary
 		Weapon: DiskLaserAA
 		LocalOffset: 0,0,128
-		MuzzleSequence: muzzle
 		RequiresCondition: !rank-elite
 	Armament@aa-elite:
 		Name: secondary
 		Weapon: DiskLaserAAE
 		LocalOffset: 0,0,128
-		MuzzleSequence: muzzle
 		RequiresCondition: rank-elite
+	Armament@drain:
+		Name: drain
+		Weapon: DiskDrain
+		ForceFireOnly: false
+	Armament@steal:
+		Name: steal
+		Weapon: DiskSteal
+		ForceFireOnly: false
+	Armament@forced:
+		Name: forced
+		Weapon: DiskLaserForced
+		LocalOffset: 0,0,128
+		ForceFireOnly: true
+		ForceTargetRelationships: Enemy
+		RequiresCondition: !rank-elite
+	Armament@forced-elite:
+		Name: forced
+		Weapon: DiskLaserForcedE
+		LocalOffset: 0,0,128
+		ForceFireOnly: true
+		ForceTargetRelationships: Enemy
+		RequiresCondition: rank-elite
+	FloatingDiskDrain:
+	WithIdleOverlay@DRAIN:
+		Sequence: muzzle
+		RequiresCondition: draining
 	AttackAircraft:
+		PersistentTargeting: false
+		FacingTolerance: 512
 		Voice: Attack
 		AttackType: Hover
-	WithMuzzleOverlay:
+		Armaments: primary, secondary, drain, steal, forced
 	RenderSprites:
 		Image: disk
 	RenderVoxels:
 		Image: disk
+		LightAmbientColor: 0.6,0.6,0.6
+		LightDiffuseColor: 0.4,0.4,0.4
 	WithVoxelBody:
 	WithVoxelTurret:
 	Voiced:
-		VoiceSet: NighthawkVoice
+		VoiceSet: FloatingDiskVoice
 	HitShape:
+	ReloadDelayMultiplier@VETERAN:
+		Modifier: 100

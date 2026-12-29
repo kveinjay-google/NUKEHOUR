@@ -1,0 +1,113 @@
+# Original armored quadrupeds and 64-heading leap sprites.
+eas-china-scout:
+	Inherits: dog
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/infantry/china-scout.shp
+		Offset: 0, -17
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Tick: 100
+	idle1:
+		Start: 56
+		Length: 6
+		Facings: 8
+		Tick: 100
+	idle2:
+		Start: 104
+		Length: 6
+		Facings: 8
+		Tick: 100
+	cheer:
+		Start: 152
+		Length: 6
+		Facings: 8
+		Tick: 100
+	die1:
+		Start: 200
+		Length: 8
+		Facings: 8
+		Tick: 100
+	die2:
+		Start: 264
+		Length: 8
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 328
+		Length: 6
+		Facings: 8
+		Tick: 100
+	paradrop:
+		Start: 376
+		Length: 1
+		Facings: 8
+		Tick: 100
+	jump:
+		Start: 384
+		Length: 1
+		Facings: 64
+		Tick: 100
+		Filename: ra2|bits/eastasia-pack/eastasia/infantry/china-scout.shp
+eas-japan-scout:
+	Inherits: dog
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/eastasia/infantry/japan-scout.shp
+		Offset: 0, -17
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Tick: 100
+	idle1:
+		Start: 56
+		Length: 6
+		Facings: 8
+		Tick: 100
+	idle2:
+		Start: 104
+		Length: 6
+		Facings: 8
+		Tick: 100
+	cheer:
+		Start: 152
+		Length: 6
+		Facings: 8
+		Tick: 100
+	die1:
+		Start: 200
+		Length: 8
+		Facings: 8
+		Tick: 100
+	die2:
+		Start: 264
+		Length: 8
+		Facings: 8
+		Tick: 100
+	standup:
+		Start: 328
+		Length: 6
+		Facings: 8
+		Tick: 100
+	paradrop:
+		Start: 376
+		Length: 1
+		Facings: 8
+		Tick: 100
+	jump:
+		Start: 384
+		Length: 1
+		Facings: 64
+		Tick: 100
+		Filename: ra2|bits/eastasia-pack/eastasia/infantry/japan-scout.shp

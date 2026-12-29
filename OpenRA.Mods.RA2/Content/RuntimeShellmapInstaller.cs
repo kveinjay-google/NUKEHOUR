@@ -13,6 +13,8 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
+using OpenRA.FileFormats;
+using OpenRA.Graphics;
 
 namespace OpenRA.Mods.RA2.Content
 {
@@ -22,6 +24,12 @@ namespace OpenRA.Mods.RA2.Content
 	/// </summary>
 	public static class RuntimeShellmapInstaller
 	{
+		// The cinematic menu covers this empty world. Keep gameplay dimensions
+		// independent so reducing menu terrain/pathfinding never changes a battlefield.
+		const int ShellWidth = 32;
+		const int ShellHeight = 32;
+		const int ShellCellCount = ShellWidth * ShellHeight;
+		const int ShellBinaryLength = 6 * ShellCellCount + 17;
 		const int Width = 130;
 		const int Height = 146;
 		const int CellCount = Width * Height;
@@ -46,9 +54,9 @@ namespace OpenRA.Mods.RA2.Content
 			string.Empty,
 			"Tileset: TEMPERATE",
 			string.Empty,
-			$"MapSize: {Width},{Height}",
+			$"MapSize: {ShellWidth},{ShellHeight}",
 			string.Empty,
-			"Bounds: 1,1,128,144",
+			"Bounds: 1,1,30,30",
 			string.Empty,
 			"Visibility: Shellmap",
 			string.Empty,
@@ -148,6 +156,10 @@ namespace OpenRA.Mods.RA2.Content
 		public static string EnsureInstalled(string supportPath)
 		{
 			var destination = InstallationPath(supportPath);
+			// Refresh only an existing project-generated battlefield on ordinary startup.
+			// Do not introduce playable content before the user imports game data.
+			if (File.Exists(PlayableMapInstallationPath(supportPath)))
+				EnsurePlayableMapInstalled(supportPath);
 			if (IsValid(destination))
 				return destination;
 
@@ -210,8 +222,12 @@ namespace OpenRA.Mods.RA2.Content
 						writer.Write(PlayableMapYaml);
 
 					var binary = archive.CreateEntry("map.bin", CompressionLevel.Optimal);
-					using var stream = binary.Open();
-					WriteBinary(stream, includeResources: true);
+					using (var stream = binary.Open())
+						WriteBinary(stream, includeResources: true);
+
+					var preview = archive.CreateEntry("map.png", CompressionLevel.Optimal);
+					using (var stream = preview.Open())
+						stream.Write(CreatePlayablePreview());
 				}
 
 				if (!IsValidPlayablePackage(staging))
@@ -231,7 +247,7 @@ namespace OpenRA.Mods.RA2.Content
 		{
 			var yamlPath = Path.Combine(directory, "map.yaml");
 			var binaryPath = Path.Combine(directory, "map.bin");
-			if (!File.Exists(yamlPath) || !File.Exists(binaryPath) || new FileInfo(binaryPath).Length != BinaryLength)
+			if (!File.Exists(yamlPath) || !File.Exists(binaryPath) || new FileInfo(binaryPath).Length != ShellBinaryLength)
 				return false;
 
 			try
@@ -241,9 +257,9 @@ namespace OpenRA.Mods.RA2.Content
 
 				using var stream = File.OpenRead(binaryPath);
 				using var reader = new BinaryReader(stream);
-				return reader.ReadByte() == 2 && reader.ReadUInt16() == Width && reader.ReadUInt16() == Height &&
-					reader.ReadUInt32() == TilesOffset && reader.ReadUInt32() == HeightsOffset &&
-					reader.ReadUInt32() == ResourcesOffset;
+				return reader.ReadByte() == 2 && reader.ReadUInt16() == ShellWidth && reader.ReadUInt16() == ShellHeight &&
+					reader.ReadUInt32() == TilesOffset && reader.ReadUInt32() == 3 * ShellCellCount + TilesOffset &&
+					reader.ReadUInt32() == 4 * ShellCellCount + TilesOffset;
 			}
 			catch (IOException)
 			{
@@ -261,7 +277,7 @@ namespace OpenRA.Mods.RA2.Content
 				using var archive = ZipFile.OpenRead(path);
 				var yaml = archive.GetEntry("map.yaml");
 				var binary = archive.GetEntry("map.bin");
-				if (yaml == null || binary == null || binary.Length != BinaryLength)
+				if (yaml == null || binary == null || binary.Length != BinaryLength || archive.GetEntry("map.png") == null)
 					return false;
 
 				using var reader = new StreamReader(yaml.Open());
@@ -280,19 +296,41 @@ namespace OpenRA.Mods.RA2.Content
 		static void WriteBinary(string path)
 		{
 			using var stream = File.Create(path);
-			WriteBinary(stream, includeResources: false);
+			WriteBinary(stream, includeResources: false, shell: true);
 		}
 
-		static void WriteBinary(Stream stream, bool includeResources)
+		// Derive the minimap from the same generated flat terrain and ore cells.
+		// No retail artwork is embedded in the bootstrap map.
+		static byte[] CreatePlayablePreview()
+		{
+			var resources = new byte[BinaryLength - TilesOffset];
+			AddOreFields(resources);
+			var pixels = new byte[Width * Height * 4];
+			for (var v = 0; v < Height; v++)
+				for (var u = 0; u < Width; u++)
+				{
+					var offset = (v * Width + u) * 4;
+					if (u == 0 || v == 0 || u == Width - 1 || v == Height - 1)
+						continue;
+					var ore = resources[ResourcesOffset - TilesOffset + 2 * (u * Height + v)] != 0;
+					pixels[offset] = ore ? (byte)218 : (byte)133;
+					pixels[offset + 1] = ore ? (byte)184 : (byte)150;
+					pixels[offset + 2] = ore ? (byte)65 : (byte)89;
+					pixels[offset + 3] = 255;
+				}
+			return new Png(pixels, SpriteFrameType.Rgba32, Width, Height).Save();
+		}
+
+		static void WriteBinary(Stream stream, bool includeResources, bool shell = false)
 		{
 			using var writer = new BinaryWriter(stream);
 			writer.Write((byte)2);
-			writer.Write((ushort)Width);
-			writer.Write((ushort)Height);
+			writer.Write((ushort)(shell ? ShellWidth : Width));
+			writer.Write((ushort)(shell ? ShellHeight : Height));
 			writer.Write((uint)TilesOffset);
-			writer.Write((uint)HeightsOffset);
-			writer.Write((uint)ResourcesOffset);
-			var body = new byte[BinaryLength - TilesOffset];
+			writer.Write((uint)(shell ? 3 * ShellCellCount + TilesOffset : HeightsOffset));
+			writer.Write((uint)(shell ? 4 * ShellCellCount + TilesOffset : ResourcesOffset));
+			var body = new byte[(shell ? ShellBinaryLength : BinaryLength) - TilesOffset];
 			if (includeResources)
 				AddOreFields(body);
 

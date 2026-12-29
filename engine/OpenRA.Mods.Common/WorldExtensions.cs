@@ -233,13 +233,7 @@ namespace OpenRA.Mods.Common
 
 			foreach (var currActor in actorsInSquare)
 			{
-				var actorWidth = 0;
-
-				// PERF: Avoid using TraitsImplementing<HitShape> that needs to find the actor in the trait dictionary.
-				foreach (var targetPos in currActor.EnabledTargetablePositions)
-					if (targetPos is HitShape hitshape)
-						actorWidth = Math.Max(actorWidth, hitshape.Info.Type.OuterRadius.Length);
-
+				var actorWidth = LineIntersectionRadius(currActor);
 				var projection = lineStart.MinimumPointLineProjection(lineEnd, currActor.CenterPosition);
 				var distance = (currActor.CenterPosition - projection).HorizontalLength;
 				var maxReach = actorWidth + lineWidth.Length;
@@ -249,6 +243,20 @@ namespace OpenRA.Mods.Common
 			}
 
 			return intersectedActors;
+		}
+
+		static int LineIntersectionRadius(Actor actor)
+		{
+			// The source is fixed at creation or restore. Its enabled state is live.
+			if (actor.TryGetSingleTargetableSource(out var single))
+				return single is HitShape shape ? Math.Max(0, shape.Info.Type.OuterRadius.Length) : 0;
+
+			var width = 0;
+			foreach (var target in actor.EnabledTargetablePositions)
+				if (target is HitShape hit)
+					width = Math.Max(width, hit.Info.Type.OuterRadius.Length);
+
+			return width;
 		}
 
 		public static IEnumerable<Actor> FindBlockingActorsOnLine(this World world, WPos lineStart, WPos lineEnd, WDist lineWidth)

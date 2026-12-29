@@ -9,23 +9,48 @@
  */
 #endregion
 
+using System;
+using System.IO;
 using OpenRA.Graphics;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common.Traits
 {
-	public abstract class RenderPostProcessPassBase : IRenderPostProcessPass, INotifyActorDisposing
+	public abstract class RenderPostProcessPassBase : IRenderPostProcessPass, INotifyActorDisposing,
+		IGameSaveSnapshotPresentation, IGameSaveSnapshotHostResource
 	{
-		readonly Renderer renderer;
-		readonly IShader shader;
-		readonly IVertexBuffer<RenderPostProcessPassVertex> buffer;
+		Renderer renderer;
+		IShader shader;
+		IVertexBuffer<RenderPostProcessPassVertex> buffer;
 		readonly PostProcessPassType type;
+		readonly string shaderName;
 
 		protected RenderPostProcessPassBase(string name, PostProcessPassType type)
+			: this(type, () => Game.Renderer.CreateShader(new RenderPostProcessPassShaderBindings(name)))
+		{
+			shaderName = name;
+		}
+
+		protected RenderPostProcessPassBase(PostProcessPassType type, Func<IShader> createShader)
 		{
 			this.type = type;
+			InitializeResources(createShader);
+		}
+
+		void InitializeResources(Func<IShader> createShader)
+		{
 			renderer = Game.Renderer;
-			shader = renderer.CreateShader(new RenderPostProcessPassShaderBindings(name));
+			try
+			{
+				shader = createShader();
+			}
+			catch (InvalidProgramException e)
+			{
+				// Post-processing is presentation-only. Shader creation/compilation
+				// failure must not prevent creating the simulation world.
+				Log.Write("graphics", "Optional post-process shader disabled: " + e.Message);
+				return;
+			}
 			var vertices = new RenderPostProcessPassVertex[]
 			{
 				new(-1, -1),
@@ -40,10 +65,23 @@ namespace OpenRA.Mods.Common.Traits
 			buffer.SetData(ref vertices, 6);
 		}
 
+		GameSaveSnapshotPresentationStage IGameSaveSnapshotPresentation.SnapshotPresentationStage => GameSaveSnapshotPresentationStage.RendererBindings;
+		void IGameSaveSnapshotPresentation.RestoreSnapshotPresentation(World world, WorldRenderer renderer) => RestoreSnapshotPresentation(world, renderer);
+		protected virtual void RestoreSnapshotPresentation(World world, WorldRenderer renderer)
+		{
+			if (string.IsNullOrEmpty(shaderName))
+				throw new InvalidDataException("The saved post-process pass has no registered shader name.");
+
+			InitializeResources(() => Game.Renderer.CreateShader(new RenderPostProcessPassShaderBindings(shaderName)));
+		}
+
 		PostProcessPassType IRenderPostProcessPass.Type => type;
-		bool IRenderPostProcessPass.Enabled => Enabled;
+		bool IRenderPostProcessPass.Enabled => shader != null && buffer != null && Enabled;
 		void IRenderPostProcessPass.Draw(WorldRenderer wr)
 		{
+			if (shader == null || buffer == null)
+				return;
+
 			shader.SetTexture("WorldTexture", Game.Renderer.WorldBufferSnapshot());
 			PrepareRender(wr, shader);
 			shader.PrepareRender();
@@ -53,9 +91,23 @@ namespace OpenRA.Mods.Common.Traits
 		protected abstract bool Enabled { get; }
 		protected abstract void PrepareRender(WorldRenderer wr, IShader shader);
 
-		void INotifyActorDisposing.Disposing(Actor self)
+		void IGameSaveSnapshotHostResource.ValidateSnapshotHostResource(object restoredTrait)
 		{
-			buffer.Dispose();
+			if (restoredTrait is not RenderPostProcessPassBase restored ||
+				restored.shaderName != shaderName || restored.type != type)
+				throw new InvalidDataException("The restored post-process pass differs from its host resources.");
+		}
+
+		void IGameSaveSnapshotHostResource.TransferSnapshotHostResource(object restoredTrait) { DisposeResources(); }
+		void INotifyActorDisposing.Disposing(Actor self) { DisposeResources(); }
+
+		void DisposeResources()
+		{
+			var released = buffer;
+			buffer = null;
+			shader = null;
+			renderer = null;
+			released?.Dispose();
 		}
 	}
 }

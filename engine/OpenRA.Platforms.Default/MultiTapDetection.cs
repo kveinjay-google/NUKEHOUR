@@ -16,9 +16,14 @@ namespace OpenRA.Platforms.Default
 {
 	static class MultiTapDetection
 	{
+		const int TouchDistance = 28;
+		static readonly TimeSpan TouchInterval = TimeSpan.FromMilliseconds(400);
+
 		static readonly Cache<(Keycode Key, Modifiers Mods), TapHistory> KeyHistoryCache =
 			new(_ => new TapHistory(DateTime.Now - TimeSpan.FromSeconds(1)));
 		static readonly Cache<byte, TapHistory> ClickHistoryCache =
+			new(_ => new TapHistory(DateTime.Now - TimeSpan.FromSeconds(1)));
+		static readonly Cache<byte, TapHistory> TouchHistoryCache =
 			new(_ => new TapHistory(DateTime.Now - TimeSpan.FromSeconds(1)));
 
 		public static int DetectFromMouse(byte button, int2 xy)
@@ -34,6 +39,21 @@ namespace OpenRA.Platforms.Default
 		public static void CancelFromMouse(byte button)
 		{
 			ClickHistoryCache[button].Reset(DateTime.Now - TimeSpan.FromSeconds(1));
+		}
+
+		public static int DetectFromTouch(byte button, int2 xy)
+		{
+			return TouchHistoryCache[button].GetTapCount(xy, TouchInterval, TouchDistance);
+		}
+
+		public static int InfoFromTouch(byte button)
+		{
+			return TouchHistoryCache[button].LastTapCount(TouchInterval, TouchDistance);
+		}
+
+		public static void CancelFromTouch(byte button)
+		{
+			TouchHistoryCache[button].Reset(DateTime.Now - TimeSpan.FromSeconds(1));
 		}
 
 		public static int DetectFromKeyboard(Keycode key, Modifiers mods)
@@ -61,31 +81,38 @@ namespace OpenRA.Platforms.Default
 			FirstRelease = SecondRelease = ThirdRelease = (now, int2.Zero);
 		}
 
-		static bool CloseEnough((DateTime Time, int2 Location) a, (DateTime Time, int2 Location) b)
+		static bool CloseEnough(
+			(DateTime Time, int2 Location) a, (DateTime Time, int2 Location) b,
+			TimeSpan interval, int distance)
 		{
-			return a.Time - b.Time < TimeSpan.FromMilliseconds(250)
-				&& (a.Location - b.Location).Length < 4;
+			return a.Time - b.Time < interval && (a.Location - b.Location).Length < distance;
 		}
 
-		public int GetTapCount(int2 xy)
+		public int GetTapCount(int2 xy) =>
+			GetTapCount(xy, TimeSpan.FromMilliseconds(250), 4);
+
+		public int GetTapCount(int2 xy, TimeSpan interval, int distance)
 		{
 			FirstRelease = SecondRelease;
 			SecondRelease = ThirdRelease;
 			ThirdRelease = (DateTime.Now, xy);
 
-			if (!CloseEnough(ThirdRelease, SecondRelease))
+			if (!CloseEnough(ThirdRelease, SecondRelease, interval, distance))
 				return 1;
-			if (!CloseEnough(SecondRelease, FirstRelease))
+			if (!CloseEnough(SecondRelease, FirstRelease, interval, distance))
 				return 2;
 
 			return 3;
 		}
 
-		public int LastTapCount()
+		public int LastTapCount() =>
+			LastTapCount(TimeSpan.FromMilliseconds(250), 4);
+
+		public int LastTapCount(TimeSpan interval, int distance)
 		{
-			if (!CloseEnough(ThirdRelease, SecondRelease))
+			if (!CloseEnough(ThirdRelease, SecondRelease, interval, distance))
 				return 1;
-			if (!CloseEnough(SecondRelease, FirstRelease))
+			if (!CloseEnough(SecondRelease, FirstRelease, interval, distance))
 				return 2;
 
 			return 3;

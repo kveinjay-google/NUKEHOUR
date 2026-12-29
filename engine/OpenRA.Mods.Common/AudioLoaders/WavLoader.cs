@@ -38,9 +38,9 @@ namespace OpenRA.Mods.Common.AudioLoaders
 					return true;
 				}
 			}
-			catch
+			catch (Exception error)
 			{
-				// Not a (supported) WAV
+				Log.Write("sound", $"WAV decoder rejected stream: {error}");
 			}
 
 			sound = null;

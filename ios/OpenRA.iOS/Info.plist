@@ -6,8 +6,10 @@
   <string>NUKE HOUR</string>
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
+  <key>NukeHourRestrictedModes</key>
+  <true/>
   <key>CFBundleIdentifier</key>
-  <string>com.openra.ipad.personal</string>
+  <string>org.example.nukehour.standard</string>
   <key>CFBundleLocalizations</key>
   <array>
     <string>en</string>
@@ -19,8 +21,6 @@
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
   <string>1.0</string>
-  <key>CFBundleVersion</key>
-	<string>18</string>
   <key>XSAppIconAssets</key>
   <string>Assets.xcassets/AppIcon.appiconset</string>
   <key>UIDeviceFamily</key>
@@ -30,8 +30,10 @@
   </array>
   <key>UIApplicationSupportsIndirectInputEvents</key>
   <true/>
+  <key>CADisableMinimumFrameDurationOnPhone</key>
+  <true/>
   <key>NSLocalNetworkUsageDescription</key>
-  <string>用于发现并连接同一局域网、个人热点或附近设备上的多人游戏。</string>
+  <string>用于从同一 Wi-Fi 的电脑浏览器导入游戏资源，以及发现并连接局域网多人游戏。</string>
   <key>NSBluetoothAlwaysUsageDescription</key>
   <string>NUKE HOUR uses Bluetooth to connect to supported wireless game controllers.</string>
   <key>NSBonjourServices</key>
@@ -40,6 +42,27 @@
   </array>
   <key>UIRequiresFullScreen</key>
   <true/>
+  <key>UIViewControllerBasedStatusBarAppearance</key>
+  <true/>
+  <key>UIStatusBarHidden</key>
+  <true/>
+  <key>UIApplicationSceneManifest</key>
+  <dict>
+    <key>UIApplicationSupportsMultipleScenes</key>
+    <false/>
+    <key>UISceneConfigurations</key>
+    <dict>
+      <key>UIWindowSceneSessionRoleApplication</key>
+      <array>
+        <dict>
+          <key>UISceneConfigurationName</key>
+          <string>Game</string>
+          <key>UISceneDelegateClassName</key>
+          <string>GameSceneDelegate</string>
+        </dict>
+      </array>
+    </dict>
+  </dict>
   <!-- iOS 14+ generated launch screen opts iPhone out of the legacy 480x320
        compatibility canvas without adding a fixed-size storyboard. -->
   <key>UILaunchScreen</key>

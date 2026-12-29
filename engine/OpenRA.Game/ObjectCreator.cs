@@ -161,6 +161,8 @@ namespace OpenRA
 
 		public object CreateUsingArgs(ConstructorInfo ctor, Dictionary<string, object> args)
 		{
+			args = CompleteOptionalArguments(ctor, args);
+
 			if (OperatingSystem.IsIOS() && GeneratedAotObjectRegistry.TryCreateWithArgs(ctor.DeclaringType, args, out var value))
 				return value;
 
@@ -174,6 +176,25 @@ namespace OpenRA
 			}
 
 			return ctor.Invoke(a);
+		}
+
+		// The generated iOS factories index the argument dictionary directly. Supply
+		// declared defaults before either creation path, without altering caller state.
+		static Dictionary<string, object> CompleteOptionalArguments(ConstructorInfo ctor, Dictionary<string, object> args)
+		{
+			Dictionary<string, object> completed = null;
+			foreach (var parameter in ctor.GetParameters())
+			{
+				if (args.ContainsKey(parameter.Name))
+					continue;
+				if (!parameter.HasDefaultValue)
+					throw new InvalidOperationException($"ObjectCreator: key `{parameter.Name}' not found");
+
+				completed ??= new Dictionary<string, object>(args, args.Comparer);
+				completed.Add(parameter.Name, parameter.DefaultValue);
+			}
+
+			return completed ?? args;
 		}
 
 		public IEnumerable<Type> GetTypesImplementing<T>()

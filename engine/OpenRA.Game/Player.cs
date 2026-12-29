@@ -36,6 +36,18 @@ namespace OpenRA
 
 	public class PlayerBitMask { }
 
+	public static class BotControllerActivationPolicy
+	{
+		public static bool ShouldActivate(bool isBot, bool hasLobbyClient, int localClientId,
+			int controllerClientId, bool isHost)
+		{
+			if (!isBot)
+				return false;
+
+			return hasLobbyClient ? localClientId == controllerClientId : isHost;
+		}
+	}
+
 	public class Player : IScriptBindable, IScriptNotifyBind, ILuaTableBinding, ILuaEqualityBinding, ILuaToStringBinding
 	{
 		[FluentReference("name", "number")]
@@ -52,7 +64,58 @@ namespace OpenRA
 		public readonly int Handicap;
 		public readonly PlayerReference PlayerReference;
 		public readonly bool IsBot;
+		public int? TemporaryControllerClientId { get; private set; }
+		IBot temporaryBot;
+
+		internal void RemapSnapshotClient(IReadOnlyDictionary<int, int> mapping)
+		{
+			if (mapping.TryGetValue(ClientIndex, out var client))
+				typeof(Player).GetField(nameof(ClientIndex)).SetValue(this, client);
+			if (TemporaryControllerClientId is int controller && mapping.TryGetValue(controller, out var replacement))
+				TemporaryControllerClientId = replacement;
+		}
+
+		internal void SetTemporaryController(int? controllerId)
+		{
+			if (TemporaryControllerClientId == controllerId)
+				return;
+			if (temporaryBot is ITemporaryBotControl previous)
+				previous.DeactivateTemporaryControl();
+			temporaryBot = null;
+			TemporaryControllerClientId = controllerId;
+			ActivateTemporaryController();
+		}
+
+		void ActivateTemporaryController()
+		{
+			var controllerId = TemporaryControllerClientId;
+			if (!controllerId.HasValue || !CanGenerateBotOrders || !World.LobbyInfo.GlobalSettings.AITakeoverEnabled ||
+				World.OrderManager.Connection.LocalClientId != controllerId.Value)
+				return;
+			temporaryBot = PlayerActor.TraitsImplementing<IBot>().FirstOrDefault(b => b is ITemporaryBotControl);
+			temporaryBot?.Activate(this);
+		}
+		public bool CanGenerateBotOrders => !World.IsReplay &&
+			!(World.OrderManager.Connection is NetworkConnection connection && (!connection.CanIssueGameplayOrders || connection.IsCatchingUp));
+
+		internal void OnReconnectCaughtUp()
+		{
+			if (!CanGenerateBotOrders)
+				return;
+			if (TemporaryControllerClientId.HasValue)
+			{
+				ActivateTemporaryController();
+				return;
+			}
+
+			var client = World.LobbyInfo.ClientWithIndex(ClientIndex);
+			if (BotControllerActivationPolicy.ShouldActivate(IsBot, client != null, World.OrderManager.Connection.LocalClientId,
+				client?.BotControllerClientIndex ?? -1, Game.IsHost))
+				PlayerActor.TraitsImplementing<IBot>().FirstOrDefault(b => b.Info.Type == BotType)?.Activate(this);
+		}
+
 		public readonly string BotType;
+		public readonly AiDifficultyProfile AiDifficulty;
 		public readonly Shroud Shroud;
 		public readonly FrozenActorLayer FrozenActorLayer;
 
@@ -167,6 +230,7 @@ namespace OpenRA
 				PlayerName = client.Name;
 
 				BotType = client.Bot;
+				AiDifficulty = AiDifficultyCatalog.Resolve(client.Bot, client.BotDifficulty);
 				Faction = ResolveFaction(world, client.Faction, playerRandom, !pr.LockFaction);
 				DisplayFaction = ResolveDisplayFaction(world, client.Faction);
 
@@ -213,8 +277,12 @@ namespace OpenRA
 			Shroud = PlayerActor.Trait<Shroud>();
 			FrozenActorLayer = PlayerActor.TraitOrDefault<FrozenActorLayer>();
 
-			// Enable the bot logic on the host
-			if (IsBot && Game.IsHost)
+			// Lobby bots must run on the controller accepted by ValidateOrder.
+			// Map-defined bots have no lobby client and retain the host-owned behavior.
+			var activateBot = BotControllerActivationPolicy.ShouldActivate(
+				IsBot, client != null, world.OrderManager.Connection.LocalClientId,
+				client?.BotControllerClientIndex ?? -1, Game.IsHost);
+			if (activateBot && CanGenerateBotOrders)
 			{
 				var logic = PlayerActor.TraitsImplementing<IBot>().FirstOrDefault(b => b.Info.Type == BotType);
 				if (logic == null)
@@ -234,6 +302,10 @@ namespace OpenRA
 
 		string ResolvePlayerName()
 		{
+			// Custom names are literal synchronized user text, never Fluent message identifiers.
+			if (IsBot && BotType == AiDifficultyCatalog.CustomBotType && AiDifficulty != null)
+				return AiDifficulty.Name;
+
 			if (IsBot)
 			{
 				var botInfo = botInfos.First(b => b.Type == BotType);

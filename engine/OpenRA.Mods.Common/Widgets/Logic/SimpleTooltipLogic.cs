@@ -23,23 +23,32 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var spacing = widget.Get("LINE_HEIGHT");
 			widget.RemoveChildren();
 
-			var font = Game.Renderer.Fonts[label.Font];
+			var font = new Lazy<OpenRA.Graphics.SpriteFont>(() => Game.Renderer.Fonts[label.Font]);
 			var horizontalPadding = label.Bounds.Width - widget.Bounds.Width;
 			if (horizontalPadding <= 0)
 				horizontalPadding = 2 * label.Bounds.X;
+			widget.IsVisible = () => !string.IsNullOrWhiteSpace(getText());
 
-			var cachedText = "";
+			string cachedText = null;
 			tooltipContainer.BeforeRender = () =>
 			{
 				var text = getText();
-				if (text == cachedText)
+				if (string.Equals(text, cachedText, StringComparison.Ordinal))
 					return;
 
+				widget.RemoveChildren();
+				if (string.IsNullOrWhiteSpace(text))
+				{
+					widget.Bounds.Width = 0;
+					widget.Bounds.Height = 0;
+					cachedText = text;
+					return;
+				}
+
 				var lines = text.Split('\n');
-				var textWidth = font.Measure(text).X;
+				var textWidth = font.Value.Measure(text).X;
 
 				// Set up label widgets
-				widget.RemoveChildren();
 				var bottom = 0;
 				for (var i = 0; i < lines.Length; i++)
 				{

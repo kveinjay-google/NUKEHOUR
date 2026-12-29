@@ -31,9 +31,25 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		[FluentReference("percentage")]
 		const string Complete = "label-replay-complete";
 
+		[FluentReference]
+		const string ObservationStopped = "label-observation-stopped";
+		[FluentReference]
+		const string ObservationCompleted = "label-observation-completed";
+		[FluentReference]
+		const string ObservationCatchingUp = "label-observation-catching-up";
+		[FluentReference]
+		const string ObservationLive = "label-observation-live";
+
+		public static string LiveObservationStatusKey(bool error, bool completed, int latest, int current) =>
+			error ? ObservationStopped : completed && current >= latest ? ObservationCompleted :
+			(completed && current < latest) || latest > (long)current + 30 ? ObservationCatchingUp : ObservationLive;
+
 		[ObjectCreator.UseCtor]
 		public GameTimerLogic(Widget widget, ModData modData, OrderManager orderManager, World world)
 		{
+			var live = orderManager.Connection as LiveReplayConnection;
+			string LiveStatus() => FluentProvider.GetMessage(LiveObservationStatusKey(
+				live.Error != null, live.Completed, live.LatestFrame, orderManager.NetFrameNumber));
 			var timer = widget.GetOrNull<LabelWidget>("GAME_TIMER");
 			var status = widget.GetOrNull<LabelWidget>("GAME_TIMER_STATUS");
 			var tlm = world.WorldActor.TraitOrDefault<TimeLimitManager>();
@@ -53,8 +69,14 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			{
 				timer.GetText = () =>
 				{
+					if (status == null && live != null)
+						return LiveStatus();
 					if (status == null && Paused() && ShouldShowStatus())
 						return pausedText;
+
+					var peaceRemaining = PeaceTime.Remaining(world);
+					if (peaceRemaining > 0)
+						return FluentProvider.GetMessage("match-options-peace-countdown", "time", WidgetUtils.FormatTime(peaceRemaining, world.Timestep));
 
 					var timeLimit = tlm?.TimeLimit ?? 0;
 					var displayTick = timeLimit > 0 ? timeLimit - world.WorldTick : world.WorldTick;
@@ -65,9 +87,11 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			if (status != null)
 			{
 				// Blink the status line
-				status.IsVisible = ShouldShowStatus;
+				status.IsVisible = () => live != null || ShouldShowStatus();
 				status.GetText = () =>
 				{
+					if (live != null)
+						return LiveStatus();
 					if (Paused())
 						return pausedText;
 

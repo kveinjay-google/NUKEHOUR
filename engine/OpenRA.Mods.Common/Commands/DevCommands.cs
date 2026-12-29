@@ -116,7 +116,7 @@ namespace OpenRA.Mods.Common.Commands
 
 		public void InvokeCommand(string name, string arg)
 		{
-			if (world.LocalPlayer == null)
+			if (world.LocalPlayer == null || !MultiplayerCheatPolicy.AllowsCheats(world.LobbyInfo))
 				return;
 
 			if (!developerMode.Enabled)

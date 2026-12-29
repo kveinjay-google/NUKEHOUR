@@ -1,0 +1,530 @@
+# Japanese production branches. Keep the original actors and their art unchanged.
+
+# The alpine infantry can use their open-topped stance aboard either transport.
+jp-ggi:
+	Passenger:
+		CargoConditions:
+			jp-bfrt: open-topped
+
+jp-medic:
+	Inherits: pla-medic
+	Buildable:
+		Prerequisites: ~eastasia.japan, ~jp-gapile, jp-garefn
+		Icon: arch-medic-portrait
+		Description: eastasia-jp-medic-desc
+	Valued:
+		Cost: 350
+	Tooltip:
+		Name: eastasia-jp-medic-name
+	RenderSprites:
+		Image: pla-medic
+	AutoTarget:
+		-AttackAnythingCondition:
+	AttackMove:
+		-AssaultMoveCondition:
+	Mobile:
+		Speed: 75
+	RevealsShroud:
+		Range: 6c0
+
+jp-snipe:
+	Inherits: snipe
+	Buildable:
+		Prerequisites: ~eastasia.japan, ~jp-gapile, jp-gaairc
+		Icon: arch-snipe-portrait
+		Description: eastasia-jp-snipe-desc
+	Valued:
+		Cost: 650
+	Tooltip:
+		Name: eastasia-jp-snipe-name
+	RenderSprites:
+		Image: snipe
+	RevealsShroud:
+		Range: 10c0
+	Health:
+		HP: 100
+
+jp-jumpjet:
+	Inherits: jumpjet
+	Buildable:
+		Prerequisites: ~eastasia.japan, ~jp-gapile, jp-gaairc
+		Icon: arch-jumpjet-portrait
+		Description: eastasia-jp-jumpjet-desc
+	Valued:
+		Cost: 650
+	Tooltip:
+		Name: eastasia-jp-jumpjet-name
+	RenderSprites:
+		Image: jumpjet
+	Aircraft:
+		Speed: 155
+	Health:
+		HP: 100
+
+jp-ghost:
+	Inherits: ghost
+	Buildable:
+		Prerequisites: ~eastasia.japan, ~jp-gapile, jp-gayard
+		Icon: arch-ghost-portrait
+		Description: eastasia-jp-ghost-desc
+	Valued:
+		Cost: 950
+	Tooltip:
+		Name: eastasia-jp-ghost-name
+	RenderSprites:
+		Image: seal
+	Mobile:
+		Speed: 85
+
+jp-spy:
+	Inherits: spy
+	Buildable:
+		Prerequisites: ~eastasia.japan, ~jp-gapile, jp-gatech
+		Icon: arch-spy-portrait
+		Description: eastasia-jp-spy-desc
+	Valued:
+		Cost: 1000
+	DisguiseTooltip:
+		Name: eastasia-jp-spy-name
+	RenderSprites:
+		Image: spy
+	RevealsShroud:
+		Range: 7c0
+
+jp-robo:
+	Inherits: robo
+	Buildable:
+		Prerequisites: ~eastasia.japan, ~jp-gaweap, jp-garobo
+		BuildPaletteOrder: 45
+		Icon: arch-robo-portrait
+		Description: eastasia-jp-robo-desc
+	Valued:
+		Cost: 700
+	Tooltip:
+		Name: eastasia-jp-robo-name
+	RenderSprites:
+		Image: robo
+	RenderVoxels:
+		Image: robo
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, jp-gadept
+	GrantConditionOnPrerequisite@ROBOT_CONTROL:
+		Prerequisites: jp-robot-control
+	ChangesHealth@ISLAND_LINK:
+		RequiresCondition: robot-controlled
+		Step: 2
+		Delay: 25
+		DamageCooldown: 125
+		StartIfBelow: 100
+
+jp-bfrt:
+	Inherits: bfrt
+	Buildable:
+		Prerequisites: ~eastasia.japan, ~jp-gaweap, jp-gatech
+		Icon: arch-bfrt-portrait
+		Description: eastasia-jp-bfrt-desc
+	Valued:
+		Cost: 1800
+	Tooltip:
+		Name: eastasia-jp-bfrt-name
+	RenderSprites:
+		Image: bfrt
+	RenderVoxels:
+		Image: bfrt
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, jp-gadept
+	Mobile:
+		Speed: 75
+	Health:
+		HP: 500
+
+jp-mgtk:
+	Inherits: mgtk
+	Buildable:
+		Prerequisites: ~eastasia.japan, ~jp-gaweap, jp-gatech
+		Icon: arch-mgtk-portrait
+		Description: eastasia-jp-mgtk-desc
+	Valued:
+		Cost: 1100
+	Tooltip:
+		Name: eastasia-jp-mgtk-name
+	RenderSprites:
+		Image: mgtk
+	RenderVoxels:
+		Image: mgtk
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, jp-gadept
+	Mobile:
+		Speed: 115
+	RevealsShroud:
+		Range: 10c0
+
+jp-scout:
+	Inherits: pla-recon-drone
+	Buildable:
+		Prerequisites: ~eastasia.japan, ~jp-gaairc
+		Queue: Aircraft
+		BuildAtProductionType: Aircraft
+		BuildPaletteOrder: 10
+		Icon: arch-scout-portrait
+		Description: eastasia-jp-scout-desc
+	Valued:
+		Cost: 700
+	Tooltip:
+		Name: eastasia-jp-scout-name
+	RenderSprites:
+		Image: pla-recon-drone
+	AttackMove:
+		-AssaultMoveCondition:
+	DetectCloaked:
+		DetectionTypes: Underwater
+		Range: 6c0
+
+jp-dlph:
+	Inherits: dlph
+	Buildable:
+		Prerequisites: ~eastasia.japan, ~jp-gayard, jp-gaairc
+		Icon: arch-dlph-portrait
+		Description: eastasia-jp-dlph-desc
+	Valued:
+		Cost: 600
+	Tooltip:
+		Name: eastasia-jp-dlph-name
+	RenderSprites:
+		Image: dlph
+	RevealsShroud:
+		Range: 6c0
+	DetectCloaked:
+		Range: 6c0
+
+jp-garobo:
+	Inherits: garobo
+	Buildable:
+		Prerequisites: ~eastasia.japan, jp-gaweap, ~techlevel.unrestricted
+		BuildPaletteOrder: 75
+		Icon: arch-garobo-portrait
+		Description: eastasia-jp-garobo-desc
+	Valued:
+		Cost: 650
+	Tooltip:
+		Name: eastasia-jp-garobo-name
+	RenderSprites:
+		Image: garobo
+	ProvidesPrerequisite:
+		Prerequisite: jp-garobo
+	ProvidesPrerequisite@ROBOT_CONTROL:
+		Prerequisite: jp-robot-control
+	SpawnSurvivors:
+		Actors: jp-e1, jp-e1
+
+jp-gaorep:
+	Inherits: gaorep
+	Buildable:
+		Prerequisites: ~eastasia.japan, jp-garefn, jp-gatech
+		Icon: arch-gaorep-portrait
+		Description: eastasia-jp-gaorep-desc
+	Valued:
+		Cost: 2200
+	Tooltip:
+		Name: eastasia-jp-gaorep-name
+	RenderSprites:
+		Image: gaorep
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	ResourcePurifier:
+		Modifier: 20
+		RequiresCondition: !build-incomplete && !lowpower
+	SpawnSurvivors:
+		Actors: jp-e1, jp-e1, jp-e1
+
+jp-gawall:
+	Inherits: gawall
+	Buildable:
+		Prerequisites: ~eastasia.japan, jp-gapile, ~techlevel.low
+		Icon: arch-gawall-portrait
+		Description: eastasia-jp-gawall-desc
+	Valued:
+		Cost: 100
+	Tooltip:
+		Name: eastasia-jp-gawall-name
+	RenderSprites:
+		Image: gawall
+	Health:
+		HP: 350
+
+jp-atesla:
+	Inherits: atesla
+	Buildable:
+		Prerequisites: ~eastasia.japan, jp-gaairc, ~techlevel.medium
+		Icon: arch-atesla-portrait
+		Description: eastasia-jp-atesla-desc
+	Valued:
+		Cost: 1500
+	Tooltip:
+		Name: eastasia-jp-atesla-name
+	RenderSprites:
+		Image: atesla
+
+jp-gagap:
+	Inherits: gagap
+	Buildable:
+		Prerequisites: ~eastasia.japan, jp-gatech
+		Icon: arch-gagap-portrait
+		Description: eastasia-jp-gagap-desc
+	Valued:
+		Cost: 1100
+	Tooltip:
+		Name: eastasia-jp-gagap-name
+	RenderSprites:
+		Image: gagap
+	CreatesShroud:
+		Range: 11c0
+	SpawnSurvivors:
+		Actors: jp-e1
+
+jp-gaspysat:
+	Inherits: gaspysat
+	Buildable:
+		Prerequisites: ~eastasia.japan, jp-gatech
+		BuildLimit: 1
+		Icon: arch-gaspysat-portrait
+		Description: eastasia-jp-gaspysat-desc
+	Valued:
+		Cost: 1500
+	Tooltip:
+		Name: eastasia-jp-gaspysat-name
+	RenderSprites:
+		Image: gaspysat
+	SpawnSurvivors:
+		Actors: jp-e1, jp-e1
+
+# Japanese light transport, patrol and field support. Both gates must be present.
+^BaseWorld:
+	PaletteFromFile@jp-sidecar:
+		Name: jp-sidecar
+		Filename: ra2|uibits/frontiers/vehicles/jp-sidecar.pal
+		ShadowIndex: 1
+	PaletteFromFile@jp-transit:
+		Name: jp-transit
+		Filename: ra2|uibits/frontiers/vehicles/jp-transit.pal
+		ShadowIndex: 1
+
+jp-runner:
+	Inherits: ^Infantry
+	Inherits@MC: ^MindControllable
+	Buildable:
+		Queue: Infantry
+		Prerequisites: ~eastasia.japan, ~jp-gapile
+		BuildPaletteOrder: 15
+		Icon: arch-runner-portrait
+		Description: eastasia-jp-runner-desc
+	Tooltip:
+		Name: eastasia-jp-runner-name
+	Valued:
+		Cost: 100
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	DeliversCash:
+		Payload: 50
+	Health:
+		HP: 80
+	RevealsShroud:
+		Range: 9c0
+	Mobile:
+		Speed: 100
+		Locomotor: foot
+	RenderSprites:
+		Image: jp-runner
+	Inherits@PARACHUTE: ^Parachutable
+	Selectable:
+		Bounds: 482, 1448, 0, -530
+	AttackMove:
+		Voice: Move
+	WithInfantryBody:
+		DefaultAttackSequence: stand
+	Passenger:
+		CustomPipType: green
+
+jp-fitter:
+	Inherits: ^Infantry
+	Inherits@MC: ^MindControllable
+	Buildable:
+		Queue: Infantry
+		Prerequisites: ~eastasia.japan, ~jp-gapile, jp-garefn
+		BuildPaletteOrder: 35
+		Icon: arch-fitter-portrait
+		Description: eastasia-jp-fitter-desc
+	Tooltip:
+		Name: eastasia-jp-fitter-name
+	Valued:
+		Cost: 400
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	DeliversCash:
+		Payload: 200
+	Health:
+		HP: 100
+	RevealsShroud:
+		Range: 6c0
+	Mobile:
+		Speed: 78
+		Locomotor: foot
+	RenderSprites:
+		Image: jp-fitter
+	Inherits@PARACHUTE: ^Parachutable
+	Selectable:
+		Bounds: 482, 1448, 0, -530
+	AttackMove:
+		Voice: Move
+	Passenger:
+		CustomPipType: blue
+	AttackFrontal:
+		Voice: Move
+		WaitForFacingBeforeAttack: true
+	Armament:
+		Weapon: RepairBullet
+		Cursor: goldwrench
+		OutsideRangeCursor: goldwrench
+		TargetRelationships: Ally
+		ForceTargetRelationships: None
+	AutoTarget:
+	AutoTargetPriority@REPAIR:
+		ValidTargets: Repair
+		ValidRelationships: Ally
+		InvalidTargets: NoAutoTarget
+
+jp-sidecar:
+	Inherits: ^Vehicle
+	Inherits@MC: ^MindControllable
+	Buildable:
+		Queue: Vehicle
+		Prerequisites: ~eastasia.japan, ~jp-gaweap
+		BuildPaletteOrder: 15
+		Icon: arch-sidecar-portrait
+		Description: eastasia-jp-sidecar-desc
+	Tooltip:
+		Name: eastasia-jp-sidecar-name
+	Valued:
+		Cost: 450
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	DeliversCash:
+		Payload: 225
+	Health:
+		HP: 155
+	RevealsShroud:
+		Range: 8c0
+	Mobile:
+		Speed: 145
+		Locomotor: wheeled
+	RenderSprites:
+		Image: jp-sidecar
+	Armor:
+		Type: Light
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, jp-gadept
+	Selectable:
+		Bounds: 1100, 1740, 0, -190
+	HitShape:
+		Type: Circle
+			Radius: 320
+	RenderVoxels:
+		Image: jp-sidecar
+		Palette: jp-sidecar
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: True
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: warfactory.infiltrated
+	ProducibleWithLevel:
+		Prerequisites: warfactory.infiltrated
+	AttackMove:
+		Voice: Attack
+	AttackFrontal:
+		Voice: Attack
+		FacingTolerance: 0
+		WaitForFacingBeforeAttack: true
+	AutoTarget:
+	AutoTargetPriority@PATROL:
+		ValidTargets: Infantry
+		InvalidTargets: NoAutoTarget, Air, Water
+	Armament@primary:
+		Weapon: M60
+		RequiresCondition: !rank-elite
+	Armament@elite:
+		Weapon: M60E
+		RequiresCondition: rank-elite
+
+jp-transit:
+	Inherits: ^Vehicle
+	Inherits@MC: ^MindControllable
+	Buildable:
+		Queue: Vehicle
+		Prerequisites: ~eastasia.japan, ~jp-gaweap
+		BuildPaletteOrder: 25
+		Icon: arch-transit-portrait
+		Description: eastasia-jp-transit-desc
+	Tooltip:
+		Name: eastasia-jp-transit-name
+	Valued:
+		Cost: 550
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	DeliversCash:
+		Payload: 275
+	Health:
+		HP: 240
+	RevealsShroud:
+		Range: 6c0
+	Mobile:
+		Speed: 113
+		Locomotor: wheeled
+	RenderSprites:
+		Image: jp-transit
+	Armor:
+		Type: Light
+	Repairable:
+		RepairActors: gadept, nadept, yadept, caoutp, jp-gadept
+	Selectable:
+		Bounds: 1544, 2509, 0, -289
+	HitShape:
+		Type: Circle
+			Radius: 400
+	RenderVoxels:
+		Image: jp-transit
+		Palette: jp-transit
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: True
+	Cargo:
+		Types: Infantry
+		MaxWeight: 6
+		LoadSounds: genter1a.wav
+		UnloadSounds: gexit1a.wav
+		UnloadVoice: Move
+		UnloadTerrainTypes: Clear, Rough, Rail, Road, DirtRoad, Beach, Ore, Gems
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+		Palette: pips
+		CustomPipSequences:
+			blue: pip-blue
+			yellow: pip-yellow
+			green: pip-green
+			red: pip-red

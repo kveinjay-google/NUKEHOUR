@@ -77,12 +77,19 @@ namespace OpenRA.Mods.Common.Lint
 								if (string.IsNullOrEmpty(imageOverride))
 								{
 									if (!sequenceReference.AllowNullImage)
+									{
 										emitError($"Actor type `{actorInfo.Value.Name}` trait `{traitName}` must define a value for `{sequenceReference.ImageReference}`.");
+										continue;
+									}
 
-									continue;
+									if (!sequenceReference.FallbackToActorImage)
+										continue;
+
+									// A null override uses the actor image at runtime. Validate that
+									// image too, including conditionally disabled idle overlays.
 								}
-
-								sequenceImages = new[] { imageOverride.ToLowerInvariant() };
+								else
+									sequenceImages = new[] { imageOverride.ToLowerInvariant() };
 							}
 
 							foreach (var sequence in LintExts.GetFieldValues(traitInfo, field, sequenceReference.DictionaryReference))

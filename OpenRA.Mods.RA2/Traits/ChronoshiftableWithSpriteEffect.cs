@@ -9,8 +9,10 @@
  */
 #endregion
 
+using OpenRA.Activities;
 using OpenRA.Mods.Cnc.Traits;
 using OpenRA.Mods.Common.Effects;
+using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.RA2.Traits
@@ -46,8 +48,30 @@ namespace OpenRA.Mods.RA2.Traits
 			this.info = info;
 		}
 
+		bool IsLethalTerrain(Actor self, CPos target)
+		{
+			var mobile = self.TraitOrDefault<Mobile>();
+			var map = self.World.Map;
+			if (mobile == null || !map.Contains(target) || target.Layer != 0 || mobile.CanExistInCell(target))
+				return false;
+
+			// A land unit may start on a bridge above water. Use the destination
+			// terrain first, after checking the locomotor (including amphibious movement).
+			return map.GetTerrainInfo(target).Type == "Water" ||
+				(self.Location.Layer == 0 && map.GetTerrainInfo(self.Location).Type == "Water");
+		}
+
+		public override bool CanChronoshiftTo(Actor self, CPos targetLocation)
+		{
+			return !IsTraitDisabled && (base.CanChronoshiftTo(self, targetLocation) || IsLethalTerrain(self, targetLocation));
+		}
+
 		public override bool Teleport(Actor self, CPos targetLocation, int duration, bool killCargo, Actor chronosphere)
 		{
+			if (IsTraitDisabled || !self.World.Map.Contains(targetLocation))
+				return false;
+
+			var lethal = !info.ExplodeInstead && IsLethalTerrain(self, targetLocation);
 			var image = info.Image ?? self.Info.Name;
 
 			var cachedSourcePosition = self.CenterPosition;
@@ -62,7 +86,30 @@ namespace OpenRA.Mods.RA2.Traits
 					w.Add(new SpriteEffect(cachedTargetPosition, w, image, info.WarpOutSequence, info.Palette));
 			});
 
-			return base.Teleport(self, targetLocation, duration, killCargo, chronosphere);
+			if (!lethal)
+				return base.Teleport(self, targetLocation, duration, killCargo, chronosphere);
+
+			// Do not use normal Teleport's nearest-passable-cell fallback here.
+			self.QueueActivity(false, new CallFunc(() =>
+			{
+				if (self.IsDead || self.Disposed || !chronosphere.Owner.Shroud.IsExplored(targetLocation))
+					return;
+
+				Game.Sound.Play(SoundType.World, info.ChronoshiftSound, self.CenterPosition);
+				self.Trait<IPositionable>().SetPosition(self, targetLocation);
+				self.Generation++;
+				Game.Sound.Play(SoundType.World, info.ChronoshiftSound, self.CenterPosition);
+
+				// Passengers cannot escape a transport destroyed by an invalid landing.
+				var cargo = self.TraitOrDefault<Cargo>();
+				while (cargo != null && !cargo.IsEmpty())
+					cargo.Unload(self).Kill(chronosphere, info.DamageTypes);
+
+				foreach (var effect in self.World.ActorsWithTrait<ChronoshiftPostProcessEffect>())
+					effect.Trait.Enable();
+				self.Kill(chronosphere, info.DamageTypes);
+			}));
+			return true;
 		}
 	}
 }

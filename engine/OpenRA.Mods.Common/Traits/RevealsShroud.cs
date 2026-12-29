@@ -11,6 +11,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using OpenRA.Saves;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common.Traits
@@ -44,7 +45,13 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			base.Created(self);
 
-			rangeModifiers = self.TraitsImplementing<IRevealsShroudModifier>().ToArray().Select(x => x.GetRevealsShroudModifier());
+			rangeModifiers = SnapshotQuery.Select(self.TraitsImplementing<IRevealsShroudModifier>().ToArray(), x => x.GetRevealsShroudModifier());
+		}
+
+		internal void RefreshPlayerShroud(Actor self, Player p, PPos[] uv)
+		{
+			if (info.ValidRelationships.HasRelationship(self.Owner.RelationshipWith(p)))
+				p.Shroud.RefreshSource(this, type, uv);
 		}
 
 		protected override void AddCellsToPlayerShroud(Actor self, Player p, PPos[] uv)
@@ -70,7 +77,7 @@ namespace OpenRA.Mods.Common.Traits
 				if (CachedTraitDisabled)
 					return WDist.Zero;
 
-				var range = Util.ApplyPercentageModifiers(Info.Range.Length, rangeModifiers);
+				var range = Util.ApplyLiveModifiers<IRevealsShroudModifier>(Info.Range.Length, rangeModifiers);
 				return new WDist(range);
 			}
 		}

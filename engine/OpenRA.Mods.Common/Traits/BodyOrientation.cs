@@ -68,7 +68,7 @@ namespace OpenRA.Mods.Common.Traits
 		readonly BodyOrientationInfo info;
 		readonly Lazy<int> quantizedFacings;
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashFacings))]
 		public int QuantizedFacings => quantizedFacings.Value;
 
 		public BodyOrientation(ActorInitializer init, BodyOrientationInfo info)
@@ -76,6 +76,13 @@ namespace OpenRA.Mods.Common.Traits
 			this.info = info;
 			var self = init.Self;
 			var faction = init.GetValue<FactionInit, string>(self.Owner.Faction.InternalName);
+
+			if (info.QuantizedFacings < 0 && self.Info.Name == "retail-vein-source" &&
+				!self.Info.HasTraitInfo<WithSpriteBodyInfo>() && self.Info.TraitInfoOrDefault<IQuantizeBodyOrientationInfo>() == null)
+			{
+				quantizedFacings = new Lazy<int>(1);
+				return;
+			}
 
 			quantizedFacings = Exts.Lazy(() =>
 			{
@@ -120,5 +127,8 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			return info.QuantizeFacing(facing, facings);
 		}
+
+		// Keep constructor closure identifiers stable for published saves.
+		static int HashFacings(object trait) => ((BodyOrientation)trait).QuantizedFacings;
 	}
 }

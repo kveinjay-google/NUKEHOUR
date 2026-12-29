@@ -11,6 +11,7 @@
 
 using System;
 using System.Runtime.InteropServices;
+using OpenRA.Support;
 
 namespace OpenRA.Platforms.Default
 {
@@ -18,11 +19,13 @@ namespace OpenRA.Platforms.Default
 			where T : struct
 	{
 		static readonly int VertexSize = Marshal.SizeOf<T>();
+		readonly IntPtr bufferCapacityBytes;
 		uint buffer;
 		bool disposed;
 
 		public VertexBuffer(int size)
 		{
+			bufferCapacityBytes = new IntPtr(VertexSize * size);
 			OpenGL.glGenBuffers(1, out buffer);
 			OpenGL.CheckGLError();
 			Bind();
@@ -62,6 +65,16 @@ namespace OpenRA.Platforms.Default
 
 		public void SetData(ref T[] data, int length)
 		{
+			#if IOS
+			// This overload replaces a streamed batch, unlike partial terrain updates.
+			// Orphan the old storage so a following UI batch never waits for the GPU
+			// to finish reading vertices from the preceding draw call.
+			Bind();
+			using (PerformanceCategoryProfiler.Global.Measure("Vertex Buffer Orphan"))
+				OpenGL.glBufferData(OpenGL.GL_ARRAY_BUFFER, bufferCapacityBytes,
+					IntPtr.Zero, OpenGL.GL_DYNAMIC_DRAW);
+			#endif
+
 			SetData(data, 0, 0, length);
 		}
 
@@ -72,10 +85,11 @@ namespace OpenRA.Platforms.Default
 			var ptr = GCHandle.Alloc(data, GCHandleType.Pinned);
 			try
 			{
-				OpenGL.glBufferSubData(OpenGL.GL_ARRAY_BUFFER,
-					new IntPtr(VertexSize * start),
-					new IntPtr(VertexSize * length),
-					ptr.AddrOfPinnedObject() + VertexSize * offset);
+				using (PerformanceCategoryProfiler.Global.Measure("Vertex Upload"))
+					OpenGL.glBufferSubData(OpenGL.GL_ARRAY_BUFFER,
+						new IntPtr(VertexSize * start),
+						new IntPtr(VertexSize * length),
+						ptr.AddrOfPinnedObject() + VertexSize * offset);
 			}
 			finally
 			{

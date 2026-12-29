@@ -20,6 +20,9 @@ namespace OpenRA.Traits
 	public interface ICreatesFrozenActors
 	{
 		void OnVisibilityChanged(FrozenActor frozen);
+
+		// Creators that poll each view need no notification.
+		void OnRenderablesRequested() { }
 	}
 
 	[TraitLocation(SystemActors.Player)]
@@ -68,7 +71,7 @@ namespace OpenRA.Traits
 		public bool Hidden { get; private set; } = false;
 
 		public bool Shrouded { get; private set; }
-		public bool NeedRenderables { get; set; }
+		public bool NeedRenderables { get; private set; }
 		public bool UpdateVisibilityNextTick { get; set; }
 		public IRenderable[] Renderables = NoRenderables;
 		public Rectangle[] ScreenBounds = NoBounds;
@@ -89,6 +92,7 @@ namespace OpenRA.Traits
 			this.frozenTrait = frozenTrait;
 			Viewer = viewer;
 			shroud = viewer.Shroud;
+			// The creator checks all initial views on its first render tick.
 			NeedRenderables = startsRevealed;
 
 			// Consider all cells inside the map area (ignoring the current map bounds)
@@ -188,7 +192,22 @@ namespace OpenRA.Traits
 			if (Visible != wasVisible)
 				frozenTrait.OnVisibilityChanged(this);
 
-			NeedRenderables |= Visible && !wasVisible;
+			if (Visible && !wasVisible)
+				RequestRenderables();
+		}
+
+		public void RequestRenderables()
+		{
+			NeedRenderables = true;
+			frozenTrait.OnRenderablesRequested();
+		}
+
+		public void SetRenderables(IRenderable[] renderables, Rectangle[] bounds, Polygon mouseBounds)
+		{
+			NeedRenderables = false;
+			Renderables = renderables;
+			ScreenBounds = bounds;
+			MouseBounds = mouseBounds;
 		}
 
 		public void Invalidate()

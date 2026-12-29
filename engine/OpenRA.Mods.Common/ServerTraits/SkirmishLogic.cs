@@ -86,8 +86,8 @@ namespace OpenRA.Mods.Common.Server
 				{
 					if (options.TryGetValue(optionNode.Key, out var option) && !option.IsLocked && option.Values.ContainsKey(optionNode.Value.Value))
 					{
-						var oo = server.LobbyInfo.GlobalSettings.LobbyOptions[option.Id];
-						oo.Value = oo.PreferredValue = optionNode.Value.Value;
+						if (server.LobbyInfo.GlobalSettings.LobbyOptions.TryGetValue(option.Id, out var oo))
+							oo.Value = oo.PreferredValue = optionNode.Value.Value;
 					}
 				}
 			}
@@ -146,7 +146,7 @@ namespace OpenRA.Mods.Common.Server
 
 		void INotifySyncLobbyInfo.LobbyInfoSynced(S server)
 		{
-			if (server.Type != ServerType.Skirmish)
+			if (server.Type != ServerType.Skirmish || server.RestoringSave)
 				return;
 
 			var path = Path.Combine(Platform.SupportDir, $"skirmish.{server.ModData.Manifest.Id}.yaml");
@@ -164,7 +164,7 @@ namespace OpenRA.Mods.Common.Server
 
 		void IClientJoined.ClientJoined(S server, Connection conn)
 		{
-			if (server.Type != ServerType.Skirmish)
+			if (server.Type != ServerType.Skirmish || server.RestoringSave)
 				return;
 
 			var skirmishFile = Path.Combine(Platform.SupportDir, $"skirmish.{server.ModData.Manifest.Id}.yaml");

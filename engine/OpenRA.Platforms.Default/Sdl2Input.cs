@@ -19,9 +19,16 @@ namespace OpenRA.Platforms.Default
 {
 	sealed class Sdl2Input
 	{
+		// NHMC matches SDL_uikitview-indirect-mouse-buttons.patch.
+		internal const int IosMouseCancelEventCode = 0x4E484D43;
+
 		MouseButton lastButtonBits = MouseButton.None;
-		MouseButton touchButtonBits = MouseButton.None;
+		MouseButton canceledMouseButtons = MouseButton.None;
+		bool externalMouseConnected;
 		readonly TouchGestureAdapter touchGestures = new TouchGestureAdapter();
+		readonly WidgetTouchGestureCapture widgetTouchGestures = new(OperatingSystem.IsAndroid() ? 1 : 2);
+		Widget touchStartWindow;
+		readonly IndependentTouchInputCapture independentTouchCapture = new IndependentTouchInputCapture();
 		TouchPointerButtonState touchPointerButtons;
 		bool touchDown;
 		bool twoFingerTouch;
@@ -53,79 +60,63 @@ namespace OpenRA.Platforms.Default
 				 | ((raw & (int)SDL.SDL_Keymod.KMOD_SHIFT) != 0 ? Modifiers.Shift : 0);
 		}
 
-		static int2 EventPosition(Sdl2PlatformWindow device, int x, int y)
-		{
-			// On Windows and Linux (X11) events are given in surface coordinates
-			// These must be scaled to our effective window coordinates
-			// Round fractional components up to avoid rounding small deltas to 0
-			if (Platform.CurrentPlatform != PlatformType.OSX && device.EffectiveWindowSize != device.SurfaceSize)
-			{
-				var s = 1 / device.EffectiveWindowScale;
-				return new int2((int)(Math.Sign(x) / 2f + x * s), (int)(Math.Sign(x) / 2f + y * s));
-			}
-
-			// On macOS we must still account for the user-requested scale modifier
-			if (Platform.CurrentPlatform == PlatformType.OSX && device.EffectiveWindowScale != device.NativeWindowScale)
-			{
-				var s = device.NativeWindowScale / device.EffectiveWindowScale;
-				return new int2((int)(Math.Sign(x) / 2f + x * s), (int)(Math.Sign(x) / 2f + y * s));
-			}
-
-			return new int2(x, y);
-		}
+		static int2 EventPosition(Sdl2PlatformWindow device, int x, int y) =>
+			MouseCoordinateMapper.ToEffective(Platform.CurrentPlatform, new int2(x, y),
+				device.NativeWindowScale, device.EffectiveWindowScale);
 
 		void DispatchTouch(TouchGestureResult result, IInputHandler inputHandler, Modifiers mods)
 		{
+			if (touchStartWindow != Ui.CurrentWindow())
+				widgetTouchGestures.Block();
 			for (var i = 0; i < result.Count; i++)
 			{
 				var action = i == 0 ? result.First : i == 1 ? result.Second : result.Third;
+				if ((inputHandler is not DefaultInputHandler handler || handler.AllowsTouchInput) && widgetTouchGestures.Handle(action))
+					continue;
 				var button = touchPointerButtons.Resolve(action.Type,
 					Game.Settings.Game.UseClassicMouseStyle, Game.Settings.Game.UseAlternateScrollButton);
 				var inputEvent = MouseInputEvent.Move;
 				var multiTapCount = 0;
+				var isForceAttack = action.Type == TouchPointerActionType.ForceAttackDown ||
+					action.Type == TouchPointerActionType.ForceAttackUp;
 
 				switch (action.Type)
 				{
 					case TouchPointerActionType.LeftDown:
 						inputEvent = MouseInputEvent.Down;
 						inputHandler.OnMouseInput(new MouseInput(MouseInputEvent.Move, MouseButton.None,
-							action.Position, int2.Zero, mods, 0));
-						touchButtonBits |= button;
-						multiTapCount = MultiTapDetection.DetectFromMouse((byte)SDL.SDL_BUTTON_LEFT, action.Position);
+							action.Position, int2.Zero, mods, 0, isTouch: true));
+						multiTapCount = MultiTapDetection.DetectFromTouch((byte)SDL.SDL_BUTTON_LEFT, action.Position);
 						break;
 					case TouchPointerActionType.LeftMove:
 						break;
 					case TouchPointerActionType.LeftUp:
 						inputEvent = MouseInputEvent.Up;
-						multiTapCount = MultiTapDetection.InfoFromMouse((byte)SDL.SDL_BUTTON_LEFT);
-						touchButtonBits &= ~button;
+						multiTapCount = MultiTapDetection.InfoFromTouch((byte)SDL.SDL_BUTTON_LEFT);
 						break;
 					case TouchPointerActionType.LeftCancel:
 						inputEvent = MouseInputEvent.Cancel;
-						MultiTapDetection.CancelFromMouse((byte)SDL.SDL_BUTTON_LEFT);
-						touchButtonBits &= ~button;
+						MultiTapDetection.CancelFromTouch((byte)SDL.SDL_BUTTON_LEFT);
 						break;
 					case TouchPointerActionType.RightDown:
+					case TouchPointerActionType.ForceAttackDown:
 						inputEvent = MouseInputEvent.Down;
 						inputHandler.OnMouseInput(new MouseInput(MouseInputEvent.Move, MouseButton.None,
-							action.Position, int2.Zero, mods, 0));
-						touchButtonBits |= button;
+							action.Position, int2.Zero, mods, 0, isTouch: true));
 						break;
 					case TouchPointerActionType.RightUp:
+					case TouchPointerActionType.ForceAttackUp:
 						inputEvent = MouseInputEvent.Up;
-						touchButtonBits &= ~button;
 						break;
 					case TouchPointerActionType.MiddleDown:
 						inputEvent = MouseInputEvent.Down;
 						inputHandler.OnMouseInput(new MouseInput(MouseInputEvent.Move, MouseButton.None,
-							action.Position, int2.Zero, mods, 0));
-						touchButtonBits |= button;
+							action.Position, int2.Zero, mods, 0, isTouch: true));
 						break;
 					case TouchPointerActionType.MiddleMove:
 						break;
 					case TouchPointerActionType.MiddleUp:
 						inputEvent = MouseInputEvent.Up;
-						touchButtonBits &= ~button;
 						break;
 					case TouchPointerActionType.Scroll:
 						inputEvent = MouseInputEvent.Scroll;
@@ -135,20 +126,23 @@ namespace OpenRA.Platforms.Default
 				}
 
 				var actionModifiers = action.Type == TouchPointerActionType.Scroll ?
-					mods | Game.Settings.Game.ZoomModifier : mods;
+					mods | Game.Settings.Game.ZoomModifier : isForceAttack ? mods | Modifiers.Ctrl : mods;
 				inputHandler.OnMouseInput(new MouseInput(inputEvent, button,
-					action.Position, action.Delta, actionModifiers, multiTapCount));
+					action.Position, action.Delta, actionModifiers, multiTapCount, isTouch: true));
 			}
 		}
 
 		void ResetTouchInput(IInputHandler inputHandler, Modifiers mods, string reason)
 		{
-			var hadTouchState = touchDown || twoFingerTouch || threeFingerTouch || ignoringRemainingTouch;
+			TouchTrailOverlay.Current.Clear();
+			var hadTouchState = touchDown || twoFingerTouch || threeFingerTouch || ignoringRemainingTouch ||
+				independentTouchCapture.Active;
 			TouchPressFeedback.End();
+			independentTouchCapture.Cancel();
 			DispatchTouch(touchGestures.Cancel(), inputHandler, mods);
 			if (hadTouchState)
 				inputHandler.OnMouseInput(new MouseInput(MouseInputEvent.Cancel, MouseButton.None,
-					int2.Zero, int2.Zero, mods, 0));
+					int2.Zero, int2.Zero, mods, 0, isTouch: true));
 
 			touchDown = false;
 			twoFingerTouch = false;
@@ -159,8 +153,9 @@ namespace OpenRA.Platforms.Default
 			thirdTouchFingerId = 0;
 			ignoredTouchFingerId = 0;
 			ignoredTouchReleaseCount = 0;
-			touchButtonBits = MouseButton.None;
 			touchPointerButtons.Reset();
+			widgetTouchGestures.Reset();
+			touchStartWindow = null;
 
 			if (hadTouchState && OperatingSystem.IsIOS())
 				Log.Write("debug", $"Reset interrupted iOS touch input: {reason}");
@@ -169,17 +164,89 @@ namespace OpenRA.Platforms.Default
 		public void PumpInput(Sdl2PlatformWindow device, IInputHandler inputHandler, int2? lockedMousePosition)
 		{
 			var mods = MakeModifiers((int)SDL.SDL_GetModState());
+			if (inputHandler is DefaultInputHandler roomHandler)
+				mods = roomHandler.FilterHardwareModifiers(mods);
+			if (Platform.IsIOS)
+			{
+				var connected = ExternalMousePolicy.Connected;
+				if (externalMouseConnected && !connected && lastButtonBits != MouseButton.None)
+				{
+					inputHandler.OnMouseInput(new MouseInput(MouseInputEvent.Cancel, MouseButton.None,
+						int2.Zero, int2.Zero, mods, 0));
+					lastButtonBits = MouseButton.None;
+				}
+				externalMouseConnected = connected;
+			}
+
 			inputHandler.ModifierKeys(mods);
 			var acceptTouchInput = inputHandler is not NullInputHandler;
+			if (!Game.Settings.Game.ShowTouchTrails)
+				TouchTrailOverlay.Current.Clear();
+			if (inputHandler is DefaultInputHandler restrictedTouch && !restrictedTouch.AllowsTouchInput)
+				independentTouchCapture.Cancel();
 			if (OperatingSystem.IsIOS() && !acceptTouchInput)
 				ResetTouchInput(inputHandler, mods, "input temporarily disabled");
 
 			MouseInput? pendingMotion = null;
+			int2? pendingPrimaryTouchPosition = null;
+
+			void FlushMouseMotion()
+			{
+				if (pendingMotion == null)
+					return;
+
+				inputHandler.OnMouseInput(pendingMotion.Value);
+				pendingMotion = null;
+			}
+
+			void FlushPrimaryTouchMotion()
+			{
+				if (pendingPrimaryTouchPosition == null)
+					return;
+
+				TouchPressFeedback.Move(pendingPrimaryTouchPosition.Value);
+				var result = touchGestures.Move(pendingPrimaryTouchPosition.Value);
+				if (TouchMotionDispatchPolicy.NeedsFallbackHover(result))
+					inputHandler.OnMouseInput(new MouseInput(MouseInputEvent.Move, MouseButton.None,
+						pendingPrimaryTouchPosition.Value, int2.Zero, mods, 0, isTouch: true));
+				DispatchTouch(result, inputHandler, mods);
+				pendingPrimaryTouchPosition = null;
+			}
 
 			while (SDL.SDL_PollEvent(out var e) != 0)
 			{
+				var isSyntheticTouchMouseEvent =
+					(e.type == SDL.SDL_EventType.SDL_MOUSEMOTION &&
+						TouchMouseEventFilter.ShouldIgnore(OperatingSystem.IsIOS(), e.motion.which)) ||
+					((e.type == SDL.SDL_EventType.SDL_MOUSEBUTTONDOWN ||
+						e.type == SDL.SDL_EventType.SDL_MOUSEBUTTONUP) &&
+						TouchMouseEventFilter.ShouldIgnore(OperatingSystem.IsIOS(), e.button.which)) ||
+					(e.type == SDL.SDL_EventType.SDL_MOUSEWHEEL &&
+						TouchMouseEventFilter.ShouldIgnore(OperatingSystem.IsIOS(), e.wheel.which));
+				// Preserve ordering when mouse and touch events share the SDL queue.
+				if (e.type != SDL.SDL_EventType.SDL_MOUSEMOTION && !isSyntheticTouchMouseEvent)
+					FlushMouseMotion();
+
+				var canCoalescePrimaryTouchMotion = e.type == SDL.SDL_EventType.SDL_FINGERMOTION &&
+					OperatingSystem.IsIOS() && acceptTouchInput && touchDown && !twoFingerTouch &&
+					!threeFingerTouch && !ignoringRemainingTouch &&
+					e.tfinger.fingerId == touchFingerId && !independentTouchCapture.Owns(e.tfinger.fingerId);
+				if (!canCoalescePrimaryTouchMotion && !isSyntheticTouchMouseEvent)
+					FlushPrimaryTouchMotion();
+
 				switch (e.type)
 				{
+					case SDL.SDL_EventType.SDL_USEREVENT:
+						if (Platform.IsIOS && e.user.code == IosMouseCancelEventCode)
+						{
+							canceledMouseButtons |= lastButtonBits;
+							lastButtonBits = MouseButton.None;
+							inputHandler.OnMouseInput(new MouseInput(MouseInputEvent.Cancel, MouseButton.None,
+								int2.Zero, int2.Zero, mods, 0));
+						}
+
+						break;
+
 					case SDL.SDL_EventType.SDL_FINGERDOWN:
 					{
 						if (!OperatingSystem.IsIOS() || !acceptTouchInput)
@@ -187,24 +254,39 @@ namespace OpenRA.Platforms.Default
 						if (ignoringRemainingTouch)
 							ResetTouchInput(inputHandler, mods, "new finger after incomplete multi-touch release");
 
+						var pos = TouchGestureAdapter.MapPosition(e.tfinger.x, e.tfinger.y, device.EffectiveWindowSize);
+						if (Game.Settings.Game.ShowTouchTrails)
+							TouchTrailOverlay.Current.Begin(e.tfinger.fingerId, pos, Game.RunTime);
+						if ((inputHandler is not DefaultInputHandler handler || handler.AllowsTouchInput) && independentTouchCapture.TryBegin(
+							e.tfinger.fingerId, pos, Ui.IndependentTouchInputAt(pos)))
+						{
+							TouchPressFeedback.End();
+							if (widgetTouchGestures.IndependentTouchBegan())
+								DispatchTouch(touchGestures.Cancel(), inputHandler, mods);
+							continue;
+						}
+
 						// SDL reports iOS touch coordinates normalized to [0, 1].
 						// Translate the first finger into OpenRA's existing left-mouse path.
 						if (!touchDown)
 						{
 							touchDown = true;
 							touchFingerId = e.tfinger.fingerId;
-							var pos = TouchGestureAdapter.MapPosition(e.tfinger.x, e.tfinger.y, device.EffectiveWindowSize);
 							touchGestures.Begin(pos, SDL.SDL_GetTicks64());
 							inputHandler.OnMouseInput(new MouseInput(MouseInputEvent.Move, MouseButton.None,
-								pos, int2.Zero, mods, 0));
+								pos, int2.Zero, mods, 0, isTouch: true));
 							TouchPressFeedback.Begin(pos, Ui.MouseOverWidget);
+							touchStartWindow = Ui.CurrentWindow();
+							widgetTouchGestures.Begin(inputHandler is DefaultInputHandler restricted && !restricted.AllowsTouchInput ?
+								null : Ui.MouseOverWidget as IWidgetTouchGestureTarget, pos, independentTouchCapture.Active);
 						}
 						else if (!twoFingerTouch && e.tfinger.fingerId != touchFingerId)
 						{
 							TouchPressFeedback.End();
 							twoFingerTouch = true;
 							secondTouchFingerId = e.tfinger.fingerId;
-							var pos = TouchGestureAdapter.MapPosition(e.tfinger.x, e.tfinger.y, device.EffectiveWindowSize);
+							widgetTouchGestures.BeginSecond(inputHandler is DefaultInputHandler restrictedSecond && !restrictedSecond.AllowsTouchInput ?
+								null : Ui.Root.TouchGestureTargetAt(pos));
 							DispatchTouch(touchGestures.BeginSecond(pos, SDL.SDL_GetTicks64()), inputHandler, mods);
 						}
 						else if (twoFingerTouch && !threeFingerTouch && e.tfinger.fingerId != touchFingerId &&
@@ -213,7 +295,7 @@ namespace OpenRA.Platforms.Default
 							TouchPressFeedback.End();
 							threeFingerTouch = true;
 							thirdTouchFingerId = e.tfinger.fingerId;
-							var pos = TouchGestureAdapter.MapPosition(e.tfinger.x, e.tfinger.y, device.EffectiveWindowSize);
+							widgetTouchGestures.BeginThird();
 							DispatchTouch(touchGestures.BeginThird(pos), inputHandler, mods);
 						}
 
@@ -224,12 +306,18 @@ namespace OpenRA.Platforms.Default
 					{
 						if (!OperatingSystem.IsIOS() || !acceptTouchInput)
 							break;
+
+						var pos = TouchGestureAdapter.MapPosition(e.tfinger.x, e.tfinger.y, device.EffectiveWindowSize);
+						if (Game.Settings.Game.ShowTouchTrails)
+							TouchTrailOverlay.Current.Move(e.tfinger.fingerId, pos, Game.RunTime);
+						if (independentTouchCapture.Move(e.tfinger.fingerId, pos))
+							continue;
+
 						if (ignoringRemainingTouch)
 							break;
 
 						if (touchDown && threeFingerTouch)
 						{
-							var pos = TouchGestureAdapter.MapPosition(e.tfinger.x, e.tfinger.y, device.EffectiveWindowSize);
 							if (e.tfinger.fingerId == touchFingerId)
 								DispatchTouch(touchGestures.MoveThreeFingerPrimary(pos), inputHandler, mods);
 							else if (e.tfinger.fingerId == secondTouchFingerId)
@@ -239,7 +327,6 @@ namespace OpenRA.Platforms.Default
 						}
 						else if (touchDown && twoFingerTouch)
 						{
-							var pos = TouchGestureAdapter.MapPosition(e.tfinger.x, e.tfinger.y, device.EffectiveWindowSize);
 							var timestamp = SDL.SDL_GetTicks64();
 							if (e.tfinger.fingerId == touchFingerId)
 								DispatchTouch(touchGestures.MovePrimary(pos, timestamp), inputHandler, mods);
@@ -247,13 +334,7 @@ namespace OpenRA.Platforms.Default
 								DispatchTouch(touchGestures.MoveSecond(pos, timestamp), inputHandler, mods);
 						}
 						else if (touchDown && e.tfinger.fingerId == touchFingerId)
-						{
-							var pos = TouchGestureAdapter.MapPosition(e.tfinger.x, e.tfinger.y, device.EffectiveWindowSize);
-							TouchPressFeedback.Move(pos);
-							inputHandler.OnMouseInput(new MouseInput(MouseInputEvent.Move, MouseButton.None,
-								pos, int2.Zero, mods, 0));
-							DispatchTouch(touchGestures.Move(pos), inputHandler, mods);
-						}
+							pendingPrimaryTouchPosition = pos;
 
 						break;
 					}
@@ -262,6 +343,13 @@ namespace OpenRA.Platforms.Default
 					{
 						if (!OperatingSystem.IsIOS() || !acceptTouchInput)
 							break;
+
+						var pos = TouchGestureAdapter.MapPosition(e.tfinger.x, e.tfinger.y, device.EffectiveWindowSize);
+						if (Game.Settings.Game.ShowTouchTrails)
+							TouchTrailOverlay.Current.End(e.tfinger.fingerId, pos, Game.RunTime);
+						if (independentTouchCapture.End(e.tfinger.fingerId, pos))
+							continue;
+
 						if (ignoringRemainingTouch)
 						{
 							if (ignoredTouchReleaseCount > 0)
@@ -280,6 +368,7 @@ namespace OpenRA.Platforms.Default
 							e.tfinger.fingerId == thirdTouchFingerId))
 						{
 							DispatchTouch(touchGestures.EndThreeFinger(), inputHandler, mods);
+							widgetTouchGestures.Reset();
 							ignoringRemainingTouch = true;
 							ignoredTouchFingerId = 0;
 							ignoredTouchReleaseCount = 2;
@@ -291,6 +380,7 @@ namespace OpenRA.Platforms.Default
 							(e.tfinger.fingerId == touchFingerId || e.tfinger.fingerId == secondTouchFingerId))
 						{
 							DispatchTouch(touchGestures.EndTwoFinger(), inputHandler, mods);
+							widgetTouchGestures.Reset();
 							ignoringRemainingTouch = true;
 							ignoredTouchFingerId = e.tfinger.fingerId == touchFingerId ?
 								secondTouchFingerId : touchFingerId;
@@ -299,9 +389,11 @@ namespace OpenRA.Platforms.Default
 						}
 						else if (touchDown && e.tfinger.fingerId == touchFingerId)
 						{
-							var pos = TouchGestureAdapter.MapPosition(e.tfinger.x, e.tfinger.y, device.EffectiveWindowSize);
 							TouchPressFeedback.End();
+							if (widgetTouchGestures.OwnsSequence)
+								DispatchTouch(touchGestures.Poll(SDL.SDL_GetTicks64()), inputHandler, mods);
 							DispatchTouch(touchGestures.End(pos), inputHandler, mods);
+							widgetTouchGestures.Reset();
 							touchDown = false;
 						}
 
@@ -327,9 +419,14 @@ namespace OpenRA.Platforms.Default
 						switch (e.window.windowEvent)
 						{
 							case SDL.SDL_WindowEventID.SDL_WINDOWEVENT_FOCUS_LOST:
+								Ui.MouseEdgeScroll.Reset();
 								ResetTouchInput(inputHandler, mods, "window focus lost");
 								lastButtonBits = MouseButton.None;
 								device.HasInputFocus = false;
+								break;
+
+							case SDL.SDL_WindowEventID.SDL_WINDOWEVENT_LEAVE:
+								Ui.MouseEdgeScroll.Reset();
 								break;
 
 							case SDL.SDL_WindowEventID.SDL_WINDOWEVENT_FOCUS_GAINED:
@@ -339,6 +436,8 @@ namespace OpenRA.Platforms.Default
 							// Triggered when moving between displays with different DPI settings
 							case SDL.SDL_WindowEventID.SDL_WINDOWEVENT_RESIZED:
 							case SDL.SDL_WindowEventID.SDL_WINDOWEVENT_SIZE_CHANGED:
+								if (OperatingSystem.IsIOS())
+									ResetTouchInput(inputHandler, mods, "window geometry changed");
 								device.WindowSizeChanged();
 								break;
 
@@ -347,14 +446,14 @@ namespace OpenRA.Platforms.Default
 								if (OperatingSystem.IsIOS())
 									ResetTouchInput(inputHandler, mods, "window hidden or minimized");
 								lastButtonBits = MouseButton.None;
-								device.IsSuspended = true;
+								device.SdlWindowSuspended = true;
 								break;
 
 							case SDL.SDL_WindowEventID.SDL_WINDOWEVENT_EXPOSED:
 							case SDL.SDL_WindowEventID.SDL_WINDOWEVENT_SHOWN:
 							case SDL.SDL_WindowEventID.SDL_WINDOWEVENT_MAXIMIZED:
 							case SDL.SDL_WindowEventID.SDL_WINDOWEVENT_RESTORED:
-								device.IsSuspended = false;
+								device.SdlWindowSuspended = false;
 								break;
 						}
 
@@ -373,18 +472,22 @@ namespace OpenRA.Platforms.Default
 							e.button.button == SDL.SDL_BUTTON_MIDDLE ||
 							e.button.button == SDL.SDL_BUTTON_RIGHT)
 						{
-							if (pendingMotion != null)
-							{
-								inputHandler.OnMouseInput(pendingMotion.Value);
-								pendingMotion = null;
-							}
-
-							var button = MakeButton(e.button.button);
+							var button = MakeButton(Platform.IsIOS ? ExternalMousePolicy.Button(e.button.button, Game.Settings.Game) : e.button.button);
 
 							if (e.type == SDL.SDL_EventType.SDL_MOUSEBUTTONDOWN)
+							{
+								canceledMouseButtons &= ~button;
 								lastButtonBits |= button;
+							}
 							else
+							{
 								lastButtonBits &= ~button;
+								if ((canceledMouseButtons & button) != 0)
+								{
+									canceledMouseButtons &= ~button;
+									break;
+								}
+							}
 
 							var input = lockedMousePosition ?? new int2(e.button.x, e.button.y);
 							var pos = EventPosition(device, input.X, input.Y);
@@ -442,10 +545,10 @@ namespace OpenRA.Platforms.Default
 
 						var delta = lockedMousePosition == null
 							? EventPosition(device, e.motion.xrel, e.motion.yrel)
-							: mousePos - lockedMousePosition.Value;
+							: EventPosition(device, mousePos.X - lockedMousePosition.Value.X, mousePos.Y - lockedMousePosition.Value.Y);
 
 						pendingMotion = new MouseInput(
-							MouseInputEvent.Move, lastButtonBits | touchButtonBits, pos, delta, mods, 0);
+							MouseInputEvent.Move, lastButtonBits, pos, delta, mods, 0);
 
 						break;
 					}
@@ -458,7 +561,7 @@ namespace OpenRA.Platforms.Default
 						SDL.SDL_GetMouseState(out var x, out var y);
 
 						var pos = EventPosition(device, x, y);
-						inputHandler.OnMouseInput(new MouseInput(MouseInputEvent.Scroll, MouseButton.None, pos, new int2(0, e.wheel.y), mods, 0));
+						inputHandler.OnMouseInput(new MouseInput(MouseInputEvent.Scroll, MouseButton.None, pos, new int2(0, Platform.IsIOS && Game.Settings.Game.ExternalMouseInvertWheel ? -e.wheel.y : e.wheel.y), mods, 0));
 
 						break;
 					}
@@ -474,6 +577,9 @@ namespace OpenRA.Platforms.Default
 					case SDL.SDL_EventType.SDL_KEYDOWN:
 					case SDL.SDL_EventType.SDL_KEYUP:
 					{
+						mods = MakeModifiers((int)e.key.keysym.mod);
+						if (inputHandler is DefaultInputHandler keyHandler)
+							mods = keyHandler.FilterHardwareModifiers(mods);
 						var keyCode = (Keycode)e.key.keysym.sym;
 						var type = e.type == SDL.SDL_EventType.SDL_KEYDOWN ?
 							KeyInputEvent.Down : KeyInputEvent.Up;
@@ -504,11 +610,11 @@ namespace OpenRA.Platforms.Default
 				}
 			}
 
+			FlushPrimaryTouchMotion();
+			FlushMouseMotion();
+
 			if (OperatingSystem.IsIOS())
 				DispatchTouch(touchGestures.Poll(SDL.SDL_GetTicks64()), inputHandler, mods);
-
-			if (pendingMotion != null)
-				inputHandler.OnMouseInput(pendingMotion.Value);
 		}
 	}
 }

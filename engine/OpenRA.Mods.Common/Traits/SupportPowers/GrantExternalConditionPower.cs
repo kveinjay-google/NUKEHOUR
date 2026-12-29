@@ -12,6 +12,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Graphics;
+using OpenRA.Mods.Common.Effects;
 using OpenRA.Mods.Common.Orders;
 using OpenRA.Mods.Common.Traits.Render;
 using OpenRA.Primitives;
@@ -52,6 +53,18 @@ namespace OpenRA.Mods.Common.Traits
 		[SequenceReference(nameof(FootprintImage))]
 		public readonly string FootprintSequence = "target-select";
 
+		[Desc("Optional effect played on each recipient when the condition is granted.")]
+		public readonly string EffectImage = null;
+
+		[SequenceReference(nameof(EffectImage), allowNullImage: true)]
+		public readonly string EffectSequence = "idle";
+
+		[PaletteReference]
+		public readonly string EffectPalette = "effect";
+
+		[Desc("Loop the effect at the target instead of rendering footprint tiles.")]
+		public readonly bool AnimateTarget = false;
+
 		public override object Create(ActorInitializer init) { return new GrantExternalConditionPower(init.Self, this); }
 	}
 
@@ -84,9 +97,19 @@ namespace OpenRA.Mods.Common.Traits
 			Game.Sound.Play(SoundType.World, info.OnFireSound, order.Target.CenterPosition);
 
 			foreach (var a in UnitsInRange(self.World.Map.CellContaining(order.Target.CenterPosition)))
-				a.TraitsImplementing<ExternalCondition>()
-					.FirstOrDefault(t => t.Info.Condition == info.Condition && t.CanGrantCondition(self))
-					?.GrantCondition(a, self, info.Duration);
+			{
+				var condition = a.TraitsImplementing<ExternalCondition>()
+					.FirstOrDefault(t => t.Info.Condition == info.Condition && t.CanGrantCondition(self));
+				if (condition == null)
+					continue;
+				condition.GrantCondition(a, self, info.Duration);
+				if (!string.IsNullOrEmpty(info.EffectImage))
+					self.World.AddFrameEndTask(w =>
+					{
+						if (!a.IsDead && a.IsInWorld)
+							w.Add(new SpriteEffect(a, w, info.EffectImage, info.EffectSequence, info.EffectPalette));
+					});
+			}
 		}
 
 		public IEnumerable<Actor> UnitsInRange(CPos xy)
@@ -113,6 +136,7 @@ namespace OpenRA.Mods.Common.Traits
 			readonly char[] footprint;
 			readonly CVec dimensions;
 			readonly Sprite tile;
+			readonly Animation targetAnimation;
 			readonly float alpha;
 			readonly SupportPowerManager manager;
 			readonly string order;
@@ -129,9 +153,17 @@ namespace OpenRA.Mods.Common.Traits
 				footprint = power.info.Footprint.Where(c => !char.IsWhiteSpace(c)).ToArray();
 				dimensions = power.info.Dimensions;
 
-				var sequence = world.Map.Sequences.GetSequence(power.info.FootprintImage, power.info.FootprintSequence);
-				tile = sequence.GetSprite(0);
-				alpha = sequence.GetAlpha(0);
+				if (power.info.AnimateTarget && !string.IsNullOrEmpty(power.info.EffectImage))
+				{
+					targetAnimation = new Animation(world, power.info.EffectImage);
+					targetAnimation.PlayRepeating(power.info.EffectSequence);
+				}
+				else
+				{
+					var sequence = world.Map.Sequences.GetSequence(power.info.FootprintImage, power.info.FootprintSequence);
+					tile = sequence.GetSprite(0);
+					alpha = sequence.GetAlpha(0);
+				}
 			}
 
 			protected override IEnumerable<Order> OrderInner(World world, CPos cell, int2 worldPixel, MouseInput mi)
@@ -143,6 +175,7 @@ namespace OpenRA.Mods.Common.Traits
 
 			protected override void Tick(World world)
 			{
+				targetAnimation?.Tick();
 				// Cancel the OG if we can't use the power
 				if (!manager.Powers.TryGetValue(order, out var p) || !p.Active || !p.Ready)
 					world.CancelInputMode();
@@ -166,6 +199,14 @@ namespace OpenRA.Mods.Common.Traits
 			{
 				var xy = wr.Viewport.ViewToWorld(Viewport.LastMousePos);
 				var pal = wr.Palette(TileSet.TerrainPaletteInternalName);
+				if (targetAnimation != null)
+				{
+					if (manager.Self.Owner.Shroud.IsExplored(xy))
+						foreach (var r in targetAnimation.Render(world.Map.CenterOfCell(xy),
+							wr.Palette(power.info.EffectPalette)))
+							yield return r;
+					yield break;
+				}
 
 				foreach (var t in power.CellsMatching(xy, footprint, dimensions))
 					yield return new SpriteRenderable(tile, wr.World.Map.CenterOfCell(t), WVec.Zero, -511, pal, 1f, alpha, float3.Ones, TintModifiers.IgnoreWorldTint, true);

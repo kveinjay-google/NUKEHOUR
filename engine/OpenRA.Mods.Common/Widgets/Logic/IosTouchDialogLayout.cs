@@ -18,14 +18,16 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		const int PhoneHeightBreakpoint = 600;
 
 		public static IosConfirmationDialogLayout CreateConfirmation(
-			IosScreenSnapshot snapshot, int promptLineCount, int buttonCount, bool hasTextInput)
+			IosScreenSnapshot snapshot, int promptLineCount, int buttonCount, bool hasTextInput,
+			bool hasTitle = true, bool compactFrame = false)
 		{
 			return new IosConfirmationDialogLayout(
 				snapshot,
 				Math.Max(1, promptLineCount),
 				Math.Clamp(buttonCount, 1, 3),
 				hasTextInput,
-				IsPhone(snapshot));
+				hasTitle,
+				IsPhone(snapshot), compactFrame);
 		}
 
 		public static IosColorPickerLayout CreateColorPicker(
@@ -75,9 +77,11 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		readonly int gap;
 
 		public bool IsPhone { get; }
+		public bool HasTitle { get; }
 		public int MinimumTarget { get; }
 		public Rectangle Panel { get; }
 		public Rectangle LocalPanel { get; }
+		public Rectangle ArtworkSafeArea { get; }
 		public Rectangle Title { get; }
 		public Rectangle Body { get; }
 		public Rectangle PromptText { get; }
@@ -85,11 +89,13 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		public Rectangle Footer { get; }
 
 		internal IosConfirmationDialogLayout(
-			IosScreenSnapshot snapshot, int promptLineCount, int buttonCount, bool hasTextInput, bool isPhone)
+			IosScreenSnapshot snapshot, int promptLineCount, int buttonCount, bool hasTextInput,
+			bool hasTitle, bool isPhone, bool compactFrame)
 		{
 			this.promptLineCount = promptLineCount;
 			this.buttonCount = buttonCount;
 			IsPhone = isPhone;
+			HasTitle = hasTitle;
 			MinimumTarget = IosTouchDialogLayout.Point(snapshot, 48);
 			gap = IosTouchDialogLayout.Point(snapshot, isPhone ? 8 : 12);
 			var safeMargin = IosTouchDialogLayout.Point(snapshot, isPhone ? 8 : 18);
@@ -97,31 +103,52 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var panelWidth = isPhone
 				? maximumPanel.Width
 				: Math.Min(maximumPanel.Width, IosTouchDialogLayout.Point(snapshot, 900));
+			if (compactFrame)
+				panelWidth = Math.Min(panelWidth, IosTouchDialogLayout.Point(snapshot, hasTextInput || buttonCount > 2 ? 600 : 480));
 			var contentInset = IosTouchDialogLayout.Point(snapshot, isPhone ? 12 : 20);
 			var titleHeight = IosTouchDialogLayout.Point(snapshot, isPhone ? 42 : 52);
 			var bodyDesiredHeight = hasTextInput
 				? IosTouchDialogLayout.Point(snapshot, 42) + gap + MinimumTarget
 				: Math.Max(IosTouchDialogLayout.Point(snapshot, 64),
 					promptLineCount * IosTouchDialogLayout.Point(snapshot, 32));
-			var desiredHeight = 2 * contentInset + titleHeight + 2 * gap +
+			var desiredHeight = 2 * contentInset + (hasTitle ? titleHeight + gap : 0) + gap +
 				bodyDesiredHeight + MinimumTarget;
-			var minimumPanelHeight = (int)Math.Ceiling(maximumPanel.Height * (isPhone ? 0.7 : 0.5));
+			if (!hasTextInput && !compactFrame)
+			{
+				var artworkContentHeight = (hasTitle ? titleHeight + gap : 0) +
+					bodyDesiredHeight + gap + MinimumTarget;
+				desiredHeight = Math.Max(desiredHeight,
+					(int)Math.Ceiling(artworkContentHeight / 0.53));
+			}
+
+			var minimumPanelHeight = compactFrame ? 0 : (int)Math.Ceiling(maximumPanel.Height * (isPhone ? 0.7 : 0.5));
 			var panelHeight = Math.Min(maximumPanel.Height, Math.Max(desiredHeight, minimumPanelHeight));
 
 			Panel = IosTouchDialogLayout.Center(maximumPanel, panelWidth, panelHeight);
 			LocalPanel = new Rectangle(0, 0, Panel.Width, Panel.Height);
-			var inner = IosTouchDialogLayout.Inset(LocalPanel, contentInset);
-			Title = new Rectangle(inner.X, inner.Y, inner.Width, Math.Min(titleHeight, inner.Height));
+			var artworkHorizontalInset = Math.Max(1, (int)Math.Ceiling(LocalPanel.Width * 0.10));
+			var artworkTopInset = Math.Max(1, (int)Math.Ceiling(LocalPanel.Height * 0.27));
+			var artworkBottomInset = Math.Max(1, (int)Math.Ceiling(LocalPanel.Height * 0.24));
+			ArtworkSafeArea = Rectangle.FromLTRB(
+				LocalPanel.Left + artworkHorizontalInset,
+				LocalPanel.Top + artworkTopInset,
+				LocalPanel.Right - artworkHorizontalInset,
+				LocalPanel.Bottom - artworkBottomInset);
+			var inner = hasTextInput || compactFrame ? IosTouchDialogLayout.Inset(LocalPanel, contentInset) : ArtworkSafeArea;
+			Title = hasTitle ?
+				new Rectangle(inner.X, inner.Y, inner.Width, Math.Min(titleHeight, inner.Height)) :
+				default;
+			var contentTop = hasTitle ? Math.Min(inner.Bottom, Title.Bottom + gap) : inner.Top;
 			Footer = new Rectangle(
 				inner.X,
-				Math.Max(Title.Bottom, inner.Bottom - MinimumTarget),
+				Math.Max(contentTop, inner.Bottom - MinimumTarget),
 				inner.Width,
 				Math.Min(MinimumTarget, inner.Height));
 			Body = Rectangle.FromLTRB(
 				inner.Left,
-				Math.Min(Footer.Top, Title.Bottom + gap),
+				Math.Min(Footer.Top, contentTop),
 				inner.Right,
-				Math.Max(Title.Bottom + gap, Footer.Top - gap));
+				Math.Max(contentTop, Footer.Top - gap));
 
 			if (hasTextInput)
 			{

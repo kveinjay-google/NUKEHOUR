@@ -1,0 +1,36 @@
+jp-robo:
+	idle: ra2|uibits/frontiers/vehicles/jp-robo
+	turret: ra2|uibits/frontiers/vehicles/jp-robo-turret
+jp-bfrt:
+	idle: ra2|uibits/frontiers/vehicles/jp-bfrt
+jp-mgtk:
+	idle: ra2|uibits/frontiers/vehicles/jp-mgtk
+jp-tankette:
+	idle: ra2|uibits/frontiers/vehicles/jp-tankette
+jp-scout:
+	idle: ra2|uibits/frontiers/vehicles/jp-scout
+	fan: ra2|uibits/frontiers/vehicles/jp-scout-fan
+jp-courier:
+	idle: ra2|uibits/frontiers/vehicles/jp-courier
+	fan: ra2|uibits/frontiers/vehicles/jp-courier-fan
+jp-asw:
+	idle: ra2|uibits/frontiers/vehicles/jp-asw
+jp-hornet:
+	idle: ra2|uibits/frontiers/vehicles/jp-hornet
+jp-ambulance:
+	idle: ra2|uibits/frontiers/vehicles/jp-ambulance
+jp-tender:
+	idle: ra2|uibits/frontiers/vehicles/jp-tender
+	turret: ra2|uibits/frontiers/vehicles/jp-tender-turret
+jp-hauler:
+	idle: ra2|uibits/frontiers/vehicles/jp-hauler
+	unload: ra2|uibits/frontiers/vehicles/jp-hauler-unload
+jp-cutter:
+	idle: ra2|uibits/frontiers/vehicles/jp-cutter
+jp-dlph:
+	idle: ra2|uibits/frontiers/vehicles/jp-dlph
+jp-nasam:
+	turret: ra2|uibits/frontiers/vehicles/jp-nasam-turret
+jp-gtgcan:
+	turret: ra2|uibits/frontiers/vehicles/jp-gtgcan-turret
+	barrel: ra2|uibits/frontiers/vehicles/jp-gtgcan-barrel

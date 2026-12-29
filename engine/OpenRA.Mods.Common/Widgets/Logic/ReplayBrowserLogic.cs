@@ -113,6 +113,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		readonly Dictionary<ReplayMetadata, ReplayState> replayState = new();
 		readonly Action onStart;
 		readonly ModData modData;
+		readonly WebServices services;
 
 		MapPreview map;
 		ReplayMetadata selectedReplay;
@@ -125,6 +126,13 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			map = MapCache.UnknownMap;
 			panel = widget;
 
+			var recording = panel.GetOrNull<CheckboxWidget>("RECORD_REPLAYS");
+			if (recording != null)
+			{
+				recording.IsChecked = () => Game.Settings.Game.RecordReplays;
+				recording.OnClick = () => { Game.Settings.Game.RecordReplays = !Game.Settings.Game.RecordReplays; Game.Settings.Save(); };
+			}
+			services = modData.Manifest.Get<WebServices>();
 			this.modData = modData;
 			this.onStart = onStart;
 			Game.BeforeGameStart += OnGameStart;
@@ -140,14 +148,20 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var template = panel.Get<ScrollItemWidget>("REPLAY_TEMPLATE");
 
 			var mod = modData.Manifest;
-			var dir = Path.Combine(Platform.SupportDir, "Replays", mod.Id, mod.Metadata.Version);
+			var dir = Path.Combine(Platform.SupportDir, "Replays", mod.Id, modData.UserContentStorageVersion);
 
 			if (Directory.Exists(dir))
 				ThreadPool.QueueUserWorkItem(_ => LoadReplays(dir, template));
 
 			var watch = panel.Get<ButtonWidget>("WATCH_BUTTON");
-			watch.IsDisabled = () => selectedReplay == null || map.Status != MapStatus.Available;
+			watch.IsDisabled = () => selectedReplay == null;
 			watch.OnClick = WatchReplay;
+			var inlineAlert = panel.GetOrNull<ReplayArchiveModalWidget>("REPLAY_ALERT");
+			if (inlineAlert != null)
+			{
+				inlineAlert.OnDismiss = () => inlineAlert.Visible = false;
+				panel.Get<ButtonWidget>("ALERT_CLOSE").OnClick = inlineAlert.OnDismiss;
+			}
 
 			var mapPreviewRoot = panel.Get("MAP_PREVIEW_ROOT");
 			mapPreviewRoot.IsVisible = () => selectedReplay != null;
@@ -183,8 +197,37 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				FluentProvider.GetMessage(Duration, "time", WidgetUtils.FormatTimeSeconds((int)selectedReplay.GameInfo.Duration.TotalSeconds)));
 			panel.Get<LabelWidget>("DURATION").GetText = () => replayDuration.Update(selectedReplay);
 
+			var cover = panel.GetOrNull<MapPreviewWidget>("RECORD_COVER");
+			if (cover != null)
+			{
+				cover.IsVisible = () => selectedReplay != null;
+				cover.Preview = () => map;
+				var recordTitle = panel.Get<LabelWidget>("RECORD_TITLE");
+				recordTitle.GetText = () => WidgetUtils.TruncateText(selectedReplay == null ? "" : DisplayMapTitle(selectedReplay), recordTitle.Bounds.Width, Game.Renderer.Fonts[recordTitle.Font]);
+				var recordMeta = panel.Get<LabelWidget>("RECORD_META");
+				var metadata = new CachedTransform<ReplayMetadata, string>(r => r == null ? "" :
+					$"{r.GameInfo.StartTimeUtc.ToLocalTime():yyyy-MM-dd HH:mm}  ·  {r.GameInfo.ProductVersion ?? r.GameInfo.Version}");
+				recordMeta.GetText = () => WidgetUtils.TruncateText(metadata.Update(selectedReplay), recordMeta.Bounds.Width, Game.Renderer.Fonts[recordMeta.Font]);
+				var caption = panel.Get<LabelWidget>("COVER_CAPTION");
+				var captionText = caption.GetText();
+				caption.GetText = () => WidgetUtils.TruncateText(captionText, caption.Bounds.Width, Game.Renderer.Fonts[caption.Font]);
+				caption.IsVisible = () => selectedReplay != null;
+			}
+
+			var search = panel.GetOrNull<TextFieldWidget>("REPLAY_SEARCH");
+			if (search != null)
+			{
+				search.OnTextEdited = ApplyFilter;
+				panel.Get("SEARCH_HINT").IsVisible = () => string.IsNullOrEmpty(search.Text);
+				panel.Get<LabelWidget>("REPLAYBROWSER_LABEL_TITLE").GetText = () =>
+					FluentProvider.GetMessage("replay-result-count", "count", replayState.Count(kv => kv.Value.Visible));
+			}
 			SetupFilters();
 			SetupManagement();
+			var emptyList = panel.GetOrNull("EMPTY_LIST");
+			if (emptyList != null) emptyList.IsVisible = () => !replays.Any(r => replayState[r].Visible);
+			var emptyDetails = panel.GetOrNull("EMPTY_DETAILS");
+			if (emptyDetails != null) emptyDetails.IsVisible = () => selectedReplay == null;
 		}
 
 		void LoadReplays(string dir, ScrollItemWidget template)
@@ -377,7 +420,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				var ddb = panel.GetOrNull<DropDownButtonWidget>("FLT_MAPNAME_DROPDOWNBUTTON");
 				if (ddb != null)
 				{
-					var options = replays.Select(r => r.GameInfo.MapTitle).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+					var options = replays.Select(DisplayMapTitle).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 					options.Sort(StringComparer.OrdinalIgnoreCase);
 					options.Insert(0, null); // no filter
 
@@ -526,6 +569,22 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				});
 			};
 
+
+			// Reuse the same guarded actions in the persistent archive footer.
+			// Deletion still goes through the existing confirmation dialog.
+			var archiveRename = panel.GetOrNull<ButtonWidget>("ARCHIVE_RENAME");
+			if (archiveRename != null)
+			{
+				archiveRename.IsDisabled = renameButton.IsDisabled;
+				archiveRename.OnClick = renameButton.OnClick;
+			}
+			var archiveDelete = panel.GetOrNull<ButtonWidget>("ARCHIVE_DELETE");
+			if (archiveDelete != null)
+			{
+				archiveDelete.IsDisabled = deleteButton.IsDisabled;
+				archiveDelete.OnClick = deleteButton.OnClick;
+			}
+
 			var deleteAllButton = panel.Get<ButtonWidget>("MNG_DELALL_BUTTON");
 			deleteAllButton.IsDisabled = () => !replayState.Any(kvp => kvp.Value.Visible);
 			deleteAllButton.OnClick = () =>
@@ -557,6 +616,22 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			};
 		}
 
+		static void BindReplayLabel(LabelWithTooltipWidget label, string text)
+		{
+			label.GetText = () => WidgetUtils.TruncateText(text, label.Bounds.Width, Game.Renderer.Fonts[label.Font]);
+			label.GetTooltipText = () => text;
+		}
+
+		string DisplayMapTitle(ReplayMetadata replay)
+		{
+			var title = replay.GameInfo.MapTitle;
+			var campaign = replay.GameInfo.MapPreview.Categories.Any(c => string.Equals(c, "Campaign", StringComparison.OrdinalIgnoreCase));
+			return modData.Manifest.Get<ReplayMapTitleCatalog>().DisplayTitle(title, campaign, replay.GameInfo.MapPreview.Author);
+		}
+
+		string ReplayLabel(ReplayMetadata replay, string filename) =>
+			string.IsNullOrWhiteSpace(replay.GameInfo.MapTitle) ? filename : DisplayMapTitle(replay);
+
 		void RenameReplay(ReplayMetadata replay, string newFilenameWithoutExtension)
 		{
 			try
@@ -566,7 +641,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				item.GetText = () => newFilenameWithoutExtension;
 
 				var label = item.Get<LabelWithTooltipWidget>("TITLE");
-				WidgetUtils.TruncateLabelToTooltip(label, item.GetText());
+				BindReplayLabel(label, ReplayLabel(replay, item.GetText()));
 			}
 			catch (Exception ex)
 			{
@@ -595,8 +670,13 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			replayState.Remove(replay);
 		}
 
-		static bool EvaluateReplayVisibility(ReplayMetadata replay)
+		bool EvaluateReplayVisibility(ReplayMetadata replay)
 		{
+			var query = panel.GetOrNull<TextFieldWidget>("REPLAY_SEARCH")?.Text;
+			if (!ReplayRecordPresentation.Matches(query, replay.GameInfo, Path.GetFileNameWithoutExtension(replay.FilePath), replay.GameInfo.ResolvedPlayerName, DisplayMapTitle(replay)))
+				return false;
+
+			
 			// Game type
 			if ((filter.Type == GameType.Multiplayer && replay.GameInfo.IsSinglePlayer) || (filter.Type == GameType.Singleplayer && !replay.GameInfo.IsSinglePlayer))
 				return false;
@@ -659,7 +739,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 			// Map
 			if (!string.IsNullOrEmpty(filter.MapName) &&
-				!string.Equals(filter.MapName, replay.GameInfo.MapTitle, StringComparison.CurrentCultureIgnoreCase))
+				!string.Equals(filter.MapName, DisplayMapTitle(replay), StringComparison.CurrentCultureIgnoreCase))
 				return false;
 
 			// Player
@@ -710,6 +790,9 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 			try
 			{
+				if (map.Status == MapStatus.Unavailable && Game.Settings.Game.AllowDownloading)
+					modData.MapCache.QueryRemoteMapDetails(services.MapRepository, new[] { map.Uid });
+
 				var players = replay.GameInfo.Players
 					.GroupBy(p => p.Team)
 					.OrderBy(g => g.Key)
@@ -748,12 +831,19 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 						var label = item.Get<LabelWidget>("LABEL");
 						var font = Game.Renderer.Fonts[label.Font];
-						var name = WidgetUtils.TruncateText(replay.GameInfo.ResolvedPlayerName(o), label.Bounds.Width, font);
-						label.GetText = () => name;
-						label.GetColor = () => color;
+						var name = replay.GameInfo.ResolvedPlayerName(o);
+						label.GetText = () => WidgetUtils.TruncateText(name, label.Bounds.Width, Game.Renderer.Fonts[label.Font]);
+						var playerColor = item.GetOrNull<ColorBlockWidget>("PLAYER_COLOR");
+						if (playerColor != null)
+						{
+							playerColor.GetColor = () => color;
+							label.GetColor = () => Color.White;
+						}
+						else
+							label.GetColor = () => color;
 
 						var flag = item.Get<ImageWidget>("FLAG");
-						flag.GetImageCollection = () => "flags";
+						FactionFlagPresentation.Configure(flag);
 						var factionInfo = modData.DefaultRules.Actors[SystemActors.World].TraitInfos<FactionInfo>();
 						flag.GetImageName = () => (factionInfo != null && factionInfo.Any(f => f.InternalName == o.FactionId)) ? o.FactionId : "Random";
 
@@ -769,9 +859,19 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			}
 		}
 
+		void ShowInlineReplayAlert(string message, object[] arguments)
+		{
+			var alert = panel.Get<ReplayArchiveModalWidget>("REPLAY_ALERT");
+			var text = FluentProvider.GetMessage(message, arguments);
+			panel.Get<LabelWidget>("ALERT_MESSAGE").GetText = () => text;
+			alert.Visible = true;
+			Ui.KeyboardFocusWidget?.YieldKeyboardFocus();
+			Ui.MouseFocusWidget?.YieldMouseFocus(default);
+		}
+
 		void WatchReplay()
 		{
-			if (selectedReplay != null && ReplayUtils.PromptConfirmReplayCompatibility(selectedReplay, modData))
+			if (selectedReplay != null && ReplayUtils.PromptConfirmReplayCompatibility(selectedReplay, modData, showInline: panel.GetOrNull("REPLAY_ALERT") == null ? null : ShowInlineReplayAlert))
 			{
 				cancelLoadingReplays = true;
 
@@ -799,7 +899,25 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var itemText = Path.GetFileNameWithoutExtension(replay.FilePath);
 			item.GetText = () => itemText;
 			var label = item.Get<LabelWithTooltipWidget>("TITLE");
-			WidgetUtils.TruncateLabelToTooltip(label, itemText);
+			BindReplayLabel(label, ReplayLabel(replay, itemText));
+			var cover = item.GetOrNull<MapPreviewWidget>("COVER");
+			if (cover != null)
+				cover.Preview = () => replay.GameInfo.MapPreview;
+			var meta = item.GetOrNull<LabelWidget>("META");
+			if (meta != null)
+			{
+				var campaign = replay.GameInfo.MapPreview.Categories.Any(c => string.Equals(c, "Campaign", StringComparison.OrdinalIgnoreCase));
+				var mode = FluentProvider.GetMessage(campaign ? "replay-mode-campaign" : replay.GameInfo.IsSinglePlayer ? "replay-mode-skirmish" : "replay-mode-multiplayer");
+				var modeLabel = item.GetOrNull<LabelWidget>("MODE");
+				var matchup = ReplayRecordPresentation.Matchup(replay.GameInfo, replay.GameInfo.ResolvedPlayerName);
+				if (modeLabel != null) modeLabel.GetText = () => WidgetUtils.TruncateText(matchup, modeLabel.Bounds.Width, Game.Renderer.Fonts[modeLabel.Font]);
+				var result = item.GetOrNull<LabelWidget>("RESULT");
+				var winners = string.Join("、", replay.GameInfo.Players.Where(p => p.Outcome == WinState.Won).Select(replay.GameInfo.ResolvedPlayerName));
+				var outcome = string.IsNullOrEmpty(winners) ? FluentProvider.GetMessage("replay-outcome-unrecorded") : FluentProvider.GetMessage("replay-winners", "players", winners);
+				if (result != null) result.GetText = () => WidgetUtils.TruncateText($"{outcome} · {item.GetText()}", result.Bounds.Width, Game.Renderer.Fonts[result.Font]);
+				var text = $"{replay.GameInfo.StartTimeUtc.ToLocalTime():yyyy-MM-dd HH:mm} · {WidgetUtils.FormatTimeSeconds((int)replay.GameInfo.Duration.TotalSeconds)} · {mode}";
+				meta.GetText = () => WidgetUtils.TruncateText(text, meta.Bounds.Width, Game.Renderer.Fonts[meta.Font]);
+			}
 
 			item.IsVisible = () => replayState[replay].Visible;
 			replayList.AddChild(item);

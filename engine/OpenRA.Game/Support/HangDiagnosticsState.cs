@@ -45,11 +45,102 @@ namespace OpenRA
 		long lastHeartbeatMilliseconds;
 		long lastLogicProgressMilliseconds;
 		long lastReportMilliseconds = long.MinValue;
+		long sampledHeartbeat = long.MinValue;
+		long lastSample = long.MinValue;
 		int logicFrame;
 		int renderFrame;
 		int networkFrame;
 		bool logicProgressExpected;
 		bool paused;
+		bool hasRecordedHeartbeat;
+		int slowStages;
+		int peakFrame;
+		long peakMs;
+		string peakStage;
+		long syncMaxMs;
+		long worldMaxMs;
+		long renderMaxMs;
+		long presentMaxMs;
+		string mapContext = "map=unknown";
+
+		public void SetMap(string context)
+		{
+			lock (sync)
+			{
+				mapContext = context;
+				ResetWindow();
+				hasRecordedHeartbeat = false;
+			}
+		}
+
+		void ResetWindow()
+		{
+			slowStages = peakFrame = 0;
+			peakStage = null;
+			syncMaxMs = worldMaxMs = renderMaxMs = presentMaxMs = peakMs = 0;
+		}
+
+		// Attribute the elapsed interval to its preceding entry, never to the exit.
+		// Reuse the breadcrumb lock. Only the watchdog formats the aggregate.
+		void ObserveStage(long elapsed)
+		{
+			if (elapsed <= 0)
+				return;
+
+			switch (stage)
+			{
+				case "logic.sync-hash.enter":
+					syncMaxMs = Math.Max(syncMaxMs, elapsed);
+					break;
+				case "logic.world-tick.enter":
+					worldMaxMs = Math.Max(worldMaxMs, elapsed);
+					break;
+				case "logic.world-render-state.enter":
+				case "render.prepare.enter":
+				case "render.world-draw.enter":
+				case "render.ui-draw.enter":
+					renderMaxMs = Math.Max(renderMaxMs, elapsed);
+					break;
+				case "render.present.enter":
+					presentMaxMs = Math.Max(presentMaxMs, elapsed);
+					break;
+				case "save.capture.enter":
+				case "save.package.enter":
+				case "save.write.enter":
+				case "logic.order-readiness.enter":
+				case "logic.order-generator.enter":
+				case "logic.delayed-actions.enter":
+				case "logic.network-receive.enter":
+					break;
+				default:
+					return;
+			}
+
+			if (elapsed >= 40)
+				slowStages++;
+			if (elapsed > peakMs)
+			{
+				peakMs = elapsed;
+				peakStage = stage;
+				peakFrame = logicFrame;
+			}
+		}
+
+		public string TakePerformanceWindow(long now)
+		{
+			lock (sync)
+			{
+				if (paused || !hasRecordedHeartbeat)
+					return null;
+
+				var text = $"{mapContext} logic={logicFrame} render={renderFrame} stage={stage} tick={tickStatus} " +
+					$"heartbeatMs={Math.Max(0, now - lastHeartbeatMilliseconds)} slowStages={slowStages} peak={peakStage ?? "none"} " +
+					$"peakMs={peakMs} peakFrame={peakFrame} syncMaxMs={syncMaxMs} worldMaxMs={worldMaxMs} " +
+					$"renderMaxMs={renderMaxMs} presentMaxMs={presentMaxMs}";
+				ResetWindow();
+				return text;
+			}
+		}
 
 		public HangDiagnosticsState(int capacity)
 		{
@@ -70,6 +161,9 @@ namespace OpenRA
 				if (!newLogicProgressExpected || !logicProgressExpected || newLogicFrame != logicFrame)
 					lastLogicProgressMilliseconds = nowMilliseconds;
 
+				if (!paused && hasRecordedHeartbeat)
+					ObserveStage(nowMilliseconds - lastHeartbeatMilliseconds);
+				hasRecordedHeartbeat |= !paused;
 				stage = newStage;
 				lastHeartbeatMilliseconds = nowMilliseconds;
 				logicFrame = newLogicFrame;
@@ -93,7 +187,10 @@ namespace OpenRA
 		public void Pause()
 		{
 			lock (sync)
+			{
 				paused = true;
+				hasRecordedHeartbeat = false;
+			}
 		}
 
 		public void Resume(long nowMilliseconds)
@@ -106,6 +203,25 @@ namespace OpenRA
 			}
 		}
 
+		// A short freeze must not consume the full watchdog report allowance.
+		public bool TrySampleHeartbeat(long now, out HangDiagnosticsSnapshot snapshot)
+		{
+			lock (sync)
+			{
+				snapshot = null;
+				var age = now - lastHeartbeatMilliseconds;
+				if (paused || !hasRecordedHeartbeat || age < 2000 || age >= 8000 ||
+					sampledHeartbeat == lastHeartbeatMilliseconds ||
+					(lastSample != long.MinValue && now - lastSample < 10000))
+					return false;
+
+				sampledHeartbeat = lastHeartbeatMilliseconds;
+				lastSample = now;
+				snapshot = CreateSnapshot(age, "slow-heartbeat", age, now - lastLogicProgressMilliseconds);
+				return true;
+			}
+		}
+
 		public bool TryCreateReport(long nowMilliseconds, long staleThresholdMilliseconds,
 			long repeatIntervalMilliseconds, out HangDiagnosticsSnapshot snapshot)
 		{
@@ -115,7 +231,7 @@ namespace OpenRA
 				var logicStale = nowMilliseconds - lastLogicProgressMilliseconds;
 				var heartbeatHung = heartbeatStale >= staleThresholdMilliseconds;
 				var logicHung = logicProgressExpected && logicStale >= staleThresholdMilliseconds;
-				if (paused || (!heartbeatHung && !logicHung) ||
+				if (paused || !hasRecordedHeartbeat || (!heartbeatHung && !logicHung) ||
 					(lastReportMilliseconds != long.MinValue && nowMilliseconds - lastReportMilliseconds < repeatIntervalMilliseconds))
 				{
 					snapshot = null;

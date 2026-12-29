@@ -17,6 +17,8 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common.Traits
 {
+	public interface IBotOrderFilter { bool AllowBotOrder(Order order); }
+
 	[Desc("Bot that uses BotModules.")]
 	[TraitLocation(SystemActors.Player)]
 	public sealed class ModularBotInfo : TraitInfo, IBotInfo
@@ -40,7 +42,7 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new ModularBot(this, init); }
 	}
 
-	public sealed class ModularBot : ITick, IBot, INotifyDamage
+	public sealed class ModularBot : ITick, IBot, INotifyDamage, ITemporaryBotControl
 	{
 		public bool IsEnabled;
 
@@ -67,7 +69,7 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			// Bot logic is not allowed to affect world state, and can only act by issuing orders
 			// These orders are recorded in the replay, so bots shouldn't be enabled during replays
-			if (p.World.IsReplay)
+			if (!p.CanGenerateBotOrders)
 				return;
 
 			IsEnabled = true;
@@ -78,14 +80,24 @@ namespace OpenRA.Mods.Common.Traits
 				ibe.BotEnabled(this);
 		}
 
+		public void DeactivateTemporaryControl()
+		{
+			IsEnabled = false;
+			orders.Clear();
+		}
+
 		void IBot.QueueOrder(Order order)
 		{
-			orders.Enqueue(order);
+			if (!IsEnabled || !player.CanGenerateBotOrders)
+				return;
+			if (player?.TemporaryControllerClientId != null && !TemporaryPlayerControl.IsSafeAiOrder(order.OrderString))
+				return;
+			if (world.WorldActor.TraitsImplementing<IBotOrderFilter>().All(filter => filter.AllowBotOrder(order))) orders.Enqueue(order);
 		}
 
 		void ITick.Tick(Actor self)
 		{
-			if (!IsEnabled || self.World.IsLoadingGameSave)
+			if (!IsEnabled || !player.CanGenerateBotOrders || self.World.IsLoadingGameSave)
 				return;
 
 			using (new PerfSample("bot_tick"))
@@ -100,14 +112,32 @@ namespace OpenRA.Mods.Common.Traits
 
 			var ordersToIssueThisTick = Math.Min((orders.Count + info.MinOrderQuotientPerTick - 1) / info.MinOrderQuotientPerTick, orders.Count);
 			for (var i = 0; i < ordersToIssueThisTick; i++)
-				world.IssueOrder(orders.Dequeue());
+				{
+				var order = orders.Dequeue();
+				var filters = world.WorldActor.TraitsImplementing<IBotOrderFilter>().ToArray();
+				if (order.GroupedActors != null && filters.Any(filter => order.GroupedActors.Any(actor => !filter.AllowBotOrder(Order.FromGroupedOrder(order, actor)))))
+				{
+					foreach (var actor in order.GroupedActors)
+					{
+						var individual = Order.FromGroupedOrder(order, actor);
+						if (filters.All(filter => filter.AllowBotOrder(individual))) world.IssueOrder(individual);
+					}
+				}
+				else if (filters.All(filter => filter.AllowBotOrder(order))) world.IssueOrder(order);
+			}
 		}
 
 		void INotifyDamage.Damaged(Actor self, AttackInfo e)
 		{
-			if (!IsEnabled || self.World.IsLoadingGameSave)
+			if (!IsEnabled || !player.CanGenerateBotOrders || self.World.IsLoadingGameSave)
 				return;
 
+			RespondToAttack(self, e);
+		}
+
+		// Most players have several inactive bots. Capture damage only for the active one.
+		void RespondToAttack(Actor self, AttackInfo e)
+		{
 			using (new PerfSample("bot_attack_response"))
 			{
 				Sync.RunUnsynced(Game.Settings.Debug.SyncCheckBotModuleCode, world, () =>

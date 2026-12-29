@@ -72,7 +72,8 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				// enable developer mode for singleplayer games, but we only want to show the button
 				// if it has been explicitly enabled
 				var def = world.Map.Rules.Actors[SystemActors.Player].TraitInfo<DeveloperModeInfo>().CheckboxEnabled;
-				var enabled = world.LobbyInfo.GlobalSettings.OptionOrDefault("cheats", def);
+				var enabled = MultiplayerCheatPolicy.AllowsCheats(world.LobbyInfo) &&
+					world.LobbyInfo.GlobalSettings.OptionOrDefault("cheats", def);
 				debug.IsVisible = () => DebugVisualizationPolicy.IsEnabled(enabled, Platform.IsIOS);
 				debug.IsDisabled = () => disableSystemButtons;
 				debug.OnClick = () => OpenMenuPanel(debug, new WidgetArgs()

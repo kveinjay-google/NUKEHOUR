@@ -36,7 +36,12 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		static readonly HashSet<string> IosOnlyContainers = new(StringComparer.Ordinal)
 		{
-			"TOUCH_JOYSTICK_SIZE_CONTAINER"
+			"TOUCH_JOYSTICK_SIZE_CONTAINER",
+			"TOUCH_PAN_SPEED_CONTAINER",
+			"TOUCH_JOYSTICK_AXES_CONTAINER",
+			"TOUCH_PAN_AXES_CONTAINER",
+			"TOUCH_JOYSTICK_SPEED_CONTAINER",
+			"TOUCH_TRAILS_CONTAINER"
 		};
 
 		public static bool IsDesktopOnlyContainer(string id) =>

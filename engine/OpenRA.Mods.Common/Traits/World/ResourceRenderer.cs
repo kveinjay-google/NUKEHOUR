@@ -94,7 +94,7 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new ResourceRenderer(init.Self, this); }
 	}
 
-	public class ResourceRenderer : IResourceRenderer, IWorldLoaded, IRenderOverlay, ITickRender, INotifyActorDisposing, IRadarTerrainLayer
+	public class ResourceRenderer : IResourceRenderer, IWorldLoaded, IRenderOverlay, ITickRender, INotifyActorDisposing, IRadarTerrainLayer, IGameSaveSnapshotPresentation
 	{
 		protected readonly ResourceRendererInfo Info;
 		protected readonly IResourceLayer ResourceLayer;
@@ -123,8 +123,9 @@ namespace OpenRA.Mods.Common.Traits
 				dirty.Add(cell);
 		}
 
-		protected virtual void WorldLoaded(World w, WorldRenderer wr)
+		void InitializeRenderLayers(World w, WorldRenderer wr)
 		{
+			Variants.Clear();
 			var sequences = w.Map.Sequences;
 			foreach (var kv in Info.ResourceTypes)
 			{
@@ -158,6 +159,11 @@ namespace OpenRA.Mods.Common.Traits
 					throw new InvalidDataException("Resource sprites specify different blend modes. "
 						+ "Try using different ResourceRenderer traits for resource types that use different blend modes.");
 			}
+		}
+
+		protected virtual void WorldLoaded(World w, WorldRenderer wr)
+		{
+			InitializeRenderLayers(w, wr);
 
 			// Initialize the RenderContent with the initial map state so it is visible
 			// through the fog with the Explored Map option enabled
@@ -174,6 +180,18 @@ namespace OpenRA.Mods.Common.Traits
 		}
 
 		void IWorldLoaded.WorldLoaded(World w, WorldRenderer wr) { WorldLoaded(w, wr); }
+
+		GameSaveSnapshotPresentationStage IGameSaveSnapshotPresentation.SnapshotPresentationStage => GameSaveSnapshotPresentationStage.RenderLayers;
+		void IGameSaveSnapshotPresentation.RestoreSnapshotPresentation(World world, WorldRenderer renderer)
+		{
+			disposed = false;
+			InitializeRenderLayers(world, renderer);
+			foreach (var cell in world.Map.AllCells)
+				UpdateRenderedSprite(cell, RenderContents[cell]);
+
+			ResourceLayer.CellChanged -= AddDirtyCell;
+			ResourceLayer.CellChanged += AddDirtyCell;
+		}
 
 		protected RendererCellContents CreateRenderCellContents(WorldRenderer wr, ResourceLayerContents contents, CPos cell)
 		{
@@ -251,7 +269,9 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			shadowLayer?.Dispose();
-			spriteLayer.Dispose();
+			// A map can fail before WorldLoaded creates the render layer.
+			// Do not hide the original load failure during world cleanup.
+			spriteLayer?.Dispose();
 
 			ResourceLayer.CellChanged -= AddDirtyCell;
 

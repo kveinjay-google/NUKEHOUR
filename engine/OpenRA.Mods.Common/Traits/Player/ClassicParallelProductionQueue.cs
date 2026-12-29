@@ -88,6 +88,9 @@ namespace OpenRA.Mods.Common.Traits
 			if (item == null)
 				return;
 
+			if (info.SpeedUp)
+				item.RefreshBuildTime();
+
 			var parallelBuilds = Queue.FindAll(i => !i.Paused && !i.Done)
 				.GroupBy(i => i.Item)
 				.ToList()

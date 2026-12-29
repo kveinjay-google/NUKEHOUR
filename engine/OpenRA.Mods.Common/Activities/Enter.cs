@@ -61,6 +61,8 @@ namespace OpenRA.Mods.Common.Activities
 		/// </summary>
 		protected virtual void OnEnterComplete(Actor self, Actor targetActor) { }
 
+		protected virtual bool ShouldReturnToCell => true;
+
 		public override bool Tick(Actor self)
 		{
 			// Update our view of the target
@@ -144,6 +146,9 @@ namespace OpenRA.Mods.Common.Activities
 
 				case EnterState.Exiting:
 				{
+					if (!ShouldReturnToCell)
+						return true;
+
 					moveCooldownHelper.NotifyMoveQueued();
 					QueueChild(move.ReturnToCell(self));
 					lastState = EnterState.Finished;

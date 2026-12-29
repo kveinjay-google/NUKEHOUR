@@ -1,0 +1,153 @@
+arch-weather:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/arch/weather.shp
+		Offset: 42,-56,56
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 100
+	damaged-idle:
+		Start: 24
+		Length: 24
+		Tick: 100
+	critical-idle:
+		Start: 24
+		Length: 24
+		Tick: 100
+	build:
+		Start: 0
+		Length: 1
+		Tick: 100
+	damaged-build:
+		Start: 24
+		Length: 1
+		Tick: 100
+	critical-build:
+		Start: 24
+		Length: 1
+		Tick: 100
+	return-home:
+		Start: 0
+		Length: 24
+		Tick: 100
+	damaged-return-home:
+		Start: 24
+		Length: 24
+		Tick: 100
+	critical-return-home:
+		Start: 24
+		Length: 24
+		Tick: 100
+	offline:
+		Start: 48
+		Length: 1
+		Tick: 100
+	damaged-offline:
+		Start: 49
+		Length: 1
+		Tick: 100
+	critical-offline:
+		Start: 49
+		Length: 1
+		Tick: 100
+	ground-shadow:
+		Start: 75
+		Length: 24
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 42,-56,1
+		ZOffset: -512
+	damaged-ground-shadow:
+		Start: 99
+		Length: 24
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 42,-56,1
+		ZOffset: -512
+	critical-ground-shadow:
+		Start: 99
+		Length: 24
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 42,-56,1
+		ZOffset: -512
+	offline-shadow:
+		Start: 123
+		Length: 1
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 42,-56,1
+		ZOffset: -512
+	damaged-offline-shadow:
+		Start: 124
+		Length: 1
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 42,-56,1
+		ZOffset: -512
+	critical-offline-shadow:
+		Start: 124
+		Length: 1
+		Tick: 100
+		ZRamp: 1
+		DepthSprite:
+		Offset: 42,-56,1
+		ZOffset: -512
+	make:
+		Start: 50
+		Length: 25
+		Tick: 80
+	make-shadow:
+		Start: 125
+		Length: 25
+		Tick: 80
+		ZRamp: 1
+		DepthSprite:
+		Offset: 42,-56,1
+		ZOffset: -512
+	charged:
+		Start: 150
+		Length: 12
+		Tick: 150
+	damaged-charged:
+		Start: 162
+		Length: 12
+		Tick: 150
+	critical-charged:
+		Start: 162
+		Length: 12
+		Tick: 150
+	loop:
+		Start: 174
+		Length: 12
+		Tick: 150
+	damaged-loop:
+		Start: 186
+		Length: 12
+		Tick: 150
+	critical-loop:
+		Start: 186
+		Length: 12
+		Tick: 150
+	end:
+		Start: 198
+		Length: 12
+		Tick: 150
+	damaged-end:
+		Start: 210
+		Length: 12
+		Tick: 150
+	critical-end:
+		Start: 210
+		Length: 12
+		Tick: 150
+	icon:
+		Filename: wethicon.shp
+		Offset: 0,0
+		DepthSprite:

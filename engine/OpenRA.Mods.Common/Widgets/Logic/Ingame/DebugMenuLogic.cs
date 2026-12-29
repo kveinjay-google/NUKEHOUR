@@ -11,7 +11,6 @@
 
 using System;
 using OpenRA.Mods.Common.Traits;
-using OpenRA.Primitives;
 using OpenRA.Traits;
 using OpenRA.Widgets;
 
@@ -22,12 +21,30 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		[ObjectCreator.UseCtor]
 		public DebugMenuLogic(Widget widget, World world)
 		{
+			if (!MultiplayerCheatPolicy.AllowsCheats(world.LobbyInfo))
+			{
+				widget.IsVisible = () => false;
+				return;
+			}
+
 			var devTrait = world.LocalPlayer.PlayerActor.Trait<DeveloperMode>();
 			var debugVis = world.WorldActor.TraitOrDefault<DebugVisualizations>();
 
 			var visibilityCheckbox = widget.GetOrNull<CheckboxWidget>("DISABLE_VISIBILITY_CHECKS");
 			if (visibilityCheckbox != null)
 				BindOrderCheckbox(visibilityCheckbox, world, "DevVisibility", () => devTrait.DisableShroud);
+
+			var enemyMarkers = widget.GetOrNull<CheckboxWidget>("MARK_ENEMY_UNITS");
+			if (enemyMarkers != null)
+			{
+				enemyMarkers.IsDisabled = () => debugVis == null || !devTrait.Enabled;
+				enemyMarkers.IsChecked = () => debugVis != null && devTrait.Enabled && debugVis.EnemyRadarMarkers;
+				enemyMarkers.OnClick = () =>
+				{
+					if (debugVis != null && devTrait.Enabled)
+						debugVis.EnemyRadarMarkers ^= true;
+				};
+			}
 
 			var pathCheckbox = widget.GetOrNull<CheckboxWidget>("SHOW_UNIT_PATHS");
 			if (pathCheckbox != null)
@@ -44,6 +61,14 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var fastBuildCheckbox = widget.GetOrNull<CheckboxWidget>("INSTANT_BUILD");
 			if (fastBuildCheckbox != null)
 				BindOrderCheckbox(fastBuildCheckbox, world, "DevFastBuild", () => devTrait.FastBuild);
+
+			var eliteBuildCheckbox = widget.GetOrNull<CheckboxWidget>("ELITE_BUILD");
+			if (eliteBuildCheckbox != null)
+			{
+				eliteBuildCheckbox.IsDisabled = () => !devTrait.Enabled ||
+					SkirmishHeroUnlockPolicy.EliteProductionEnabled(world.LobbyInfo.GlobalSettings);
+				BindOrderCheckbox(eliteBuildCheckbox, world, "DevEliteBuild", () => devTrait.EliteBuild);
+			}
 
 			var fastChargeCheckbox = widget.GetOrNull<CheckboxWidget>("INSTANT_CHARGE");
 			if (fastChargeCheckbox != null)
@@ -132,18 +157,25 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		static void BindOrderCheckbox(CheckboxWidget checkbox, World world, string order, Func<bool> getValue)
 		{
-			var isChecked = new PredictedCachedTransform<bool, bool>(state => state);
-			checkbox.IsChecked = () => isChecked.Update(getValue());
+			// The local server can receive several toggles before the next draw.
+			// Predict from the displayed value, then read back even if an even
+			// number of orders left the same value. Net frames advance when paused.
+			var predicted = false;
+			var predictThrough = -1L;
+			checkbox.IsChecked = () => Game.NetFrameNumber <= predictThrough ? predicted : getValue();
 			checkbox.OnClick = () =>
 			{
-				isChecked.Predict(!getValue());
+				predicted = !checkbox.IsChecked();
+				// Allow one frame for a missed send window and one for local order latency.
+				predictThrough = (long)Game.NetFrameNumber + 2;
 				IssueOrder(world, order);
 			};
 		}
 
 		public static void IssueOrder(World world, string order)
 		{
-			world.IssueOrder(new Order(order, world.LocalPlayer.PlayerActor, false));
+			if (MultiplayerCheatPolicy.AllowsCheats(world.LobbyInfo) && world.LocalPlayer != null)
+				world.IssueOrder(new Order(order, world.LocalPlayer.PlayerActor, false));
 		}
 	}
 }

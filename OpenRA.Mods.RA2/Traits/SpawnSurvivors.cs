@@ -12,6 +12,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using OpenRA.Effects;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Primitives;
 using OpenRA.Traits;
@@ -67,6 +68,19 @@ namespace OpenRA.Mods.RA2.Traits
 
 					var unit = w.CreateActor(true, actorType.ToLowerInvariant(), td);
 					unit.QueueActivity(new Nudge(unit));
+
+					var mobile = unit.TraitOrDefault<Mobile>();
+					bool StrandedInWater() => unit.IsInWorld && !unit.IsDead &&
+						w.Map.Contains(unit.Location) && w.Map.GetTerrainInfo(unit.Location).Type == "Water" &&
+						mobile != null && !mobile.CanExistInCell(unit.Location);
+
+					// World time survives movement orders. Swimmers and survivors reaching land are safe.
+					if (StrandedInWater())
+						w.Add(new DelayedAction(75, () =>
+						{
+							if (StrandedInWater())
+								unit.Kill(unit);
+						}));
 				}
 			});
 		}

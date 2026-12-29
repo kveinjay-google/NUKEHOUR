@@ -31,6 +31,12 @@ namespace OpenRA
 			return SHA1Hash(parameters.Modulus.Append(parameters.Exponent).ToArray());
 		}
 
+		public static string PublicKeyFingerprintSha256(RSAParameters parameters)
+		{
+			using var sha256 = SHA256.Create();
+			return "sha256:" + ToHex(sha256.ComputeHash(EncodePublicKey(parameters)), true);
+		}
+
 		public static string EncodePEMPublicKey(RSAParameters parameters)
 		{
 			var data = Convert.ToBase64String(EncodePublicKey(parameters));
@@ -219,6 +225,29 @@ namespace OpenRA
 				Log.Write("debug", "Failed to sign string with exception");
 				Log.Write("debug", e);
 				Console.WriteLine("String signing failed:");
+				Console.WriteLine(e);
+				return null;
+			}
+		}
+
+		public static string SignSha256(RSAParameters parameters, string data)
+		{
+			return SignSha256(parameters, Encoding.UTF8.GetBytes(data));
+		}
+
+		public static string SignSha256(RSAParameters parameters, byte[] data)
+		{
+			try
+			{
+				using var rsa = RSA.Create();
+				rsa.ImportParameters(parameters);
+				return Convert.ToBase64String(rsa.SignData(data, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1));
+			}
+			catch (Exception e)
+			{
+				Log.Write("debug", "Failed to create SHA-256 signature with exception");
+				Log.Write("debug", e);
+				Console.WriteLine("SHA-256 signing failed:");
 				Console.WriteLine(e);
 				return null;
 			}

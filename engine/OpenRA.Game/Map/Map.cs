@@ -10,17 +10,20 @@
 #endregion
 
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using OpenRA.FileFormats;
 using OpenRA.FileSystem;
 using OpenRA.Graphics;
 using OpenRA.Primitives;
+using OpenRA.Saves;
 using OpenRA.Support;
 using OpenRA.Traits;
 
@@ -150,7 +153,7 @@ namespace OpenRA
 		}
 	}
 
-	public sealed class Map : IReadOnlyFileSystem, IDisposable
+	public sealed partial class Map : IResourceFallbackFileSystem, IDisposable
 	{
 		public const int SupportedMapFormat = 11;
 		public const int CurrentMapFormat = 12;
@@ -219,7 +222,8 @@ namespace OpenRA
 		public string Uid { get; private set; }
 
 		public Ruleset Rules { get; private set; }
-		public SequenceSet Sequences { get; private set; }
+		Lazy<SequenceSet> sequences;
+		public SequenceSet Sequences => sequences.Value;
 
 		public bool InvalidCustomRules { get; private set; }
 		public Exception InvalidCustomRulesException { get; private set; }
@@ -271,6 +275,10 @@ namespace OpenRA
 				if (!contents.Contains(required))
 					throw new FileNotFoundException($"Required file {required} not present in this map");
 
+			using (var yaml = package.GetStream("map.yaml"))
+				if (MiniYaml.FromStream(yaml, "map.yaml").FirstOrDefault(n => n.Key == "RequiresMod")?.Value.Value == "ra2")
+					return ComputeGameplayUID(package, contents);
+
 			var streams = new List<Stream>();
 			try
 			{
@@ -298,6 +306,34 @@ namespace OpenRA
 			}
 		}
 
+		static string ComputeGameplayUID(IReadOnlyPackage package, IEnumerable<string> contents)
+		{
+			// Versioned byte contract shared with server-admin/nukehour_admin/maps.py.
+			// Preview rendering and archive entry order must not affect RA2 compatibility.
+			using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA1);
+			hash.AppendData(Encoding.UTF8.GetBytes("OpenRA.ra2.gameplay-map.v1\0"));
+			Span<byte> length = stackalloc byte[8];
+			foreach (var filename in contents.OrderBy(n => n, StringComparer.Ordinal))
+			{
+				if (!filename.EndsWith(".yaml", StringComparison.Ordinal) &&
+					!filename.EndsWith(".bin", StringComparison.Ordinal) &&
+					!filename.EndsWith(".lua", StringComparison.Ordinal))
+					continue;
+
+				var name = Encoding.UTF8.GetBytes(filename);
+				using var stream = package.GetStream(filename);
+				var data = stream.ReadAllBytes();
+				BinaryPrimitives.WriteUInt64LittleEndian(length, (ulong)name.LongLength);
+				hash.AppendData(length);
+				hash.AppendData(name);
+				BinaryPrimitives.WriteUInt64LittleEndian(length, (ulong)data.LongLength);
+				hash.AppendData(length);
+				hash.AppendData(data);
+			}
+
+			return Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant();
+		}
+
 		static int GetMapFormat(IReadOnlyPackage p)
 		{
 			using (var yamlStream = p.GetStream("map.yaml"))
@@ -322,6 +358,10 @@ namespace OpenRA
 		/// The map will not receive a valid UID until after it has been saved and reloaded.
 		/// </summary>
 		public Map(ModData modData, ITerrainInfo terrainInfo, int width, int height)
+			: this(modData, terrainInfo, width, height, true) { }
+
+		// Conversion needs terrain/rules/preview data, but never runtime sprite atlases.
+		public Map(ModData modData, ITerrainInfo terrainInfo, int width, int height, bool initializeSequences)
 		{
 			this.modData = modData;
 			var size = new Size(width, height);
@@ -332,10 +372,6 @@ namespace OpenRA
 
 			MapSize = new int2(size);
 			Tileset = terrainInfo.Id;
-
-			// Empty rules that can be added to by the importers.
-			// Will be dropped on save if nothing is added to it
-			RuleDefinitions = new MiniYaml("");
 
 			Tiles = new CellLayer<TerrainTile>(Grid.Type, size);
 			Resources = new CellLayer<ResourceTile>(Grid.Type, size);
@@ -350,13 +386,23 @@ namespace OpenRA
 				Height.CellEntryChanged += UpdateProjection;
 			}
 
-			PostInit();
+			PostInit(initializeSequences: initializeSequences);
+
+			// Initialize against the cached default rules before exposing the mutable
+			// importer container. An empty container would force a full rules reload.
+			// Unused definitions are still omitted when saving.
+			RuleDefinitions = new MiniYaml("");
 		}
 
-		public Map(ModData modData, IReadOnlyPackage package)
+		public Map(ModData modData, IReadOnlyPackage package) : this(modData, package, false) { }
+
+		internal SavedWorldRules SavedRules { get; }
+
+		internal Map(ModData modData, IReadOnlyPackage package, bool deferShellSprites, SavedWorldRules savedRules = null, bool initializeSequences = true)
 		{
 			this.modData = modData;
 			Package = package;
+			SavedRules = savedRules;
 
 			if (!Package.Contains("map.yaml") || !Package.Contains("map.bin"))
 				throw new InvalidDataException($"Not a valid map\n File: {package.Name}");
@@ -371,7 +417,14 @@ namespace OpenRA
 			PlayerDefinitions = yaml.NodeWithKeyOrDefault("Players")?.Value.Nodes ?? ImmutableArray<MiniYamlNode>.Empty;
 			ActorDefinitions = yaml.NodeWithKeyOrDefault("Actors")?.Value.Nodes ?? ImmutableArray<MiniYamlNode>.Empty;
 
-			Grid = modData.Manifest.Get<MapGrid>();
+			if (savedRules != null && savedRules.Tileset != Tileset)
+				throw new InvalidDataException("The saved rules belong to a different tileset.");
+			Grid = savedRules?.CreateGrid() ?? modData.Manifest.Get<MapGrid>();
+			if (savedRules != null)
+			{
+				PlayerDefinitions = savedRules.PlayerDefinitions;
+				ActorDefinitions = savedRules.ActorDefinitions;
+			}
 
 			var size = new Size(MapSize.X, MapSize.Y);
 			Tiles = new CellLayer<TerrainTile>(Grid.Type, size);
@@ -431,28 +484,80 @@ namespace OpenRA
 				Height.CellEntryChanged += UpdateProjection;
 			}
 
-			PostInit();
+			PostInit(deferShellSprites && Visibility == MapVisibility.Shellmap && ActorDefinitions.Count == 0, initializeSequences);
 
 			Uid = ComputeUID(Package, MapFormat);
 		}
 
-		void PostInit()
+		// Importers may refresh only their newly allocated map. Runtime maps remain immutable.
+		public void ReloadConversionRules()
 		{
-			try
+			if (Package != null) throw new InvalidOperationException("Cannot refresh packaged runtime map rules.");
+			Rules = Ruleset.Load(modData, this, Tileset, RuleDefinitions, WeaponDefinitions,
+				VoiceDefinitions, NotificationDefinitions, MusicDefinitions, ModelSequenceDefinitions);
+		}
+
+		void PostInit(bool deferShellSprites = false, bool initializeSequences = true)
+		{
+			if (SavedRules != null)
+				Rules = SavedRules.CreateRules(modData);
+			else
 			{
-				Rules = Ruleset.Load(modData, this, Tileset, RuleDefinitions, WeaponDefinitions,
-					VoiceDefinitions, NotificationDefinitions, MusicDefinitions, ModelSequenceDefinitions);
-			}
-			catch (Exception e)
-			{
-				Log.Write("debug", $"Failed to load rules for {Title} with error");
-				Log.Write("debug", e);
-				InvalidCustomRules = true;
-				InvalidCustomRulesException = e;
-				Rules = Ruleset.LoadDefaultsForTileSet(modData, Tileset);
+				try
+				{
+					Rules = Ruleset.Load(modData, this, Tileset, RuleDefinitions, WeaponDefinitions,
+						VoiceDefinitions, NotificationDefinitions, MusicDefinitions, ModelSequenceDefinitions);
+					foreach (var snapshot in Rules.Actors["world"].TraitInfos<IRuntimeRulesSnapshot>())
+						snapshot.ValidateRuntimeIdentity(modData.RuntimeMapOverlay?.Fingerprint);
+				}
+				catch (Exception e)
+				{
+					Log.Write("debug", $"Failed to load rules for {Title} with error");
+					Log.Write("debug", e);
+					InvalidCustomRules = true;
+					InvalidCustomRulesException = e;
+					Rules = Ruleset.LoadDefaultsForTileSet(modData, Tileset);
+				}
+
+				// Apply frozen user rules after baseline actors exist, then validate the resulting gameplay.
+				// Invalid overlays are disabled and reported while keeping the content browser usable.
+				if (Package != null && !InvalidCustomRules && !Rules.Actors["world"].TraitInfos<IRuntimeRulesSnapshot>().Any() && (Visibility & MapVisibility.Shellmap) == 0 && !string.IsNullOrEmpty(modData.RuntimeMapOverlay?.Fingerprint))
+				{
+					var baselineRules = Rules;
+					var baselineDefinitions = RuleDefinitions;
+					var baselineWeapons = WeaponDefinitions;
+					var baselineSequences = SequenceDefinitions;
+					var baselineModels = ModelSequenceDefinitions;
+					var baselineActors = ActorDefinitions;
+					var baselineVoices = VoiceDefinitions;
+					var baselineNotifications = NotificationDefinitions;
+					try
+					{
+						modData.RuntimeMapOverlay.Apply(this);
+						Rules = Ruleset.Load(modData, this, Tileset, RuleDefinitions, WeaponDefinitions,
+							VoiceDefinitions, NotificationDefinitions, MusicDefinitions, ModelSequenceDefinitions);
+					}
+					catch (Exception e)
+					{
+						RuleDefinitions = baselineDefinitions;
+						WeaponDefinitions = baselineWeapons;
+						SequenceDefinitions = baselineSequences;
+						ModelSequenceDefinitions = baselineModels;
+						ActorDefinitions = baselineActors;
+						VoiceDefinitions = baselineVoices;
+						NotificationDefinitions = baselineNotifications;
+						Rules = baselineRules;
+						InvalidCustomRules = true;
+						InvalidCustomRulesException = e;
+						modData.RuntimeMapOverlay.ReportFailure(e);
+						Log.Write("debug", "Imported Mod disabled after map validation failure: " + e);
+					}
+				}
 			}
 
-			Sequences = new SequenceSet(this, modData, Tileset, SequenceDefinitions);
+			sequences = new Lazy<SequenceSet>(() => new SequenceSet(this, modData, Tileset, SequenceDefinitions, deferShellSprites, SavedRules?.SequenceDefinitions));
+			if (initializeSequences)
+				_ = sequences.Value;
 
 			var tl = new MPos(0, 0).ToCPos(this);
 			var br = new MPos(MapSize.X - 1, MapSize.Y - 1).ToCPos(this);
@@ -858,25 +963,26 @@ namespace OpenRA
 			return png.Save();
 		}
 
-		public (int Top, int Bottom) GetCellSpaceBounds()
+		public (int Top, int Bottom) GetCellSpaceBounds() => FindCellSpaceBounds(Bounds, Unproject);
+
+		public static (int Top, int Bottom) FindCellSpaceBounds(Rectangle bounds, Func<PPos, IReadOnlyList<MPos>> unproject)
 		{
 			var top = int.MaxValue;
 			var bottom = int.MinValue;
-
-			// The minimap is drawn in cell space, so we need to
-			// unproject the PPos bounds to find the MPos boundaries.
-			// This matches the calculation in RadarWidget that is used ingame
-			for (var x = Bounds.Left; x < Bounds.Right; x++)
-			{
-				var allTop = Unproject(new PPos(x, Bounds.Top));
-				var allBottom = Unproject(new PPos(x, Bounds.Bottom));
-				if (allTop.Count > 0)
-					top = Math.Min(top, allTop.MinBy(uv => uv.V).V);
-
-				if (allBottom.Count > 0)
-					bottom = Math.Max(bottom, allBottom.MaxBy(uv => uv.V).V);
-			}
-
+			// Bounds.Bottom is exclusive. Elevated maps can also have empty projected
+			// edge rows, so walk inward rather than rejecting otherwise valid terrain.
+			for (var y = bounds.Top; y < bounds.Bottom && top == int.MaxValue; y++)
+				for (var x = bounds.Left; x < bounds.Right; x++)
+				{
+					var cells = unproject(new PPos(x, y));
+					if (cells.Count > 0) top = Math.Min(top, cells.MinBy(p => p.V).V);
+				}
+			for (var y = bounds.Bottom - 1; y >= bounds.Top && bottom == int.MinValue; y--)
+				for (var x = bounds.Left; x < bounds.Right; x++)
+				{
+					var cells = unproject(new PPos(x, y));
+					if (cells.Count > 0) bottom = Math.Max(bottom, cells.MaxBy(p => p.V).V + 1);
+				}
 			return (top, bottom);
 		}
 
@@ -1390,10 +1496,24 @@ namespace OpenRA
 			return FindTilesInAnnulus(center, 0, maxRange, allowOutsideBounds);
 		}
 
+		public IEnumerable<IReadOnlyPackage> GetPackagesContainingInPriorityOrder(string filename)
+		{
+			// Map-local files retain priority; explicit aliases never fall back.
+			if (filename.Contains('|'))
+				yield break;
+
+			if (Package != null && Package.Contains(filename))
+				yield return Package;
+
+			foreach (var package in modData.ModFiles.GetPackagesContainingInPriorityOrder(filename))
+				if (package != Package)
+					yield return package;
+		}
+
 		public Stream Open(string filename)
 		{
 			// Explicit package paths never refer to a map
-			if (!filename.Contains('|') && Package.Contains(filename))
+			if (!filename.Contains('|') && Package?.Contains(filename) == true)
 				return Package.GetStream(filename);
 
 			return modData.DefaultFileSystem.Open(filename);
@@ -1410,7 +1530,7 @@ namespace OpenRA
 			// Explicit package paths never refer to a map
 			if (!filename.Contains('|'))
 			{
-				s = Package.GetStream(filename);
+				s = Package?.GetStream(filename);
 				if (s != null)
 					return true;
 			}
@@ -1421,7 +1541,7 @@ namespace OpenRA
 		public bool Exists(string filename)
 		{
 			// Explicit package paths never refer to a map
-			if (!filename.Contains('|') && Package.Contains(filename))
+			if (!filename.Contains('|') && Package?.Contains(filename) == true)
 				return true;
 
 			return modData.DefaultFileSystem.Exists(filename);
@@ -1438,7 +1558,15 @@ namespace OpenRA
 
 		public void Dispose()
 		{
-			Sequences.Dispose();
+			if (sequences?.IsValueCreated == true)
+				sequences.Value.Dispose();
+		}
+
+		// Keep new methods after the existing save-bound callback declarations.
+		// Browsing needs definitions and tile data without gameplay atlases.
+		public static Map LoadPreview(ModData modData, IReadOnlyPackage package)
+		{
+			return new Map(modData, package, false, initializeSequences: false);
 		}
 	}
 }

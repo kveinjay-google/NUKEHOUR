@@ -1,6 +1,6 @@
 GrandCannonWeapon:
 	Inherits: ^LargeBullet
-	ReloadDelay: 75
+	ReloadDelay: 120
 	Report: bgraatta.wav
 	Range: 15c0
 	MinRange: 3c0
@@ -8,6 +8,7 @@ GrandCannonWeapon:
 		Blockable: false
 		Speed: 682
 	Warhead@1Dam: SpreadDamage
+		DamageTypes: Prone30Percent, TriggerProne, ExplosionDeath
 		Damage: 150
 		Versus:
 			None: 100
@@ -23,6 +24,7 @@ GrandCannonWeapon:
 			Rocket: 100
 	Warhead@2Eff: CreateEffect
 		Explosions: medium_explosion
+	Burst: 1
 
 sabot:
 	Inherits: ^LargeBullet
@@ -48,6 +50,7 @@ sabot:
 			Drone: 2
 			Rocket: 100
 		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
+	Burst: 1
 
 sabotE:
 	Inherits: sabot
@@ -61,12 +64,22 @@ sabotE:
 		Versus:
 			Medium: 50
 			Drone: 100
+			None: 2
+			Flak: 2
+			Plate: 2
+			Light: 100
+			Heavy: 100
+			Wood: 2
+			Steel: 2
+			Concrete: 2
+			Rocket: 100
 	Warhead@2Eff: CreateEffect
 		Explosions: elite_explosion
 		ImpactSounds: gexpapoa.wav
 	Warhead@3EffWater: CreateEffect
 		Explosions: large_watersplash
 		ImpactSounds: gexpwala.wav
+	Burst: 2
 
 MirageGun:
 	Inherits: ^LargeBullet
@@ -96,6 +109,7 @@ MirageGun:
 		ImpactSounds:
 		ValidTargets: Ground, Water, Air
 	-Warhead@3EffWater:
+	Burst: 1
 
 MirageGunE:
 	Inherits: MirageGun
@@ -103,12 +117,47 @@ MirageGunE:
 	Range: 9c0
 	Warhead@1Dam: SpreadDamage
 		Damage: 150
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 80
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Wood: 30
+			Steel: 20
+			Concrete: 20
+			Drone: 100
+			Rocket: 100
+	Burst: 1
+
+Robogun:
+	Inherits: 105mm
+	ReloadDelay: 60
+	Range: 5c0
+	Report: vrobatta.wav
+	Warhead@1Dam: SpreadDamage
+		Damage: 65
+		Versus:
+			None: 25
+			Flak: 25
+			Plate: 15
+			Light: 75
+			Medium: 100
+			Heavy: 100
+			Wood: 65
+			Steel: 45
+			Concrete: 60
+			Drone: 60
+			Rocket: 100
+	Burst: 1
 
 20mmrapid:
 	Inherits: ^MG
 	Range: 5c512
 	Report: vwaratta.wav, vwarattb.wav
 	Warhead@1Dam: SpreadDamage
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
 		Damage: 30
 		Versus:
 			Medium: 20
@@ -116,7 +165,14 @@ MirageGunE:
 			Wood: 20
 			Steel: 15
 			Concrete: 10
-			Drone: 200
+			Drone: 400
+			None: 100
+			Flak: 80
+			Plate: 70
+			Light: 50
+			Rocket: 100
+	ReloadDelay: 20
+	Burst: 1
 
 20mmrapidE:
 	Inherits: ^LargeBullet
@@ -137,7 +193,8 @@ MirageGunE:
 			Concrete: 25
 			Drone: 80
 			Rocket: 100
-		DamageTypes: Prone70Percent, TriggerProne, ExplosionDeath
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Burst: 1
 
 105mm:
 	Inherits: ^LargeBullet
@@ -151,7 +208,7 @@ MirageGunE:
 		Versus:
 			None: 25
 			Flak: 25
-			Plate: 25
+			Plate: 15
 			Light: 75
 			Medium: 100
 			Heavy: 100
@@ -160,21 +217,29 @@ MirageGunE:
 			Concrete: 60
 			Drone: 60
 			Rocket: 100
+	Burst: 1
 
 105mmE:
 	Inherits: 105mm
-	ReloadDelay: 75
+	ReloadDelay: 50
 	Burst: 2
 	BurstDelays: 5
 	Projectile: Bullet
 		Speed: 682
 	Warhead@1Dam: SpreadDamage
-		Damage: 55
+		Damage: 65
 		Versus:
 			None: 100
 			Flak: 100
 			Plate: 100
 			Light: 100
+			Medium: 100
+			Heavy: 100
+			Wood: 65
+			Steel: 45
+			Concrete: 60
+			Drone: 60
+			Rocket: 100
 	Warhead@2Eff: CreateEffect
 		Explosions: elite_explosion
 		ImpactSounds: gexpapoa.wav
@@ -194,7 +259,7 @@ MirageGunE:
 		Versus:
 			None: 25
 			Flak: 25
-			Plate: 25
+			Plate: 15
 			Light: 75
 			Medium: 100
 			Heavy: 100
@@ -203,24 +268,29 @@ MirageGunE:
 			Concrete: 60
 			Drone: 60
 			Rocket: 100
+	Burst: 1
 
 120mmE:
 	Inherits: 120mm
-	ReloadDelay: 80
+	ReloadDelay: 65
 	Burst: 2
 	BurstDelays: 5
 	Projectile: Bullet
 		Speed: 682
 	Warhead@1Dam: SpreadDamage
-		Damage: 85
+		Damage: 90
 		Versus:
 			None: 100
 			Flak: 100
 			Plate: 100
 			Light: 100
-			Wood: 50
-			Steel: 100
-			Concrete: 50
+			Wood: 65
+			Steel: 45
+			Concrete: 60
+			Medium: 100
+			Heavy: 100
+			Drone: 60
+			Rocket: 100
 	Warhead@2Eff: CreateEffect
 		Explosions: elite_explosion
 		ImpactSounds: gexpapoa.wav
@@ -240,9 +310,18 @@ MirageGunE:
 			Wood: 100
 			Steel: 100
 			Concrete: 70
+			None: 25
+			Flak: 25
+			Plate: 25
+			Light: 75
+			Medium: 100
+			Heavy: 100
+			Drone: 60
+			Rocket: 100
 	Warhead@2Eff: CreateEffect
 		Explosions: apoc_explosion
 		ImpactSounds: gexpapoa.wav
+	ReloadDelay: 80
 
 120mmxE:
 	Inherits: 120mmx
@@ -255,6 +334,15 @@ MirageGunE:
 			None: 100
 			Flak: 100
 			Plate: 100
+			Light: 75
+			Medium: 100
+			Heavy: 100
+			Wood: 100
+			Steel: 100
+			Concrete: 70
+			Drone: 60
+			Rocket: 100
+		Damage: 100
 	Warhead@2Eff: CreateEffect
 		Explosions: elite_explosion
 	Warhead@3EffWater: CreateEffect
@@ -262,6 +350,7 @@ MirageGunE:
 		ImpactSounds: gexpwala.wav
 	Warhead@4Smu: LeaveSmudge
 		SmudgeType: MediumCrater, MediumScorch
+	ReloadDelay: 80
 
 155mm:
 	Inherits: ^LargeBullet
@@ -282,14 +371,30 @@ MirageGunE:
 			Medium: 60
 			Heavy: 60
 			Wood: 100
-			Steel: 80
+			Steel: 100
 			Concrete: 60
 			Drone: 100
 			Rocket: 100
+	Burst: 1
 
 155mmE:
 	Inherits: 155mm
 	Burst: 2
+	ReloadDelay: 110
+	Warhead@1Dam:
+		Damage: 60
+		Versus:
+			None: 100
+			Flak: 80
+			Plate: 60
+			Light: 100
+			Medium: 60
+			Heavy: 60
+			Wood: 100
+			Steel: 100
+			Concrete: 60
+			Drone: 100
+			Rocket: 100
 
 ATGUN:
 	Inherits: 105mm
@@ -298,6 +403,19 @@ ATGUN:
 	Report: vlasatta.wav
 	Warhead@1Dam: SpreadDamage
 		Damage: 65
+		Versus:
+			None: 25
+			Flak: 25
+			Plate: 15
+			Light: 75
+			Medium: 100
+			Heavy: 100
+			Wood: 65
+			Steel: 45
+			Concrete: 60
+			Drone: 60
+			Rocket: 100
+	Burst: 1
 
 ATGUNE:
 	Inherits: 105mmE
@@ -305,3 +423,17 @@ ATGUNE:
 	Range: 5c0
 	Report: vlasatta.wav
 	Burst: 2
+	Warhead@1Dam:
+		Damage: 65
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Wood: 65
+			Steel: 45
+			Concrete: 60
+			Drone: 60
+			Rocket: 100

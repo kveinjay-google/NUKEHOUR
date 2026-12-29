@@ -35,7 +35,7 @@ namespace OpenRA.Mods.RA2.Traits
 
 	public sealed class IosHighUnitBenchmarkConfiguration
 	{
-		static readonly HashSet<int> SupportedCounts = new() { 100, 300, 600, 1000 };
+		static readonly HashSet<int> SupportedCounts = new() { 100, 300, 600, 1000, 1200, 1600, 2000, 2400 };
 
 		public bool Enabled { get; private init; }
 		public int Count { get; private init; }
@@ -43,6 +43,20 @@ namespace OpenRA.Mods.RA2.Traits
 		public IosHighUnitBenchmarkCamera Camera { get; private init; }
 		public bool Paused { get; private init; }
 		public string UnitType { get; private init; }
+
+		public static bool ShouldStartInWorld(WorldType type, bool multiplayer, bool replay, bool loadingSave) =>
+			type == WorldType.Regular && !multiplayer && !replay && !loadingSave;
+
+		public static int SpawnCellIndex(int index, int cellCount)
+		{
+			if (index < 0 || index >= cellCount)
+				throw new ArgumentOutOfRangeException(nameof(index));
+
+			// Keep the original scatter pattern. A multiple of the prime stride
+			// would cycle through only a fraction of the available cells.
+			const int stride = 7919;
+			return cellCount % stride == 0 ? index : (int)((long)index * stride % cellCount);
+		}
 
 		public static IosHighUnitBenchmarkConfiguration Parse(Func<string, string> read)
 		{
@@ -80,9 +94,17 @@ namespace OpenRA.Mods.RA2.Traits
 		IosBatchedDestructionAuditSession destructionAudit;
 		V3RuntimeAuditSession v3RuntimeAudit;
 		ImpactEffectsRuntimeAuditSession impactEffectsRuntimeAudit;
+		ElevatedBridgeRuntimeAudit bridgeAudit;
 
 		public void WorldLoaded(World world, WorldRenderer worldRenderer)
 		{
+			if (Environment.GetEnvironmentVariable("OPENRA_BRIDGE_AUDIT") == "1")
+			{
+				if (ElevatedBridgeRuntimeAudit.ShouldStart("1", world.Type, world.LobbyInfo.GlobalSettings.Multiplayer, world.IsReplay))
+					world.AddFrameEndTask(w => bridgeAudit = ElevatedBridgeRuntimeAudit.TryCreate(w, worldRenderer));
+				return;
+			}
+
 			var v3AuditConfig = V3RuntimeAuditConfiguration.Parse(Environment.GetEnvironmentVariable);
 			if (v3AuditConfig.Enabled)
 			{
@@ -115,7 +137,8 @@ namespace OpenRA.Mods.RA2.Traits
 			}
 
 			var config = IosHighUnitBenchmarkConfiguration.Parse(Environment.GetEnvironmentVariable);
-			if (!config.Enabled)
+			if (!config.Enabled || !IosHighUnitBenchmarkConfiguration.ShouldStartInWorld(
+				world.Type, world.LobbyInfo.GlobalSettings.Multiplayer, world.IsReplay, world.IsLoadingGameSave))
 				return;
 
 			world.AddFrameEndTask(w => CreateScenario(w, worldRenderer, config));
@@ -123,6 +146,12 @@ namespace OpenRA.Mods.RA2.Traits
 
 		void ITick.Tick(Actor self)
 		{
+			if (bridgeAudit != null)
+			{
+				bridgeAudit.Tick();
+				return;
+			}
+
 			if (v3RuntimeAudit != null)
 			{
 				v3RuntimeAudit.Tick();
@@ -158,6 +187,7 @@ namespace OpenRA.Mods.RA2.Traits
 		void INotifyActorDisposing.Disposing(Actor self)
 		{
 			impactEffectsRuntimeAudit?.AbortForWorldDisposal();
+			bridgeAudit?.AbortForWorldDisposal();
 		}
 
 		void CreateScenario(World world, WorldRenderer worldRenderer, IosHighUnitBenchmarkConfiguration config)
@@ -174,17 +204,29 @@ namespace OpenRA.Mods.RA2.Traits
 				return;
 
 			var localPlayer = world.LocalPlayer ?? players[0];
-			var enemyPlayer = players.FirstOrDefault(p => !p.IsAlliedWith(localPlayer)) ?? localPlayer;
+			var enemyPlayer = players.FirstOrDefault(p => p.RelationshipWith(localPlayer) == PlayerRelationship.Enemy);
+			if (config.State == IosHighUnitBenchmarkState.Combat && enemyPlayer == null)
+			{
+				Log.Write("perf", "Benchmark combat requires an enemy player. Sampling disabled.");
+				return;
+			}
+
 			var validCells = world.Map.AllCells
 				.Where(c => positionable.CanEnterCell(world, null, c))
 				.OrderBy(c => c.Y)
 				.ThenBy(c => c.X)
 				.ToArray();
 
-			var actors = new List<Actor>(config.Count);
-			for (var i = 0; i < config.Count && i < validCells.Length; i++)
+			if (validCells.Length < config.Count)
 			{
-				var cell = validCells[(i * 7919) % validCells.Length];
+				Log.Write("perf", $"Benchmark requires {config.Count} cells, found {validCells.Length}. Sampling disabled.");
+				return;
+			}
+
+			var actors = new List<Actor>(config.Count);
+			for (var i = 0; actors.Count < config.Count && i < validCells.Length; i++)
+			{
+				var cell = validCells[IosHighUnitBenchmarkConfiguration.SpawnCellIndex(i, validCells.Length)];
 				if (!positionable.CanEnterCell(world, null, cell))
 					continue;
 
@@ -192,7 +234,7 @@ namespace OpenRA.Mods.RA2.Traits
 				if (positionable.SharesCell && subCell == SubCell.Invalid)
 					continue;
 
-				var owner = config.State == IosHighUnitBenchmarkState.Combat && (i & 1) != 0 ? enemyPlayer : localPlayer;
+				var owner = config.State == IosHighUnitBenchmarkState.Combat && (actors.Count & 1) != 0 ? enemyPlayer : localPlayer;
 				actors.Add(world.CreateActor(config.UnitType, new TypeDictionary
 				{
 					new OwnerInit(owner),
@@ -201,6 +243,14 @@ namespace OpenRA.Mods.RA2.Traits
 					new FacingInit(WAngle.Zero),
 					new SpawnedByMapInit(),
 				}));
+			}
+
+			// The report records the requested count. Never label a partial
+			// scenario as a completed run at a higher load.
+			if (actors.Count != config.Count)
+			{
+				Log.Write("perf", $"Benchmark created {actors.Count}/{config.Count} actors. Sampling disabled.");
+				return;
 			}
 
 			ApplyScenarioOrders(world, actors, validCells, config.State);

@@ -138,8 +138,10 @@ namespace OpenRA.Mods.Common.Scripting
 				foreach (var cargoType in cargoTypes)
 				{
 					var passenger = CreateActor(owner, cargoType, false, entryPath[0]);
-					passengers.Add(passenger);
-					cargo.Load(transport, passenger);
+					if (cargo.Load(transport, passenger))
+						passengers.Add(passenger);
+					else
+						passenger.Dispose();
 				}
 			}
 

@@ -20,6 +20,7 @@ using OpenRA.Mods.Common.Traits;
 using OpenRA.Mods.Common.Traits.Render;
 using OpenRA.Network;
 using OpenRA.Primitives;
+using OpenRA.Support;
 using OpenRA.Widgets;
 
 namespace OpenRA.Mods.Common.Widgets
@@ -27,6 +28,16 @@ namespace OpenRA.Mods.Common.Widgets
 	public class ProductionIcon
 	{
 		public ActorInfo Actor;
+		public IProductionPaletteAction Action;
+		public bool FullCell;
+		public (int LineHeight, int Rows, int ArtworkRows) Layout;
+		public ProductionIconPresentation.ArtworkPlan Artwork;
+		public string IconCaption;
+		public string SecondLine;
+		public SpriteFont CaptionFont;
+		public float CaptionExtentPixels;
+		public string Price;
+		public int Cost;
 		public string Name;
 		public HotkeyReference Hotkey;
 		public Sprite Sprite;
@@ -38,26 +49,34 @@ namespace OpenRA.Mods.Common.Widgets
 		public ProductionQueue ProductionQueue;
 	}
 
-	public static class ProductionCameoScalePolicy
+	public static class ProductionPaletteMergePolicy
 	{
-		public static float Resolve(float spriteWidth, float spriteHeight, float cellWidth, float cellHeight)
+		public static (TItem Item, TQueue Queue)[] MergeDistinct<TQueue, TItem>(
+			IEnumerable<TQueue> queues,
+			Func<TQueue, IEnumerable<TItem>> items,
+			Func<TItem, string> key,
+			Func<TItem, int> order)
 		{
-			if (spriteWidth <= 0 || spriteHeight <= 0)
-				return 1f;
+			var seen = new HashSet<string>(StringComparer.Ordinal);
+			var merged = new List<(TItem Item, TQueue Queue)>();
+			foreach (var queue in queues)
+				foreach (var item in items(queue).OrderBy(order))
+					if (seen.Add(key(item)))
+						merged.Add((item, queue));
 
-			return Math.Min(1f, Math.Min(cellWidth / spriteWidth, cellHeight / spriteHeight));
+			return merged.ToArray();
 		}
 	}
 
-	public class ProductionPaletteWidget : Widget
+	public class ProductionPaletteWidget : Widget, IWidgetTouchGestureTarget
 	{
 		public enum ReadyTextStyleOptions { Solid, AlternatingColor, Blinking }
 		public readonly ReadyTextStyleOptions ReadyTextStyle = ReadyTextStyleOptions.AlternatingColor;
 		public readonly Color TextColor = Color.White;
 		public readonly Color ReadyTextAltColor = Color.Gold;
-		public readonly int Columns = 3;
-		public readonly int2 IconSize = new(64, 48);
-		public readonly int2 IconMargin = int2.Zero;
+		public int Columns = 3;
+		public int2 IconSize = new(64, 48);
+		public int2 IconMargin = int2.Zero;
 		public readonly int2 IconSpriteOffset = int2.Zero;
 		public readonly int SwipeThreshold = 36;
 		public readonly int TapSlop = 12;
@@ -100,6 +119,31 @@ namespace OpenRA.Mods.Common.Widgets
 		public int DisplayedIconCount { get; private set; }
 		public int TotalIconCount { get; private set; }
 		public int BuildCountMultiplier { get; set; } = 1;
+
+		readonly Dictionary<string, (long Start, long End)> scriptedCameoFlashes = new(StringComparer.Ordinal);
+
+		public void FlashCameo(string actorType, int duration)
+		{
+			if (duration <= 0)
+				return;
+
+			var tick = (long)World.WorldTick;
+			scriptedCameoFlashes[actorType] = (tick, tick + duration);
+		}
+
+		bool ShouldFlashCameo(string actorType)
+		{
+			if (!scriptedCameoFlashes.TryGetValue(actorType, out var flash))
+				return false;
+
+			if (World.WorldTick < flash.Start || World.WorldTick >= flash.End)
+			{
+				scriptedCameoFlashes.Remove(actorType);
+				return false;
+			}
+
+			return (World.WorldTick - flash.Start) % 8 < 4;
+		}
 		public event Action<int, int> OnIconCountChanged = (a, b) => { };
 		public Func<ProductionSwipeDirection, bool> OnSwipeProductionType = direction => false;
 
@@ -108,6 +152,7 @@ namespace OpenRA.Mods.Common.Widgets
 		public readonly World World;
 		readonly ModData modData;
 		readonly OrderManager orderManager;
+		readonly HashSet<string> buildableNames = new(StringComparer.Ordinal);
 
 		public int MinimumRows = 4;
 		public int MaximumRows = int.MaxValue;
@@ -117,26 +162,39 @@ namespace OpenRA.Mods.Common.Widgets
 
 		readonly Lazy<TooltipContainerWidget> tooltipContainer;
 		ProductionQueue currentQueue;
+		List<ProductionQueue> currentQueues = new();
 		HotkeyReference[] hotkeys;
 
 		public ProductionQueue CurrentQueue
 		{
 			get => currentQueue;
-			set
-			{
-				currentQueue = value;
-				if (currentQueue != null)
-					UpdateCachedProductionIconOverlays();
-
-				RefreshIcons();
-			}
+			set => SetCurrentQueues(value == null ? Array.Empty<ProductionQueue>() : new[] { value });
 		}
+
+		public IReadOnlyList<ProductionQueue> CurrentQueues => currentQueues;
+
+		public void SetCurrentQueues(IEnumerable<ProductionQueue> queues)
+		{
+			currentQueues = queues?.Where(queue => queue != null).Distinct().ToList() ?? new List<ProductionQueue>();
+			if (selectedTouchQueue != null && !currentQueues.Contains(selectedTouchQueue))
+			{
+				selectedTouchQueue = null;
+				selectedTouchItem = null;
+			}
+			currentQueue = currentQueues.FirstOrDefault();
+			if (currentQueue != null)
+				UpdateCachedProductionIconOverlays();
+
+			RefreshIcons();
+		}
+
+		static bool UsesProductionTouch => Platform.IsIOS || OperatingSystem.IsAndroid();
 
 		public override Rectangle EventBounds
 		{
 			get
 			{
-				if (!Platform.IsIOS)
+				if (!UsesProductionTouch)
 					return eventBounds;
 
 				var rb = RenderBounds;
@@ -153,8 +211,12 @@ namespace OpenRA.Mods.Common.Widgets
 
 		readonly WorldRenderer worldRenderer;
 
-		SpriteFont overlayFont, symbolFont;
-		float2 iconOffset, holdOffset, readyOffset, timeOffset, infiniteOffset;
+		readonly Dictionary<string, float> artworkFractions;
+		readonly Dictionary<(Sprite, int), Sprite> artwork = new();
+		readonly Dictionary<(Sprite, int), (Sprite Body, Sprite Foot)> foregroundStrips = new();
+		readonly Dictionary<(Sprite, bool, int, int), (Sprite First, Sprite Middle, Sprite Last)> pictureStrips = new();
+		SpriteFont overlayFont, symbolFont, compactFont;
+		float2 iconOffset, infiniteOffset;
 
 		Player cachedQueueOwner;
 		IProductionIconOverlay[] pios;
@@ -165,6 +227,15 @@ namespace OpenRA.Mods.Common.Widgets
 		bool touchExceededTapSlop;
 		ProductionSwipeAxis touchAxis;
 		int touchAppliedRowOffset;
+		bool touchScrolledRows;
+		bool touchSingleColumnSwipeApplied;
+		ProductionQueue selectedTouchQueue;
+		string selectedTouchItem;
+		ProductionQueue touchOriginQueue;
+		string touchOriginItem;
+		bool gridLayoutChanged;
+		int backgroundFillHeight;
+		int EffectiveTouchScrollStep => Math.Max(TouchScrollStep, IconSize.Y / 3);
 
 		[CustomLintableHotkeyNames]
 		public static IEnumerable<string> LinterHotkeyNames(MiniYamlNode widgetNode, Action<string> emitError)
@@ -194,6 +265,9 @@ namespace OpenRA.Mods.Common.Widgets
 			this.modData = modData;
 			this.orderManager = orderManager;
 			World = world;
+			world.Map.TryOpen("ra2|uibits/production-cameos-en/catalog.json", out var catalog);
+			using (catalog)
+				artworkFractions = ProductionIconPresentation.ArtworkFractions(catalog);
 			this.worldRenderer = worldRenderer;
 			GetTooltipIcon = () => TooltipIcon;
 			tooltipContainer = Exts.Lazy(() =>
@@ -211,18 +285,65 @@ namespace OpenRA.Mods.Common.Widgets
 				i => modData.Hotkeys[HotkeyPrefix + (i + 1).ToStringInvariant("D2")]);
 
 			overlayFont = Game.Renderer.Fonts[OverlayFont];
+			if (!Game.Renderer.Fonts.TryGetValue("SupportPowerName", out compactFont))
+				compactFont = overlayFont;
 			Game.Renderer.Fonts.TryGetValue(SymbolsFont, out symbolFont);
 
-			iconOffset = 0.5f * IconSize.ToFloat2() + IconSpriteOffset;
 			HoldText = FluentProvider.GetMessage(HoldText);
-			holdOffset = iconOffset - overlayFont.Measure(HoldText) / 2;
 			ReadyText = FluentProvider.GetMessage(ReadyText);
-			readyOffset = iconOffset - overlayFont.Measure(ReadyText) / 2;
+			UpdateIconOffsets();
 
 			if (ChromeMetrics.TryGet("InfiniteOffset", out infiniteOffset))
 				infiniteOffset += QueuedOffset;
 			else
 				infiniteOffset = QueuedOffset;
+		}
+
+		void UpdateIconOffsets()
+		{
+			// The legacy -1px cameo nudge must not shift enlarged cards onto their rim.
+			iconOffset = 0.5f * IconSize.ToFloat2() + (Columns == 1 ? float2.Zero : IconSpriteOffset);
+		}
+
+		public bool ExternalSidebarLayout;
+
+		internal void ApplyRowLimit(int rows, int fillHeight)
+		{
+			// A resize can change the final frame without changing the grid pitch.
+			if (backgroundFillHeight != fillHeight)
+			{
+				backgroundFillHeight = fillHeight;
+				gridLayoutChanged = true;
+			}
+
+			ApplyRowLimit(rows);
+		}
+
+		public void ApplyRowLimit(int rows)
+		{
+			rows = Math.Max(1, rows);
+			if (MaximumRows == rows && MaxIconRowOffset == rows) return;
+			MaximumRows = MaxIconRowOffset = rows;
+			gridLayoutChanged = true;
+			IconRowOffset = 0;
+		}
+
+		public bool ApplyGridLayout(int columns, int2 iconSize, int2 iconMargin)
+		{
+			columns = Math.Max(1, columns);
+			iconSize = new int2(Math.Max(1, iconSize.X), Math.Max(1, iconSize.Y));
+			iconMargin = new int2(Math.Max(0, iconMargin.X), Math.Max(0, iconMargin.Y));
+			if (Columns == columns && IconSize == iconSize && IconMargin == iconMargin)
+				return false;
+
+			Columns = columns;
+			gridLayoutChanged = true;
+			IconSize = iconSize;
+			IconMargin = iconMargin;
+			IconRowOffset = 0;
+			if (overlayFont != null)
+				UpdateIconOffsets();
+			return true;
 		}
 
 		public void ScrollDown()
@@ -231,15 +352,9 @@ namespace OpenRA.Mods.Common.Widgets
 				IconRowOffset++;
 		}
 
-		public bool CanScrollDown
-		{
-			get
-			{
-				var totalRows = (TotalIconCount + Columns - 1) / Columns;
+		int LastRowOffset => Math.Max(0, (TotalIconCount + Columns - 1) / Columns - MaxIconRowOffset);
 
-				return IconRowOffset < totalRows - MaxIconRowOffset;
-			}
-		}
+		public bool CanScrollDown => IconRowOffset < LastRowOffset;
 
 		public void ScrollUp()
 		{
@@ -258,27 +373,58 @@ namespace OpenRA.Mods.Common.Widgets
 		{
 			get
 			{
-				if (CurrentQueue == null)
-					return Enumerable.Empty<ActorInfo>();
-
-				return CurrentQueue.AllItems().OrderBy(a => a.TraitInfo<BuildableInfo>().BuildPaletteOrder);
+				return AllBuildableEntries().Select(entry => entry.Item);
 			}
+		}
+
+		(ActorInfo Item, ProductionQueue Queue)[] AllBuildableEntries() =>
+			ProductionPaletteMergePolicy.MergeDistinct(
+				currentQueues,
+				queue => queue.AllItems(),
+				item => item.Name,
+				item => item.TraitInfo<BuildableInfo>().BuildPaletteOrder);
+
+		IProductionPaletteAction[] PaletteActions() => CurrentQueue?.Actor.Owner.PlayerActor
+			.TraitsImplementing<IProductionPaletteAction>().ToArray() ?? Array.Empty<IProductionPaletteAction>();
+
+		(ActorInfo Item, ProductionQueue Queue)[] DisplayBuildableEntries()
+		{
+			var entries = AllBuildableEntries().Where(entry => entry.Queue.MostLikelyProducer().Trait != null).ToList();
+			foreach (var action in PaletteActions())
+			{
+				var queue = currentQueues.FirstOrDefault(q => q.Info.Type == action.QueueType &&
+					q.Actor.Owner == World.LocalPlayer && q.MostLikelyProducer().Trait != null);
+				if (queue != null && action.IsVisible(queue.Actor.Owner.PlayerActor) &&
+					World.Map.Rules.Actors.TryGetValue(action.PaletteActor, out var actor) &&
+					!entries.Any(e => e.Item.Name == actor.Name))
+					entries.Add((actor, queue));
+			}
+			return entries.ToArray();
 		}
 
 		public override void Tick()
 		{
-			TotalIconCount = AllBuildables.Count();
+			if (currentQueues.Any(queue => !queue.Actor.IsInWorld))
+			{
+				// SetCurrentQueues refreshes immediately using the remaining live queues.
+				SetCurrentQueues(currentQueues.Where(queue => queue.Actor.IsInWorld));
+				return;
+			}
 
-			if (CurrentQueue != null && !CurrentQueue.Actor.IsInWorld)
-				CurrentQueue = null;
+			// Buildability and producers remain live checks each tick. Share this
+			// snapshot with icon layout instead of rebuilding the same entries twice.
+			var displayEntries = DisplayBuildableEntries();
+			TotalIconCount = displayEntries.Length;
 
 			if (CurrentQueue != null)
 			{
 				if (CurrentQueue.Actor.Owner != cachedQueueOwner)
 					UpdateCachedProductionIconOverlays();
 
-				RefreshIcons();
+				RefreshIcons(displayEntries);
 			}
+			else if (gridLayoutChanged)
+				RefreshIcons(displayEntries);
 		}
 
 		public override void MouseEntered()
@@ -299,7 +445,7 @@ namespace OpenRA.Mods.Common.Widgets
 			var icon = icons.Where(i => i.Key.Contains(mi.Location))
 				.Select(i => i.Value).FirstOrDefault();
 
-			if (Platform.IsIOS && (mi.Button == MouseButton.Left || HasMouseFocus))
+			if (UsesProductionTouch && (mi.Button == MouseButton.Left || HasMouseFocus))
 			{
 				if (mi.Event == MouseInputEvent.Down && mi.Button == MouseButton.Left)
 				{
@@ -313,6 +459,8 @@ namespace OpenRA.Mods.Common.Widgets
 					touchExceededTapSlop = false;
 					touchAxis = ProductionSwipeAxis.None;
 					touchAppliedRowOffset = 0;
+					touchScrolledRows = false;
+					touchSingleColumnSwipeApplied = false;
 					return true;
 				}
 
@@ -327,7 +475,7 @@ namespace OpenRA.Mods.Common.Widgets
 						touchAxis = ProductionSwipePolicy.ResolveAxis(delta, TapSlop + 1);
 
 					if (touchAxis == ProductionSwipeAxis.Vertical)
-						ApplyTouchRowOffset(ProductionSwipePolicy.ResolveVerticalRows(delta.Y, TouchScrollStep));
+						ApplyTouchVerticalScroll(delta.Y);
 
 					return true;
 				}
@@ -337,16 +485,16 @@ namespace OpenRA.Mods.Common.Widgets
 					var delta = mi.Location - touchStart.Value;
 					var axis = touchAxis == ProductionSwipeAxis.None ?
 						ProductionSwipePolicy.ResolveAxis(delta, TapSlop + 1) : touchAxis;
-					if (axis == ProductionSwipeAxis.Vertical)
-						ApplyTouchRowOffset(ProductionSwipePolicy.ResolveVerticalRows(delta.Y, TouchScrollStep));
-
-					var direction = axis == ProductionSwipeAxis.Horizontal ?
-						ProductionSwipePolicy.Resolve(delta, SwipeThreshold) : ProductionSwipeDirection.None;
+					var direction = mi.IsTouch && OperatingSystem.IsAndroid() ?
+						ProductionSwipePolicy.ResolveMobileRelease(delta, EventBounds.Width, TapSlop, SwipeThreshold, touchScrolledRows) :
+						axis == ProductionSwipeAxis.Horizontal ? ProductionSwipePolicy.Resolve(delta, SwipeThreshold) : ProductionSwipeDirection.None;
+					var wasVerticalDrag = direction == ProductionSwipeDirection.None && axis == ProductionSwipeAxis.Vertical;
+					if (wasVerticalDrag)
+						ApplyTouchVerticalScroll(delta.Y);
 					var tappedIcon = touchIcon;
 					var tappedButton = touchButton;
 					var tappedModifiers = touchModifiers;
 					var wasTap = !touchExceededTapSlop && ProductionSwipePolicy.IsTap(delta, TapSlop);
-					var wasVerticalDrag = axis == ProductionSwipeAxis.Vertical;
 
 					ResetTouchGesture();
 					YieldMouseFocus(mi);
@@ -402,6 +550,149 @@ namespace OpenRA.Mods.Common.Widgets
 			return HandleEvent(icon, mi.Button, mi.Modifiers);
 		}
 
+		public bool AcceptsTouch(int2 position)
+		{
+			if (!UsesProductionTouch || World.LocalPlayer == null || !EventBounds.Contains(position))
+				return false;
+			for (Widget widget = this; widget != Ui.Root; widget = widget.Parent)
+				if (!widget.IsVisible() || widget.Parent == null || !widget.Parent.Children.Contains(widget))
+					return false;
+			return true;
+		}
+
+		public void BeginTouch(int2 position)
+		{
+			var icon = icons.FirstOrDefault(entry => entry.Key.Contains(position)).Value;
+			touchOriginQueue = icon?.ProductionQueue;
+			touchOriginItem = icon?.Name;
+		}
+
+		ProductionIcon LongPressCancellationTarget(int2 origin, int2 position)
+		{
+			var first = icons.FirstOrDefault(entry => entry.Key.Contains(origin)).Value;
+			var last = icons.FirstOrDefault(entry => entry.Key.Contains(position)).Value;
+			if (touchOriginQueue == null || first == null || last == null ||
+				first.Name != touchOriginItem || last.Name != touchOriginItem ||
+				first.ProductionQueue != touchOriginQueue || last.ProductionQueue != touchOriginQueue)
+				return null;
+
+			return first;
+		}
+
+		public void HandleTouchLongPress(int2 origin, int2 position)
+		{
+			if (!AcceptsTouch(origin) || !AcceptsTouch(position))
+				return;
+
+			var icon = LongPressCancellationTarget(origin, position);
+			if (icon == null || icon.Action != null)
+				return;
+
+			selectedTouchQueue = icon.ProductionQueue;
+			selectedTouchItem = icon.Name;
+			CancelProductionItem(selectedTouchQueue, selectedTouchItem);
+		}
+
+		public void HandleTouchPinch(int direction)
+		{
+			if (!UsesProductionTouch || direction == 0)
+				return;
+			var mode = global::OpenRA.Mods.Common.Widgets.Logic.IosProductionPaletteLayoutPolicy.NextPinchMode(Columns, direction);
+			if (Game.Settings.Game.IosProductionPaletteMode == mode)
+				return;
+			Game.Settings.Game.IosProductionPaletteMode = mode;
+			Game.Settings.Save();
+			Ui.ResetTooltips();
+		}
+
+		(ProductionQueue Queue, string Item) CancellationTarget()
+		{
+			bool Valid(ProductionQueue queue) => queue.Actor.IsInWorld && queue.Actor.Owner == World.LocalPlayer;
+			foreach (var queue in currentQueues)
+			{
+				if (!Valid(queue))
+					continue;
+				var item = queue.CurrentItem();
+				if (item != null)
+					return (queue, item.Item);
+			}
+			return default;
+		}
+
+		public bool CanCancelSelectedProduction => UsesProductionTouch && World.LocalPlayer != null && CancellationTarget().Queue != null;
+
+		public void CancelSelectedProduction()
+		{
+			if (!CanCancelSelectedProduction)
+				return;
+			var target = CancellationTarget();
+			CancelProductionItem(target.Queue, target.Item);
+		}
+
+		public bool CanCancelSelectedCategoryProduction => World.LocalPlayer != null &&
+			currentQueues.Any(queue => queue.Actor.IsInWorld && queue.Actor.Owner == World.LocalPlayer && queue.AllQueued().Any());
+
+		public IEnumerable<Order> CreateSelectedCategoryCancellationOrders()
+		{
+			if (World.LocalPlayer == null)
+				return Array.Empty<Order>();
+
+			return currentQueues
+				.Where(queue => queue.Actor.IsInWorld && queue.Actor.Owner == World.LocalPlayer)
+				.SelectMany(queue => queue.AllQueued().GroupBy(item => item.Item).Select(items =>
+				{
+					// Normal cancellation first expands an infinite item into a finite batch.
+					// Include that toggle and every resulting removal in the synchronized order.
+					var count = items.Sum(item => item.Infinite ? (long)Math.Max(1, queue.Info.InfiniteBuildLimit) + 1 : 1);
+					return Order.CancelProduction(queue.Actor, items.Key, checked((int)count));
+				})).ToArray();
+		}
+
+		public void CancelSelectedCategoryProduction()
+		{
+			foreach (var order in CreateSelectedCategoryCancellationOrders())
+				World.IssueOrder(order);
+		}
+
+		Order CreateCancellationOrder(ProductionQueue queue, string name)
+		{
+			// Query live queue state: cameo objects are rebuilt and can be stale.
+			if (queue == null || !currentQueues.Contains(queue) || !queue.Actor.IsInWorld ||
+				queue.Actor.Owner != World.LocalPlayer || !queue.AllQueued().Any(item => item.Item == name))
+				return null;
+
+			return Order.CancelProduction(queue.Actor, name, 1);
+		}
+
+		void CancelProductionItem(ProductionQueue queue, string name)
+		{
+			var order = CreateCancellationOrder(queue, name);
+			if (order == null)
+				return;
+
+			World.IssueOrder(order);
+			Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Sounds", ClickSound, null);
+			Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Speech", queue.Info.CancelledAudio, World.LocalPlayer.Faction.InternalName);
+			TextNotificationsManager.AddTransientLine(World.LocalPlayer, queue.Info.CancelledTextNotification);
+		}
+
+		void ApplyTouchVerticalScroll(int deltaY)
+		{
+			var rows = ProductionSwipePolicy.ResolveVerticalRows(deltaY, EffectiveTouchScrollStep);
+			if (Columns != 1)
+			{
+				ApplyTouchRowOffset(rows);
+				return;
+			}
+
+			// One single-column gesture pages three items, regardless of drag length.
+			if (touchSingleColumnSwipeApplied || rows == 0)
+				return;
+
+			touchSingleColumnSwipeApplied = true;
+			ApplyTouchRowOffset(rows > 0 ? 3 : -3);
+		}
+
 		void ApplyTouchRowOffset(int desiredRowOffset)
 		{
 			var changed = false;
@@ -420,7 +711,10 @@ namespace OpenRA.Mods.Common.Widgets
 			}
 
 			if (changed)
+			{
+				touchScrolledRows = true;
 				Ui.ResetTooltips();
+			}
 		}
 
 		void ResetTouchGesture()
@@ -432,6 +726,8 @@ namespace OpenRA.Mods.Common.Widgets
 			touchExceededTapSlop = false;
 			touchAxis = ProductionSwipeAxis.None;
 			touchAppliedRowOffset = 0;
+			touchScrolledRows = false;
+			touchSingleColumnSwipeApplied = false;
 		}
 
 		public override bool YieldMouseFocus(MouseInput mi)
@@ -440,7 +736,7 @@ namespace OpenRA.Mods.Common.Widgets
 			return base.YieldMouseFocus(mi);
 		}
 
-		protected bool PickUpCompletedBuildingIcon(ProductionItem item)
+		protected bool PickUpCompletedBuildingIcon(ProductionItem item, ProductionQueue queue)
 		{
 			if (item == null)
 				return false;
@@ -449,7 +745,7 @@ namespace OpenRA.Mods.Common.Widgets
 
 			if (item.Done && actor.HasTraitInfo<BuildingInfo>())
 			{
-				World.OrderGenerator = new PlaceBuildingOrderGenerator(CurrentQueue, item.Item, worldRenderer);
+				World.OrderGenerator = new PlaceBuildingOrderGenerator(queue, item.Item, worldRenderer);
 				return true;
 			}
 
@@ -458,12 +754,15 @@ namespace OpenRA.Mods.Common.Widgets
 
 		public void PickUpCompletedBuilding()
 		{
-			PickUpCompletedBuildingIcon(CurrentQueue.CurrentItem());
+			foreach (var queue in currentQueues)
+				if (PickUpCompletedBuildingIcon(queue.CurrentItem(), queue))
+					return;
 		}
 
-		bool HandleLeftClick(ProductionItem item, ProductionIcon icon, int handleCount, Modifiers modifiers)
+		bool HandleLeftClick(
+			ProductionItem item, ProductionIcon icon, ProductionQueue queue, int handleCount, Modifiers modifiers)
 		{
-			if (PickUpCompletedBuildingIcon(item))
+			if (PickUpCompletedBuildingIcon(item, queue))
 			{
 				Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Sounds", ClickSound, null);
 				return true;
@@ -473,26 +772,34 @@ namespace OpenRA.Mods.Common.Widgets
 			{
 				// Resume a paused item
 				Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Sounds", ClickSound, null);
-				Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Speech", CurrentQueue.Info.QueuedAudio, World.LocalPlayer.Faction.InternalName);
-				TextNotificationsManager.AddTransientLine(World.LocalPlayer, CurrentQueue.Info.QueuedTextNotification);
+				Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Speech", queue.Info.QueuedAudio, World.LocalPlayer.Faction.InternalName);
+				TextNotificationsManager.AddTransientLine(World.LocalPlayer, queue.Info.QueuedTextNotification);
 
-				World.IssueOrder(Order.PauseProduction(CurrentQueue.Actor, icon.Name, false));
+				World.IssueOrder(Order.PauseProduction(queue.Actor, icon.Name, false));
 				return true;
 			}
 
-			var buildable = CurrentQueue.BuildableItems().FirstOrDefault(a => a.Name == icon.Name);
+			var buildable = queue.BuildableItems().FirstOrDefault(a => a.Name == icon.Name);
 
 			if (buildable != null)
 			{
-				if (CurrentQueue.Info.PayUpFront &&
-					currentQueue.GetProductionCost(buildable) > CurrentQueue.Actor.Owner.PlayerActor.Trait<PlayerResources>().GetCashAndResources())
+				if (queue.Info.PayUpFront &&
+					queue.GetProductionCost(buildable) > queue.Actor.Owner.PlayerActor.Trait<PlayerResources>().GetCashAndResources())
 					return false;
 				Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Sounds", ClickSound, null);
 
 				// Queue a new item
-				var canQueue = CurrentQueue.CanQueue(buildable, out var notification, out var textNotification);
+				var canQueue = queue.CanQueue(buildable, out var notification, out var textNotification);
+				if (!canQueue && textNotification == PopulationMessages.Blocked)
+				{
+					// Touch input has no hover tooltip. Include counts and the blocking reason even for a nonempty queue.
+					var status = World.WorldActor.TraitOrDefault<PopulationLimits>()?.Status(queue.Actor.Owner, buildable);
+					TextNotificationsManager.AddFeedbackLine(PopulationMessages.Feedback, "status", status ?? "");
+					return false;
+				}
 
-				if (!CurrentQueue.AllQueued().Any())
+
+				if (!queue.AllQueued().Any())
 				{
 					Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Speech", notification, World.LocalPlayer.Faction.InternalName);
 					TextNotificationsManager.AddTransientLine(World.LocalPlayer, textNotification);
@@ -501,7 +808,7 @@ namespace OpenRA.Mods.Common.Widgets
 				if (canQueue)
 				{
 					var queued = !modifiers.HasModifier(Modifiers.Ctrl);
-					World.IssueOrder(Order.StartProduction(CurrentQueue.Actor, icon.Name, handleCount, queued));
+					World.IssueOrder(Order.StartProduction(queue.Actor, icon.Name, handleCount, queued));
 					return true;
 				}
 			}
@@ -509,58 +816,72 @@ namespace OpenRA.Mods.Common.Widgets
 			return false;
 		}
 
-		bool HandleRightClick(ProductionItem item, ProductionIcon icon, int handleCount)
+		bool HandleRightClick(ProductionItem item, ProductionIcon icon, ProductionQueue queue, int handleCount)
 		{
 			if (item == null)
 				return false;
 
 			Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Sounds", ClickSound, null);
 
-			if (CurrentQueue.Info.DisallowPaused || item.Paused || item.Done || item.TotalCost == item.RemainingCost || !item.Started)
+			if (queue.Info.DisallowPaused || item.Paused || item.Done || item.TotalCost == item.RemainingCost || !item.Started)
 			{
 				// Instantly cancel items that haven't started, have finished, or if the queue doesn't support pausing
-				Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Speech", CurrentQueue.Info.CancelledAudio, World.LocalPlayer.Faction.InternalName);
-				TextNotificationsManager.AddTransientLine(World.LocalPlayer, CurrentQueue.Info.CancelledTextNotification);
+				Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Speech", queue.Info.CancelledAudio, World.LocalPlayer.Faction.InternalName);
+				TextNotificationsManager.AddTransientLine(World.LocalPlayer, queue.Info.CancelledTextNotification);
 
-				World.IssueOrder(Order.CancelProduction(CurrentQueue.Actor, icon.Name, handleCount));
+				World.IssueOrder(Order.CancelProduction(queue.Actor, icon.Name, handleCount));
 			}
 			else
 			{
 				// Pause an existing item
-				Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Speech", CurrentQueue.Info.OnHoldAudio, World.LocalPlayer.Faction.InternalName);
-				TextNotificationsManager.AddTransientLine(World.LocalPlayer, CurrentQueue.Info.OnHoldTextNotification);
+				Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Speech", queue.Info.OnHoldAudio, World.LocalPlayer.Faction.InternalName);
+				TextNotificationsManager.AddTransientLine(World.LocalPlayer, queue.Info.OnHoldTextNotification);
 
-				World.IssueOrder(Order.PauseProduction(CurrentQueue.Actor, icon.Name, true));
+				World.IssueOrder(Order.PauseProduction(queue.Actor, icon.Name, true));
 			}
 
 			return true;
 		}
 
-		bool HandleMiddleClick(ProductionItem item, ProductionIcon icon, int handleCount)
+		bool HandleMiddleClick(ProductionItem item, ProductionIcon icon, ProductionQueue queue, int handleCount)
 		{
 			if (item == null)
 				return false;
 
 			// Directly cancel, skipping "on-hold"
 			Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Sounds", ClickSound, null);
-			Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Speech", CurrentQueue.Info.CancelledAudio, World.LocalPlayer.Faction.InternalName);
-			TextNotificationsManager.AddTransientLine(World.LocalPlayer, CurrentQueue.Info.CancelledTextNotification);
+			Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Speech", queue.Info.CancelledAudio, World.LocalPlayer.Faction.InternalName);
+			TextNotificationsManager.AddTransientLine(World.LocalPlayer, queue.Info.CancelledTextNotification);
 
-			World.IssueOrder(Order.CancelProduction(CurrentQueue.Actor, icon.Name, handleCount));
+			World.IssueOrder(Order.CancelProduction(queue.Actor, icon.Name, handleCount));
 
 			return true;
 		}
 
 		bool HandleEvent(ProductionIcon icon, MouseButton btn, Modifiers modifiers)
 		{
+			var queue = icon.ProductionQueue;
+			if (icon.Action != null)
+			{
+				var player = queue.Actor.Owner.PlayerActor;
+				if (btn == MouseButton.Left && !World.IsReplay && !World.Paused && queue.Actor.Owner == World.LocalPlayer && icon.Action.IsVisible(player))
+					for (var i = 0; i < ProductionBatchPolicy.ResolveActionCount(BuildCountMultiplier); i++)
+						World.IssueOrder(new Order(icon.Action.OrderString, player, false));
+				return true;
+			}
+			if (UsesProductionTouch)
+			{
+				selectedTouchQueue = queue;
+				selectedTouchItem = icon.Name;
+			}
 			var startCount = ProductionBatchPolicy.ResolveStartCount(modifiers, BuildCountMultiplier);
 
 			// PERF: avoid an unnecessary enumeration by casting back to its known type
-			var cancelCount = modifiers.HasModifier(Modifiers.Ctrl) ? ((List<ProductionItem>)CurrentQueue.AllQueued()).Count : startCount;
+			var cancelCount = modifiers.HasModifier(Modifiers.Ctrl) ? ((List<ProductionItem>)queue.AllQueued()).Count : startCount;
 			var item = icon.Queued.FirstOrDefault();
-			var handled = btn == MouseButton.Left ? HandleLeftClick(item, icon, startCount, modifiers)
-				: btn == MouseButton.Right ? HandleRightClick(item, icon, cancelCount)
-				: btn == MouseButton.Middle && HandleMiddleClick(item, icon, cancelCount);
+			var handled = btn == MouseButton.Left ? HandleLeftClick(item, icon, queue, startCount, modifiers)
+				: btn == MouseButton.Right ? HandleRightClick(item, icon, queue, cancelCount)
+				: btn == MouseButton.Middle && HandleMiddleClick(item, icon, queue, cancelCount);
 
 			if (!handled)
 				Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Sounds", ClickDisabledSound, null);
@@ -614,12 +935,21 @@ namespace OpenRA.Mods.Common.Widgets
 
 		public void RefreshIcons()
 		{
-			icons = new Dictionary<Rectangle, ProductionIcon>();
-			var producer = CurrentQueue != null ? CurrentQueue.MostLikelyProducer() : default;
-			if (CurrentQueue == null || producer.Trait == null)
+			var displayEntries = DisplayBuildableEntries();
+			TotalIconCount = displayEntries.Length;
+			RefreshIcons(displayEntries);
+		}
+
+		void RefreshIcons((ActorInfo Item, ProductionQueue Queue)[] displayEntries)
+		{
+			// Retain capacity, but discard old cell references. Do not mutate old icons:
+			// an in-progress touch may still refer to one until its release/cancel.
+			icons.Clear();
+			if (CurrentQueue == null)
 			{
-				if (DisplayedIconCount != 0)
+				if (DisplayedIconCount != 0 || gridLayoutChanged)
 				{
+					gridLayoutChanged = false;
 					OnIconCountChanged(DisplayedIconCount, 0);
 					DisplayedIconCount = 0;
 				}
@@ -630,34 +960,73 @@ namespace OpenRA.Mods.Common.Widgets
 			var oldIconCount = DisplayedIconCount;
 			DisplayedIconCount = 0;
 
+			// Losing a producer can shorten the list while the last page is visible.
+			IconRowOffset = Math.Clamp(IconRowOffset, 0, LastRowOffset);
 			var rb = RenderBounds;
-			var faction = producer.Trait.Faction;
-
-			foreach (var item in AllBuildables.Skip(IconRowOffset * Columns).Take(MaxIconRowOffset * Columns))
+			var actions = PaletteActions();
+			foreach (var entry in displayEntries.Skip(IconRowOffset * Columns).Take(MaxIconRowOffset * Columns))
 			{
+				var item = entry.Item;
+				var queue = entry.Queue;
+				var producer = queue.MostLikelyProducer();
+				var faction = producer.Trait.Faction;
 				var x = DisplayedIconCount % Columns;
 				var y = DisplayedIconCount / Columns;
 				var rect = new Rectangle(rb.X + x * (IconSize.X + IconMargin.X), rb.Y + y * (IconSize.Y + IconMargin.Y), IconSize.X, IconSize.Y);
 
-				var rsi = item.TraitInfo<RenderSpritesInfo>();
-				var icon = new Animation(World, rsi.GetImage(item, faction));
 				var bi = item.TraitInfo<BuildableInfo>();
-				icon.Play(bi.Icon);
+				var generatedImage = ProductionIconPresentation.IsHighDefinitionEnabled(Game.Settings.Game, Platform.IsIOS)
+					? ProductionIconPresentation.AvailableActorImage(item.Name, Columns == 1,
+						image => ProductionIconPresentation.Has(World, image)) : null;
+				var approved = generatedImage == null ? null : ProductionIconPresentation.ApprovedImage(item.Name,
+					image => ProductionIconPresentation.Has(World, image));
+				var uncaptioned = approved != null;
+				generatedImage = approved ?? generatedImage;
+
+				var rsi = item.TraitInfo<RenderSpritesInfo>();
+				var icon = new Animation(World, generatedImage ?? rsi.GetImage(item, faction));
+				icon.Play(generatedImage != null ? "icon" : bi.Icon);
 
 				var palette = bi.IconPaletteIsPlayerPalette ? bi.IconPalette + producer.Actor.Owner.InternalName : bi.IconPalette;
 
+				var paletteAction = actions.FirstOrDefault(a => a.PaletteActor == item.Name);
+				var fullCell = generatedImage != null;
+				var captionKey = paletteAction?.Caption ?? bi.IconCaption;
+				if (fullCell && string.IsNullOrEmpty(captionKey))
+					captionKey = item.TraitInfos<TooltipInfo>().FirstOrDefault(info => info.EnabledByDefault)?.Name;
+
+				var caption = string.IsNullOrEmpty(captionKey) ? (fullCell ? item.Name : null) : FluentProvider.GetMessage(captionKey);
+				var width = Math.Max(1, IconSize.X - 4);
+				var font = overlayFont.Measure(caption).X > width || IconSize.Y < 44 ? compactFont : overlayFont;
+				var lines = ProductionIconPresentation.CaptionLines(caption, width, IconSize.Y >= 46, s => font.Measure(s).X);
+				var layout = ProductionIconPresentation.CaptionLayout(IconSize.Y,
+					string.IsNullOrEmpty(lines.First) ? 0 : font.Measure(null).Y, lines.Second != null);
+				var extent = font.FittedLabelBottomPixels(lines.Second ?? lines.First, width, layout.LineHeight, true);
+				var picture = fullCell && !uncaptioned ? Artwork(item.Name, icon.Image) : icon.Image;
+				var cost = paletteAction?.Cost ?? queue.GetProductionCost(item);
 				var pi = new ProductionIcon()
 				{
 					Actor = item,
+					Action = paletteAction,
+					FullCell = fullCell,
+					Artwork = ProductionIconPresentation.ArtworkSlices(picture.Bounds.Size, new Size(rect.Width, rect.Height),
+						uncaptioned ? item.Name : null),
+					Layout = layout,
+					CaptionExtentPixels = extent,
+					IconCaption = lines.First,
+					SecondLine = lines.Second,
+					CaptionFont = font,
+					Cost = cost,
+					Price = ProductionIconPresentation.Price(cost),
 					Name = item.Name,
 					Hotkey = DisplayedIconCount < HotkeyCount ? hotkeys[DisplayedIconCount] : null,
-					Sprite = icon.Image,
+					Sprite = picture,
 					Palette = worldRenderer.Palette(palette),
 					IconClockPalette = worldRenderer.Palette(ClockPalette),
 					IconDarkenPalette = worldRenderer.Palette(NotBuildablePalette),
 					Pos = new float2(rect.Location),
-					Queued = currentQueue.AllQueued().Where(a => a.Item == item.Name).ToList(),
-					ProductionQueue = currentQueue
+					Queued = queue.AllQueued().Where(a => a.Item == item.Name).ToList(),
+					ProductionQueue = queue
 				};
 
 				icons.Add(rect, pi);
@@ -666,94 +1035,331 @@ namespace OpenRA.Mods.Common.Widgets
 
 			eventBounds = icons.Keys.Union();
 
-			if (oldIconCount != DisplayedIconCount)
+			if (oldIconCount != DisplayedIconCount || gridLayoutChanged)
+			{
+				gridLayoutChanged = false;
 				OnIconCountChanged(oldIconCount, DisplayedIconCount);
+			}
 		}
 
-		public override void Draw()
+		// Only legacy cards have a baked-in label. Remasters use the entire texture.
+		Sprite Artwork(string actor, Sprite source)
 		{
-			timeOffset = iconOffset - overlayFont.Measure(WidgetUtils.FormatTime(0, World.Timestep)) / 2;
+			if (source.Channel != TextureChannel.RGBA)
+				return source;
 
-			if (CurrentQueue == null)
+			if (ProductionIconPresentation.IsUncaptionedCrate(actor, source.Bounds.Size))
+				return source;
+
+			artworkFractions.TryGetValue(actor, out var fraction);
+			var height = ProductionIconPresentation.ArtworkHeight(source.Bounds.Height, fraction);
+			if (!artwork.TryGetValue((source, height), out var picture))
+				artwork[(source, height)] = picture = Slice(source, 0, 0, source.Bounds.Width, height);
+
+			return picture;
+		}
+
+		static Sprite Slice(Sprite source, int x, int y, int width, int height) =>
+			new(source.Sheet, new Rectangle(source.Bounds.X + x, source.Bounds.Y + y, width, height),
+				source.ZRamp, float3.Zero, source.Channel, source.BlendMode);
+
+		// Artwork, progress and disabled shading must cover the same clip.
+		static (float2 Origin, float2 Size) ProjectedCell(ProductionIcon icon, Size cell)
+		{
+			var renderer = Game.Renderer;
+			var scale = renderer.WindowScale;
+			if (!icon.FullCell || scale == (int)scale)
+				return (icon.Pos, new float2(cell.Width, cell.Height));
+
+			var x = (int)icon.Pos.X;
+			var y = (int)icon.Pos.Y;
+			var rx = renderer.UiRasterScaleX;
+			var ry = renderer.UiRasterScaleY;
+			var origin = new float2(ProductionIconPresentation.CellEdge(x, scale, rx),
+				ProductionIconPresentation.CellEdge(y, scale, ry));
+			var end = new float2(ProductionIconPresentation.CellEdge(x + cell.Width, scale, rx),
+				ProductionIconPresentation.CellEdge(y + cell.Height, scale, ry));
+			return (origin, end - origin);
+		}
+
+		void DrawArtwork(ProductionIcon icon, Size cell)
+		{
+			var source = icon.Sprite;
+			var size = source.Bounds.Size;
+			var plan = icon.Artwork;
+			var (origin, projected) = ProjectedCell(icon, cell);
+			var dx = projected.X / Math.Max(1, cell.Width);
+			var dy = projected.Y / Math.Max(1, cell.Height);
+
+			void DrawPart(Sprite part, float x, float y, float width, float height) =>
+				WidgetUtils.DrawSprite(part, origin + new float2(x * dx, y * dy), new float2(width * dx, height * dy));
+
+			if (plan.First == 0)
+			{
+				DrawPart(source, 0, 0, cell.Width, cell.Height);
 				return;
+			}
 
-			var buildableItems = CurrentQueue.BuildableItems();
+			// All views share the original atlas. Keys contain source landmarks
+			// only, never screen coordinates or localized caption dimensions.
+			var key = (source, plan.Horizontal, plan.First, plan.Last);
+			if (!pictureStrips.TryGetValue(key, out var strips))
+			{
+				var length = plan.Horizontal ? size.Width : size.Height;
+				Sprite Strip(int offset, int count) => plan.Horizontal
+					? Slice(source, offset, 0, count, size.Height)
+					: Slice(source, 0, offset, size.Width, count);
+				strips = (Strip(0, plan.First), Strip(plan.First, length - plan.First - plan.Last),
+					Strip(length - plan.Last, plan.Last));
+				pictureStrips.Add(key, strips);
+			}
 
-			// Icons
-			Game.Renderer.EnableAntialiasingFilter();
+			void DrawStrip(Sprite sprite, float from, float to)
+			{
+				if (!plan.Horizontal)
+				{
+					DrawPart(sprite, 0, from, cell.Width, to - from);
+					return;
+				}
+
+				if (plan.Ground == 0)
+				{
+					DrawPart(sprite, from, 0, to - from, cell.Height);
+					return;
+				}
+
+				if (!foregroundStrips.TryGetValue((sprite, plan.Ground), out var parts))
+				{
+					var width = sprite.Bounds.Width;
+					parts = (Slice(sprite, 0, 0, width, plan.Ground),
+						Slice(sprite, 0, plan.Ground, width, size.Height - plan.Ground));
+					foregroundStrips.Add((sprite, plan.Ground), parts);
+				}
+
+				DrawPart(parts.Body, from, 0, to - from, plan.GroundStart);
+				DrawPart(parts.Foot, from, plan.GroundStart, to - from, cell.Height - plan.GroundStart);
+			}
+
+			DrawStrip(strips.First, 0, plan.Start);
+			DrawStrip(strips.Middle, plan.Start, plan.End);
+			DrawStrip(strips.Last, plan.End, plan.Horizontal ? cell.Width : cell.Height);
+		}
+
+		void DrawCameos()
+		{
+			var allowUpscaling = Platform.IsIOS || Columns == 1;
 			foreach (var icon in icons.Values)
 			{
-				var cameoScale = ProductionCameoScalePolicy.Resolve(
-					icon.Sprite.Size.X, icon.Sprite.Size.Y, IconSize.X, IconSize.Y);
-				WidgetUtils.DrawSpriteCentered(icon.Sprite, icon.Palette, icon.Pos + iconOffset, cameoScale);
+				using var iconSample = PerformanceCategoryProfiler.Global.Measure("Production Icon Draw");
+				var cameo = new Size((int)icon.Sprite.Size.X, (int)icon.Sprite.Size.Y);
+				var cell = new Size(IconSize.X, IconSize.Y);
+				var center = icon.Pos + (icon.FullCell ? 0.5f * IconSize.ToFloat2() : iconOffset);
+				Game.Renderer.EnableScissor(new Rectangle((int)icon.Pos.X, (int)icon.Pos.Y, IconSize.X, IconSize.Y));
+				try
+				{
+					if (icon.FullCell && icon.Sprite.Channel == TextureChannel.RGBA)
+						DrawArtwork(icon, cell);
+					else
+					{
+						var scale = icon.FullCell ? ProductionIconPresentation.CoverScale(cameo, cell)
+							: ProductionIconPresentation.Scale(cameo, cell, allowUpscaling);
+						WidgetUtils.DrawSpriteCentered(icon.Sprite, icon.Palette, center, scale);
+					}
+				}
+				finally { Game.Renderer.DisableScissor(); }
 
 				// Draw the ProductionIconOverlay's sprites
 				foreach (var pio in pios.Where(p => p.IsOverlayActive(icon.Actor)))
-					WidgetUtils.DrawSpriteCentered(pio.Sprite, worldRenderer.Palette(pio.Palette), icon.Pos + iconOffset + pio.Offset(IconSize));
+				{
+					Game.Renderer.EnableScissor(new Rectangle((int)icon.Pos.X, (int)icon.Pos.Y, IconSize.X, IconSize.Y));
+					try
+					{
+						var badge = center + pio.Offset(IconSize);
+						// Rank emblems in the top corners must clear the price and queue.
+						if (badge.X < center.X || icon.Queued.Count > 0)
+							badge = new float2(badge.X, Math.Max(badge.Y, icon.Pos.Y + Math.Min(13, IconSize.Y / 3) + pio.Sprite.Size.Y * 0.5f));
+						WidgetUtils.DrawSpriteCentered(pio.Sprite, worldRenderer.Palette(pio.Palette), badge);
+					}
+					finally { Game.Renderer.DisableScissor(); }
+				}
+			}
+		}
 
+		void DrawClocksAndMasks()
+		{
+			var allowUpscaling = Platform.IsIOS || Columns == 1;
+			foreach (var icon in icons.Values)
+			{
+				var cameo = new Size((int)icon.Sprite.Size.X, (int)icon.Sprite.Size.Y);
+				var cell = new Size(IconSize.X, IconSize.Y);
+				var (origin, projected) = ProjectedCell(icon, cell);
+				var center = origin + (icon.FullCell ? 0.5f * projected : iconOffset);
+				var cover = icon.FullCell ? Math.Max(projected.X / Math.Max(1, cell.Width),
+					projected.Y / Math.Max(1, cell.Height)) : 1f;
+				var clip = new Rectangle((int)icon.Pos.X, (int)icon.Pos.Y, IconSize.X, IconSize.Y);
+				if (!icon.FullCell)
+				{
+					var scale = ProductionIconPresentation.Scale(cameo, cell, allowUpscaling);
+					var left = (int)Math.Floor(center.X - cameo.Width * scale / 2);
+					var top = (int)Math.Floor(center.Y - cameo.Height * scale / 2);
+					var right = (int)Math.Ceiling(center.X + cameo.Width * scale / 2);
+					var bottom = (int)Math.Ceiling(center.Y + cameo.Height * scale / 2);
+					clip = Rectangle.Intersect(clip, new Rectangle(left, top, right - left, bottom - top));
+				}
+
+				Game.Renderer.EnableScissor(clip);
+				try
+				{
 				// Build progress
 				if (icon.Queued.Count > 0)
 				{
 					var first = icon.Queued[0];
 					clock.PlayFetchIndex(ClockSequence,
 						() => (first.TotalTime - first.RemainingTime)
-							* (clock.CurrentSequence.Length - 1) / first.TotalTime);
+							* (clock.CurrentSequence.Length - 1) / Math.Max(1, first.TotalTime));
 					clock.Tick();
 
-					WidgetUtils.DrawSpriteCentered(clock.Image, icon.IconClockPalette, icon.Pos + iconOffset);
+					var clockScale = ProductionIconPresentation.MaskCoverScale(cameo, cell,
+						new Size((int)clock.Image.Size.X, (int)clock.Image.Size.Y), allowUpscaling, icon.FullCell);
+					WidgetUtils.DrawSpriteCentered(clock.Image, icon.IconClockPalette,
+						center, clockScale * cover);
 				}
-				else if (!buildableItems.Any(a => a.Name == icon.Name))
-					WidgetUtils.DrawSpriteCentered(cantBuild.Image, icon.IconDarkenPalette, icon.Pos + iconOffset);
+				else if (icon.Action != null ? !icon.Action.IsVisible(icon.ProductionQueue.Actor.Owner.PlayerActor) ||
+					icon.ProductionQueue.Actor.Owner.PlayerActor.Trait<PlayerResources>().GetCashAndResources() < icon.Action.Cost : !buildableNames.Contains(icon.Name))
+				{
+					var maskScale = ProductionIconPresentation.MaskCoverScale(cameo, cell,
+						new Size((int)cantBuild.Image.Size.X, (int)cantBuild.Image.Size.Y), allowUpscaling, icon.FullCell);
+					WidgetUtils.DrawSpriteCentered(cantBuild.Image, icon.IconDarkenPalette,
+						center, maskScale * cover);
+				}
+				}
+				finally { Game.Renderer.DisableScissor(); }
 			}
+		}
 
-			Game.Renderer.DisableAntialiasingFilter();
+		public override void Draw()
+		{
+			if (CurrentQueue == null)
+				return;
+
+			// The iOS/HD shell supplies an explicit viewport; clips nest with mask clips.
+			// Desktop legacy palettes have auto-sized zero Bounds and keep their old path.
+			var clipped = Platform.IsIOS || ExternalSidebarLayout;
+			if (clipped)
+				Game.Renderer.EnableScissor(Rectangle.Intersect(RenderBounds,
+					new Rectangle(0, 0, Game.Renderer.Resolution.Width, Game.Renderer.Resolution.Height)));
+			try { DrawPalette(); }
+			finally
+			{
+				if (clipped)
+					Game.Renderer.DisableScissor();
+			}
+		}
+
+		void DrawPalette()
+		{
+			if (CurrentQueue == null)
+				return;
+
+			buildableNames.Clear();
+			foreach (var queue in currentQueues)
+				foreach (var item in queue.BuildableItems())
+					buildableNames.Add(item.Name);
+
+			// Cells do not overlap. Group alpha cameos before multiplicative masks
+			// instead of flushing the GPU batch twice for every unavailable icon.
+			using (PerformanceCategoryProfiler.Global.Measure("Production AA Enable"))
+				Game.Renderer.EnableAntialiasingFilter();
+			DrawCameos();
+			DrawClocksAndMasks();
+
+			using (PerformanceCategoryProfiler.Global.Measure("Production AA Disable"))
+				Game.Renderer.DisableAntialiasingFilter();
 
 			// Overlays
 			foreach (var icon in icons.Values)
 			{
-				var total = icon.Queued.Count;
-				if (total > 0)
-				{
-					var first = icon.Queued[0];
-					var waiting = !CurrentQueue.IsProducing(first) && !first.Done;
-					if (first.Done)
-					{
-						if (ReadyTextStyle == ReadyTextStyleOptions.Solid || orderManager.LocalFrameNumber * worldRenderer.World.Timestep / 360 % 2 == 0)
-							overlayFont.DrawTextWithContrast(ReadyText, icon.Pos + readyOffset, TextColor, Color.Black, 1);
-						else if (ReadyTextStyle == ReadyTextStyleOptions.AlternatingColor)
-							overlayFont.DrawTextWithContrast(ReadyText, icon.Pos + readyOffset, ReadyTextAltColor, Color.Black, 1);
-					}
-					else if (first.Paused)
-						overlayFont.DrawTextWithContrast(HoldText,
-							icon.Pos + holdOffset,
-							TextColor, Color.Black, 1);
-					else if (!waiting && DrawTime)
-						overlayFont.DrawTextWithContrast(WidgetUtils.FormatTime(first.Queue.RemainingTimeActual(first), World.Timestep),
-							icon.Pos + timeOffset,
-							TextColor, Color.Black, 1);
-
-					if (first.Infinite && symbolFont != null)
-						symbolFont.DrawTextWithContrast(InfiniteSymbol,
-							icon.Pos + infiniteOffset,
-							TextColor, Color.Black, 1);
-					else if (total > 1 || waiting)
-					{
-						var pos = QueuedOffset;
-						if (QueuedTextAlign != TextAlign.Left)
-						{
-							var size = overlayFont.Measure(total.ToString(NumberFormatInfo.CurrentInfo));
-
-							pos = QueuedTextAlign == TextAlign.Center ?
-								new float2(QueuedOffset.X - size.X / 2, QueuedOffset.Y) :
-								new float2(QueuedOffset.X - size.X, QueuedOffset.Y);
-						}
-
-						overlayFont.DrawTextWithContrast(total.ToString(NumberFormatInfo.CurrentInfo),
-							icon.Pos + pos,
-							TextColor, Color.Black, 1);
-					}
-				}
+				Game.Renderer.EnableScissor(new Rectangle((int)icon.Pos.X, (int)icon.Pos.Y, IconSize.X, IconSize.Y));
+				try { DrawLabels(icon); }
+				finally { Game.Renderer.DisableScissor(); }
 			}
+		}
+
+		void DrawLabels(ProductionIcon icon)
+		{
+			if (ShouldFlashCameo(icon.Actor.Name))
+				WidgetUtils.FillRectWithColor(new Rectangle((int)icon.Pos.X, (int)icon.Pos.Y,
+					IconSize.X, IconSize.Y), Color.FromArgb(115, 255, 255, 255));
+
+			var available = icon.Action != null ? icon.ProductionQueue.Actor.Owner.PlayerActor.Trait<PlayerResources>().GetCashAndResources() >= icon.Cost
+				: buildableNames.Contains(icon.Name) || icon.Queued.Count > 0;
+			if (!string.IsNullOrEmpty(icon.IconCaption))
+			{
+				var font = icon.CaptionFont;
+				var twoLines = icon.SecondLine != null;
+				var lineHeight = icon.Layout.LineHeight;
+				var color = ProductionIconPresentation.CaptionColor(available);
+				var outline = ProductionIconPresentation.CaptionOutline;
+				var renderer = Game.Renderer;
+				var centerY = ProductionIconPresentation.CaptionCenterY((int)icon.Pos.Y + IconSize.Y,
+					icon.CaptionExtentPixels, renderer.WindowScale, renderer.UiRasterScaleY);
+				var bottom = new float2(icon.Pos.X + IconSize.X * 0.5f, centerY);
+				var top = twoLines ? bottom - new float2(0, lineHeight + 1) : bottom;
+				font.DrawFittedCaption(icon.IconCaption, top, IconSize.X - 4, lineHeight, color, outline);
+				if (twoLines)
+					font.DrawFittedCaption(icon.SecondLine, bottom, IconSize.X - 4, lineHeight, color, outline);
+			}
+
+			// Keep the price anchored on the left even as the queue changes.
+			var total = icon.Queued.Count;
+			var first = total > 0 ? icon.Queued[0] : null;
+			var waiting = first != null && !icon.ProductionQueue.IsProducing(first) && !first.Done;
+			var infinite = first != null && first.Infinite && symbolFont != null;
+			var count = infinite ? InfiniteSymbol : total > 1 || waiting ? total.ToString(NumberFormatInfo.CurrentInfo) : null;
+			var countFont = infinite ? symbolFont : overlayFont;
+			var countSize = countFont.Measure(count);
+			var inset = infinite ? infiniteOffset : QueuedOffset;
+			var priceSize = compactFont.Measure(icon.Price);
+			var row = ProductionIconPresentation.TopRow(IconSize.X, priceSize.X, countSize.X, (int)inset.X);
+			var priceColor = available ? Color.FromArgb(255, 223, 119) :
+				icon.Action != null ? Color.Red : Color.FromArgb(205, 190, 149);
+			var priceHeight = Math.Min(priceSize.Y, Math.Max(1, IconSize.Y / 4));
+			compactFont.DrawFittedLabel(icon.Price, icon.Pos + new float2(row.PriceLeft + row.PriceWidth * 0.5f, 1 + priceHeight * 0.5f),
+				row.PriceWidth, priceHeight, priceColor, Color.Black);
+
+			if (total == 0)
+				return;
+
+			var statusTop = 3 + priceHeight;
+			if (count != null)
+			{
+				var countHeight = Math.Min(countSize.Y, Math.Max(1, IconSize.Y / 4));
+				var x = row.CountLeft + 0.5f * row.CountWidth;
+				countFont.DrawFittedLabel(count, icon.Pos + new float2(x, inset.Y + 0.5f * countHeight),
+					row.CountWidth, countHeight, TextColor, Color.Black);
+				statusTop = Math.Max(statusTop, (int)Math.Ceiling(inset.Y) + countHeight + 2);
+			}
+
+			// A two-line caption can leave less room than a native timer glyph.
+			var statusHeight = icon.Layout.Rows - statusTop - 1;
+			if (statusHeight <= 0)
+				return;
+
+			var statusCenter = icon.Pos + new float2(IconSize.X * 0.5f, statusTop + statusHeight * 0.5f);
+			void Status(string text, Color color) =>
+				overlayFont.DrawFittedLabel(text, statusCenter, IconSize.X - 4, statusHeight, color, Color.Black);
+
+			if (first.Done)
+			{
+				if (ReadyTextStyle == ReadyTextStyleOptions.Solid || orderManager.LocalFrameNumber * worldRenderer.World.Timestep / 360 % 2 == 0)
+					Status(ReadyText, TextColor);
+				else if (ReadyTextStyle == ReadyTextStyleOptions.AlternatingColor)
+					Status(ReadyText, ReadyTextAltColor);
+			}
+			else if (first.Paused)
+				Status(HoldText, TextColor);
+			else if (!waiting && DrawTime)
+				Status(WidgetUtils.FormatTime(first.Queue.RemainingTimeActual(first), World.Timestep), TextColor);
 		}
 
 		public override string GetCursor(int2 pos)

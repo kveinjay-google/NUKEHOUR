@@ -32,14 +32,14 @@ namespace OpenRA.Mods.Common.Scripting
 			"(in cells) that will be considered close enough to complete the activity.")]
 		public void Move(CPos cell, int closeEnough = 0)
 		{
-			Self.QueueActivity(new Move(Self, cell, WDist.FromCells(closeEnough)));
+			Self.QueueActivity(mobile.ScriptedMoveTo(cell, closeEnough));
 		}
 
 		[ScriptActorPropertyActivity]
 		[Desc("Moves within the cell grid, ignoring lane biases.")]
 		public void ScriptedMove(CPos cell)
 		{
-			Self.QueueActivity(new Move(Self, cell));
+			Self.QueueActivity(mobile.ScriptedMoveTo(cell, ignoreLaneBias: true));
 		}
 
 		[ScriptActorPropertyActivity]

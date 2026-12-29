@@ -1,4 +1,4 @@
-mod-windowtitle = NUKE HOUR
+mod-windowtitle = Nuke Hour
 
 modcontent-installprompt =
     Red Alert 2 requires artwork and audio files from the original game.

@@ -49,8 +49,22 @@ namespace OpenRA.Primitives
 				actions.RemoveRange(0, index);
 			}
 
-			foreach (var delayedAction in pendingActions)
-				delayedAction.Action();
+			for (var i = 0; i < pendingActions.Length; i++)
+			{
+				var action = pendingActions[i].Action;
+				if (!OpenRA.Support.PerformanceBenchmarkPolicy.RecordFrameDiagnostics)
+				{
+					action();
+					continue;
+				}
+
+				// Record metadata only. Never stringify captured values or callback arguments.
+				var method = action.Method;
+				using var trace = DiagnosticTrace.Scope(DiagnosticSubsystem.Logic,
+					$"DelayedAction:{method.DeclaringType?.FullName}.{method.Name}");
+				trace.Progress(i + 1, pendingActions.Length);
+				action();
+			}
 		}
 
 		int Index(DelayedAction action)

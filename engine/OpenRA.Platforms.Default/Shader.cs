@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using OpenRA.Graphics;
+using SDL2;
 
 namespace OpenRA.Platforms.Default
 {
@@ -33,6 +34,14 @@ namespace OpenRA.Platforms.Default
 			code = code.Replace("{VERSION}", version);
 
 			var shader = OpenGL.glCreateShader(type);
+			var createError = OpenGL.glGetError();
+			if (shader == 0 || createError != OpenGL.GL_NO_ERROR)
+			{
+				var details = ShaderFailureDetails(shader, createError);
+				Log.Write("graphics", $"Unable to create shader object {name}. {details}");
+				throw new InvalidProgramException($"Unable to create shader object {name}. {details}");
+			}
+
 			OpenGL.CheckGLError();
 			unsafe
 			{
@@ -42,6 +51,14 @@ namespace OpenRA.Platforms.Default
 
 			OpenGL.CheckGLError();
 			OpenGL.glCompileShader(shader);
+			var compileCallError = OpenGL.glGetError();
+			if (compileCallError != OpenGL.GL_NO_ERROR)
+			{
+				var details = ShaderFailureDetails(shader, compileCallError);
+				Log.Write("graphics", $"Unable to compile shader object {name}. {details}");
+				throw new InvalidProgramException($"Unable to compile shader object {name}. {details}");
+			}
+
 			OpenGL.CheckGLError();
 			OpenGL.glGetShaderiv(shader, OpenGL.GL_COMPILE_STATUS, out var success);
 			OpenGL.CheckGLError();
@@ -51,11 +68,22 @@ namespace OpenRA.Platforms.Default
 				var log = new StringBuilder(len);
 				OpenGL.glGetShaderInfoLog(shader, len, out _, log);
 
-				Log.Write("graphics", $"GL Info Log:\n{log}");
-				throw new InvalidProgramException($"Compile error in shader object {name}.");
+				var details = ShaderFailureDetails(shader, OpenGL.GL_NO_ERROR);
+				Log.Write("graphics", $"GL Info Log:\n{log}\n{details}");
+				throw new InvalidProgramException($"Compile error in shader object {name}. {details}");
 			}
 
 			return shader;
+		}
+
+		static string ShaderFailureDetails(uint shader, int error)
+		{
+			var context = SDL.SDL_GL_GetCurrentContext();
+			var window = SDL.SDL_GL_GetCurrentWindow();
+			var glVersion = OpenGL.glGetString(OpenGL.GL_VERSION);
+			var shaderVersion = OpenGL.glGetString(OpenGL.GL_SHADING_LANGUAGE_VERSION);
+			return $"shader={shader}; glError=0x{error:X4}; context=0x{context.ToInt64():X}; " +
+				$"window=0x{window.ToInt64():X}; GL='{glVersion}'; GLSL='{shaderVersion}'.";
 		}
 
 		public Shader(IShaderBindings bindings)

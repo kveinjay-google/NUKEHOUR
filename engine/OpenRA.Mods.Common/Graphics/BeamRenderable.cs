@@ -40,6 +40,12 @@ namespace OpenRA.Mods.Common.Graphics
 		public IRenderable OffsetBy(in WVec vec) { return new BeamRenderable(Pos + vec, ZOffset, length, shape, width, color); }
 		public IRenderable AsDecoration() { return this; }
 
+		float3 ProjectPosition(WorldRenderer wr, WPos position) => wr.Screen3DPosition(position) +
+			new float3(0, 0, (float)wr.TileSize.Height * ZOffset / wr.TileScale);
+
+		public (float3 Start, float3 End) ScreenEndpoints(WorldRenderer wr) =>
+			(ProjectPosition(wr, Pos), ProjectPosition(wr, Pos + length));
+
 		public IFinalizedRenderable PrepareRender(WorldRenderer wr) { return this; }
 		public void Render(WorldRenderer wr)
 		{
@@ -51,16 +57,15 @@ namespace OpenRA.Mods.Common.Graphics
 			{
 				var delta = length * width.Length / (2 * vecLength);
 				var corner = new WVec(-delta.Y, delta.X, delta.Z);
-				var a = wr.Screen3DPosition(Pos - corner);
-				var b = wr.Screen3DPosition(Pos + corner);
-				var c = wr.Screen3DPosition(Pos + corner + length);
-				var d = wr.Screen3DPosition(Pos - corner + length);
+				var a = ProjectPosition(wr, Pos - corner);
+				var b = ProjectPosition(wr, Pos + corner);
+				var c = ProjectPosition(wr, Pos + corner + length);
+				var d = ProjectPosition(wr, Pos - corner + length);
 				Game.Renderer.WorldRgbaColorRenderer.FillRect(a, b, c, d, color);
 			}
 			else
 			{
-				var start = wr.Screen3DPosition(Pos);
-				var end = wr.Screen3DPosition(Pos + length);
+				var (start, end) = ScreenEndpoints(wr);
 				var screenWidth = wr.ScreenVector(new WVec(width, WDist.Zero, WDist.Zero))[0];
 				Game.Renderer.WorldRgbaColorRenderer.DrawLine(start, end, screenWidth, color);
 			}

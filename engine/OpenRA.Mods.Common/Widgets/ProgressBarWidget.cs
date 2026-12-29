@@ -49,13 +49,15 @@ namespace OpenRA.Mods.Common.Widgets
 		public override void Draw()
 		{
 			var rb = RenderBounds;
-			var percentage = GetPercentage();
+			var percentage = Math.Clamp(GetPercentage(), 0, 100);
 			WidgetUtils.DrawPanel(Background, rb);
 
 			var minBarWidth = ChromeProvider.GetMinimumPanelSize(Bar).Width;
-			var maxBarWidth = rb.Width - BarMargin.Width * 2;
+			var maxBarWidth = Math.Max(0, rb.Width - BarMargin.Width * 2);
+			if ((!wasIndeterminate && percentage == 0) || maxBarWidth == 0 || rb.Height <= 2 * BarMargin.Height)
+				return;
 			var barWidth = wasIndeterminate ? maxBarWidth / 4 : percentage * maxBarWidth / 100;
-			barWidth = Math.Max(barWidth, minBarWidth);
+			barWidth = Math.Min(maxBarWidth, Math.Max(barWidth, minBarWidth));
 
 			var barOffset = wasIndeterminate ? (int)(0.75 * offset * maxBarWidth) : 0;
 			var barRect = new Rectangle(rb.X + BarMargin.Width + barOffset, rb.Y + BarMargin.Height, barWidth, rb.Height - 2 * BarMargin.Height);

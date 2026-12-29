@@ -44,6 +44,10 @@ e2:
 		Start: 292
 	icon:
 		Filename: e2icon.shp
+	garrison-muzzle:
+		Filename: uccons.shp
+		Length: *
+		Tick: 80
 
 flakt:
 	Inherits: ^ArmedInfantry
@@ -188,3 +192,39 @@ yuripr:
 		Filename: yuripr.shp
 	icon:
 		Filename: yurpicon.shp
+
+boris:
+	Inherits: ^ArmedInfantry
+	Inherits@MC: ^MindControllable
+	Defaults:
+		Filename: conqmd|boris.shp
+	idle2:
+		Length: 20
+	die1:
+		Start: 139
+	die2:
+		Start: 154
+	prone-stand:
+		Frames: 91, 97, 103, 109, 115, 121, 127, 133
+	prone-run:
+		Start: 91
+	shoot:
+		Start: 169
+	prone-shoot:
+		Start: 217
+	shoot-flare:
+		Start: 401
+		Facings: 8
+		Tick: 80
+	prone-shoot-flare:
+		Start: 401
+		Facings: 8
+		Tick: 80
+	liedown:
+		Start: 265
+	standup:
+		Start: 281
+	cheer:
+		Start: 297
+	icon:
+		Filename: cameomd|brisicon.shp

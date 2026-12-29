@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0-ios</TargetFramework>
+    <TargetFramework>net10.0-ios27.2</TargetFramework>
+    <SupportedOSPlatformVersion Condition="'$(NukeHourIos14Compatibility)' == 'true'">14.0</SupportedOSPlatformVersion>
     <OutputType>Library</OutputType>
     <AssemblyName>OpenRA.Platforms.Default</AssemblyName>
     <RootNamespace>OpenRA.Platforms.Default</RootNamespace>

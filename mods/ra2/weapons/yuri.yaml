@@ -2,23 +2,73 @@
 
 Virusgun:
 	Inherits: awp
-	ReloadDelay: 120
+	AdditionalTerrainTargets: Ground, Water
+	Warhead@TerrainCloud: VirusTerrainCloud
+	ReloadDelay: 100
 	Range: 9c0
 	Report: iviratta.wav
 	Warhead@1Dam: SpreadDamage
-		Damage: 200
+		Damage: 125
 		Versus:
 			Plate: 100
-			Light: 100
-			Heavy: 75
-		DamageTypes: BulletDeath
+			Light: 1
+			Heavy: 1
+			None: 100
+			Flak: 100
+			Medium: 1
+			Wood: 1
+			Steel: 1
+			Concrete: 1
+			Drone: 1
+			Rocket: 100
+		DamageTypes: VirusDeath
 	Warhead@2Eff: CreateEffect
 		Explosions: piff
+	Burst: 1
 
 VirusgunE:
 	Inherits: Virusgun
-	ReloadDelay: 100
+	ReloadDelay: 80
 	Range: 11c0
+	Burst: 1
+	Warhead@1Dam:
+		Damage: 125
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 1
+			Medium: 1
+			Heavy: 1
+			Wood: 1
+			Steel: 1
+			Concrete: 1
+			Drone: 1
+			Rocket: 100
+
+# rulesmd.ini VirusGas: one cell, uniform damage, including friendly units.
+VirusGas:
+	ValidTargets: Ground, Water
+	Warhead@Poison: SpreadDamage
+		Damage: 5
+		Range: 0, 1c0
+		Falloff: 100, 100
+		DamageCalculationType: CenterPosition
+		ValidTargets: Ground, Water
+		ValidRelationships: Ally, Neutral, Enemy
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 50
+			Medium: 50
+			Heavy: 50
+			Wood: 0
+			Steel: 0
+			Concrete: 0
+			Drone: 100
+			Rocket: 0
+		DamageTypes: VirusDeath, Poison, Prone300Percent
 
 TowerMindControl:
 	Inherits: MindControl
@@ -47,11 +97,20 @@ MagneShake:
 		Versus:
 			Wood: 100
 			Steel: 100
-			Concrete: 75
+			Concrete: 100
+			None: 0
+			Flak: 0
+			Plate: 0
+			Light: 0
+			Medium: 100
+			Heavy: 0
+			Drone: 0
+			Rocket: 0
 		DamageTypes: ExplosionDeath
 	Warhead@2Eff: CreateEffect
 		Explosions: piff
 		ValidTargets: Ground, Water, Air
+	Burst: 1
 
 MagneShakeE:
 	Inherits: MagneShake
@@ -96,8 +155,9 @@ ChaosAttack:
 		ValidTargets: Ground, Water, Air
 
 DiskLaser:
+	InvalidTargets: DiskDrain, DiskSteal
 	ReloadDelay: 80
-	Range: 6c0
+	Range: 7c0
 	Report: vfloatta.wav
 	ValidTargets: Ground, Water
 	Projectile: LaserZap
@@ -110,31 +170,47 @@ DiskLaser:
 		SecondaryBeamColor: FFFFFF80
 		UsePlayerColor: false
 	Warhead@1Dam: SpreadDamage
-		Damage: 75
+		Damage: 90
 		ValidTargets: Ground, Water
 		Versus:
 			None: 100
 			Flak: 100
 			Plate: 100
-			Light: 100
-			Medium: 100
-			Heavy: 100
+			Light: 50
+			Medium: 50
+			Heavy: 50
 			Wood: 100
 			Steel: 100
-			Concrete: 75
+			Concrete: 100
 			Drone: 100
 			Rocket: 100
-		DamageTypes: Prone50Percent, TriggerProne, ElectroDeath
+		DamageTypes: Prone100Percent, TriggerProne, ElectroDeath
 	Warhead@2Eff: CreateEffect
 		Explosions: piff
+	Burst: 1
 
 DiskLaserE:
 	Inherits: DiskLaser
-	Range: 8c0
+	Range: 7c0
 	Projectile: LaserZap
 		Color: FF000080
 	Warhead@1Dam: SpreadDamage
-		Damage: 100
+		DamageTypes: Prone100Percent, TriggerProne, ElectroDeath
+		Damage: 90
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 50
+			Medium: 50
+			Heavy: 50
+			Wood: 100
+			Steel: 100
+			Concrete: 100
+			Drone: 100
+			Rocket: 100
+	ReloadDelay: 80
+	Burst: 1
 
 DiskLaserAA:
 	Inherits: DiskLaser
@@ -148,17 +224,73 @@ DiskLaserAAE:
 	Warhead@1Dam: SpreadDamage
 		ValidTargets: Air
 
+DiskLaserForced:
+	Inherits: DiskLaser
+	-InvalidTargets:
+	ValidTargets: DiskDrain, DiskSteal
+
+DiskLaserForcedE:
+	Inherits: DiskLaserE
+	-InvalidTargets:
+	ValidTargets: DiskDrain, DiskSteal
+
+DiskDrain:
+	ReloadDelay: 5
+	Range: 0c256
+	TargetActorCenter: true
+	ValidTargets: DiskDrain
+	Projectile: InstantHit
+	Warhead@connect: FloatingDiskDrain
+		ValidTargets: DiskDrain
+		ValidRelationships: Enemy
+
+DiskSteal:
+	Inherits: DiskDrain
+	ValidTargets: DiskSteal
+	Warhead@connect: FloatingDiskDrain
+		ValidTargets: DiskSteal
+
 BoomerTorpedo:
 	Inherits: SubTorpedo
 	Report: vbooat2a.wav
 	Burst: 2
 	BurstDelays: 15
 	Warhead@1Dam: SpreadDamage
-		Damage: 120
+		DamageTypes: Prone50Percent, ExplosionDeath
+		Damage: 60
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 75
+			Medium: 100
+			Heavy: 100
+			Wood: 65
+			Steel: 65
+			Concrete: 60
+			Drone: 25
+			Rocket: 100
+	ReloadDelay: 120
 
 BoomerTorpedoE:
 	Inherits: BoomerTorpedo
 	Burst: 4
+	ReloadDelay: 120
+	Warhead@1Dam:
+		DamageTypes: Prone50Percent, ExplosionDeath
+		Damage: 60
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 75
+			Medium: 100
+			Heavy: 100
+			Wood: 65
+			Steel: 65
+			Concrete: 60
+			Drone: 25
+			Rocket: 100
 
 BoomerLauncher:
 	ReloadDelay: 30

@@ -18,6 +18,8 @@ options-starting-units =
 
 ## ai.yaml
 actor-player-modularbot-testai-name = 测试 AI
+bot-campaign-ai =
+    .name = 战役 AI
 
 ## aircraft.yaml
 actor-shad =
@@ -47,6 +49,9 @@ actor-pdplanehusk-name = 运输机
 actor-hornet-name = 大黄蜂
 actor-hornethusk-name = 大黄蜂
 actor-asw-name = 鱼鹰
+actor-spyp-name = 侦察机
+actor-bpln-name = 米格战机
+actor-bplnhusk-name = 米格战机
 
 actor-aswhusk =
     .name = 鱼鹰
@@ -122,11 +127,19 @@ actor-tany =
     精英突击步兵，配备
     双枪与 C4 炸药。
       擅长对抗步兵、建筑
-      不擅长对抗载具、飞机
-    特殊能力：用 C4 摧毁建筑
+      不擅长对抗飞机
+    C4 可摧毁建筑和舰船。
+    原版：不能炸坦克；尤里复仇：可以炸坦克。
 
     最多可训练 1 名。
+    复制中心可额外复制 1 名。
     .name = 谭雅
+
+dropdown-ra2-game-rules =
+    .label = 谭雅规则
+    .description = 切换原版或尤里复仇的谭雅爆破规则。只导入原版时自动使用原版；完整导入尤里复仇后可切换。联机规则由房主统一选择。
+    .original = 红色警戒2原版
+    .yuri = 尤里的复仇
 
 actor-jumpjet =
     .description =
@@ -210,7 +223,7 @@ actor-amradr =
     .paratrooperspower-paratroopers-name = 美国伞兵
     .paratrooperspower-paratroopers-description =
     一架运输机在地图任意位置
-    空投 8 名美国大兵。
+    空投 13 名美国大兵。
 
 actor-gaweap =
     .description = 生产载具。
@@ -225,6 +238,10 @@ actor-gayard =
 actor-gadept =
     .description = 维修载具并移除恐怖机器人（收费）。
     .name = 维修厂
+
+actor-garobo =
+    .description = 在建筑供电正常时维持遥控坦克运作。
+    .name = 机器人控制中心
 
 actor-gatech =
     .description = 解锁高级单位。
@@ -267,6 +284,8 @@ actor-gaweat =
     .name = 天气控制器
     .weathercontrolsupportpower-lightningstorm-name = 闪电风暴
     .weathercontrolsupportpower-lightningstorm-description = 操控天气摧毁敌军。
+
+script-chronowarp-name = 超时空传送落点
 
 actor-gacsph =
     .description = 可传送 3x3 范围内的单位。
@@ -324,6 +343,20 @@ actor-fv =
       擅长对抗步兵、飞机
       不擅长对抗载具、舰船
     特殊能力：武器随乘客变化。
+
+actor-robo =
+    .name = 遥控坦克
+    .description =
+    快速两栖战斗载具。
+      擅长对抗载具、舰船
+      机器人控制中心断电时无法行动
+
+actor-bfrt =
+    .name = 战斗要塞
+    .description =
+    重型突击运输载具。
+      可搭载五名步兵
+      乘员可在车内向外开火
 
 actor-sref =
     .description =
@@ -632,6 +665,18 @@ actor-yuripr =
     最多可训练 1 名。
     .name = 尤里X
 
+actor-boris =
+    .description =
+    苏军英雄，配备高威力突击步枪，
+    持续指示敌方建筑，呼叫两架米格战机；精英时为四架。
+    移动或停止攻击会中止空袭。
+      擅长对抗步兵、载具、建筑
+      不擅长对抗飞机
+
+    最多可训练 1 名。
+    .name = 鲍里斯
+
+
 ## soviet-naval.yaml
 actor-sapc =
     .description =
@@ -683,6 +728,8 @@ actor-narefn =
 actor-naradr =
     .description = 提供雷达。
     .name = 雷达塔
+    .spy-plane-name = 侦察机
+    .spy-plane-description = 派出侦察机飞越目标，揭开沿途的未探索区域。
 
 actor-naweap =
     .description = 生产载具。
@@ -710,6 +757,7 @@ actor-naclon =
     .description = 克隆大多数受训步兵。
     .name = 克隆缸
 
+actor-napsyb-name = 心灵信标
 actor-napsis =
     .description = 侦测敌方单位与攻击目标点
     .name = 心灵探测器
@@ -745,6 +793,12 @@ actor-nawall =
 actor-naflak =
     .description = 自动化防空防御。
     .name = 防空炮
+
+actor-nabnkr =
+    .description =
+    拥有五个射击孔的苏联步兵防御建筑。
+    步兵可以进入并从内部向敌人开火。
+    .name = 战斗碉堡
 
 actor-tesla =
     .description =
@@ -817,11 +871,11 @@ actor-caairp =
     .paratrooperspower-allies-name = 盟军伞兵
     .paratrooperspower-allies-description =
     一架运输机在地图任意位置
-    空投 6 名美国大兵。
+    空投 11 名美国大兵。
     .paratrooperspower-soviets-name = 苏军伞兵
     .paratrooperspower-soviets-description =
     一架运输机在地图任意位置
-    空投 9 名动员兵。
+    空投 14 名动员兵。
 
 actor-cahosp-name = 民用医院
 actor-cathosp-name = 科技医院
@@ -829,15 +883,15 @@ actor-caoutp-name = 科技前哨站
 
 ## world.yaml
 meta-baseworld =
-    .faction-random-name = 随机
+    .faction-random-name = 完全随机
     .faction-random-description =
     随机国家
     游戏开始时将随机选择一个国家。
-    .faction-allies-name = 盟军
+    .faction-allies-name = 随机盟军
     .faction-allies-description =
     随机盟军国家
     游戏开始时将随机选择一个盟军国家。
-    .faction-soviets-name = 苏军
+    .faction-soviets-name = 随机苏军
     .faction-soviets-description =
     随机苏军国家
     游戏开始时将随机选择一个苏军国家。
@@ -876,9 +930,9 @@ meta-baseworld =
     .faction-8-description =
     伊拉克
     特殊步兵：辐射工兵
-    .faction-9-name = 俄罗斯
+    .faction-9-name = 苏军
     .faction-9-description =
-    俄罗斯
+    苏军
     特殊载具：磁能坦克
 actor-v3 =
     .name = V3 火箭发射车
@@ -912,6 +966,7 @@ actor-yapowr =
     .name = 生化反应炉
     .description =
     为其他建筑供电。
+    最多可驻入五名步兵，每名额外提供 100 电力。
     供电量随建筑血量缩放。
 
 actor-yabrck =
@@ -932,6 +987,8 @@ actor-yaweap =
 actor-yadome =
     .name = 心灵感应器
     .description = 提供雷达并解锁高级单位。
+    .psychic-reveal-name = 心灵探测
+    .psychic-reveal-description = 揭开指定地点周围的未探索地形。
 
 actor-yawall =
     .name = 壁垒墙
@@ -992,10 +1049,9 @@ actor-yatech =
     .description = 解锁尤里高级科技。
 
 actor-yagrnd =
-    .name = 粉碎机
+    .name = 部队回收中心
     .description =
-    将单位回收为资金，
-    并可修理载具。
+    回收步兵和车辆，获得资金。
 
 actor-yadept =
     .name = 服务站
@@ -1082,3 +1138,103 @@ actor-bsub =
 
 actor-bmisl =
     .name = 飞弹潜艇导弹
+
+dropdown-starting-cash =
+    .label = 起始资金
+    .description = 玩家开局时拥有的资金数量。
+
+actor-camach =
+    .name = 科技机器商店
+
+actor-caslab =
+    .name = 秘密科技实验室
+
+actor-capowr =
+    .name = 科技电厂
+
+
+actor-camach-buildable =
+    .description = 自动修复己方机械单位。限建一座；需要作战实验室。
+
+actor-caslab-buildable =
+    .description = 随机解锁一种其他阵营特色单位。限建一座；需要作战实验室。
+
+actor-capowr-buildable =
+    .description = 提供 200 电力。限建一座；需要作战实验室。
+
+actor-ggi =
+    .name = 重装大兵
+    .description = 部署后使用导弹对抗装甲和空中目标，部署时无法被普通车辆碾压。
+
+faction-china-name = 龙国
+
+actor-hollywood-arnd =
+    .name = 阿诺
+    .description = 高频机枪攻击，擅长对付步兵。
+
+actor-hollywood-stln =
+    .name = 兰博
+    .description = 机枪打击步兵，榴弹攻击建筑。
+
+actor-hollywood-clnt =
+    .name = 快枪手
+    .description = 快速手枪射击，擅长对付步兵。
+
+production-duration-label = 建造／生产时间
+production-duration-description = 全局建造和生产耗时比例，数值越低越快；载具默认生产时间已缩短30%。多人房间以房主选择为准。
+production-duration-50 = 50%
+production-duration-60 = 60%
+production-duration-70 = 70%
+production-duration-80 = 80%
+production-duration-90 = 90%
+production-duration-100 = 100%
+
+actor-schp =
+    .name = 武装直升机
+    .description = 飞行时使用机枪，降落部署后使用远程火炮。\n  适合攻击步兵和建筑\n  无法攻击空中目标
+
+actor-naindp =
+    .name = 工业工厂
+    .description = 正常供电时，载具和舰船的生产费用降低25%。\n  每名玩家限建一座
+
+oil-income = 油井收益
+    .label = 油井收益
+    .description = 油井每次收益倍率，默认200%（翻倍）。
+ore-regrowth = 矿石再生
+    .label = 矿石再生
+    .description = 普通矿再生速率，默认130%（增加30%）。
+gems-regrowth = 宝石再生
+    .label = 宝石再生
+    .description = 宝石矿区再生速率，默认130%（增加30%）。
+
+economy-rate-100 = 100%
+economy-rate-130 = 130%
+economy-rate-150 = 150%
+economy-rate-200 = 200%
+economy-rate-250 = 250%
+economy-rate-300 = 300%
+economy-rate-400 = 400%
+
+republic-production-pla = 中國弩兵
+republic-production-caarmr = 训练中心
+
+actor-capars01-buildable =
+    .description = 覆盖基地的超级磁暴防御，射程30格。\n对地攻击，需要供电。\n耗电300，每位玩家限建1座。
+
+actor-howi-name = 榴弹炮
+
+checkbox-ai-repair-buildings =
+    .label = 维修建筑
+    .description = 允许电脑维修建筑。
+
+checkbox-ai-capture-tech =
+    .label = 占领科技建筑
+    .description = 允许电脑占领科技建筑。
+
+checkbox-ai-superweapons =
+    .label = 使用超级武器
+    .description = 允许电脑使用超级武器。
+
+checkbox-ai-expand-base =
+    .label = 扩建基地
+    .description = 允许电脑扩建基地。

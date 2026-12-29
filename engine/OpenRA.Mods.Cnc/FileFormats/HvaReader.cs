@@ -28,6 +28,8 @@ namespace OpenRA.Mods.Cnc.FileFormats
 			s.Seek(16, SeekOrigin.Begin);
 			FrameCount = s.ReadUInt32();
 			LimbCount = s.ReadUInt32();
+			if (LimbCount < 1 || LimbCount > 32 || FrameCount < 1 || FrameCount > 4096)
+				throw new InvalidDataException($"Invalid HVA layout for `{fileName}`: {LimbCount} sections, {FrameCount} frames.");
 
 			// Skip limb names
 			s.Seek(16 * LimbCount, SeekOrigin.Current);

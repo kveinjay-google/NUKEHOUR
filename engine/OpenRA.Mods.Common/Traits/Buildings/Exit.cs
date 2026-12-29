@@ -26,6 +26,9 @@ namespace OpenRA.Mods.Common.Traits
 		public readonly CVec ExitCell = CVec.Zero;
 		public readonly WAngle? Facing = null;
 
+		[Desc("Preferred direction for ground units to clear the exit before following the rally point.")]
+		public readonly CVec EgressDirection = CVec.Zero;
+
 		[Desc("Type tags on this exit.")]
 		public readonly HashSet<string> ProductionTypes = new();
 

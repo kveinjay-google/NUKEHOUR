@@ -1,15 +1,23 @@
 civ1:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivilianInfantry
 	Voiced:
 		VoiceSet: CivilianAlliedFemaleVoice
 
 civ2:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivilianInfantry
 
 civ3:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivilianInfantry
 
 civa:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivilianInfantry
 	Tooltip:
 		Name: actor-civa-name
@@ -17,6 +25,8 @@ civa:
 		VoiceSet: CivilianTexanVoice
 
 civb:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivilianInfantry
 	Tooltip:
 		Name: actor-civb-name
@@ -24,6 +34,8 @@ civb:
 		VoiceSet: CivilianTexanVoice
 
 civc:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivilianInfantry
 	Tooltip:
 		Name: actor-civc-name
@@ -31,11 +43,15 @@ civc:
 		VoiceSet: CivilianTexanVoice
 
 civbbp:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivilianInfantry
 	Tooltip:
 		Name: actor-civbbp-name
 
 civbfm:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivilianInfantry
 	Tooltip:
 		Name: actor-civbfm-name
@@ -45,6 +61,8 @@ civbfm:
 		StandSequences: stand
 
 civbf:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivilianInfantry
 	Voiced:
 		VoiceSet: CivilianAlliedFemaleVoice
@@ -56,6 +74,8 @@ civbf:
 		StandSequences: stand
 
 civbtm:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivilianInfantry
 	Tooltip:
 		Name: actor-civbtm-name
@@ -65,6 +85,8 @@ civbtm:
 		StandSequences: stand
 
 civsfm:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivilianInfantry
 	Tooltip:
 		Name: actor-civsfm-name
@@ -72,6 +94,8 @@ civsfm:
 		VoiceSet: CivilianSovietMaleVoice
 
 civsf:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivilianInfantry
 	Tooltip:
 		Name: actor-civsf-name
@@ -79,6 +103,8 @@ civsf:
 		VoiceSet: CivilianSovietFemaleVoice
 
 civstm:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivilianInfantry
 	Tooltip:
 		Name: actor-civstm-name
@@ -86,6 +112,8 @@ civstm:
 		VoiceSet: CivilianSovietMaleVoice
 
 vladimir:
+	DeliversCash:
+		Payload: 200
 	Inherits: ^CivilianInfantry
 	Tooltip:
 		Name: actor-vladimir-name
@@ -94,6 +122,8 @@ vladimir:
 		IdleSequences: idle1, idle2
 
 pentgen:
+	DeliversCash:
+		Payload: 200
 	Inherits: ^CivilianInfantry
 	Tooltip:
 		Name: actor-pentgen-name
@@ -102,6 +132,8 @@ pentgen:
 		VoiceSet: GIVoice
 
 ssrv:
+	DeliversCash:
+		Payload: 100
 	Inherits: ^CivilianInfantry
 	Tooltip:
 		Name: actor-ssrv-name
@@ -110,6 +142,8 @@ ssrv:
 		VoiceSet: SecretServiceVoice
 
 pres:
+	DeliversCash:
+		Payload: 2000
 	Inherits: ^CivilianInfantry
 	Tooltip:
 		Name: actor-pres-name

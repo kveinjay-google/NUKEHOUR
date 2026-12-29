@@ -1,19 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../packaging/ios-version.props" />
   <PropertyGroup>
-    <TargetFramework>net8.0-ios</TargetFramework>
+    <TargetFramework>net10.0-ios27.2</TargetFramework>
     <OutputType>Exe</OutputType>
-    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="'$(NukeHourIos14Compatibility)' != 'true'">15.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="'$(NukeHourIos14Compatibility)' == 'true'">14.0</SupportedOSPlatformVersion>
+    <NukeHourIosNativeRoot Condition="'$(NukeHourIosNativeRoot)' == ''">$(MSBuildProjectDirectory)/native</NukeHourIosNativeRoot>
     <ApplicationTitle>NUKE HOUR</ApplicationTitle>
     <IpaPackageName>NUKE HOUR.ipa</IpaPackageName>
-    <ApplicationId>com.openra.ipad.personal</ApplicationId>
-    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-    <ApplicationVersion>18</ApplicationVersion>
+    <ApplicationId>org.example.nukehour.standard</ApplicationId>
     <TargetedDeviceFamily>1,2</TargetedDeviceFamily>
     <DevelopmentTeam>267KQ4A3N4</DevelopmentTeam>
     <TargetPlatform>ios</TargetPlatform>
-    <PublicClean Condition="'$(PublicClean)' == ''">false</PublicClean>
+    <PublicClean Condition="'$(PublicClean)' == ''">true</PublicClean>
     <PublicAuditReportDir>$(MSBuildProjectDirectory)/../../artifacts/public-ios</PublicAuditReportDir>
-	<LegacyIosTouchAssetExcludes>../../mods/ra2/uibits/ios-touch-*-allies.png;../../mods/ra2/uibits/ios-touch-*-allies-2x.png;../../mods/ra2/uibits/ios-touch-*-soviets.png;../../mods/ra2/uibits/ios-touch-*-soviets-2x.png;../../mods/ra2/uibits/ios-touch-*-yuri.png;../../mods/ra2/uibits/ios-touch-*-yuri-2x.png</LegacyIosTouchAssetExcludes>
+	<LegacyIosTouchAssetExcludes>../../mods/ra2/uibits/ios-touch-*-allies.png;../../mods/ra2/uibits/ios-touch-*-allies-2x.png;../../mods/ra2/uibits/ios-touch-*-soviets.png;../../mods/ra2/uibits/ios-touch-*-soviets-2x.png;../../mods/ra2/uibits/ios-touch-*-yuri.png;../../mods/ra2/uibits/ios-touch-*-yuri-2x.png;../../mods/ra2/uibits/ios-touch-*-v3.png;../../mods/ra2/uibits/ios-touch-*-v3-2x.png;../../mods/ra2/uibits/ios-commandbar-glyphs-*-v3.png</LegacyIosTouchAssetExcludes>
+	<MisplacedIosTouchAssetExcludes>../../mods/ra2/chrome/ios-touch-*.png;../../mods/ra2/chrome/ios-commandbar-glyphs-*.png</MisplacedIosTouchAssetExcludes>
     <!-- Mod code is fully AOT compiled. The generated direct-construction registry
          preserves all manifest/YAML object constructors without an interpreter. -->
     <ApplicationSupportsIndirectInputEvents>true</ApplicationSupportsIndirectInputEvents>
@@ -22,24 +24,59 @@
     <EnableAssemblyILStripping>false</EnableAssemblyILStripping>
     <MtouchLink>SdkOnly</MtouchLink>
     <UseMonoRuntime>true</UseMonoRuntime>
+    <!-- A 2,400-unit battle on iPad Air allocates about 4.75 MiB per tick
+         including rendering. An 8 MiB nursery halved minor collections in
+         the R7.9 device comparison. Keep the existing major collector. -->
+    <AppBundleExtraOptions Condition="'$(UseMonoRuntime)' == 'true' And '$(RuntimeIdentifier)' == 'ios-arm64' And '$(EnableSGenConc)' != 'true'">$(AppBundleExtraOptions) --setenv=MONO_GC_PARAMS=nursery-size=8m,major=marksweep</AppBundleExtraOptions>
     <MtouchInterpreter></MtouchInterpreter>
     <GeneratedAotRegistryFile>$(MSBuildProjectDirectory)/GeneratedAotObjectRegistry.g.cs</GeneratedAotRegistryFile>
+    <NukeHourEngineOutputPath Condition="'$(NukeHourEngineOutputPath)' == ''">$(MSBuildProjectDirectory)/../../engine/bin/</NukeHourEngineOutputPath>
+    <GeneratedAotRegistryFile Condition="'$(NukeHourIsolatedBuild)' == 'true'">$(MSBuildProjectDirectory)/$(IntermediateOutputPath)GeneratedAotObjectRegistry.g.cs</GeneratedAotRegistryFile>
     <RootNamespace>OpenRA.iOS</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
+  <PropertyGroup>
+    <MenuVideoNativeLibrary>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)menu-video/$(SupportedOSPlatformVersion)/$(RuntimeIdentifier)/libnukehour_menu_video.a</MenuVideoNativeLibrary>
+    <PlatformStubsNativeLibrary>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)platform-stubs/$(SupportedOSPlatformVersion)/$(RuntimeIdentifier)/libSDL2-platform-stubs.a</PlatformStubsNativeLibrary>
+  </PropertyGroup>
+  <Target Name="ValidateMultiplayerCoreIdentity" BeforeTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../../packaging/nukehour_version.py&quot; --root &quot;$(MSBuildProjectDirectory)/../..&quot; check-compatibility" />
+  </Target>
+  <Target Name="ValidateIos14NativeRoot" BeforeTargets="PrepareForBuild" Condition="'$(NukeHourIos14Compatibility)' == 'true'">
+    <Error Condition="'$(NukeHourIosNativeRoot)' == '$(MSBuildProjectDirectory)/native'" Text="iOS 14 compatibility requires a separate native library root rebuilt for iOS 14." />
+  </Target>
+  <Target Name="BuildIosPlatformStubs" BeforeTargets="_ExpandNativeReferences"
+    Inputs="$(MSBuildProjectDirectory)/../scripts/build-platform-stubs.sh;$(MSBuildProjectDirectory)/native/sdl-platform-stubs.c;$(MSBuildProjectDirectory)/native/metal-presenter.m;$(MSBuildProjectDirectory)/native/metal-frame-policy.h;$(MSBuildProjectDirectory)/native/process-resource-diagnostics.h"
+    Outputs="$(PlatformStubsNativeLibrary)">
+    <Exec Command="bash &quot;$(MSBuildProjectDirectory)/../scripts/build-platform-stubs.sh&quot; &quot;$(RuntimeIdentifier)&quot; &quot;$(PlatformStubsNativeLibrary)&quot; &quot;$(SupportedOSPlatformVersion)&quot;" />
+  </Target>
+  <Target Name="BuildIosMenuVideo" BeforeTargets="_ExpandNativeReferences"
+    Inputs="$(MSBuildProjectDirectory)/native/build-menu-video.sh;$(MSBuildProjectDirectory)/../../packaging/macos/native/menu_video.m"
+    Outputs="$(MenuVideoNativeLibrary)">
+    <Exec Command="bash &quot;$(MSBuildProjectDirectory)/native/build-menu-video.sh&quot; &quot;$(RuntimeIdentifier)&quot; &quot;$(MSBuildProjectDirectory)/../../packaging/macos/native/menu_video.m&quot; &quot;$(MenuVideoNativeLibrary)&quot; &quot;$(SupportedOSPlatformVersion)&quot;" />
+  </Target>
+  <ItemGroup>
+    <NativeReference Include="$(MenuVideoNativeLibrary)">
+      <Kind>Static</Kind>
+      <ForceLoad>true</ForceLoad>
+      <Frameworks>AVFoundation CoreMedia CoreVideo Foundation</Frameworks>
+    </NativeReference>
+  </ItemGroup>
   <PropertyGroup Condition="'$(PublicClean)' == 'true'">
     <DefineConstants>$(DefineConstants);PUBLIC_CLEAN</DefineConstants>
     <ApplicationTitle>NUKE HOUR</ApplicationTitle>
     <IpaPackageName>NUKE HOUR-PublicClean.ipa</IpaPackageName>
   </PropertyGroup>
   <ItemGroup>
+    <!-- First-party data package; Try Demo enters the production importer. -->
+    <BundleResource Include="../../demo/NukeHourDemo.zip" Link="demo/NukeHourDemo.zip" />
 	<!-- Asset catalogs are deny-by-default so PublicClean cannot accidentally
 	     compile a newly added private imageset into its opaque Assets.car. -->
 	<ImageAsset Remove="Assets.xcassets/**/*" />
 	<ImageAsset Include="Assets.xcassets/Contents.json" />
 	<ImageAsset Include="Assets.xcassets/LaunchBackground.colorset/Contents.json" />
-	<NativeReference Include="native/$(RuntimeIdentifier)/libOpenRAMetricKit.a">
+	<NativeReference Include="$(NukeHourIosNativeRoot)/$(RuntimeIdentifier)/libOpenRAMetricKit.a">
 	  <Kind>Static</Kind>
 	  <ForceLoad>true</ForceLoad>
 	  <Frameworks>MetricKit Foundation</Frameworks>
@@ -52,31 +89,41 @@
 	<ImageAsset Include="Assets.xcassets/PublicAppIcon.appiconset/*.png" Condition="'$(PublicClean)' == 'true'">
 	  <Link>Assets.xcassets/AppIcon.appiconset/%(Filename)%(Extension)</Link>
 	</ImageAsset>
+	<BundleResource Include="licenses/*.txt" Link="licenses/%(Filename)%(Extension)" />
 	<BundleResource Include="en.lproj/InfoPlist.strings" LogicalName="en.lproj/InfoPlist.strings" Optimize="false" />
 	<BundleResource Include="zh-Hans.lproj/InfoPlist.strings" LogicalName="zh-Hans.lproj/InfoPlist.strings" Optimize="false" />
 	<ProjectReference Include="../../engine/OpenRA.Game/OpenRA.Game.csproj" />
     <ProjectReference Include="../OpenRA.Platforms.iOS/OpenRA.Platforms.iOS.csproj" />
     <ProjectReference Include="../../OpenRA.Mods.RA2/OpenRA.Mods.RA2.csproj" />
-    <NativeReference Include="native/$(RuntimeIdentifier)/libSDL2.a">
+    <NativeReference Include="$(NukeHourIosNativeRoot)/$(RuntimeIdentifier)/libSDL2.a">
       <Kind>Static</Kind>
       <ForceLoad>true</ForceLoad>
       <SmartLink>false</SmartLink>
       <Frameworks>AVFoundation AudioToolbox CoreAudio CoreBluetooth CoreGraphics CoreHaptics CoreMotion Foundation GameController Metal OpenGLES QuartzCore UIKit</Frameworks>
     </NativeReference>
-    <NativeReference Include="native/$(RuntimeIdentifier)/libSDL2-platform-stubs.a">
+    <NativeReference Include="$(PlatformStubsNativeLibrary)">
       <Kind>Static</Kind>
       <ForceLoad>true</ForceLoad>
       <SmartLink>false</SmartLink>
+      <Frameworks>CoreVideo Metal OpenGLES QuartzCore UIKit</Frameworks>
     </NativeReference>
-    <NativeReference Include="native/$(RuntimeIdentifier)/libfreetype.a">
+    <NativeReference Include="$(NukeHourIosNativeRoot)/$(RuntimeIdentifier)/libfreetype.a">
       <Kind>Static</Kind>
       <ForceLoad>true</ForceLoad>
       <SmartLink>false</SmartLink>
     </NativeReference>
   </ItemGroup>
-  <Target Name="GenerateAotObjectRegistry" BeforeTargets="CoreCompile" DependsOnTargets="ResolveProjectReferences">
-    <Exec Command="dotnet run --project &quot;$(MSBuildProjectDirectory)/../../build/OpenRA.AotRegistry.Generator/OpenRA.AotRegistry.Generator.csproj&quot; --configuration Release --no-launch-profile -- &quot;$(GeneratedAotRegistryFile)&quot; &quot;$(MSBuildProjectDirectory)/../../engine/bin/OpenRA.Game.dll&quot; &quot;$(MSBuildProjectDirectory)/../../engine/bin/OpenRA.Mods.Common.dll&quot; &quot;$(MSBuildProjectDirectory)/../../engine/bin/OpenRA.Mods.Cnc.dll&quot; &quot;$(MSBuildProjectDirectory)/../../engine/bin/OpenRA.Mods.RA2.dll&quot;" />
+  <Target Name="CheckMultiplayerReturnContract" BeforeTargets="GenerateAotObjectRegistry">
+    <Exec Command="python3 -m unittest discover -s &quot;$(MSBuildProjectDirectory)/../../packaging/tests&quot; -p test_ios_multiplayer_return_contract.py" />
+    <Exec Command="python3 -m unittest discover -s &quot;$(MSBuildProjectDirectory)/../../packaging/tests&quot; -p test_ios_native_low_memory_startup.py" />
   </Target>
+  <Target Name="GenerateAotObjectRegistry" BeforeTargets="CoreCompile" DependsOnTargets="ResolveProjectReferences">
+    <Exec Command="dotnet run --project &quot;$(MSBuildProjectDirectory)/../../build/OpenRA.AotRegistry.Generator/OpenRA.AotRegistry.Generator.csproj&quot; --configuration Release --no-launch-profile -- &quot;$(GeneratedAotRegistryFile)&quot; &quot;$(NukeHourEngineOutputPath)OpenRA.Game.dll&quot; &quot;$(NukeHourEngineOutputPath)OpenRA.Mods.Common.dll&quot; &quot;$(NukeHourEngineOutputPath)OpenRA.Mods.Cnc.dll&quot; &quot;$(NukeHourEngineOutputPath)OpenRA.Mods.RA2.dll&quot;" />
+  </Target>
+  <ItemGroup Condition="'$(NukeHourIsolatedBuild)' == 'true'">
+    <Compile Remove="GeneratedAotObjectRegistry.g.cs" />
+    <Compile Include="$(GeneratedAotRegistryFile)" />
+  </ItemGroup>
   <ItemGroup Condition="'$(PublicClean)' != 'true'">
     <BundleResource Include="../../engine/VERSION" Link="VERSION" />
     <BundleResource Include="../../engine/global mix database.dat" Link="global mix database.dat" />
@@ -88,7 +135,7 @@
     </BundleResource>
 	<!-- The repository-level RA2 tree below is the canonical source.  Excluding
 	     the stale engine snapshot prevents duplicate bundle paths. -->
-	<BundleResource Include="../../mods/ra2/**/*" Exclude="../../mods/ra2/**/*.svg;$(LegacyIosTouchAssetExcludes)">
+	<BundleResource Include="../../mods/ra2/**/*" Exclude="../../mods/ra2/**/*.svg;$(LegacyIosTouchAssetExcludes);$(MisplacedIosTouchAssetExcludes)">
       <Link>mods/ra2/%(RecursiveDir)%(Filename)%(Extension)</Link>
     </BundleResource>
     <BundleResource Include="../../mods/ra2-content/**/*" Exclude="../../mods/ra2-content/.DS_Store;../../mods/ra2-content/**/.DS_Store">
@@ -96,6 +143,8 @@
     </BundleResource>
   </ItemGroup>
   <ItemGroup Condition="'$(PublicClean)' == 'true'">
+    <!-- User-confirmed project-original home animation; keep this explicit. -->
+    <BundleResource Include="../../mods/ra2/media/ios-home-background.mp4" Link="mods/ra2/media/ios-home-background.mp4" />
     <!-- Public builds are allowlisted. Retail data and maps remain excluded.
          Presentation resources below are covered by the approved public manifest. -->
     <BundleResource Include="../../engine/VERSION" Link="VERSION" />
@@ -115,11 +164,22 @@
     <BundleResource Include="../../mods/ra2/*.yaml">
       <Link>mods/ra2/%(Filename)%(Extension)</Link>
     </BundleResource>
+    <BundleResource Include="../../mods/ra2/production-cameo-restoration.tsv">
+      <Link>mods/ra2/production-cameo-restoration.tsv</Link>
+    </BundleResource>
     <BundleResource Include="../../mods/ra2/AUTHORS">
       <Link>mods/ra2/AUTHORS</Link>
     </BundleResource>
     <BundleResource Include="../../mods/ra2/audio/**/*.yaml">
       <Link>mods/ra2/audio/%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </BundleResource>
+    <!-- Project-original synthesized UI feedback.  Keep this explicit so
+         PublicClean never starts bundling imported retail audio by glob. -->
+    <BundleResource Include="../../mods/ra2/audio/nukehour-crate-purchase.wav">
+      <Link>mods/ra2/audio/nukehour-crate-purchase.wav</Link>
+    </BundleResource>
+    <BundleResource Include="../../mods/ra2/audio/nukehour-menu-click.wav">
+      <Link>mods/ra2/audio/nukehour-menu-click.wav</Link>
     </BundleResource>
     <!-- Every file below this tree is individually hash-locked in the public
          manifest: GPL community support art or NUKE HOUR project originals.
@@ -133,19 +193,36 @@
     <BundleResource Include="../../mods/ra2/fluent/**/*.ftl">
       <Link>mods/ra2/fluent/%(RecursiveDir)%(Filename)%(Extension)</Link>
     </BundleResource>
+    <!-- Campaign metadata is project-authored and safe to ship.  The converted
+         mission packages and their mission.ini payloads remain in SupportDir,
+         where they are rebuilt from the player's maps01.mix/maps02.mix. -->
+    <!-- Original showcase is a mandatory MapFolders package at startup. -->
+    <BundleResource Include="../../mods/ra2/showcases/**/*" Exclude="../../mods/ra2/showcases/**/.DS_Store">
+      <Link>mods/ra2/showcases/%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </BundleResource>
+    <BundleResource Include="../../mods/ra2/missions/**/*.yaml">
+      <Link>mods/ra2/missions/%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </BundleResource>
     <BundleResource Include="../../mods/ra2/fonts/**/*">
       <Link>mods/ra2/fonts/%(RecursiveDir)%(Filename)%(Extension)</Link>
     </BundleResource>
     <BundleResource Include="../../mods/ra2/rules/**/*.yaml">
       <Link>mods/ra2/rules/%(RecursiveDir)%(Filename)%(Extension)</Link>
     </BundleResource>
-    <BundleResource Include="../../mods/ra2/sequences/**/*.yaml">
+    <BundleResource Include="../../mods/ra2/sequences/**/*.yaml" Exclude="../../mods/ra2/sequences/production-cameos-hd.yaml;../../mods/ra2/sequences/production-cameos-large.yaml">
       <Link>mods/ra2/sequences/%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </BundleResource>
+    <!-- Same runtime link, with only confirmed retail-derived cameo blocks removed. -->
+    <BundleResource Include="../../packaging/ios/public-resources/sequences/production-cameos-large.yaml">
+      <Link>mods/ra2/sequences/production-cameos-large.yaml</Link>
+    </BundleResource>
+    <BundleResource Include="../../packaging/ios/public-resources/sequences/production-cameos-hd.yaml">
+      <Link>mods/ra2/sequences/production-cameos-hd.yaml</Link>
     </BundleResource>
     <BundleResource Include="../../mods/ra2/tilesets/**/*.yaml">
       <Link>mods/ra2/tilesets/%(RecursiveDir)%(Filename)%(Extension)</Link>
     </BundleResource>
-    <BundleResource Include="../../mods/ra2/uibits/**/*" Exclude="../../mods/ra2/uibits/**/*.svg;$(LegacyIosTouchAssetExcludes)">
+    <BundleResource Include="../../mods/ra2/uibits/**/*" Exclude="../../mods/ra2/uibits/**/*.svg;../../mods/ra2/uibits/replay-archive-v1.png;../../mods/ra2/uibits/mac-dock-button-states-v2.png;../../mods/ra2/uibits/settings-approved-allied.png;../../mods/ra2/uibits/settings-approved-soviet.png;$(LegacyIosTouchAssetExcludes)">
       <Link>mods/ra2/uibits/%(RecursiveDir)%(Filename)%(Extension)</Link>
     </BundleResource>
     <BundleResource Include="../../mods/ra2/weapons/**/*.yaml">
@@ -153,16 +230,269 @@
     </BundleResource>
   </ItemGroup>
   <ItemGroup>
-	<!-- V3 is the sole shipping touch skin. Keep the source-controlled V2 atlases
-	     only as reproducibility history and exclude them from every app bundle. -->
-	<BundleResource Remove="../../mods/ra2/uibits/ios-touch-*-allies.png;../../mods/ra2/uibits/ios-touch-*-allies-2x.png;../../mods/ra2/uibits/ios-touch-*-soviets.png;../../mods/ra2/uibits/ios-touch-*-soviets-2x.png;../../mods/ra2/uibits/ios-touch-*-yuri.png;../../mods/ra2/uibits/ios-touch-*-yuri-2x.png" />
+    <!-- Retain artwork provenance locally, outside public application bundles. -->
+    <BundleResource Remove="../../mods/ra2/uibits/map-browser/provenance.json" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-large/**/*" />
+    <BundleResource Remove="../../mods/ra2/sequences/production-cameos-large.yaml" />
+    <BundleResource Remove="../../packaging/ios/public-resources/sequences/production-cameos-large.yaml" />
+  </ItemGroup>
+  <!-- These exact HD/wide files are retail cameo restorations (xBR/Lanczos),
+       not new project artwork. Keep their canonical files for user-owned local
+       work, but never package them in PublicClean. Mixed folders also contain
+       original support art and glyphs, so directory-wide exclusions are wrong. -->
+  <ItemGroup Condition="'$(PublicClean)' == 'true'">
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/schp.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/naindp.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/schp.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/naindp.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-large/soviets/schp.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-large/soviets/naindp.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/aegis.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/amcv.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/amradr.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/atesla.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/beag.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/carrier.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/ccomand.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/cleg.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/cmin.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/dest.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/dlph.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/dog.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/e1.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/engineer.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/fv.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/gaairc.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/gacnst.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/gacsph.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/gadept.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/gagap.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/gaorep.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/gapile.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/gapill.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/gapowr.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/garefn.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/gaspysat.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/gatech.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/gawall.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/gaweap.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/gaweat.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/gayard.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/ghost.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/gtgcan.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/jumpjet.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/lcrf.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/mgtk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/mtnk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/nasam.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/orca.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/ptroop.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/shad.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/snipe.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/spy.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/sref.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/tany.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/allies/tnkd.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/apoc.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/civan.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/deso.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/dred.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/dron.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/dtruck.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/e2.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/flakt.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/harv.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/htk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/htnk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/hyd.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/ivan.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/naclon.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/nacnst.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/nadept.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/naflak.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/nahand.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/nairon.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/nalasr.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/namisl.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/nanrct.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/napowr.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/napsis.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/naradr.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/narefn.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/natech.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/nawall.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/naweap.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/nayard.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/sapc.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/shk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/smcv.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/sqd.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/sub.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/terror.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/tesla.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/ttnk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/v3.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/yuri.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/yuripr.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/soviets/zep.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/brute.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/bsub.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/caos.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/disk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/init.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/ltnk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/mind.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/natbnk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/pcv.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/smin.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/tele.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/virus.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/yabrck.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/yadept.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/yadome.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/yaggun.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/yagntc.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/yagrnd.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/yapowr.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/yappet.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/yapsyt.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/yarefn.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/yatech.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/yawall.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/yaweap.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/yayard.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/yhvr.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/ytnk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-hd/yuri/yurix.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/aegis.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/amcv.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/amradr.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/atesla.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/beag.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/carrier.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/ccomand.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/cleg.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/cmin.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/dest.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/dlph.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/dog.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/e1.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/engineer.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/fv.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/gaairc.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/gacnst.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/gacsph.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/gadept.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/gagap.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/gaorep.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/gapile.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/gapill.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/gapowr.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/garefn.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/gaspysat.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/gatech.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/gawall.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/gaweap.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/gaweat.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/gayard.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/ghost.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/gtgcan.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/jumpjet.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/lcrf.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/mgtk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/mtnk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/nasam.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/orca.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/ptroop.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/shad.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/snipe.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/spy.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/sref.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/tany.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/allies/tnkd.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/apoc.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/civan.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/deso.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/dred.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/dron.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/dtruck.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/e2.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/flakt.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/harv.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/htk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/htnk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/hyd.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/ivan.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/naclon.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/nacnst.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/nadept.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/naflak.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/nahand.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/nairon.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/nalasr.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/namisl.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/nanrct.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/napowr.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/napsis.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/naradr.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/narefn.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/natech.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/nawall.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/naweap.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/nayard.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/sapc.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/shk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/smcv.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/sqd.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/sub.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/terror.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/tesla.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/ttnk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/v3.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/yuri.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/yuripr.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/soviets/zep.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/brute.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/bsub.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/caos.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/disk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/init.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/ltnk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/mind.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/natbnk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/pcv.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/smin.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/tele.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/virus.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/yabrck.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/yadept.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/yadome.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/yaggun.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/yagntc.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/yagrnd.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/yapowr.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/yappet.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/yapsyt.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/yarefn.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/yatech.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/yawall.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/yaweap.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/yayard.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/yhvr.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/ytnk.png" />
+    <BundleResource Remove="../../mods/ra2/uibits/production-cameos-wide/yuri/yurix.png" />
+  </ItemGroup>
+  <ItemGroup>
+	<!-- ImageGen V4 is the sole shipping touch skin. Keep older source-controlled
+	     atlases only as reproducibility history and exclude them from app bundles. -->
+	<BundleResource Remove="$(LegacyIosTouchAssetExcludes);$(MisplacedIosTouchAssetExcludes)" />
   </ItemGroup>
   <!-- Deleted BundleResource files can survive incremental iOS builds.  Remove
        the retired RA2 loading image before bundle assembly, then fail the build
        if the finished personal bundle is not byte-for-byte current. -->
   <Target Name="PreparePersonalIosLoadingBrandBundle" BeforeTargets="_CreateAppBundle" DependsOnTargets="_GenerateBundleName" Condition="'$(PublicClean)' != 'true'">
 	<ItemGroup>
-	  <_LegacyIosTouchBundleAsset Include="$(AppBundleDir)/mods/ra2/uibits/ios-touch-*-allies.png;$(AppBundleDir)/mods/ra2/uibits/ios-touch-*-allies-2x.png;$(AppBundleDir)/mods/ra2/uibits/ios-touch-*-soviets.png;$(AppBundleDir)/mods/ra2/uibits/ios-touch-*-soviets-2x.png;$(AppBundleDir)/mods/ra2/uibits/ios-touch-*-yuri.png;$(AppBundleDir)/mods/ra2/uibits/ios-touch-*-yuri-2x.png" />
+	  <_LegacyIosTouchBundleAsset Include="$(AppBundleDir)/mods/ra2/uibits/ios-touch-*-allies.png;$(AppBundleDir)/mods/ra2/uibits/ios-touch-*-allies-2x.png;$(AppBundleDir)/mods/ra2/uibits/ios-touch-*-soviets.png;$(AppBundleDir)/mods/ra2/uibits/ios-touch-*-soviets-2x.png;$(AppBundleDir)/mods/ra2/uibits/ios-touch-*-yuri.png;$(AppBundleDir)/mods/ra2/uibits/ios-touch-*-yuri-2x.png;$(AppBundleDir)/mods/ra2/uibits/ios-touch-*-v3.png;$(AppBundleDir)/mods/ra2/uibits/ios-touch-*-v3-2x.png;$(AppBundleDir)/mods/ra2/uibits/ios-commandbar-glyphs-*-v3.png;$(AppBundleDir)/mods/ra2/chrome/ios-touch-*.png;$(AppBundleDir)/mods/ra2/chrome/ios-commandbar-glyphs-*.png" />
 	</ItemGroup>
 	<Delete Files="@(_LegacyIosTouchBundleAsset)" />
     <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../../packaging/ios_loading_brand_audit.py&quot; prepare --app-bundle &quot;$(AppBundleDir)&quot;" />
@@ -173,9 +503,11 @@
   <Target Name="NormalizeIosAssetCatalogLogicalNames"
     AfterTargets="_CompileImageAssets"
     BeforeTargets="_ComputeBundleResourceOutputPaths"
-    Condition="'$(UseArtifactsOutput)' == 'true'">
+    Condition="'$(UseArtifactsOutput)' == 'true' Or '$(NukeHourIsolatedActoolRoot)' != ''">
     <PropertyGroup>
       <_IosActoolBundleRoot>$([System.IO.Path]::GetFullPath('$(DeviceSpecificIntermediateOutputPath)actool/bundle'))/</_IosActoolBundleRoot>
+      <!-- actool resolves a cross-volume obj symlink to the physical folder. -->
+      <_IosActoolBundleRoot Condition="'$(NukeHourIsolatedActoolRoot)' != ''">$(NukeHourIsolatedActoolRoot)</_IosActoolBundleRoot>
     </PropertyGroup>
     <ItemGroup>
       <_IosActoolBundleResource Include="@(_BundleResourceWithLogicalName)"
@@ -201,6 +533,21 @@
       </_BundleResourceWithLogicalName>
     </ItemGroup>
   </Target>
+  <Target Name="PreflightPublicResourceDependencies" BeforeTargets="PrepareForBuild" Condition="'$(PublicClean)' == 'true'">
+    <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../../packaging/audit_resource_dependencies.py&quot; --root &quot;$(MSBuildProjectDirectory)/../..&quot; --manifest &quot;$(MSBuildProjectDirectory)/../../packaging/ios/public_clean_manifest.json&quot; --source-root &quot;$(MSBuildProjectDirectory)/../..&quot; --platform ios --report &quot;$(IntermediateOutputPath)resource-dependencies-preflight.json&quot;" />
+  </Target>
+  <Target Name="AuditBundleResourceDependencies" AfterTargets="_CreateAppBundle" BeforeTargets="_CodesignAppBundle">
+    <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../../packaging/audit_resource_dependencies.py&quot; --root &quot;$(AppBundleDir)&quot; --source-root &quot;$(MSBuildProjectDirectory)/../..&quot; --platform ios --report &quot;$(IntermediateOutputPath)resource-dependencies-bundle.json&quot;" />
+  </Target>
+  <Target Name="AuditReleaseRegression" AfterTargets="_CreateAppBundle" BeforeTargets="_CodesignAppBundle">
+    <PropertyGroup>
+      <_ReleaseRegressionPublicManifest Condition="'$(PublicClean)' == 'true'">--public-manifest &quot;$(MSBuildProjectDirectory)/../../packaging/ios/public_clean_manifest.json&quot;</_ReleaseRegressionPublicManifest>
+    </PropertyGroup>
+    <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../../packaging/audit_release_regression.py&quot; &quot;$(AppBundleDir)&quot; --source-root &quot;$(MSBuildProjectDirectory)/../..&quot; --managed-output-root &quot;$(IntermediateOutputPath)linked/&quot; $(_ReleaseRegressionPublicManifest)" />
+  </Target>
+  <Target Name="AuditIosHighRefresh" AfterTargets="_CreateAppBundle" BeforeTargets="_CodesignAppBundle">
+    <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../../packaging/audit_ios_high_refresh.py&quot; &quot;$(AppBundleDir)&quot; --source-root &quot;$(MSBuildProjectDirectory)/../..&quot; --native-build &quot;$(NativeMetalOutput)&quot; --require-native-metal" />
+  </Target>
   <Target Name="AuditIosApplicationBrand" AfterTargets="_CreateAppBundle" BeforeTargets="_CodesignAppBundle">
     <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../../packaging/ios_app_brand_audit.py&quot; &quot;$(AppBundleDir)&quot; --source-root &quot;$(MSBuildProjectDirectory)/../..&quot;" />
   </Target>
@@ -208,7 +555,7 @@
     <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../../packaging/ios_loading_brand_audit.py&quot; audit --app-bundle &quot;$(AppBundleDir)&quot; --source-mod-root &quot;$(MSBuildProjectDirectory)/../../mods/ra2&quot;" />
   </Target>
   <Target Name="AuditPersonalIosTouchRuntimeBundle" AfterTargets="_CreateAppBundle" BeforeTargets="_CodesignAppBundle" DependsOnTargets="AuditPersonalIosLoadingBrandBundle" Condition="'$(PublicClean)' != 'true' and '$(RuntimeIdentifier)' == 'ios-arm64'">
-    <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../../packaging/audit_ios_touch_runtime_bundle.py&quot; &quot;$(AppBundleDir)&quot; --source-root &quot;$(MSBuildProjectDirectory)/../..&quot; --managed-output-root &quot;$(TargetDir)&quot;" />
+    <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../../packaging/audit_ios_touch_runtime_bundle.py&quot; &quot;$(AppBundleDir)&quot; --source-root &quot;$(MSBuildProjectDirectory)/../..&quot; --managed-output-root &quot;$(IntermediateOutputPath)linked/&quot;" />
   </Target>
   <Target Name="AuditPublicBundle" AfterTargets="_CreateAppBundle" DependsOnTargets="AuditIosApplicationBrand" Condition="'$(PublicClean)' == 'true'">
     <MakeDir Directories="$(PublicAuditReportDir)" />
@@ -222,4 +569,12 @@
         Condition="'%(Filename)%(Extension)' == 'lua51.dylib' Or '%(Filename)%(Extension)' == 'freetype6.dylib' Or '%(Filename)%(Extension)' == 'soft_oal.dylib' Or '%(Filename)%(Extension)' == 'SDL2.dylib'" />
     </ItemGroup>
   </Target>
+  <Target Name="VerifyLocalHomeAnimation" AfterTargets="_CopyResourcesToBundle">
+    <Error Condition="!Exists('$(AppBundleDir)/mods/ra2/media/ios-home-background.mp4')"
+      Text="Home animation is missing from the app bundle. Rebuild with the local home video asset present." />
+  </Target>
+  <Target Name="CheckExistingUnitInventory" BeforeTargets="CoreCompile">
+    <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../../packaging/check_unit_inventory.py&quot;" />
+  </Target>
+  <Import Project="../../packaging/ios-native-metal.targets" />
 </Project>

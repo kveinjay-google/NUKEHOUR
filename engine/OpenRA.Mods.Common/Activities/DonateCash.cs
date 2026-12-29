@@ -28,8 +28,27 @@ namespace OpenRA.Mods.Common.Activities
 			this.playerExperience = playerExperience;
 		}
 
+		protected override void TickInner(Actor self, in Target target, bool targetIsDeadOrHiddenActor)
+		{
+			if (targetIsDeadOrHiddenActor || target.Type != TargetType.Actor ||
+				!self.Trait<DeliversCash>().CanDeliverTo(self, target.Actor))
+				Cancel(self, true);
+		}
+
+		protected override bool TryStartEnter(Actor self, Actor targetActor)
+		{
+			if (self.Trait<DeliversCash>().CanDeliverTo(self, targetActor))
+				return true;
+
+			Cancel(self, true);
+			return false;
+		}
+
 		protected override void OnEnterComplete(Actor self, Actor targetActor)
 		{
+			if (!self.Trait<DeliversCash>().CanDeliverTo(self, targetActor))
+				return;
+
 			var targetOwner = targetActor.Owner;
 			var donated = targetOwner.PlayerActor.Trait<PlayerResources>().ChangeCash(payload);
 
@@ -37,7 +56,7 @@ namespace OpenRA.Mods.Common.Activities
 			if (exp != null && targetOwner != self.Owner)
 				exp.GiveExperience(playerExperience);
 
-			if (self.Owner.IsAlliedWith(self.World.RenderPlayer))
+			if (Game.Renderer != null && self.Owner.IsAlliedWith(self.World.RenderPlayer))
 				self.World.AddFrameEndTask(w => w.Add(new FloatingText(targetActor.CenterPosition, targetActor.OwnerColor(), FloatingText.FormatCashTick(donated), 30)));
 
 			foreach (var nct in targetActor.TraitsImplementing<INotifyCashTransfer>())

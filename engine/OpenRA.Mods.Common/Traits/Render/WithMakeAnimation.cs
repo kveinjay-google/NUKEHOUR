@@ -54,7 +54,17 @@ namespace OpenRA.Mods.Common.Traits.Render
 		{
 			overlays = self.TraitsImplementing<WithMakeOverlay>().ToArray();
 			if (!skipMakeAnimation)
-				Forward(self, () => { });
+			{
+				// Conditional sprite bodies are still disabled during INotifyCreated.
+				// Pause construction immediately, then choose its body after Actor.Initialize
+				// has delivered the initial condition values to all traits.
+				token = self.GrantCondition(info.Condition);
+				self.World.AddFrameEndTask(w =>
+				{
+					if (!self.Disposed)
+						Forward(self, () => { });
+				});
+			}
 		}
 
 		public void Forward(Actor self, Action onComplete)

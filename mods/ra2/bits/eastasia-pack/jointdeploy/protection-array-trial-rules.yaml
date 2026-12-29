@@ -1,0 +1,45 @@
+^BaseWorld:
+	PaletteFromFile@protection-array-trial:
+		Name: protection-array-trial
+		Filename: ra2|bits/eastasia-pack/jointdeploy/shield-v4.pal
+		ShadowIndex: 1
+	PlayerColorPalette@protection-array-trial:
+		BasePalette: protection-array-trial
+		BaseName: protection-array-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+
+cn-nairon:
+	Inherits: nairon
+	Buildable:
+		Prerequisites: cn-natech, ~eastasia.china, ~techlevel.unrestricted, ~!superweapon-ban.iron
+		Description: eastasia-cn-nairon-desc
+		Icon: icon
+	Tooltip:
+		Name: eastasia-cn-nairon-name
+	ProvidesPrerequisite@EASTASIA_SELF:
+		Prerequisite: cn-nairon
+	-WithSupportPowerChargedOverlay:
+	RenderSprites:
+		Image: protection-array-operating
+		FactionImages:
+			china: protection-array-operating
+		PlayerPalette: protection-array-player
+	-WithSpriteBody:
+	WithScanMakeBody:
+		RequiresCondition: !lowpower || build-incomplete
+		PauseOnCondition: lowpower && !build-incomplete
+	WithSynchronizedSpriteBody@trial-shadow:
+		Name: trial-shadow
+		ForceToGround: True
+		SequenceMap:
+			active: active-shadow
+			make: make-shadow
+		Sequence: ground-shadow
+		Palette: protection-array-trial
+
+	WithSynchronizedSpriteBody@offline:
+		Name: offline
+		Sequence: offline
+		RequiresCondition: lowpower && !build-incomplete
+		Palette: protection-array-player
+		IsPlayerPalette: True

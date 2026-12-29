@@ -148,7 +148,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 					var flag = item.Get<ImageWidget>("FLAG");
 					flag.IsVisible = () => showFlag;
-					flag.GetImageCollection = () => "flags";
+					FactionFlagPresentation.ConfigureForWorld(flag, world);
 					flag.GetImageName = () => option.Faction;
 
 					var labelAlt = item.Get<LabelWidget>("NOFLAG_LABEL");
@@ -169,7 +169,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 			var shroudFlag = shroudSelector.Get<ImageWidget>("FLAG");
 			shroudFlag.IsVisible = () => selected.Faction != null;
-			shroudFlag.GetImageCollection = () => "flags";
+			FactionFlagPresentation.ConfigureForWorld(shroudFlag, world);
 			shroudFlag.GetImageName = () => selected.Faction;
 
 			var shroudLabelAlt = shroudSelector.Get<LabelWidget>("NOFLAG_LABEL");

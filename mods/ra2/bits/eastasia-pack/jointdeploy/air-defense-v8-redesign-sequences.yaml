@@ -1,0 +1,63 @@
+pla-air-defense-v8:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-team185-pla-air-defense-v8.shp
+		Offset: 0,-22,22
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 82
+	damaged-idle:
+		Start: 82
+	build:
+		Start: 82
+	damaged-build:
+		Start: 82
+	make:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-team185-air-defense-ground102.shp
+		Start: 0
+		Length: 24
+		Tick: 40
+	make-shadow:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-team185-air-defense-ground102.shp
+		Start: 24
+		Length: 24
+		Tick: 40
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-22,1
+		ZOffset: -512
+	turret:
+		Start: 0
+		Facings: 32
+	damaged-turret:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-team185-air-defense-wear161.shp
+		Start: 0
+		Facings: 32
+	critical-turret:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-team185-air-defense-wear161.shp
+		Start: 32
+		Facings: 32
+	ground-shadow:
+		Start: 41
+		Facings: 32
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-22,1
+		ZOffset: -512
+	damaged-ground-shadow:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-pla-air-defense-v8-damaged.shp
+		Start: 32
+		Facings: 32
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-22,1
+		ZOffset: -512
+	icon:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/air-defense-v8-redesign-cameo.png
+		Offset: 0,0
+
+	sensor-pulse:
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-air-defense-v8-sensor.shp
+		Start: 0
+		Length: 3
+		Facings: 32
+		Tick: 160

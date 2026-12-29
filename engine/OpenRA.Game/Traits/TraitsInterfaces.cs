@@ -114,6 +114,28 @@ namespace OpenRA.Traits
 		IEnumerable<Rectangle> ScreenBounds(Actor self, WorldRenderer wr);
 	}
 
+	// Add exactly the rectangles produced by IRender.ScreenBounds in order.
+	// Return false without reading state to use the normal iterator instead.
+	public interface IScreenBoundsContributor
+	{
+		bool TryAddBounds(Actor self, WorldRenderer wr, ref ScreenBoundsAccumulator bounds);
+	}
+
+	public struct ScreenBoundsAccumulator
+	{
+		bool started;
+		public Rectangle Result { get; private set; }
+
+		public void Add(Rectangle rect)
+		{
+			if (rect.IsEmpty)
+				return;
+
+			Result = started ? Rectangle.Union(rect, Result) : rect;
+			started = true;
+		}
+	}
+
 	public interface IMouseBounds { Polygon MouseoverBounds(Actor self, WorldRenderer wr); }
 	public interface IMouseBoundsInfo : ITraitInfoInterface { }
 	public interface IAutoMouseBounds { Rectangle AutoMouseoverBounds(Actor self, WorldRenderer wr); }
@@ -224,6 +246,7 @@ namespace OpenRA.Traits
 	}
 
 	public interface IDisabledTrait { bool IsTraitDisabled { get; } }
+	public interface IPausedTrait { bool IsTraitPaused { get; } }
 
 	public interface IDefaultVisibilityInfo : ITraitInfoInterface { }
 	public interface IDefaultVisibility { bool IsVisible(Actor self, Player byPlayer); }
@@ -409,6 +432,11 @@ namespace OpenRA.Traits
 		string Name { get; }
 	}
 
+	public interface ITemporaryBotControl
+	{
+		void DeactivateTemporaryControl();
+	}
+
 	public interface IBot
 	{
 		void Activate(Player p);
@@ -455,6 +483,14 @@ namespace OpenRA.Traits
 	{
 		IEnumerable<IRenderable> RenderAnnotations(Actor self, WorldRenderer wr);
 		bool SpatiallyPartitionable { get; }
+	}
+
+	// Opt in only when IRender supplies bounds but no world sprites.
+	// Append annotations in order without retaining the per-frame buffer.
+	public interface IAnnotationOnlyRender
+	{
+		bool CanRenderAnnotationsOnly { get; }
+		void PrepareAnnotations(Actor self, WorldRenderer wr, List<IFinalizedRenderable> destination);
 	}
 
 	public interface IRenderAnnotationsWhenSelected

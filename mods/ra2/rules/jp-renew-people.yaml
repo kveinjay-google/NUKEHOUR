@@ -1,0 +1,407 @@
+^BaseWorld:
+	PaletteFromFile@fr-jp-snipe-field:
+		Name: fr-jp-snipe-field
+		Filename: ra2|uibits/frontiers/infantry/jp-snipe.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-jp-snipe-field:
+		BasePalette: fr-jp-snipe-field
+		BaseName: fr-jp-snipe-field
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@fr-jp-medic-field:
+		Name: fr-jp-medic-field
+		Filename: ra2|uibits/frontiers/infantry/jp-medic.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-jp-medic-field:
+		BasePalette: fr-jp-medic-field
+		BaseName: fr-jp-medic-field
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@fr-jp-jumpjet-field:
+		Name: fr-jp-jumpjet-field
+		Filename: ra2|uibits/frontiers/infantry/jp-jumpjet.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-jp-jumpjet-field:
+		BasePalette: fr-jp-jumpjet-field
+		BaseName: fr-jp-jumpjet-field
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@fr-jp-ghost-field:
+		Name: fr-jp-ghost-field
+		Filename: ra2|uibits/frontiers/infantry/jp-ghost.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-jp-ghost-field:
+		BasePalette: fr-jp-ghost-field
+		BaseName: fr-jp-ghost-field
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@fr-jp-spy-field:
+		Name: fr-jp-spy-field
+		Filename: ra2|uibits/frontiers/infantry/jp-spy.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-jp-spy-field:
+		BasePalette: fr-jp-spy-field
+		BaseName: fr-jp-spy-field
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@fr-jp-warden-field:
+		Name: fr-jp-warden-field
+		Filename: ra2|uibits/frontiers/infantry/jp-warden.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-jp-warden-field:
+		BasePalette: fr-jp-warden-field
+		BaseName: fr-jp-warden-field
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@fr-jp-trail-field:
+		Name: fr-jp-trail-field
+		Filename: ra2|uibits/frontiers/infantry/jp-trail.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-jp-trail-field:
+		BasePalette: fr-jp-trail-field
+		BaseName: fr-jp-trail-field
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@fr-jp-sapper-field:
+		Name: fr-jp-sapper-field
+		Filename: ra2|uibits/frontiers/infantry/jp-sapper.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-jp-sapper-field:
+		BasePalette: fr-jp-sapper-field
+		BaseName: fr-jp-sapper-field
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@fr-jp-signal-field:
+		Name: fr-jp-signal-field
+		Filename: ra2|uibits/frontiers/infantry/jp-signal.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-jp-signal-field:
+		BasePalette: fr-jp-signal-field
+		BaseName: fr-jp-signal-field
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+	PaletteFromFile@fr-jp-marine-field:
+		Name: fr-jp-marine-field
+		Filename: ra2|uibits/frontiers/infantry/jp-marine.pal
+		ShadowIndex: 1
+	PlayerColorPalette@fr-jp-marine-field:
+		BasePalette: fr-jp-marine-field
+		BaseName: fr-jp-marine-field
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+jp-snipe:
+	RenderSprites:
+		Image: jp-snipe
+		PlayerPalette: fr-jp-snipe-field
+	WithDeathAnimation@normal:
+		DeathSequencePalette: fr-jp-snipe-field
+	WithDeathAnimation@effect:
+		DeathSequencePalette: fr-jp-snipe-field
+		DeathPaletteIsPlayerPalette: true
+
+jp-medic:
+	RenderSprites:
+		Image: jp-medic
+		PlayerPalette: fr-jp-medic-field
+	WithDeathAnimation@normal:
+		DeathSequencePalette: fr-jp-medic-field
+	WithDeathAnimation@effect:
+		DeathSequencePalette: fr-jp-medic-field
+		DeathPaletteIsPlayerPalette: true
+
+jp-jumpjet:
+	RenderSprites:
+		Image: jp-jumpjet
+		PlayerPalette: fr-jp-jumpjet-field
+	SpawnActorOnDeath:
+		Actor: jp-jumpjet.husk
+
+jp-jumpjet.husk:
+	Inherits: jumpjet.husk
+	RenderSprites:
+		Image: jp-jumpjet.husk
+		PlayerPalette: fr-jp-jumpjet-field
+
+jp-ghost:
+	RenderSprites:
+		Image: jp-ghost
+		PlayerPalette: fr-jp-ghost-field
+	WithDeathAnimation@normal:
+		DeathSequencePalette: fr-jp-ghost-field
+	WithDeathAnimation@effect:
+		DeathSequencePalette: fr-jp-ghost-field
+		DeathPaletteIsPlayerPalette: true
+	WithDeathAnimation@Water:
+		DeathSequencePalette: fr-jp-ghost-field
+
+jp-spy:
+	RenderSprites:
+		Image: jp-spy
+		PlayerPalette: fr-jp-spy-field
+	WithDeathAnimation@normal:
+		DeathSequencePalette: fr-jp-spy-field
+	WithDeathAnimation@effect:
+		DeathSequencePalette: fr-jp-spy-field
+		DeathPaletteIsPlayerPalette: true
+
+jp-warden:
+	Inherits: ^Infantry
+	Inherits@MC: ^MindControllable
+	Inherits@PARACHUTE: ^Parachutable
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Infantry
+		Prerequisites: ~eastasia.japan, ~jp-gapile
+		BuildPaletteOrder: 12
+		Icon: arch-warden-portrait
+		Description: eastasia-jp-warden-desc
+	Tooltip:
+		Name: eastasia-jp-warden-name
+	Valued:
+		Cost: 180
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	DeliversCash:
+		Payload: 90
+		PlayerExperience: 9
+	Health:
+		HP: 140
+	RevealsShroud:
+		Range: 5c0
+	Mobile:
+		Speed: 48
+	Selectable:
+		Bounds: 482, 1448, 0, -530
+	ProducibleWithLevel:
+		Prerequisites: jp-dojo-active
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: jp-dojo-active
+	Garrisoner:
+		Voice: Move
+		CustomPipType: green
+		GarrisonType: Garrisoner
+	Passenger:
+		CustomPipType: green
+	AttackFrontal:
+		Voice: Attack
+		FacingTolerance: 0
+		WaitForFacingBeforeAttack: true
+	Armament@garrisoned:
+		Weapon: UCPara
+		Name: garrisoned
+		RequiresCondition: !rank-elite
+		MuzzleSequence: garrison-muzzle
+		MuzzlePalette: effect50alpha
+	Armament@elite-garrisoned:
+		Weapon: UCElitePara
+		Name: garrisoned
+		RequiresCondition: rank-elite
+		MuzzleSequence: garrison-muzzle
+		MuzzlePalette: effect50alpha
+	Armament@primary:
+		Weapon: M60
+		RequiresCondition: !rank-elite
+	Armament@elite:
+		Weapon: M60E
+		RequiresCondition: rank-elite
+	RenderSprites:
+		Image: jp-warden
+		PlayerPalette: fr-jp-warden-field
+	WithDeathAnimation@normal:
+		DeathSequencePalette: fr-jp-warden-field
+	WithDeathAnimation@effect:
+		DeathSequencePalette: fr-jp-warden-field
+		DeathPaletteIsPlayerPalette: true
+
+jp-trail:
+	Inherits: ^Infantry
+	Inherits@MC: ^MindControllable
+	Inherits@PARACHUTE: ^Parachutable
+	Buildable:
+		Queue: Infantry
+		Prerequisites: ~eastasia.japan, ~jp-gapile
+		BuildPaletteOrder: 24
+		Icon: arch-trail-portrait
+		Description: eastasia-jp-trail-desc
+	Tooltip:
+		Name: eastasia-jp-trail-name
+	Valued:
+		Cost: 270
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	DeliversCash:
+		Payload: 135
+		PlayerExperience: 13
+	Health:
+		HP: 95
+	RevealsShroud:
+		Range: 7c0
+	Mobile:
+		Speed: 68
+	Selectable:
+		Bounds: 482, 1448, 0, -530
+	WithInfantryBody:
+		DefaultAttackSequence: stand
+	Passenger:
+		CustomPipType: blue
+	Guard:
+		Voice: Move
+	AttackMove:
+		Voice: Move
+	Cloak:
+		InitialDelay: 75
+		CloakDelay: 75
+		UncloakOn: Move, Damage, Load, Unload
+	RenderSprites:
+		Image: jp-trail
+		PlayerPalette: fr-jp-trail-field
+	WithDeathAnimation@normal:
+		DeathSequencePalette: fr-jp-trail-field
+	WithDeathAnimation@effect:
+		DeathSequencePalette: fr-jp-trail-field
+		DeathPaletteIsPlayerPalette: true
+
+jp-sapper:
+	Inherits: ^Infantry
+	Inherits@MC: ^MindControllable
+	Inherits@PARACHUTE: ^Parachutable
+	Buildable:
+		Queue: Infantry
+		Prerequisites: ~eastasia.japan, ~jp-gapile
+		BuildPaletteOrder: 32
+		Icon: arch-sapper-portrait
+		Description: eastasia-jp-sapper-desc
+	Tooltip:
+		Name: eastasia-jp-sapper-name
+	Valued:
+		Cost: 550
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	DeliversCash:
+		Payload: 275
+		PlayerExperience: 27
+	Health:
+		HP: 140
+	RevealsShroud:
+		Range: 5c0
+	Mobile:
+		Speed: 53
+	Selectable:
+		Bounds: 482, 1448, 0, -530
+	ProducibleWithLevel:
+		Prerequisites: jp-dojo-active
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: jp-dojo-active
+	WithInfantryBody:
+		DefaultAttackSequence: stand
+	Passenger:
+		CustomPipType: blue
+	Guard:
+		Voice: Action
+	AttackMove:
+		Voice: Action
+	InstantlyRepairs:
+	RepairsBridges:
+		RepairNotification: BridgeRepaired
+	Captures:
+		CaptureTypes: building, husk
+	CaptureManager:
+	Voiced:
+		VoiceSet: EngineerVoice
+	RenderSprites:
+		Image: jp-sapper
+		PlayerPalette: fr-jp-sapper-field
+	WithDeathAnimation@normal:
+		DeathSequencePalette: fr-jp-sapper-field
+	WithDeathAnimation@effect:
+		DeathSequencePalette: fr-jp-sapper-field
+		DeathPaletteIsPlayerPalette: true
+
+jp-signal:
+	Inherits: ^Infantry
+	Inherits@MC: ^MindControllable
+	Inherits@PARACHUTE: ^Parachutable
+	Buildable:
+		Queue: Infantry
+		Prerequisites: ~eastasia.japan, ~jp-gapile, jp-gaairc
+		BuildPaletteOrder: 65
+		Icon: arch-signal-portrait
+		Description: eastasia-jp-signal-desc
+	Tooltip:
+		Name: eastasia-jp-signal-name
+	Valued:
+		Cost: 380
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	DeliversCash:
+		Payload: 190
+		PlayerExperience: 19
+	Health:
+		HP: 110
+	RevealsShroud:
+		Range: 9c0
+	Mobile:
+		Speed: 53
+	Selectable:
+		Bounds: 482, 1448, 0, -530
+	WithInfantryBody:
+		DefaultAttackSequence: stand
+	Passenger:
+		CustomPipType: blue
+	Guard:
+		Voice: Move
+	AttackMove:
+		Voice: Move
+	DetectCloaked:
+		Range: 4c0
+	RenderSprites:
+		Image: jp-signal
+		PlayerPalette: fr-jp-signal-field
+	WithDeathAnimation@normal:
+		DeathSequencePalette: fr-jp-signal-field
+	WithDeathAnimation@effect:
+		DeathSequencePalette: fr-jp-signal-field
+		DeathPaletteIsPlayerPalette: true
+
+jp-marine:
+	Inherits: ghost
+	-Demolition:
+	Armor:
+		Type: None
+	Buildable:
+		Queue: Infantry
+		Prerequisites: ~eastasia.japan, ~jp-gapile, jp-gayard
+		BuildPaletteOrder: 95
+		Icon: arch-marine-portrait
+		Description: eastasia-jp-marine-desc
+	Tooltip:
+		Name: eastasia-jp-marine-name
+	Valued:
+		Cost: 500
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	DeliversCash:
+		Payload: 250
+		PlayerExperience: 25
+	Health:
+		HP: 145
+	RevealsShroud:
+		Range: 6c0
+	Mobile:
+		Speed: 62
+	Selectable:
+		Bounds: 482, 1448, 0, -530
+	ProducibleWithLevel:
+		Prerequisites: jp-dojo-active
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: jp-dojo-active
+	Armament@primary:
+		Weapon: M60
+		RequiresCondition: !rank-elite
+	Armament@elite:
+		Weapon: M60E
+		RequiresCondition: rank-elite
+	RenderSprites:
+		Image: jp-marine
+		PlayerPalette: fr-jp-marine-field
+	WithDeathAnimation@normal:
+		DeathSequencePalette: fr-jp-marine-field
+	WithDeathAnimation@effect:
+		DeathSequencePalette: fr-jp-marine-field
+		DeathPaletteIsPlayerPalette: true
+	WithDeathAnimation@Water:
+		DeathSequencePalette: fr-jp-marine-field

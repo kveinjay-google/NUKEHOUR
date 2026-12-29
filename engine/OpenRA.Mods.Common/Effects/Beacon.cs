@@ -13,6 +13,8 @@ using System;
 using System.Collections.Generic;
 using OpenRA.Effects;
 using OpenRA.Graphics;
+using OpenRA.Mods.Common.Graphics;
+using OpenRA.Primitives;
 using OpenRA.Scripting;
 
 namespace OpenRA.Mods.Common.Effects
@@ -27,6 +29,10 @@ namespace OpenRA.Mods.Common.Effects
 		readonly string beaconPalette, posterPalette;
 		readonly Animation arrow, beacon, circles, clock, poster;
 		readonly int duration;
+
+		public WPos Position => position;
+		public string Text = "";
+		public bool IsExpired => duration > 0 && tick > duration;
 
 		int delay;
 		int arrowHeight = MaxArrowHeight;
@@ -114,6 +120,9 @@ namespace OpenRA.Mods.Common.Effects
 
 			if (!owner.IsAlliedWith(owner.World.RenderPlayer))
 				yield break;
+
+			if (!string.IsNullOrEmpty(Text))
+				yield return new TextAnnotationRenderable(Game.Renderer.Fonts["Regular"], position + new WVec(0, 0, 1024), 0, Color.White, Text);
 
 			var palette = r.Palette(isPlayerPalette ? beaconPalette + owner.InternalName : beaconPalette);
 

@@ -1,7 +1,7 @@
 BlimpBomb:
 	ReloadDelay: 50
 	Range: 0c256
-	MinRange: 0c001
+	MinRange: 0c0
 	Report: vkiratta.wav
 	Projectile: GravityBomb
 		Velocity: 0, 0, -50
@@ -69,6 +69,7 @@ BlimpBomb:
 		Intensity: 2
 		Multiplier: 1,1
 		ValidTargets: Ground, Water, Air
+	Burst: 1
 
 BlimpBombE:
 	Inherits: BlimpBomb
@@ -83,6 +84,22 @@ BlimpBombE:
 	Warhead@26Shake: ShakeScreen
 		Duration: 8
 		Intensity: 3
+	ReloadDelay: 50
+	Burst: 1
+	Warhead@1Dam:
+		Damage: 250
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 70
+			Medium: 35
+			Heavy: 35
+			Wood: 85
+			Steel: 75
+			Concrete: 50
+			Drone: 100
+			Rocket: 100
 
 RepairBullet:
 	ReloadDelay: 80
@@ -112,6 +129,7 @@ MindControl:
 SuperMindControl:
 	Inherits: MindControl
 	Range: 30c0
+	ValidTargets: MindControl, MindControlBuilding
 
 PsiWave:
 	ReloadDelay: 100
@@ -128,10 +146,19 @@ PsiWave:
 
 DemoTruckTargeting:
 	ValidTargets: DetonateAttack
-	Range: 2c0
+	Range: 1c0
 	Projectile: InstantHit
 	Warhead@1Dam: TargetDamage
 		ValidTargets: DetonateAttack
+
+SpyCameraWeapon:
+	Report: vspysnap.wav
+	ReloadDelay: 16
+	Range: 20c0
+	ValidTargets: Ground, Water
+	Projectile: InstantHit
+	Warhead@Snapshot: SpyPlaneSnapshot
+		RevealRadius: 6c0
 
 HornetLauncher:
 	ReloadDelay: 30
@@ -178,21 +205,118 @@ PsychicJab:
 		Damage: 25
 		Versus:
 			None: 100
-			Flak: 100
+			Flak: 80
 			Plate: 80
-			Light: 35
-			Medium: 20
-			Heavy: 15
-			Wood: 45
-			Concrete: 40
+			Light: 50
+			Medium: 25
+			Heavy: 25
+			Wood: 75
+			Concrete: 25
 			Drone: 100
-			Rocket: 50
-		DamageTypes: Prone50Percent, TriggerProne, PsychicDeath
+			Rocket: 100
+			Steel: 50
+		DamageTypes: Prone70Percent, TriggerProne, PsychicDeath
 	Warhead@2Eff: CreateEffect
 		Explosions: piffpiff
+	Burst: 1
 
 PsychicJabE:
 	Inherits: PsychicJab
 	Range: 5c0
 	Warhead@1Dam: SpreadDamage
+		DamageTypes: Prone70Percent, TriggerProne, PsychicDeath
 		Damage: 30
+		Versus:
+			None: 100
+			Flak: 80
+			Plate: 80
+			Light: 50
+			Medium: 25
+			Heavy: 25
+			Wood: 75
+			Steel: 50
+			Concrete: 25
+			Drone: 100
+			Rocket: 100
+	ReloadDelay: 15
+	Burst: 1
+
+BorisFlare:
+	ReloadDelay: 60
+	Range: 12c0
+	ValidTargets: Structure, Defense, WaterStructure
+	InvalidTargets: Barrel, Mine, BorisGunTarget
+	TargetActorCenter: true
+	Projectile: InstantHit
+	Warhead@Airstrike: SendAirstrike
+		UnitType: bpln
+		SquadSize: 2
+		SquadOffset: -0c512, 0c512, 0
+		ValidTargets: Structure, Defense, WaterStructure
+		InvalidTargets: Barrel, Mine, BorisGunTarget
+		ValidRelationships: Enemy
+
+BorisMigCrash:
+	Warhead@1Dam: SpreadDamage
+		Damage: 25
+		Spread: 400
+		ValidTargets: Ground, Water
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 70
+			Medium: 35
+			Heavy: 35
+			Wood: 85
+			Steel: 75
+			Concrete: 50
+			Drone: 100
+			Rocket: 100
+		DamageTypes: ExplosionDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: verylarge_clsn
+		ImpactSounds: gexp14a.wav
+		ValidTargets: Ground, Water
+
+RetailGasCrate:
+	Warhead@Damage: SpreadDamage
+		Damage: 100
+		Range: 0, 1c1
+		Falloff: 100, 100
+		DamageCalculationType: CenterPosition
+		ValidTargets: Ground, Water, Air, Building
+		DamageTypes: Prone300Percent, BulletDeath
+
+RetailGasCloud:
+	Warhead@Damage: TargetDamage
+		Damage: 5
+		ValidTargets: Ground, Water, Building
+		DamageTypes: Prone300Percent, BulletDeath
+
+RetailNapalmCrate:
+	Warhead@Damage: SpreadDamage
+		Damage: 600
+		Range: 0, 0c512
+		Falloff: 100, 50
+		DamageCalculationType: CenterPosition
+		ValidTargets: Ground, Water, Air, Building
+		Versus:
+			None: 600
+			Flak: 500
+			Plate: 200
+			Light: 60
+			Medium: 30
+			Heavy: 5
+			Wood: 150
+			Steel: 100
+			Concrete: 2
+			Drone: 200
+			Rocket: 100
+		DamageTypes: Prone600Percent, FlameDeath
+
+RetailExplosionCrate:
+	Warhead@Damage: TargetDamage
+		Damage: 500
+		ValidTargets: Ground, Water, Air, Building
+		DamageTypes: Prone100Percent, ExplosionDeath

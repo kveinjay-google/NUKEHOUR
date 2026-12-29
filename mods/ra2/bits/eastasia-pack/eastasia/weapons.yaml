@@ -1,0 +1,61 @@
+# Original East Asia Storm weapon tuning; presentation resolves from local NukeHour.
+EASVanguardCannon:
+	Inherits: 120mm
+	ReloadDelay: 62
+	Range: 6c0
+	Warhead@1Dam: SpreadDamage
+		Damage: 92
+EASVanguardCannonElite:
+	Inherits: EASVanguardCannon
+	ReloadDelay: 52
+	Warhead@1Dam: SpreadDamage
+		Damage: 115
+EASQilinTwinCannon:
+	Inherits: 120mmx
+	ReloadDelay: 95
+	Range: 6c0
+	Burst: 2
+	BurstDelays: 8
+	Warhead@1Dam: SpreadDamage
+		Damage: 125
+		Versus:
+			Heavy: 120
+			Concrete: 95
+EASQilinTwinCannonElite:
+	Inherits: EASQilinTwinCannon
+	ReloadDelay: 80
+	Warhead@1Dam: SpreadDamage
+		Damage: 150
+EASHayateCannon:
+	Inherits: 105mm
+	ReloadDelay: 42
+	Range: 5c0
+	Warhead@1Dam: SpreadDamage
+		Damage: 54
+EASHayateCannonElite:
+	Inherits: EASHayateCannon
+	ReloadDelay: 35
+	Warhead@1Dam: SpreadDamage
+		Damage: 68
+EASRaijinLance:
+	Inherits: Comet
+	ReloadDelay: 125
+	Range: 9c0
+	-Warhead@Refraction:
+	Warhead@1Dam: SpreadDamage
+		Damage: 190
+		Versus:
+			None: 30
+			Flak: 30
+			Plate: 20
+			Light: 100
+			Medium: 115
+			Heavy: 130
+			Wood: 75
+			Steel: 75
+			Concrete: 75
+EASRaijinLanceElite:
+	Inherits: EASRaijinLance
+	ReloadDelay: 105
+	Warhead@1Dam: SpreadDamage
+		Damage: 235

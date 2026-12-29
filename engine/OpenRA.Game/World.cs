@@ -20,14 +20,17 @@ using OpenRA.Network;
 using OpenRA.Orders;
 using OpenRA.Primitives;
 using OpenRA.Support;
+using OpenRA.Saves;
 using OpenRA.Traits;
 
 namespace OpenRA
 {
 	public enum WorldType { Regular, Shellmap, Editor }
 
-	public sealed class World : IDisposable
+	public sealed partial class World : IDisposable
 	{
+		const string GameSaveTraitDataVersion = "OpenRA.GameSaveTraitData/1";
+
 		internal readonly TraitDictionary TraitDict = new();
 		readonly SortedDictionary<uint, Actor> actors = new();
 		readonly List<IEffect> effects = new();
@@ -110,11 +113,13 @@ namespace OpenRA
 		public bool ShroudObscures(WPos pos) { return RenderPlayer != null && !RenderPlayer.Shroud.IsExplored(pos); }
 		public bool ShroudObscures(PPos uv) { return RenderPlayer != null && !RenderPlayer.Shroud.IsExplored(uv); }
 
-		public bool IsReplay => OrderManager.Connection is ReplayConnection;
+		public bool IsReplay => OrderManager.Connection is ReplayConnection or LiveReplayConnection;
 
-		public bool IsLoadingGameSave => OrderManager.NetFrameNumber <= OrderManager.GameSaveLastFrame;
+		public bool IsLoadingGameSave => OrderManager.IsRestoringGameSave;
+		public bool GameSaveRestorationFailed => OrderManager.GameSaveRestorationFailed;
 
-		public int GameSaveLoadingPercentage => OrderManager.NetFrameNumber * 100 / OrderManager.GameSaveLastFrame;
+		public int GameSaveLoadingPercentage => OrderManager.GameSaveLastFrame <= 0 ? 0 :
+			(int)Math.Clamp((long)OrderManager.NetFrameNumber * 100 / OrderManager.GameSaveLastFrame, 0, 100);
 
 		void SetLocalPlayer(Player localPlayer)
 		{
@@ -188,61 +193,80 @@ namespace OpenRA
 
 		bool wasLoadingGameSave;
 
-		internal World(string mapUID, ModData modData, OrderManager orderManager, WorldType type)
+		internal World(string mapUID, ModData modData, OrderManager orderManager, WorldType type, SavedWorldRules savedRules)
 		{
 			this.modData = modData;
 			Type = type;
 			OrderManager = orderManager;
 			using (new PerfTimer("PrepareMap"))
-				Map = modData.PrepareMap(mapUID);
-
-			if (string.IsNullOrEmpty(modData.Manifest.DefaultOrderGenerator))
-				throw new InvalidDataException("mod.yaml must define a DefaultOrderGenerator");
-
-			defaultOrderGeneratorType = modData.ObjectCreator.FindType(modData.Manifest.DefaultOrderGenerator);
-			if (defaultOrderGeneratorType == null)
-				throw new InvalidDataException($"{modData.Manifest.DefaultOrderGenerator} is not a valid DefaultOrderGenerator");
-
-			orderGenerator = (IOrderGenerator)modData.ObjectCreator.CreateBasic(defaultOrderGeneratorType);
-
-			var gameSpeeds = modData.Manifest.Get<GameSpeeds>();
-			var gameSpeedName = orderManager.LobbyInfo.GlobalSettings.OptionOrDefault("gamespeed", gameSpeeds.DefaultSpeed);
-			GameSpeed = gameSpeeds.Speeds[gameSpeedName];
-			Timestep = ReplayTimestep = GameSpeed.Timestep;
-
-			SharedRandom = new MersenneTwister(orderManager.LobbyInfo.GlobalSettings.RandomSeed);
-			LocalRandom = new MersenneTwister();
-
-			var worldActorType = type == WorldType.Editor ? SystemActors.EditorWorld : SystemActors.World;
-			WorldActor = CreateActor(worldActorType.ToString(), new TypeDictionary());
-			ActorMap = WorldActor.Trait<IActorMap>();
-			ScreenMap = WorldActor.Trait<ScreenMap>();
-			Selection = WorldActor.Trait<ISelection>();
-			ControlGroups = WorldActor.Trait<IControlGroups>();
-			OrderValidators = WorldActor.TraitsImplementing<IValidateOrder>().ToArray();
-			notifyDisconnected = WorldActor.TraitsImplementing<INotifyPlayerDisconnected>().ToArray();
-
-			LongBitSet<PlayerBitMask>.Reset();
-
-			// Create an isolated RNG to simplify synchronization between client and server player faction/spawn assignments
-			var playerRandom = new MersenneTwister(orderManager.LobbyInfo.GlobalSettings.RandomSeed);
-			foreach (var cmp in WorldActor.TraitsImplementing<ICreatePlayers>())
-				cmp.CreatePlayers(this, playerRandom);
-
-			Game.Sound.SoundVolumeModifier = 1.0f;
-
-			gameInfo = new GameInformation
+				Map = modData.PrepareMap(mapUID, savedRules);
+			try
 			{
-				Mod = Game.ModData.Manifest.Id,
-				Version = Game.ModData.Manifest.Metadata.CompatibilityOrVersion,
-				ProductVersion = Game.ModData.Manifest.Metadata.DisplayVersionOrVersion,
+				if (Map.InvalidCustomRules)
+					throw new InvalidDataException("Map rules are incompatible: " + Map.InvalidCustomRulesException?.Message, Map.InvalidCustomRulesException);
 
-				MapUid = Map.Uid,
-				MapTitle = Map.Title
-			};
+				var defaultOrderGenerator = savedRules?.DefaultOrderGenerator ?? modData.Manifest.DefaultOrderGenerator;
+				if (string.IsNullOrEmpty(defaultOrderGenerator))
+					throw new InvalidDataException("mod.yaml must define a DefaultOrderGenerator");
 
-			RulesContainTemporaryBlocker = Map.Rules.Actors.Any(a => a.Value.HasTraitInfo<ITemporaryBlockerInfo>());
-			gameSettings = Game.Settings.Game;
+				defaultOrderGeneratorType = modData.ObjectCreator.FindType(defaultOrderGenerator);
+				if (defaultOrderGeneratorType == null)
+					throw new InvalidDataException($"{modData.Manifest.DefaultOrderGenerator} is not a valid DefaultOrderGenerator");
+
+				orderGenerator = (IOrderGenerator)modData.ObjectCreator.CreateBasic(defaultOrderGeneratorType);
+
+				var gameSpeeds = modData.Manifest.Get<GameSpeeds>();
+				var gameSpeedName = orderManager.LobbyInfo.GlobalSettings.OptionOrDefault("gamespeed", gameSpeeds.DefaultSpeed);
+				GameSpeed = savedRules?.CreateGameSpeed() ?? gameSpeeds.Speeds[gameSpeedName];
+				Timestep = ReplayTimestep = GameSpeed.Timestep;
+
+				SharedRandom = new MersenneTwister(orderManager.LobbyInfo.GlobalSettings.RandomSeed);
+				LocalRandom = new MersenneTwister();
+
+				var worldActorType = type == WorldType.Editor ? SystemActors.EditorWorld : SystemActors.World;
+				WorldActor = CreateActor(worldActorType.ToString(), new TypeDictionary());
+				ActorMap = WorldActor.Trait<IActorMap>();
+				ScreenMap = WorldActor.Trait<ScreenMap>();
+				Selection = WorldActor.Trait<ISelection>();
+				ControlGroups = WorldActor.Trait<IControlGroups>();
+				OrderValidators = WorldActor.TraitsImplementing<IValidateOrder>().ToArray();
+				notifyDisconnected = WorldActor.TraitsImplementing<INotifyPlayerDisconnected>().ToArray();
+
+				LongBitSet<PlayerBitMask>.Reset();
+
+				// Create an isolated RNG to simplify synchronization between client and server player faction/spawn assignments
+				var playerRandom = new MersenneTwister(orderManager.LobbyInfo.GlobalSettings.RandomSeed);
+				foreach (var cmp in WorldActor.TraitsImplementing<ICreatePlayers>())
+					cmp.CreatePlayers(this, playerRandom);
+
+				Game.Sound.SoundVolumeModifier = 1.0f;
+
+				gameInfo = new GameInformation
+				{
+					Mod = Game.ModData.Manifest.Id,
+					Version = Game.ModData.Manifest.Metadata.CompatibilityOrVersion,
+					ProductVersion = Game.ModData.Manifest.Metadata.DisplayVersionOrVersion,
+
+					MapUid = Map.Uid,
+					MapTitle = Map.Title
+				};
+
+				RulesContainTemporaryBlocker = Map.Rules.Actors.Any(a => a.Value.HasTraitInfo<ITemporaryBlockerInfo>());
+				gameSettings = Game.Settings.Game;
+			}
+			catch
+			{
+				try
+				{
+					Dispose();
+				}
+				catch (Exception cleanupError)
+				{
+					Log.Write("debug", "Failed world initialization cleanup: " + cleanupError);
+				}
+
+				throw;
+			}
 		}
 
 		public void AddToMaps(Actor self, IOccupySpace ios)
@@ -369,10 +393,41 @@ namespace OpenRA
 			return a;
 		}
 
+		int ignoredActorLifecycleRequests;
+
+		void LogIgnoredActorLifecycle(Actor actor, string reason)
+		{
+			// Bound diagnostics so a repeated request cannot flood disk or stall a match.
+			if (ignoredActorLifecycleRequests >= 8)
+				return;
+			ignoredActorLifecycleRequests++;
+			Log.Write("debug", $"Ignored actor lifecycle request: actor={actor}; tick={WorldTick}; reason={reason}");
+		}
+
 		public void Add(Actor a)
 		{
-			a.IsInWorld = true;
+			if (a == null)
+				throw new ArgumentNullException(nameof(a));
+			if (!ReferenceEquals(a.World, this))
+				throw new InvalidOperationException("Cannot add an actor belonging to another world.");
+
+			if (actors.TryGetValue(a.ActorID, out var existing))
+			{
+				if (!ReferenceEquals(existing, a))
+					throw new InvalidOperationException($"Actor identity collision while adding {a}.");
+
+				LogIgnoredActorLifecycle(a, "duplicate add of the same actor");
+				return;
+			}
+
+			if (a.Disposed || a.WillDispose)
+			{
+				LogIgnoredActorLifecycle(a, "stale add after disposal");
+				return;
+			}
+
 			actors.Add(a.ActorID, a);
+			a.IsInWorld = true;
 			ActorAdded(a);
 
 			foreach (var t in a.TraitsImplementing<INotifyAddedToWorld>())
@@ -381,8 +436,22 @@ namespace OpenRA
 
 		public void Remove(Actor a)
 		{
-			a.IsInWorld = false;
+			if (a == null)
+				throw new ArgumentNullException(nameof(a));
+			if (!ReferenceEquals(a.World, this))
+				throw new InvalidOperationException("Cannot remove an actor belonging to another world.");
+
+			if (!actors.TryGetValue(a.ActorID, out var existing))
+			{
+				LogIgnoredActorLifecycle(a, "duplicate remove");
+				return;
+			}
+
+			if (!ReferenceEquals(existing, a))
+				throw new InvalidOperationException($"Actor identity collision while removing {a}.");
+
 			actors.Remove(a.ActorID);
+			a.IsInWorld = false;
 			ActorRemoved(a);
 
 			foreach (var t in a.TraitsImplementing<INotifyRemovedFromWorld>())
@@ -450,18 +519,20 @@ namespace OpenRA
 
 		public void Tick()
 		{
+			using var networkTiming = MultiplayerTiming.Measure(MultiplayerMetric.WorldTick, frame: WorldTick);
+			if (OrderManager.GameSaveRestorationFailed)
+				return;
+
 			if (wasLoadingGameSave && !IsLoadingGameSave)
 			{
-				foreach (var kv in gameSaveTraitData)
+				try
 				{
-					var tp = TraitDict.ActorsWithTrait<IGameSaveTraitData>()
-						.Skip(kv.Key)
-						.FirstOrDefault();
-
-					if (tp.Actor == null)
-						break;
-
-					tp.Trait.ResolveTraitData(tp.Actor, kv.Value);
+					RestoreGameSaveTraitData();
+				}
+				catch (Exception ex)
+				{
+					OrderManager.FailGameSaveRestore(ex.ToString());
+					return;
 				}
 
 				gameSaveTraitData.Clear();
@@ -513,20 +584,29 @@ namespace OpenRA
 			{
 				using (DiagnosticTrace.Scope(DiagnosticSubsystem.Simulation, "World.FrameEndTask"))
 				{
-					while (frameEndActions.Count != 0)
+					TraitDict.BeginActorRemovalBatch();
+					try
 					{
-						var action = frameEndActions.Dequeue();
-						if (DiagnosticTrace.DetailedSimulationEnabled)
+						while (frameEndActions.Count != 0)
 						{
-							using var actionTrace = DiagnosticTrace.Scope(DiagnosticSubsystem.Simulation,
-								$"World.FrameEndTask.{action.Method.DeclaringType?.Name}.{action.Method.Name}");
-							action(this);
+							var action = frameEndActions.Dequeue();
+							if (DiagnosticTrace.DetailedSimulationEnabled)
+							{
+								using var actionTrace = DiagnosticTrace.Scope(DiagnosticSubsystem.Simulation,
+									$"World.FrameEndTask.{action.Method.DeclaringType?.Name}.{action.Method.Name}");
+								action(this);
+							}
+							else
+								action(this);
 						}
-						else
-							action(this);
+					}
+					finally
+					{
+						TraitDict.EndActorRemovalBatch();
 					}
 				}
 			}
+			OrderManager.BeginSnapshotSave();
 		}
 
 		// For things that want to update their render state once per tick, ignoring pause state
@@ -582,6 +662,25 @@ namespace OpenRA
 					if (p.UnlockedRenderPlayer)
 						ret += Sync.HashPlayer(p);
 
+				// Controller ownership changes order authorization and must agree before resume acceptance.
+				// Do not change historical hashes for sessions using the legacy protocol.
+				if (LobbyInfo.GlobalSettings.ReconnectionEnabled)
+				{
+					var controllerHash = 17;
+					unchecked
+					{
+						foreach (var player in Players.OrderBy(p => p.InternalName, StringComparer.Ordinal))
+						{
+							foreach (var character in player.InternalName)
+								controllerHash = controllerHash * 31 + character;
+							controllerHash = controllerHash * 31 + player.ClientIndex;
+							controllerHash = controllerHash * 31 + (player.TemporaryControllerClientId ?? -1);
+						}
+
+						ret += controllerHash;
+					}
+				}
+
 				return ret;
 			}
 		}
@@ -621,15 +720,40 @@ namespace OpenRA
 			}
 		}
 
+		public void OnReconnectCaughtUp()
+		{
+			foreach (var player in Players)
+				player.OnReconnectCaughtUp();
+		}
+
+		public void ApplyReconnectionControl(int playerId, int controllerId, string mode)
+		{
+			if (!LobbyInfo.GlobalSettings.ReconnectionEnabled ||
+				!TemporaryPlayerControl.TryParse(0, false, $"{playerId.ToStringInvariant()} {controllerId.ToStringInvariant()} {mode}", out _, out _, out _))
+				return;
+			var player = Players.FirstOrDefault(p => p.ClientIndex == playerId && p.Playable && !p.IsBot && !p.NonCombatant);
+			if (player == null || (mode == "ai" && player.WinState != WinState.Undefined))
+				return;
+			// Revocation must stop local AI and clear authorization even after synchronized defeat.
+			player.SetTemporaryController(mode == "ai" ? controllerId : (int?)null);
+			if (mode == "expired" && player.WinState == WinState.Undefined)
+				NotifyClientDisconnected(player);
+		}
+
+		void NotifyClientDisconnected(Player player)
+		{
+			foreach (var np in notifyDisconnected)
+				np.PlayerDisconnected(WorldActor, player);
+			foreach (var p in Players)
+				p.PlayerDisconnected(player);
+		}
+
 		internal void OnClientDisconnected(int clientId)
 		{
 			foreach (var player in Players.Where(p => p.ClientIndex == clientId && p.PlayerReference.Playable))
 			{
-				foreach (var np in notifyDisconnected)
-					np.PlayerDisconnected(WorldActor, player);
-
-				foreach (var p in Players)
-					p.PlayerDisconnected(player);
+				if (!LobbyInfo.GlobalSettings.ReconnectionEnabled || player.IsBot || player.NonCombatant || player.WinState != WinState.Undefined)
+					NotifyClientDisconnected(player);
 
 				var pi = gameInfo.GetPlayer(player);
 				if (pi != null)
@@ -637,26 +761,118 @@ namespace OpenRA
 			}
 		}
 
+		IEnumerable<(TraitPair<IGameSaveTraitData> Pair, string PlayerName, string TraitName, int Ordinal)> GameSaveTraits()
+		{
+			var ordinals = new Dictionary<(Actor, Type), int>();
+			foreach (var pair in TraitDict.ActorsWithTrait<IGameSaveTraitData>())
+			{
+				var type = pair.Trait.GetType();
+				var key = (pair.Actor, type);
+				ordinals.TryGetValue(key, out var ordinal);
+				ordinals[key] = ordinal + 1;
+				var playerName = pair.Actor.Owner?.PlayerActor == pair.Actor ? pair.Actor.Owner.InternalName : null;
+				yield return (pair, playerName, type.FullName, ordinal);
+			}
+		}
+
+		void RestoreGameSaveTraitData()
+		{
+			var traits = GameSaveTraits().ToArray();
+			var identities = traits.ToDictionary(t =>
+				(t.PlayerName == null ? t.Pair.Actor.ActorID : 0U, t.PlayerName, t.Pair.Actor.Info.Name, t.TraitName, t.Ordinal),
+				t => t.Pair);
+			var destinations = new HashSet<TraitPair<IGameSaveTraitData>>();
+			var pending = new List<(TraitPair<IGameSaveTraitData> Pair, MiniYaml Data)>();
+			foreach (var record in gameSaveTraitData)
+			{
+				TraitPair<IGameSaveTraitData> pair;
+				var data = record.Value;
+				if (string.IsNullOrEmpty(data.Value))
+				{
+					// Old saves used the enumeration index without an identity envelope.
+					if (record.Key < 0 || record.Key >= traits.Length)
+						continue;
+
+					pair = traits[record.Key].Pair;
+				}
+				else
+				{
+					if (data.Value != GameSaveTraitDataVersion)
+						throw new InvalidDataException($"Unsupported saved trait record version '{data.Value}'.");
+
+					var actorID = FieldLoader.GetValue<uint>("ActorID", data.NodeWithKey("ActorID").Value.Value);
+					var actorType = data.NodeWithKey("ActorType").Value.Value;
+					var traitType = data.NodeWithKey("TraitType").Value.Value;
+					var ordinal = FieldLoader.GetValue<int>("TraitOrdinal", data.NodeWithKey("TraitOrdinal").Value.Value);
+					var playerNode = data.NodeWithKeyOrDefault("Player");
+					var playerName = playerNode?.Value.Value;
+					if (string.IsNullOrEmpty(actorType) || string.IsNullOrEmpty(traitType) || ordinal < 0 ||
+						(playerNode != null && string.IsNullOrEmpty(playerName)))
+						throw new InvalidDataException($"Saved trait record {record.Key} has an invalid identity.");
+
+					var identity = (playerName == null ? actorID : 0U, playerName, actorType, traitType, ordinal);
+					if (!identities.TryGetValue(identity, out pair))
+						throw new InvalidDataException($"Saved trait record {record.Key} has no matching actor and trait.");
+
+					data = data.NodeWithKey("Data").Value;
+				}
+
+				if (!destinations.Add(pair))
+					throw new InvalidDataException($"Saved trait record {record.Key} repeats an existing destination.");
+
+				pending.Add((pair, data));
+			}
+
+			// Validate all destinations before any trait can change local or synchronized state.
+			foreach (var (pair, data) in pending)
+				pair.Trait.ResolveTraitData(pair.Actor, data);
+		}
+
 		public void RequestGameSave(string filename)
 		{
+			if (WorldActor.TraitOrDefault<IGameSaveSnapshotProvider>() != null)
+			{
+				OrderManager.RequestSnapshotSave(filename);
+				return;
+			}
+
 			// Allow traits to save arbitrary data that will be passed back via IGameSaveTraitData.ResolveTraitData
 			// at the end of the save restoration
 			// TODO: This will need to be generalized to a request / response pair for multiplayer game saves
-			var i = 0;
-			foreach (var tp in TraitDict.ActorsWithTrait<IGameSaveTraitData>())
+			var orders = new List<Order>();
+			var traits = GameSaveTraits().ToArray();
+			for (var i = 0; i < traits.Length; i++)
 			{
-				var data = tp.Trait.IssueTraitData(tp.Actor);
-				if (data != null)
-				{
-					var yaml = new List<MiniYamlNode>() { new(i.ToStringInvariant(), new MiniYaml("", data)) };
-					IssueOrder(Order.FromTargetString("GameSaveTraitData", yaml.WriteToString(), true));
-				}
+				var (pair, playerName, traitName, ordinal) = traits[i];
+				var data = pair.Trait.IssueTraitData(pair.Actor);
+				if (data == null)
+					continue;
 
-				i++;
+				var identity = new List<MiniYamlNode>()
+				{
+					new("ActorID", FieldSaver.FormatValue(pair.Actor.ActorID)),
+					new("ActorType", pair.Actor.Info.Name),
+					new("TraitType", traitName),
+					new("TraitOrdinal", ordinal.ToStringInvariant()),
+					new("Data", new MiniYaml(null, data))
+				};
+				if (playerName != null)
+					identity.Add(new MiniYamlNode("Player", playerName));
+
+				var yaml = new[] { new MiniYamlNode(i.ToStringInvariant(), new MiniYaml(GameSaveTraitDataVersion, identity)) };
+				orders.Add(Order.FromTargetString("GameSaveTraitData", yaml.WriteToString(), true));
 			}
+
+			// Publish only after every trait has successfully produced and serialized its data.
+			IssueOrder(Order.FromTargetString("BeginGameSaveTraits", "", true));
+			foreach (var order in orders)
+				IssueOrder(order);
 
 			IssueOrder(Order.FromTargetString("CreateGameSave", filename, true));
 		}
+
+		public event Action<bool> GameSaveCompleted;
+		public void NotifyGameSaveCompleted(bool success) => GameSaveCompleted?.Invoke(success);
 
 		public bool Disposing;
 
@@ -664,30 +880,43 @@ namespace OpenRA
 		{
 			Disposing = true;
 
-			OrderGenerator?.Deactivate();
+			try
+			{
+				OrderGenerator?.Deactivate();
 
-			frameEndActions.Clear();
+				frameEndActions.Clear();
 
-			Game.Sound.StopAudio();
-			Game.Sound.StopVideo();
-			if (IsLoadingGameSave)
-				Game.Sound.DisableAllSounds = false;
+				Game.Sound.StopAudio();
+				Game.Sound.StopVideo();
+				if (IsLoadingGameSave)
+					Game.Sound.DisableAllSounds = false;
 
-			// Dispose newer actors first, and the world actor last
-			foreach (var a in actors.Values.Reverse())
-				a.Dispose();
+				// Dispose newer actors first, and the world actor last
+				foreach (var a in actors.Values.Reverse())
+					a.Dispose();
 
-			// Actor disposals are done in a FrameEndTask
-			while (frameEndActions.Count != 0)
-				frameEndActions.Dequeue()(this);
+				// Actor disposals are done in a FrameEndTask
+				TraitDict.BeginActorRemovalBatch();
+				try
+				{
+					while (frameEndActions.Count != 0)
+						frameEndActions.Dequeue()(this);
+				}
+				finally
+				{
+					TraitDict.EndActorRemovalBatch();
+				}
 
-			// HACK: The shellmap OrderManager is owned by its world in order to avoid
-			// problems with having multiple OMs active when joining a game lobby from the main menu.
-			// A matching check in Game.JoinInner handles OM disposal for all other cases.
-			if (Type == WorldType.Shellmap)
-				OrderManager.Dispose();
-
-			Map.Dispose();
+				// HACK: The shellmap OrderManager is owned by its world in order to avoid
+				// problems with having multiple OMs active when joining a game lobby from the main menu.
+				// A matching check in Game.JoinInner handles OM disposal for all other cases.
+				if (Type == WorldType.Shellmap)
+					OrderManager.Dispose();
+			}
+			finally
+			{
+				Map?.Dispose();
+			}
 
 			Game.FinishBenchmark();
 		}
@@ -699,6 +928,9 @@ namespace OpenRA
 			// In the event the replay goes out of sync, it becomes no longer usable. For polish we permanently pause the world.
 			ReplayTimestep = 0;
 		}
+
+		internal World(string mapUID, ModData modData, OrderManager orderManager, WorldType type)
+			: this(mapUID, modData, orderManager, type, null) { }
 	}
 
 	public readonly struct TraitPair<T> : IEquatable<TraitPair<T>>

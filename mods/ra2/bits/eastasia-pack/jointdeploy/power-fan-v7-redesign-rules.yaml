@@ -1,0 +1,38 @@
+^BaseWorld:
+	PaletteFromFile@power-v5:
+		Name: pla-power-fan-v7
+		Filename: ra2|bits/eastasia-pack/jointdeploy/pla-power-fan-v7.pal
+		ShadowIndex: 1
+	PlayerColorPalette@power-v5:
+		BasePalette: pla-power-fan-v7
+		BaseName: pla-power-fan-v7
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+cn-napowr:
+	RenderSprites:
+		Image: pla-power-fan-v7
+		PlayerPalette: pla-power-fan-v7
+	-WithSpriteBody:
+	WithScanMakeBody:
+		RequiresCondition: !(power-outage || diskdrain) || build-incomplete
+		PauseOnCondition: (power-outage || diskdrain) && !build-incomplete
+	WithSynchronizedSpriteBody@ground-shadow:
+		Name: ground-shadow
+		Sequence: ground-shadow
+		SequenceMap:
+			make: make-shadow
+		RequiresCondition: !(power-outage || diskdrain) || build-incomplete
+		ForceToGround: True
+		Palette: pla-power-fan-v7
+	WithSynchronizedSpriteBody@offline-shadow:
+		Name: offline-shadow
+		Sequence: offline-shadow
+		RequiresCondition: (power-outage || diskdrain) && !build-incomplete
+		Palette: pla-power-fan-v7
+		ForceToGround: True
+	WithSynchronizedSpriteBody@offline:
+		Name: offline
+		Sequence: offline
+		RequiresCondition: (power-outage || diskdrain) && !build-incomplete
+		Palette: pla-power-fan-v7
+		IsPlayerPalette: True

@@ -42,7 +42,7 @@ namespace OpenRA.Platforms.Default
 		public void SetPosition(WPos pos) { mixer.SetPlaybackPosition(Playback, pos); }
 	}
 
-	sealed class Sdl2SoundEngine : ISoundEngine
+	sealed class Sdl2SoundEngine : ISoundEngine, IStreamingSoundEngine
 	{
 		readonly PcmAudioMixer mixer;
 		readonly List<Sdl2Sound> sounds = new();
@@ -131,13 +131,26 @@ namespace OpenRA.Platforms.Default
 			return Add(pcm.Data, pcm.Channels, pcm.SampleBits, pcm.SampleRate, loop, relative, pos, volume);
 		}
 
-		public ISound Play2DStream(Stream stream, int channels, int sampleBits, int sampleRate, bool loop, bool relative, WPos pos, float volume) =>
-			Add(stream.ReadAllBytes(), channels, sampleBits, sampleRate, loop, relative, pos, volume);
+		public ISound Play2DStream(Stream stream, int channels, int sampleBits, int sampleRate, bool loop, bool relative, WPos pos, float volume)
+		{
+			// A borrowed arbitrary stream cannot reopen if repeat is enabled later.
+			// Named music always uses the independent factory overload below.
+			return Add(stream.ReadAllBytes(), channels, sampleBits, sampleRate, loop, relative, pos, volume);
+		}
+
+		public ISound Play2DStream(Func<Stream> open, int channels, int sampleBits, int sampleRate,
+			bool loop, bool relative, WPos pos, float volume) =>
+			Add(mixer.PlayStream(open, channels, sampleBits, sampleRate, loop, volume, relative, pos));
 
 		Sdl2Sound Add(byte[] data, int channels, int sampleBits, int sampleRate, bool loop, bool relative, WPos pos, float volume)
 		{
 			DiagnosticTrace.Instant(DiagnosticSubsystem.Audio, "Audio.Play", data.Length, mixer.ActivePlaybackCount);
 			var playback = mixer.Play(data, channels, sampleBits, sampleRate, loop, volume, relative, pos);
+			return Add(playback);
+		}
+
+		Sdl2Sound Add(PcmPlayback playback)
+		{
 			var sound = new Sdl2Sound(mixer, playback);
 			sounds.RemoveAll(s => s.Complete);
 			sounds.Add(sound);

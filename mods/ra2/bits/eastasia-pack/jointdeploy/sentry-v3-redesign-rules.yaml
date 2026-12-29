@@ -1,0 +1,36 @@
+^BaseWorld:
+	PaletteFromFile@sentry-v3:
+		Name: pla-sentry-v3
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-sentry-v3.pal
+		ShadowIndex: 1
+	PlayerColorPalette@sentry-v3:
+		BasePalette: pla-sentry-v3
+		BaseName: pla-sentry-v3
+		RemapIndex: 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+
+cn-nalasr:
+	-RenderVoxels:
+	-WithVoxelTurret:
+	RenderSprites:
+		Image: pla-sentry-v3
+		PlayerPalette: pla-sentry-v3
+	Turreted:
+		Offset: 0,0,0
+		InitialFacing: 640
+		RealignDelay: -1
+	AttackTurreted:
+		WaitForFacingBeforeAttack: true
+	WithSpriteTurret:
+		RequiresCondition: !build-incomplete
+		Sequence: turret
+		Recoils: false
+	WithSpriteTurret@ground-shadow:
+		RequiresCondition: !build-incomplete
+		Sequence: ground-shadow
+		Recoils: false
+	-WithSpriteBody:
+	WithTurretMakeBody:
+	BodyOrientation:
+		QuantizedFacings: 32
+	Armament:
+		LocalOffset: 873,52,1518

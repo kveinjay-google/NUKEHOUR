@@ -29,8 +29,10 @@ namespace OpenRA.Mods.Common.Traits
 	public class FrozenUnderFog : ICreatesFrozenActors, IRenderModifier, IDefaultVisibility,
 		ITickRender, ISync, INotifyCreated, INotifyOwnerChanged, INotifyActorDisposing
 	{
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashVisibility))]
 		public int VisibilityHash;
+
+		static int HashVisibility(object trait) => ((FrozenUnderFog)trait).VisibilityHash;
 
 		readonly FrozenUnderFogInfo info;
 		readonly bool startsRevealed;
@@ -62,7 +64,16 @@ namespace OpenRA.Mods.Common.Traits
 			startsRevealed = exploredMap && init.Contains<SpawnedByMapInit>() && !init.Contains<HiddenUnderFogInit>();
 			var buildingInfo = init.Self.Info.TraitInfoOrDefault<BuildingInfo>();
 			var footprintCells = buildingInfo?.FrozenUnderFogTiles(init.Self.Location).ToList() ?? new List<CPos>() { init.Self.Location };
-			footprint = footprintCells.SelectMany(c => map.ProjectedCellsCovering(c.ToMPos(map))).ToArray();
+			var projectedFootprint = footprintCells.SelectMany(c => map.ProjectedCellsCovering(c.ToMPos(map))).ToArray();
+
+			// Retail campaign maps can intentionally stage buildings in the full tile storage outside
+			// the playable projected bounds. They still participate in mission triggers, but have no
+			// projected fog footprint until they enter the map. Anchor their frozen state at the nearest
+			// valid projected cell so loading the mission does not fail.
+			if (projectedFootprint.Length == 0)
+				projectedFootprint = new[] { (PPos)map.Clamp(init.Self.Location.ToMPos(map)) };
+
+			footprint = projectedFootprint;
 		}
 
 		void INotifyCreated.Created(Actor self)
@@ -134,7 +145,35 @@ namespace OpenRA.Mods.Common.Traits
 			return info.AlwaysVisibleRelationships.HasRelationship(relationship) || IsVisibleInner(byPlayer);
 		}
 
+		// This derived hint starts false on both creation and snapshot restore.
+		// The saved per-view requests remain authoritative, including pending GPS updates.
+		bool renderablesCurrent;
+
+		void ICreatesFrozenActors.OnRenderablesRequested()
+		{
+			renderablesCurrent = false;
+		}
+
 		void ITickRender.TickRender(WorldRenderer wr, Actor self)
+		{
+			if (renderablesCurrent)
+				return;
+
+			// Set before rendering so a new request during the pass schedules another scan.
+			renderablesCurrent = true;
+			try
+			{
+				RefreshRenderables(wr, self);
+			}
+			catch
+			{
+				isRendering = false;
+				renderablesCurrent = false;
+				throw;
+			}
+		}
+
+		void RefreshRenderables(WorldRenderer wr, Actor self)
 		{
 			IRenderable[] renderables = null;
 			Rectangle[] bounds = null;
@@ -155,10 +194,7 @@ namespace OpenRA.Mods.Common.Traits
 					isRendering = false;
 				}
 
-				frozen.NeedRenderables = false;
-				frozen.Renderables = renderables;
-				frozen.ScreenBounds = bounds;
-				frozen.MouseBounds = mouseBounds;
+				frozen.SetRenderables(renderables, bounds, mouseBounds);
 				self.World.ScreenMap.AddOrUpdate(self.World.Players[playerIndex], frozen);
 			}
 		}

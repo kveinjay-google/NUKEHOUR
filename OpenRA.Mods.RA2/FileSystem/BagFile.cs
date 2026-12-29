@@ -22,6 +22,12 @@ namespace OpenRA.Mods.Cnc.FileSystem
 {
 	public sealed class AudioBagLoader : IPackageLoader
 	{
+		public static IReadOnlyPackage FromIndex(Stream samples, Stream index, string filename)
+		{
+			OpenRA.Mods.RA2.Content.RepublicAudioIndex.Validate(index, samples.Length);
+			return new BagFile(samples, new IdxReader(index).Entries, filename);
+		}
+
 		sealed class BagFile : IReadOnlyPackage
 		{
 			public string Name { get; }

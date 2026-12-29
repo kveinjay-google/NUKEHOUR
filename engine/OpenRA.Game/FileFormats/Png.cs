@@ -10,6 +10,7 @@
 #endregion
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -36,6 +37,72 @@ namespace OpenRA.FileFormats
 
 		public int PixelStride => Type == SpriteFrameType.Indexed8 ? 1 : Type == SpriteFrameType.Rgb24 ? 3 : 4;
 
+		const int MaxImageBytes = 256 * 1024 * 1024;
+		const int MaxTextBytes = 8 * 1024 * 1024;
+		const int MaxTextChunks = 4096;
+
+		// A complete zlib stream signals its own end. An extra request for input at
+		// EOF means even a stream that produced the last pixel may lack its footer.
+		sealed class CompressedImage : MemoryStream
+		{
+			byte[] rented;
+
+			CompressedImage() { }
+
+			CompressedImage(byte[] storage)
+				: base(storage, 0, storage.Length, true, true)
+			{
+				rented = storage;
+				SetLength(0);
+			}
+
+			public static CompressedImage Create(long remaining)
+			{
+				// All IDAT payloads together fit in the remaining file. Keep large
+				// files and embedded PNGs off the pool to bound retained storage.
+				if (remaining > 0 && remaining <= 512 * 1024)
+					return new CompressedImage(ArrayPool<byte>.Shared.Rent((int)remaining));
+
+				return new CompressedImage();
+			}
+
+			protected override void Dispose(bool disposing)
+			{
+				base.Dispose(disposing);
+				if (disposing && rented != null)
+				{
+					ArrayPool<byte>.Shared.Return(rented, clearArray: true);
+					rented = null;
+				}
+			}
+
+			public override int Read(byte[] buffer, int offset, int count)
+			{
+				if (count != 0 && Position == Length)
+					throw new InvalidDataException("Truncated PNG compressed data.");
+
+				return base.Read(buffer, offset, count);
+			}
+
+			public override int Read(Span<byte> buffer)
+			{
+				if (!buffer.IsEmpty && Position == Length)
+					throw new InvalidDataException("Truncated PNG compressed data.");
+
+				return base.Read(buffer);
+			}
+
+			public void Append(Stream stream, int count)
+			{
+				if (count > MaxImageBytes - Length)
+					throw new InvalidDataException("PNG compressed data exceeds the size limit.");
+
+				var offset = (int)Length;
+				SetLength(offset + count);
+				stream.ReadBytes(GetBuffer(), offset, count);
+			}
+		}
+
 		public Png(Stream s)
 		{
 			if (!Verify(s))
@@ -43,7 +110,10 @@ namespace OpenRA.FileFormats
 
 			s.Position += 8;
 			var headerParsed = false;
-			var data = new List<byte>();
+			var end = s.Length;
+			var textBytes = 0;
+			var textChunks = 0;
+			using var data = CompressedImage.Create(end - s.Position);
 			Type = SpriteFrameType.Rgba32;
 
 			byte bitDepth = 8;
@@ -51,174 +121,205 @@ namespace OpenRA.FileFormats
 			{
 				var length = IPAddress.NetworkToHostOrder(s.ReadInt32());
 				var type = s.ReadASCII(4);
-				var content = s.ReadBytes(length);
-				s.ReadInt32(); // crc
-
 				if (!headerParsed && type != "IHDR")
 					throw new InvalidDataException("Invalid PNG file - header does not appear first.");
+				if (length < 0)
+					throw new InvalidDataException("Invalid PNG chunk length.");
+				if (length > end - s.Position - 4)
+					throw new EndOfStreamException();
 
-				using (var ms = new MemoryStream(content))
+				switch (type)
 				{
-					switch (type)
+					case "IHDR":
 					{
-						case "IHDR":
-						{
-							if (headerParsed)
-								throw new InvalidDataException("Invalid PNG file - duplicate header.");
-							Width = IPAddress.NetworkToHostOrder(ms.ReadInt32());
-							Height = IPAddress.NetworkToHostOrder(ms.ReadInt32());
+						if (headerParsed)
+							throw new InvalidDataException("Invalid PNG file - duplicate header.");
+						if (length != 13)
+							throw new InvalidDataException("Invalid PNG header length.");
 
-							bitDepth = ms.ReadUInt8();
-							var colorType = (PngColorType)ms.ReadUInt8();
-							if (IsPaletted(bitDepth, colorType))
-								Type = SpriteFrameType.Indexed8;
-							else if (colorType == PngColorType.Color)
-								Type = SpriteFrameType.Rgb24;
+						Width = IPAddress.NetworkToHostOrder(s.ReadInt32());
+						Height = IPAddress.NetworkToHostOrder(s.ReadInt32());
+						bitDepth = s.ReadUInt8();
+						var colorType = (PngColorType)s.ReadUInt8();
+						if (IsPaletted(bitDepth, colorType))
+							Type = SpriteFrameType.Indexed8;
+						else if (colorType == PngColorType.Color)
+							Type = SpriteFrameType.Rgb24;
 
-							Data = new byte[Width * Height * PixelStride];
+						if (Width <= 0 || Height <= 0 || (long)Width * Height > MaxImageBytes / PixelStride)
+							throw new InvalidDataException("Invalid or oversized PNG dimensions.");
+						if (s.ReadUInt8() != 0)
+							throw new InvalidDataException("Compression method not supported");
+						if (s.ReadUInt8() != 0)
+							throw new InvalidDataException("Filter method not supported");
+						if (s.ReadUInt8() != 0)
+							throw new InvalidDataException("Interlacing not supported");
 
-							var compression = ms.ReadUInt8();
-							ms.ReadUInt8(); // filter
-							var interlace = ms.ReadUInt8();
-
-							if (compression != 0)
-								throw new InvalidDataException("Compression method not supported");
-
-							if (interlace != 0)
-								throw new InvalidDataException("Interlacing not supported");
-
-							headerParsed = true;
-
-							break;
-						}
-
-						case "PLTE":
-						{
-							Palette = new Color[length / 3];
-							for (var i = 0; i < Palette.Length; i++)
-							{
-								var r = ms.ReadUInt8(); var g = ms.ReadUInt8(); var b = ms.ReadUInt8();
-								Palette[i] = Color.FromArgb(r, g, b);
-							}
-
-							break;
-						}
-
-						case "tRNS":
-						{
-							if (Palette == null)
-								throw new InvalidDataException("Non-Palette indexed PNG are not supported.");
-
-							for (var i = 0; i < length; i++)
-								Palette[i] = Color.FromArgb(ms.ReadUInt8(), Palette[i]);
-
-							break;
-						}
-
-						case "IDAT":
-						{
-							data.AddRange(content);
-
-							break;
-						}
-
-						case "tEXt":
-						{
-							var key = ms.ReadASCIIZ();
-							EmbeddedData.Add(key, ms.ReadASCII(length - key.Length - 1));
-
-							break;
-						}
-
-						case "IEND":
-						{
-							using (var ns = new MemoryStream(data.ToArray()))
-							{
-								using (var ds = new InflaterInputStream(ns))
-								{
-									var pxStride = PixelStride;
-									var rowStride = Width * pxStride;
-									var pixelsPerByte = 8 / bitDepth;
-									var sourceRowStride = Exts.IntegerDivisionRoundingAwayFromZero(rowStride, pixelsPerByte);
-
-									Span<byte> prevLine = new byte[rowStride];
-									for (var y = 0; y < Height; y++)
-									{
-										var filter = (PngFilter)ds.ReadUInt8();
-										ds.ReadBytes(Data, y * rowStride, sourceRowStride);
-										var line = Data.AsSpan(y * rowStride, rowStride);
-
-										// If the source has a bit depth of 1, 2 or 4 it packs multiple pixels per byte.
-										// Unpack to bit depth of 8, yielding 1 pixel per byte.
-										// This makes life easier for consumers of palleted data.
-										if (bitDepth < 8)
-										{
-											var mask = 0xFF >> (8 - bitDepth);
-											for (var i = sourceRowStride - 1; i >= 0; i--)
-											{
-												var packed = line[i];
-												for (var j = 0; j < pixelsPerByte; j++)
-												{
-													var dest = i * pixelsPerByte + j;
-													if (dest < line.Length) // Guard against last byte being only partially packed
-														line[dest] = (byte)(packed >> (8 - (j + 1) * bitDepth) & mask);
-												}
-											}
-										}
-
-										switch (filter)
-										{
-											case PngFilter.None:
-												break;
-											case PngFilter.Sub:
-												for (var i = pxStride; i < rowStride; i++)
-													line[i] += line[i - pxStride];
-												break;
-											case PngFilter.Up:
-												for (var i = 0; i < rowStride; i++)
-													line[i] += prevLine[i];
-												break;
-											case PngFilter.Average:
-												for (var i = 0; i < pxStride; i++)
-													line[i] += Average(0, prevLine[i]);
-												for (var i = pxStride; i < rowStride; i++)
-													line[i] += Average(line[i - pxStride], prevLine[i]);
-												break;
-											case PngFilter.Paeth:
-												for (var i = 0; i < pxStride; i++)
-													line[i] += Paeth(0, prevLine[i], 0);
-												for (var i = pxStride; i < rowStride; i++)
-													line[i] += Paeth(line[i - pxStride], prevLine[i], prevLine[i - pxStride]);
-												break;
-											default:
-												throw new InvalidOperationException("Unsupported Filter");
-										}
-
-										prevLine = line;
-									}
-
-									static byte Average(byte a, byte b) => (byte)((a + b) / 2);
-
-									static byte Paeth(byte a, byte b, byte c)
-									{
-										var p = a + b - c;
-										var pa = Math.Abs(p - a);
-										var pb = Math.Abs(p - b);
-										var pc = Math.Abs(p - c);
-
-										return (pa <= pb && pa <= pc) ? a :
-											(pb <= pc) ? b : c;
-									}
-								}
-							}
-
-							if (Type == SpriteFrameType.Indexed8 && Palette == null)
-								throw new InvalidDataException("Non-Palette indexed PNG are not supported.");
-
-							return;
-						}
+						headerParsed = true;
+						break;
 					}
+
+					case "PLTE":
+					{
+						if (length == 0 || length > 768 || length % 3 != 0 ||
+							(Type == SpriteFrameType.Indexed8 && length / 3 > 1 << bitDepth))
+							throw new InvalidDataException("Invalid PNG palette length.");
+
+						var colors = s.ReadBytes(length);
+						Palette = new Color[length / 3];
+						for (var i = 0; i < Palette.Length; i++)
+							Palette[i] = Color.FromArgb(colors[i * 3], colors[i * 3 + 1], colors[i * 3 + 2]);
+
+						break;
+					}
+
+					case "tRNS":
+					{
+						if (Type != SpriteFrameType.Indexed8 || Palette == null || length > Palette.Length)
+							throw new InvalidDataException("Invalid PNG palette transparency.");
+
+						for (var i = 0; i < length; i++)
+							Palette[i] = Color.FromArgb(s.ReadUInt8(), Palette[i]);
+
+						break;
+					}
+
+					case "IDAT":
+						data.Append(s, length);
+						break;
+
+					case "tEXt":
+					{
+						if (++textChunks > MaxTextChunks || length > MaxTextBytes - textBytes)
+							throw new InvalidDataException("Excessive PNG metadata.");
+
+						textBytes += length;
+						var text = s.ReadBytes(length);
+						var separator = Array.IndexOf(text, (byte)0);
+						if (separator <= 0)
+							throw new InvalidDataException("Invalid PNG text keyword.");
+
+						// Repeated keywords are valid. Keep the latest value, but count
+						// every chunk toward both limits before allocating its contents.
+						var key = Encoding.ASCII.GetString(text, 0, separator);
+						EmbeddedData[key] = Encoding.ASCII.GetString(text, separator + 1, length - separator - 1);
+						break;
+					}
+
+					case "IEND":
+					{
+						if (length != 0 || data.Length == 0 || (Type == SpriteFrameType.Indexed8 && Palette == null))
+							throw new InvalidDataException("Missing or invalid PNG data.");
+
+						s.ReadInt32(); // CRC
+						Data = new byte[Width * Height * PixelStride];
+						data.Position = 0;
+						try
+						{
+#if NET6_0_OR_GREATER
+							using var zlib = new System.IO.Compression.ZLibStream(data, System.IO.Compression.CompressionMode.Decompress);
+							// Batch filter bytes and short rows across native inflate calls.
+							using var ds = new BufferedStream(zlib, Math.Min(16 * 1024, Data.Length + Height));
+#else
+							using var ds = new InflaterInputStream(data);
+#endif
+							ReadRows(ds, bitDepth);
+							if (ds.ReadByte() != -1)
+								throw new InvalidDataException("Excess PNG image data.");
+						}
+						catch (EndOfStreamException ex)
+						{
+							throw new InvalidDataException("Truncated PNG image data.", ex);
+						}
+
+						return;
+					}
+
+					default:
+						s.Position += length;
+						break;
 				}
+
+				s.ReadInt32(); // CRC
+			}
+		}
+
+		void ReadRows(Stream ds, byte bitDepth)
+		{
+			var pxStride = PixelStride;
+			var rowStride = Width * pxStride;
+			var pixelsPerByte = 8 / bitDepth;
+			var sourceRowStride = (rowStride + pixelsPerByte - 1) / pixelsPerByte;
+			Span<byte> prevLine = default;
+			for (var y = 0; y < Height; y++)
+			{
+				var filter = (PngFilter)ds.ReadUInt8();
+				ds.ReadBytes(Data, y * rowStride, sourceRowStride);
+				var line = Data.AsSpan(y * rowStride, sourceRowStride);
+
+				// PNG defines the row above the image as all zero. Handle its
+				// predictors directly so even a very wide image needs no extra row.
+				switch (filter)
+				{
+					case PngFilter.None:
+					case PngFilter.Up when y == 0:
+						break;
+					case PngFilter.Sub:
+					case PngFilter.Paeth when y == 0:
+						for (var i = pxStride; i < sourceRowStride; i++)
+							line[i] += line[i - pxStride];
+						break;
+					case PngFilter.Up:
+						for (var i = 0; i < sourceRowStride; i++)
+							line[i] += prevLine[i];
+						break;
+					case PngFilter.Average when y == 0:
+						for (var i = pxStride; i < sourceRowStride; i++)
+							line[i] += Average(line[i - pxStride], 0);
+						break;
+					case PngFilter.Average:
+						for (var i = 0; i < pxStride; i++)
+							line[i] += Average(0, prevLine[i]);
+						for (var i = pxStride; i < sourceRowStride; i++)
+							line[i] += Average(line[i - pxStride], prevLine[i]);
+						break;
+					case PngFilter.Paeth:
+						for (var i = 0; i < pxStride; i++)
+							line[i] += Paeth(0, prevLine[i], 0);
+						for (var i = pxStride; i < sourceRowStride; i++)
+							line[i] += Paeth(line[i - pxStride], prevLine[i], prevLine[i - pxStride]);
+						break;
+					default:
+						throw new InvalidDataException("Unsupported PNG filter.");
+				}
+
+				prevLine = line;
+			}
+
+			// Filters reference the previous packed bytes, including any padding
+			// bits. Expand indexed pixels in place only after unfiltering every row.
+			if (bitDepth < 8)
+			{
+				var mask = (1 << bitDepth) - 1;
+				for (var y = 0; y < Height; y++)
+				{
+					var line = Data.AsSpan(y * rowStride, rowStride);
+					for (var x = Width - 1; x >= 0; x--)
+						line[x] = (byte)((line[x / pixelsPerByte] >> (8 - (x % pixelsPerByte + 1) * bitDepth)) & mask);
+				}
+			}
+
+			static byte Average(byte a, byte b) => (byte)((a + b) / 2);
+
+			static byte Paeth(byte a, byte b, byte c)
+			{
+				// The nearest of left, above and upper-left switches at the
+				// one-third points between left and above. At a tie the PNG
+				// specification prefers either direct neighbor over upper-left.
+				var low = Math.Min(a, b);
+				var high = Math.Max(a, b);
+				var threshold = 3 * c - (a + b);
+				return threshold <= low ? high : threshold >= high ? low : c;
 			}
 		}
 
@@ -291,7 +392,7 @@ namespace OpenRA.FileFormats
 
 		static bool IsPaletted(byte bitDepth, PngColorType colorType)
 		{
-			if (bitDepth <= 8 && colorType == (PngColorType.Indexed | PngColorType.Color))
+			if ((bitDepth == 1 || bitDepth == 2 || bitDepth == 4 || bitDepth == 8) && colorType == (PngColorType.Indexed | PngColorType.Color))
 				return true;
 
 			if (bitDepth == 8 && colorType == (PngColorType.Color | PngColorType.Alpha))

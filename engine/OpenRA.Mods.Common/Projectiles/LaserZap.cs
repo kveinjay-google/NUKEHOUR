@@ -49,6 +49,9 @@ namespace OpenRA.Mods.Common.Projectiles
 		[Desc("Beam follows the target.")]
 		public readonly bool TrackTarget = true;
 
+		[Desc("Deliver impact to the tracked actor when the beam is accurate and unobstructed.")]
+		public readonly bool HitTargetActor = false;
+
 		[Desc("The maximum/constant/incremental inaccuracy used in conjunction with the InaccuracyType property.")]
 		public readonly WDist Inaccuracy = WDist.Zero;
 
@@ -161,9 +164,11 @@ namespace OpenRA.Mods.Common.Projectiles
 				target = args.Weapon.TargetActorCenter ? args.GuidedTarget.CenterPosition : args.GuidedTarget.Positions.ClosestToIgnoringPath(source);
 
 			// Check for blocking actors
+			var blocked = false;
 			if (info.Blockable && BlocksProjectiles.AnyBlockingActorsBetween(world, args.SourceActor.Owner, source, target, info.Width, out var blockedPos))
 			{
 				target = blockedPos;
+				blocked = true;
 			}
 
 			if (ticks < info.DamageDuration && --interval <= 0)
@@ -174,7 +179,10 @@ namespace OpenRA.Mods.Common.Projectiles
 					ImpactPosition = target,
 				};
 
-				args.Weapon.Impact(Target.FromPos(target), warheadArgs);
+				var impactTarget = info.HitTargetActor && info.TrackTarget && info.Inaccuracy.Length == 0 &&
+					!blocked && args.GuidedTarget.IsValidFor(args.SourceActor)
+					? args.GuidedTarget : Target.FromPos(target);
+				args.Weapon.Impact(impactTarget, warheadArgs);
 				interval = info.DamageInterval;
 			}
 

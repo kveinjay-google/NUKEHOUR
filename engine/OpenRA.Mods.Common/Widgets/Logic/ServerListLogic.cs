@@ -263,6 +263,13 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		readonly ModData modData;
 		readonly WebServices services;
 		readonly LanGameProbe lanGameProbe;
+		readonly ServerLatencyProbe latencyProbe = new();
+		string connectionMessage;
+
+		public void SetConnectionMessage(string message)
+		{
+			connectionMessage = string.IsNullOrWhiteSpace(message) ? null : message.Trim();
+		}
 		readonly ServerListCallbackGeneration callbackGeneration = ServerListCallbackGeneration.Create();
 		List<GameServer> lanGames = new();
 		List<GameServer> peerGames = new();
@@ -276,6 +283,45 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		readonly ScrollItemWidget headerTemplate;
 		readonly Widget noticeContainer;
 		readonly Widget selectedServer;
+
+		void ShowServerInformation()
+		{
+			if (currentServer == null) return;
+			var previous = Ui.CurrentWindow();
+			var modal = (ServerInformationModalWidget)Ui.OpenWindow("SERVER_INFORMATION_PANEL");
+			modal.Backdrop = previous;
+			var dialog = modal.Get("INFORMATION_DIALOG");
+			var screen = SovietOnlineLayout.Screen(Game.Renderer.Resolution);
+			var layout = new ServerInformationLayout(screen);
+			var gap = Math.Max(6, screen.LogicalPoints(8));
+			dialog.Bounds = new WidgetBounds(layout.Dialog.X, layout.Dialog.Y, layout.Dialog.Width, layout.Dialog.Height);
+			dialog.Get("INFORMATION_ART").Bounds = new WidgetBounds(0, 0, layout.Dialog.Width, layout.Dialog.Height);
+			var title = dialog.Get<LabelWidget>("INFORMATION_TITLE");
+			title.Bounds = new WidgetBounds(layout.Title.X, layout.Title.Y, layout.Title.Width, layout.Title.Height);
+			title.Font = Platform.IsIOS ? "IosBold" : "SettingsBold";
+			var scroll = dialog.Get<ScrollPanelWidget>("INFORMATION_SCROLL");
+			scroll.Bounds = new WidgetBounds(layout.Content.X, layout.Content.Y, layout.Content.Width, layout.Content.Height);
+			var description = currentServer.OnlineRoom?.RoomDescription;
+			var message = currentServer.Name + "\n\n" +
+				(string.IsNullOrWhiteSpace(description) ? FluentProvider.GetMessage("label-server-information-empty") : description);
+			var text = dialog.Get<LabelWidget>("INFORMATION_TEXT");
+			text.GetText = () => message;
+			text.Font = Platform.IsIOS ? "IosRegular" : "SettingsRegular";
+			text.Bounds = new WidgetBounds(gap, gap, Math.Max(1, scroll.Bounds.Width - scroll.ScrollbarWidth - 2 * gap), 1);
+			text.IncreaseHeightToFitCurrentText();
+			scroll.ContentHeight = text.Bounds.Bottom + gap;
+			var close = dialog.Get<ButtonWidget>("CLOSE_BUTTON");
+			close.Bounds = new WidgetBounds(layout.Close.X, layout.Close.Y, layout.Close.Width, layout.Close.Height);
+			close.Font = Platform.IsIOS ? "IosBold" : "SettingsBold";
+			close.OnClick = () => Ui.CloseWindow();
+			if (SovietOnlineLayout.Enabled)
+			{
+				dialog.Get("INFORMATION_ART").IsVisible = () => false;
+				SovietOnlineLayout.Skin(dialog);
+				SovietOnlineLayout.Chassis(dialog);
+				SovietOnlineLayout.Title(dialog, title);
+			}
+		}
 		readonly Widget clientContainer;
 		readonly ScrollPanelWidget clientList;
 		readonly ScrollItemWidget clientTemplate, clientHeader;
@@ -373,14 +419,32 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			headerTemplate = serverList.Get<ScrollItemWidget>("HEADER_TEMPLATE");
 			serverTemplate = serverList.Get<ScrollItemWidget>("SERVER_TEMPLATE");
 			selectedServer = widget.GetOrNull("SELECTED_SERVER");
+			if (Game.Settings.Game.MenuTheme == MenuThemeMode.TacticalRounded)
+			{
+				var mapColumn = widget.GetOrNull("LABEL_CONTAINER")?.GetOrNull<LabelWidget>("LOCATION");
+				if (mapColumn != null)
+					mapColumn.GetText = () => FluentProvider.GetMessage("label-server-map-column");
+			}
+			var information = selectedServer?.GetOrNull<ButtonWidget>("SERVER_INFO_BUTTON");
+			if (information != null)
+			{
+				information.IsDisabled = () => currentServer == null;
+				information.IsVisible = () => false;
+				information.OnClick = ShowServerInformation;
+			}
 
 			noticeContainer = widget.GetOrNull("NOTICE_CONTAINER");
 			if (noticeContainer != null)
 			{
 				noticeContainer.IsVisible = () => showNotices;
-				noticeContainer.Get("OUTDATED_VERSION_LABEL").IsVisible = () => false;
-				noticeContainer.Get("UNKNOWN_VERSION_LABEL").IsVisible = () => false;
-				noticeContainer.Get("PLAYTEST_AVAILABLE_LABEL").IsVisible = () => false;
+				var noticeLabel = noticeContainer.Get<LabelWidget>("OUTDATED_VERSION_LABEL");
+				var versionText = noticeLabel.GetText;
+				var messageText = new ResponsiveTextCache();
+				noticeLabel.GetText = () => connectionMessage == null ? versionText() :
+					messageText.Update(connectionMessage, noticeLabel.Bounds.Width, Game.Renderer.Fonts[noticeLabel.Font]);
+				noticeLabel.IsVisible = () => connectionMessage != null || services.ModVersionStatus == ModVersionStatus.Outdated;
+				noticeContainer.Get("UNKNOWN_VERSION_LABEL").IsVisible = () => connectionMessage == null && services.ModVersionStatus == ModVersionStatus.Unknown;
+				noticeContainer.Get("PLAYTEST_AVAILABLE_LABEL").IsVisible = () => connectionMessage == null && services.ModVersionStatus == ModVersionStatus.PlaytestAvailable;
 			}
 
 			var noticeWatcher = widget.Get<LogicTickerWidget>("NOTICE_WATCHER");
@@ -389,7 +453,8 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			{
 				noticeWatcher.OnTick = () =>
 				{
-					const bool show = false;
+					var show = connectionMessage != null ||
+						(services.ModVersionStatus != ModVersionStatus.NotChecked && services.ModVersionStatus != ModVersionStatus.Latest);
 					if (show != showNotices)
 					{
 						var containerHeight = noticeContainer.Bounds.Height;
@@ -406,6 +471,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			if (joinButton != null)
 			{
 				joinButton.IsVisible = () => currentServer != null;
+				joinButton.IsHighlighted = () => currentServer?.IsOnlineRoom == true;
 				joinButton.IsDisabled = () => !currentServer.IsJoinable;
 				joinButton.OnClick = () => onJoin(currentServer);
 				joinButtonY = joinButton.Bounds.Y;
@@ -419,14 +485,18 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var localModeButton = widget.GetOrNull<ButtonWidget>("LOCAL_MODE_BUTTON");
 			if (localModeButton != null)
 			{
-				localModeButton.IsDisabled = () => Mode == MultiplayerServerMode.Local;
+				localModeButton.IsHighlighted = () => Mode == MultiplayerServerMode.Local;
+				localModeButton.GetColor = () => Mode == MultiplayerServerMode.Local
+					? Color.FromArgb(255, 224, 128) : localModeButton.TextColor;
 				localModeButton.OnClick = () => SetMode(MultiplayerServerMode.Local);
 			}
 
 			var onlineModeButton = widget.GetOrNull<ButtonWidget>("ONLINE_MODE_BUTTON");
 			if (onlineModeButton != null)
 			{
-				onlineModeButton.IsDisabled = () => Mode == MultiplayerServerMode.Online;
+				onlineModeButton.IsHighlighted = () => Mode == MultiplayerServerMode.Online;
+				onlineModeButton.GetColor = () => Mode == MultiplayerServerMode.Online
+					? Color.FromArgb(255, 224, 128) : onlineModeButton.TextColor;
 				onlineModeButton.OnClick = () => SetMode(MultiplayerServerMode.Online);
 			}
 
@@ -434,7 +504,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var roomCodeButton = widget.GetOrNull<ButtonWidget>("ROOM_CODE_BUTTON");
 			if (roomCodeInput != null)
 			{
-				roomCodeInput.IsVisible = () => Mode == MultiplayerServerMode.Online;
+				roomCodeInput.IsVisible = () => Mode == MultiplayerServerMode.Online && !ReleaseEditionPolicy.RestrictedModes;
+				var roomCodeHint = roomCodeInput.GetOrNull<LabelWidget>("ROOM_CODE_HINT");
+				if (roomCodeHint != null)
+					roomCodeHint.IsVisible = () => string.IsNullOrEmpty(roomCodeInput.Text) && !roomCodeInput.HasKeyboardFocus;
 				roomCodeInput.IsValid = () => string.IsNullOrEmpty(roomCodeInput.Text) ||
 					OnlineRoomDirectoryClient.TryNormalizeRoomCode(roomCodeInput.Text, out _);
 				roomCodeInput.OnEnterKey = _ =>
@@ -446,7 +519,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 			if (roomCodeButton != null)
 			{
-				roomCodeButton.IsVisible = () => Mode == MultiplayerServerMode.Online;
+				roomCodeButton.IsVisible = () => Mode == MultiplayerServerMode.Online && !ReleaseEditionPolicy.RestrictedModes;
 				roomCodeButton.IsDisabled = () => activeQuery || roomCodeInput == null ||
 					!OnlineRoomDirectoryClient.TryNormalizeRoomCode(roomCodeInput.Text, out _);
 				roomCodeButton.OnClick = () => LookupRoomCode(roomCodeInput?.Text);
@@ -549,7 +622,14 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 			mapPreview = widget.GetOrNull<MapPreviewWidget>("SELECTED_MAP_PREVIEW");
 			if (mapPreview != null)
+			{
 				mapPreview.Preview = () => currentMap;
+				mapPreview.OnMouseDown = input =>
+				{
+					if (input.Button == MouseButton.Left && currentServer != null)
+						ShowServerInformation();
+				};
+			}
 
 			var mapTitle = widget.GetOrNull<LabelWithTooltipWidget>("SELECTED_MAP");
 			if (mapTitle != null)
@@ -558,6 +638,9 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 				mapTitle.GetText = () =>
 				{
+					if (currentServer?.IsOnlineRoom == true)
+						return title.Update(currentServer.Name, mapTitle.Bounds.Width, Game.Renderer.Fonts[mapTitle.Font]);
+
 					if (currentMap == null)
 						return noServerSelected;
 
@@ -572,6 +655,23 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				};
 			}
 
+			var onlineMode = widget.GetOrNull<LabelWidget>("SELECTED_ONLINE_MODE");
+			if (onlineMode != null)
+			{
+				onlineMode.IsVisible = () => currentServer?.IsOnlineRoom == true;
+				var text = new ResponsiveTextCache();
+				onlineMode.GetText = () => text.Update(FluentProvider.GetMessage("label-server-detail-mode",
+					"mode", currentServer?.Mod == "ra2" ? FluentProvider.GetMessage("label-server-mode-ra2") : currentServer?.ModTitle ?? ""), onlineMode.Bounds.Width, Game.Renderer.Fonts[onlineMode.Font]);
+			}
+
+			var connection = widget.GetOrNull<LabelWidget>("SELECTED_CONNECTION");
+			if (connection != null)
+			{
+				connection.IsVisible = () => currentServer?.IsOnlineRoom == true;
+				connection.GetText = () => FluentProvider.GetMessage("label-server-detail-connection",
+					"latency", LatencyText.Format(latencyProbe.Read(currentServer.Address)));
+			}
+
 			var ip = widget.GetOrNull<LabelWidget>("SELECTED_IP");
 			if (ip != null)
 			{
@@ -582,7 +682,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var status = widget.GetOrNull<LabelWidget>("SELECTED_STATUS");
 			if (status != null)
 			{
-				status.IsVisible = () => currentServer != null;
+				status.IsVisible = () => currentServer != null && !currentServer.IsOnlineRoom;
 				status.GetText = () => GetStateLabel(currentServer);
 				status.GetColor = () => GetStateColor(currentServer, status);
 			}
@@ -590,7 +690,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var modVersion = widget.GetOrNull<LabelWidget>("SELECTED_MOD_VERSION");
 			if (modVersion != null)
 			{
-				modVersion.IsVisible = () => currentServer != null;
+				modVersion.IsVisible = () => currentServer != null && !currentServer.IsOnlineRoom;
 				modVersion.GetColor = () => currentServer.IsCompatible ? modVersion.TextColor : incompatibleVersionColor;
 
 				var version = new ResponsiveTextCache();
@@ -601,8 +701,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var selectedPlayers = widget.GetOrNull<LabelWidget>("SELECTED_PLAYERS");
 			if (selectedPlayers != null)
 			{
-				selectedPlayers.IsVisible = () => currentServer != null && (clientContainer == null || currentServer.Clients.Length == 0);
-				selectedPlayers.GetText = () => PlayerLabel(currentServer);
+				selectedPlayers.IsVisible = () => currentServer != null && (clientContainer == null || currentServer.Clients.Length == 0 || currentServer.IsOnlineRoom);
+				selectedPlayers.GetText = () => currentServer.IsOnlineRoom
+					? FluentProvider.GetMessage("label-server-detail-players", "players", currentServer.Players + currentServer.Bots,
+						"maximum", currentServer.MaxPlayers + currentServer.Bots) : PlayerLabel(currentServer);
 			}
 
 			clientContainer = widget.GetOrNull("CLIENT_LIST_CONTAINER");
@@ -691,6 +793,8 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				return;
 
 			Mode = mode;
+			SetConnectionMessage(null);
+			latencyProbe.Refresh(Array.Empty<string>());
 			CancelOnlineQuery();
 			activeQuery = false;
 			statusMessage = null;
@@ -957,10 +1061,12 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			return 2;
 		}
 
-		void SelectServer(GameServer server)
+		void SelectServer(GameServer server, bool showInformation = false)
 		{
 			currentServer = server;
 			currentMap = server != null ? modData.MapCache[server.Map] : null;
+			if (showInformation && !string.IsNullOrWhiteSpace(server?.OnlineRoom?.RoomDescription))
+				ShowServerInformation();
 			var iosPolicy = Platform.IsIOS
 				? IosMenuLayoutPolicy.Create(true, IosScreenMetrics.SnapshotFor(Game.Renderer.Resolution))
 				: null;
@@ -1055,7 +1161,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 						var flag = item.Get<ImageWidget>("FLAG");
 						flag.IsVisible = () => true;
-						flag.GetImageCollection = () => "flags";
+						FactionFlagPresentation.Configure(flag);
 						flag.GetImageName = () => (factionInfo != null && factionInfo.Any(f => f.InternalName == o.Faction)) ? o.Faction : "Random";
 					}
 					else
@@ -1089,7 +1195,11 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			if (!callbackGeneration.IsCurrent(generation))
 				return;
 
-			ScrollItemWidget nextServerRow = null;
+			latencyProbe.Refresh(Mode == MultiplayerServerMode.Online && games != null
+				? games.Where(game => game.State == (int)ServerState.WaitingPlayers).Select(game => game.Address)
+				: Array.Empty<string>());
+
+			GameServer nextServerRow = null;
 			List<Widget> rows = null;
 
 			if (games != null)
@@ -1117,16 +1227,20 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 				searchStatus = SearchStatus.Hidden;
 
+				// Search for any unknown maps
+				if (Game.Settings.Game.AllowDownloading)
+					modData.MapCache.QueryRemoteMapDetails(services.MapRepository, games.Where(g => !Filtered(g) && g.MapTransferVersion != 1).Select(g => g.Map));
+
 				foreach (var row in rows)
 					serverList.AddChild(row);
 
-				nextServerRow?.OnClick();
+				SelectServer(nextServerRow);
 
 				playerCount = games.Sum(g => g.Players);
 			});
 		}
 
-		List<Widget> LoadGameRows(List<GameServer> games, out ScrollItemWidget nextServerRow)
+		List<Widget> LoadGameRows(List<GameServer> games, out GameServer nextServerRow)
 		{
 			nextServerRow = null;
 			var rows = new List<Widget>();
@@ -1139,11 +1253,13 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				if (modGames.All(Filtered))
 					continue;
 
-				var header = ScrollItemWidget.Setup(headerTemplate, () => false, () => { });
-
-				var headerTitle = modGames.First().ModLabel;
-				header.Get<LabelWidget>("LABEL").GetText = () => headerTitle;
-				rows.Add(header);
+				if (Mode == MultiplayerServerMode.Local)
+				{
+					var header = ScrollItemWidget.Setup(headerTemplate, () => false, () => { });
+					var headerTitle = modGames.First().ModLabel;
+					header.Get<LabelWidget>("LABEL").GetText = () => headerTitle;
+					rows.Add(header);
+				}
 
 				static int ListOrder(GameServer g)
 				{
@@ -1173,14 +1289,17 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 							continue;
 
 						var canJoin = game.IsJoinable;
-						var item = ScrollItemWidget.Setup(serverTemplate, () => currentServer == game, () => SelectServer(game), () => onJoin(game));
+						var item = ScrollItemWidget.Setup(serverTemplate, () => currentServer == game, () => SelectServer(game, true), () => onJoin(game));
 						var title = item.GetOrNull<LabelWithTooltipWidget>("TITLE");
 						if (title != null)
 						{
 							var titleText = ResponsiveTextCache.WithTooltip(title);
-							var displayName = game.IsOnlineRoom ? $"[{game.RoomCode}] {game.Name}" : game.Name;
-							title.GetText = () => titleText.Update(displayName, title.Bounds.Width,
+							title.GetText = () => title.ScrollOverflow ? game.Name : titleText.Update(game.Name, title.Bounds.Width,
 								Game.Renderer.Fonts[title.Font]);
+							title.GetTooltipText = () => game.Name;
+							// List polling recreates rows every ten seconds. Preserve the
+							// animation clock so long titles can finish their full cycle.
+							title.GetMarqueeSeconds = () => Game.RunTime / 1000.0;
 							title.GetColor = () => canJoin ? title.TextColor : incompatibleGameColor;
 						}
 
@@ -1238,24 +1357,61 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 						var state = item.GetOrNull<LabelWidget>("STATUS");
 						if (state != null)
 						{
-							var label = game.State >= (int)ServerState.GameStarted ? playing : waiting;
+							var label = game.IsOnlineRoom && !game.IsCompatible
+								? FluentProvider.GetMessage("label-server-incompatible-status")
+								: game.State >= (int)ServerState.GameStarted ? playing
+								: game.IsOnlineRoom && ReleaseEditionPolicy.RestrictedModes
+									? FluentProvider.GetMessage(canJoin ? "label-guest-room-joinable" : "label-guest-room-closed")
+									: waiting;
 							state.GetText = () => label;
 
 							var color = GetStateColor(game, state, !canJoin);
 							state.GetColor = () => color;
 						}
 
+						var latency = item.GetOrNull<LabelWithTooltipWidget>("LATENCY");
+						if (latency != null)
+						{
+							latency.GetText = () => LatencyText.Format(latencyProbe.Read(game.Address));
+							latency.GetTooltipText = () => FluentProvider.GetMessage("label-latency-tcp-tooltip");
+						}
+
 						var location = item.GetOrNull<LabelWidget>("LOCATION");
 						if (location != null)
 						{
 							var locationText = new ResponsiveTextCache();
-							location.GetText = () => locationText.Update(game.Location, location.Bounds.Width,
-								Game.Renderer.Fonts[location.Font]);
-							location.GetColor = () => canJoin ? location.TextColor : incompatibleGameColor;
+							if (Game.Settings.Game.MenuTheme == MenuThemeMode.TacticalRounded)
+							{
+								var preview = string.IsNullOrEmpty(game.Map) ? null : modData.MapCache[game.Map];
+								Func<string> mapName = () => preview == null || preview.Class == MapClassification.Unknown
+									? mapClassificationUnknown : preview.Title;
+								location.GetText = () => locationText.Update(mapName(), location.Bounds.Width,
+									Game.Renderer.Fonts[location.Font]);
+								if (location is LabelWithTooltipWidget mapTooltip)
+									mapTooltip.GetTooltipText = mapName;
+								location.GetColor = () => canJoin ? location.TextColor : incompatibleGameColor;
+							}
+							else
+							{
+								var versionMatches = game.IsCompatible && string.Equals(game.Mod, modData.Manifest.Id, StringComparison.Ordinal) &&
+									string.Equals(game.Version, modData.Manifest.Metadata.CompatibilityOrVersion, StringComparison.Ordinal);
+								var versionLabel = versionMatches
+									? FluentProvider.GetMessage("label-server-client-version-current")
+									: string.IsNullOrEmpty(game.Version)
+										? FluentProvider.GetMessage("label-server-client-version-unknown")
+										: FluentProvider.GetMessage("label-server-client-version-different");
+								if (location is LabelWithTooltipWidget versionTooltip)
+									versionTooltip.GetTooltipText = () => game.Version;
+								// Let the console fit two lines before truncating the version.
+								location.GetText = () => SovietOnlineLayout.Enabled ? versionLabel :
+									locationText.Update(versionLabel, location.Bounds.Width, Game.Renderer.Fonts[location.Font]);
+								location.GetColor = () => canJoin ? location.TextColor : incompatibleGameColor;
+							}
 						}
 
-						if (currentServer != null && game.Address == currentServer.Address)
-							nextServerRow = item;
+						if ((currentServer != null && game.Address == currentServer.Address) ||
+							(nextServerRow == null && game.IsOnlineRoom && game.IsJoinable))
+							nextServerRow = game;
 
 						rows.Add(item);
 					}
@@ -1290,6 +1446,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		Color GetStateColor(GameServer game, LabelWidget label, bool darkened = false)
 		{
+			// Compatibility failures must never inherit the green waiting-room status.
+			if (game.IsOnlineRoom && !game.IsCompatible)
+				return Color.FromArgb(255, 176, 128);
+
 			if (!game.Protected && game.State == (int)ServerState.WaitingPlayers)
 				return darkened ? incompatibleWaitingGameColor : waitingGameColor;
 
@@ -1339,6 +1499,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			{
 				disposed = true;
 				callbackGeneration.Dispose();
+				latencyProbe.Dispose();
 				CancelOnlineQuery();
 				onlineDirectory?.Dispose();
 				lanGameProbe?.Dispose();

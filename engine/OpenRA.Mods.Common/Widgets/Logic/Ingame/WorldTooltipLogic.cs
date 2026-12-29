@@ -133,7 +133,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 			label.GetText = () => labelText;
 			flag.IsVisible = () => showOwner;
-			flag.GetImageCollection = () => "flags";
+			FactionFlagPresentation.ConfigureForWorld(flag, world);
 			flag.GetImageName = () => flagFaction;
 			owner.IsVisible = () => showOwner;
 			owner.GetText = () => ownerName;

@@ -1,0 +1,81 @@
+arch-lab:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/arch/lab.shp
+		Offset: 42,-56,56
+		DepthSprite: isodepth.shp
+		ZOffset: -1024
+	idle:
+		Start: 0
+		Length: 20
+		Tick: 120
+	damaged-idle:
+		Start: 20
+		Length: 20
+		Tick: 120
+	critical-idle:
+		Start: 20
+		Length: 20
+		Tick: 120
+	build:
+		Start: 0
+		Length: 20
+		Tick: 120
+	damaged-build:
+		Start: 20
+		Length: 20
+		Tick: 120
+	critical-build:
+		Start: 20
+		Length: 20
+		Tick: 120
+	return-home:
+		Start: 0
+		Length: 20
+		Tick: 120
+	damaged-return-home:
+		Start: 20
+		Length: 20
+		Tick: 120
+	critical-return-home:
+		Start: 20
+		Length: 20
+		Tick: 120
+	ground-shadow:
+		Start: 69
+		Length: 20
+		Tick: 120
+		ZRamp: 1
+		DepthSprite:
+		Offset: 42,-56,1
+		ZOffset: -1536
+	damaged-ground-shadow:
+		Start: 89
+		Length: 20
+		Tick: 120
+		ZRamp: 1
+		DepthSprite:
+		Offset: 42,-56,1
+		ZOffset: -1536
+	critical-ground-shadow:
+		Start: 89
+		Length: 20
+		Tick: 120
+		ZRamp: 1
+		DepthSprite:
+		Offset: 42,-56,1
+		ZOffset: -1536
+	make:
+		Start: 40
+		Length: 29
+		Tick: 80
+	make-shadow:
+		Start: 109
+		Length: 29
+		Tick: 80
+		ZRamp: 1
+		DepthSprite:
+		Offset: 42,-56,1
+		ZOffset: -1536
+	icon:
+		Filename: techicon.shp
+		Offset: 0,0

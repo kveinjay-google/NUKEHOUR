@@ -123,6 +123,29 @@ namespace OpenRA.Mods.Common.Traits.Render
 			return GetDisplayInfo().IdleSequences.Length > 0 && !IsModifyingSequence;
 		}
 
+		// Cosmetic command: never interrupts movement, attack activities or synchronized RNG.
+		public bool PlayCheer(Actor self)
+		{
+			var sequence = NormalizeInfantrySequence(self, "cheer");
+			if (IsTraitDisabled || !self.IsIdle || !DefaultAnimation.HasSequence(sequence)) return false;
+			state = AnimationState.IdleAnimating;
+			DefaultAnimation.PlayThen(sequence, () => PlayStandAnimation(self));
+			return true;
+		}
+
+		public void PlayScriptedIdleAnimation(Actor self)
+		{
+			if (IsTraitDisabled || !self.IsIdle || !AllowIdleAnimation(self))
+				return;
+
+			var sequence = DefaultAnimation.GetRandomExistingSequence(GetDisplayInfo().IdleSequences, self.World.SharedRandom);
+			if (sequence == null)
+				return;
+
+			state = AnimationState.IdleAnimating;
+			DefaultAnimation.PlayThen(sequence, () => PlayStandAnimation(self));
+		}
+
 		public void PlayStandAnimation(Actor self)
 		{
 			state = AnimationState.Waiting;

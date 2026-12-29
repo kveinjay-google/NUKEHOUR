@@ -29,11 +29,16 @@ namespace OpenRA.Mods.Common.Traits
 
 	public class ActorMap : IActorMap, ITick, INotifyCreated
 	{
-		sealed class InfluenceNode
+		sealed class InfluenceNode : IEnumerable<Actor>
 		{
 			public InfluenceNode Next;
 			public SubCell SubCell;
 			public Actor Actor;
+
+			// Use the head captured at lookup time. Each enumeration still
+			// has an independent cursor that reads Next before returning.
+			public IEnumerator<Actor> GetEnumerator() => new ActorsAtEnumerator(this);
+			IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 		}
 
 		sealed class Bin
@@ -254,14 +259,6 @@ namespace OpenRA.Mods.Common.Traits
 			}
 		}
 
-		readonly struct ActorsAtEnumerable : IEnumerable<Actor>
-		{
-			readonly InfluenceNode node;
-			public ActorsAtEnumerable(InfluenceNode node) { this.node = node; }
-			public IEnumerator<Actor> GetEnumerator() { return new ActorsAtEnumerator(node); }
-			IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
-		}
-
 		public IEnumerable<Actor> GetActorsAt(CPos a)
 		{
 			// PERF: Custom enumerator for efficiency - using `yield` is slower.
@@ -270,7 +267,7 @@ namespace OpenRA.Mods.Common.Traits
 			if (!layer.Contains(uv))
 				return Enumerable.Empty<Actor>();
 
-			return new ActorsAtEnumerable(layer[uv]);
+			return layer[uv] ?? Enumerable.Empty<Actor>();
 		}
 
 		public IEnumerable<Actor> GetActorsAt(CPos a, SubCell sub)

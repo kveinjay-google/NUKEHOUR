@@ -1,4 +1,8 @@
 Metrics:
+	MenuOpenSound: MenuOpen
+	MenuCloseSound: MenuClose
+	MenuTransitionWindows: SETTINGS_PANEL, SERVER_LOBBY, MAPCHOOSER_PANEL, MISSIONBROWSER_PANEL, MULTIPLAYER_HUB, MULTIPLAYER_PANEL, MULTIPLAYER_CREATESERVER_PANEL, DIRECTCONNECT_PANEL, RANKED_MATCH_PANEL, RANKED_LEADERBOARD_PANEL, RANKED_RESULT_PANEL, REPLAYBROWSER_PANEL, GAMESAVE_BROWSER_PANEL, SPECIAL_THANKS_PANEL, ABOUT_PANEL, GAME_RECOMMENDATIONS_PANEL, INGAME_MENU, GAME_INFO_PANEL
+	SystemMessageLabel: notification-system-prefix
 	FactionSuffix-america: allies
 	FactionSuffix-korea: allies
 	FactionSuffix-france: allies
@@ -8,7 +12,10 @@ Metrics:
 	FactionSuffix-cuba: soviets
 	FactionSuffix-iraq: soviets
 	FactionSuffix-russia: soviets
+	FactionSuffix-china: soviets
 	FactionSuffix-yuri: soviets
+	RadarFactionSuffix-china: soviets
+	RadarFactionSuffix-yuri: yuri
 	TouchFactionSuffix-america: allies
 	TouchFactionSuffix-korea: allies
 	TouchFactionSuffix-france: allies
@@ -18,6 +25,19 @@ Metrics:
 	TouchFactionSuffix-cuba: soviets
 	TouchFactionSuffix-iraq: soviets
 	TouchFactionSuffix-russia: soviets
+	TouchFactionSuffix-china: soviets
 	TouchFactionSuffix-yuri: yuri
+	FactionSuffix-vietnam: soviets
+	TouchFactionSuffix-vietnam: soviets
+	RadarFactionSuffix-vietnam: vietnam
+	FactionSuffix-india: allies
+	TouchFactionSuffix-india: allies
+	RadarFactionSuffix-india: india
+	FactionSuffix-mongolia: soviets
+	TouchFactionSuffix-mongolia: soviets
+	RadarFactionSuffix-mongolia: mongolia
+	FactionSuffix-turkey: allies
+	TouchFactionSuffix-turkey: allies
+	RadarFactionSuffix-turkey: turkey
 	IncompatibleVersionColor: D3D3D3
 	IncompatibleProtectedGameColor: B22222

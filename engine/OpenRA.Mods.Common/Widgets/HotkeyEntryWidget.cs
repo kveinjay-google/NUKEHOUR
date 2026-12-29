@@ -28,6 +28,7 @@ namespace OpenRA.Mods.Common.Widgets
 		public Action OnLoseFocus = () => { };
 
 		public Func<bool> IsValid = () => false;
+		public string Background = "textfield";
 		public string Font = ChromeMetrics.Get<string>("HotkeyFont");
 		public Color TextColor = ChromeMetrics.Get<Color>("HotkeyColor");
 		public Color TextColorDisabled = ChromeMetrics.Get<Color>("HotkeyColorDisabled");
@@ -39,6 +40,7 @@ namespace OpenRA.Mods.Common.Widgets
 		protected HotkeyEntryWidget(HotkeyEntryWidget widget)
 			: base(widget)
 		{
+			Background = widget.Background;
 			Font = widget.Font;
 			TextColor = widget.TextColor;
 			TextColorDisabled = widget.TextColorDisabled;
@@ -181,7 +183,7 @@ namespace OpenRA.Mods.Common.Widgets
 
 			var disabled = IsDisabled();
 			var valid = IsValid();
-			var state = WidgetUtils.GetStatefulImageName("textfield", disabled, false, Ui.MouseOverWidget == this, HasKeyboardFocus);
+			var state = WidgetUtils.GetStatefulImageName(Background, disabled, false, Ui.MouseOverWidget == this, HasKeyboardFocus);
 
 			WidgetUtils.DrawPanel(state, RenderBounds);
 

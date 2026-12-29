@@ -50,6 +50,27 @@ namespace OpenRA.Mods.Common.Traits
 			return sp.Info.AllowMultiple ? sp.Info.OrderName + "_" + sp.Self.ActorID : sp.Info.OrderName;
 		}
 
+		public void GrantStandalonePower(SupportPower power, bool oneShot, bool stackOneShot = false)
+		{
+			var key = power.Info.OrderName + "_script";
+			if (oneShot && stackOneShot)
+			{
+				var index = 1;
+				while (Powers.ContainsKey(key))
+					key = power.Info.OrderName + "_script_" + (index++).ToStringInvariant();
+			}
+			if (!Powers.TryGetValue(key, out var instance))
+			{
+				instance = power.CreateInstance(key, this);
+				instance.Instances.Add(power);
+				instance.SetChargePercentage(100);
+				instance.StandaloneOneShot = oneShot;
+				Powers.Add(key, instance);
+			}
+			else if (!oneShot)
+				instance.StandaloneOneShot = false;
+		}
+
 		void ActorAdded(Actor a)
 		{
 			if (a.Owner != Self.Owner)
@@ -82,9 +103,10 @@ namespace OpenRA.Mods.Common.Traits
 			foreach (var t in a.TraitsImplementing<SupportPower>())
 			{
 				var key = MakeKey(t);
-				Powers[key].Instances.Remove(t);
+				if (!Powers.TryGetValue(key, out var instance) || !instance.Instances.Remove(t))
+					continue;
 
-				if (Powers[key].Instances.Count == 0 && !Powers[key].Disabled)
+				if (instance.Instances.Count == 0 && !instance.Disabled)
 				{
 					Powers.Remove(key);
 					TechTree.Remove(key);
@@ -114,8 +136,8 @@ namespace OpenRA.Mods.Common.Traits
 				return NoInstances;
 
 			return a.TraitsImplementing<SupportPower>()
-				.Select(t => Powers[MakeKey(t)])
-				.Where(p => p.Instances.Any(i => !i.IsTraitDisabled && i.Self == a));
+				.Select(t => Powers.GetValueOrDefault(MakeKey(t)))
+				.Where(p => p != null && p.Instances.Any(i => !i.IsTraitDisabled && i.Self == a));
 		}
 
 		public void PrerequisitesAvailable(string key)
@@ -145,7 +167,10 @@ namespace OpenRA.Mods.Common.Traits
 		public readonly string Key;
 
 		public readonly List<SupportPower> Instances = new();
-		public readonly int TotalTicks;
+		public const int MaximumRechargeTicks = int.MaxValue / 100;
+		public int TotalTicks { get; private set; }
+		readonly int defaultRechargeTicks;
+		int? rechargeOverrideTicks;
 
 		protected int remainingSubTicks;
 		public int RemainingTicks => remainingSubTicks / 100;
@@ -164,18 +189,35 @@ namespace OpenRA.Mods.Common.Traits
 		bool instancesEnabled;
 		bool prereqsAvailable = true;
 		bool oneShotFired;
+		internal bool StandaloneOneShot { get; set; }
 		protected bool notifiedCharging;
 		bool notifiedReady;
 
 		public void ResetTimer()
 		{
+			TotalTicks = rechargeOverrideTicks ?? defaultRechargeTicks;
 			remainingSubTicks = TotalTicks * 100;
+		}
+
+		public void SetRechargeTime(int? ticks)
+		{
+			rechargeOverrideTicks = ticks?.Clamp(0, MaximumRechargeTicks);
+		}
+
+		public void SetChargePercentage(int percentage)
+		{
+			TotalTicks = rechargeOverrideTicks ?? defaultRechargeTicks;
+			percentage = percentage.Clamp(0, 100);
+			var remaining = (int)(((long)TotalTicks * (100 - percentage) + 99) / 100);
+			remainingSubTicks = remaining * 100;
+			if (remaining > 0)
+				notifiedReady = false;
 		}
 
 		public SupportPowerInstance(string key, SupportPowerInfo info, SupportPowerManager manager)
 		{
 			Key = key;
-			TotalTicks = info.ChargeInterval;
+			TotalTicks = defaultRechargeTicks = info.ChargeInterval;
 			remainingSubTicks = info.StartFullyCharged ? 0 : TotalTicks * 100;
 			Name = info.Name == null ? string.Empty : FluentProvider.GetMessage(info.Name);
 			Description = info.Description == null ? string.Empty : FluentProvider.GetMessage(info.Description);
@@ -188,14 +230,14 @@ namespace OpenRA.Mods.Common.Traits
 			prereqsAvailable = available;
 
 			if (!available)
-				remainingSubTicks = TotalTicks * 100;
+				ResetTimer();
 		}
 
 		public virtual void Tick()
 		{
 			instancesEnabled = Instances.Any(i => !i.IsTraitDisabled);
 			if (!instancesEnabled)
-				remainingSubTicks = TotalTicks * 100;
+				ResetTimer();
 
 			Active = !Disabled && Instances.Any(i => !i.IsTraitPaused);
 			if (!Active)
@@ -257,9 +299,24 @@ namespace OpenRA.Mods.Common.Traits
 			if (power == null)
 				return;
 
+			// Reject before consuming charge, including population-blocked paradrops.
+			if (!power.CanActivate(power.Self))
+			{
+				TextNotificationsManager.AddTransientLine(power.Self.Owner, "population-blocked");
+				return;
+			}
+
 			// Note: order.Subject is the *player* actor
 			power.Activate(power.Self, order, Manager);
-			remainingSubTicks = TotalTicks * 100;
+			if (StandaloneOneShot)
+			{
+				oneShotFired = true;
+				Active = false;
+				Manager.Powers.Remove(Key);
+				return;
+			}
+
+			ResetTimer();
 			notifiedCharging = notifiedReady = false;
 
 			if (Info.OneShot)

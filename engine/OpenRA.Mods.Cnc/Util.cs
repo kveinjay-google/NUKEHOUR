@@ -92,18 +92,33 @@ namespace OpenRA.Mods.Cnc
 
 		public static float[] TranslationMatrix(float x, float y, float z)
 		{
-			return new float[]
-			{
-				1, 0, 0, 0,
-				0, 1, 0, 0,
-				0, 0, 1, 0,
-				x, y, z, 1,
-			};
+			var mtx = new float[16];
+			TranslationMatrix(x, y, z, mtx);
+			return mtx;
 		}
 
-		public static float[] MatrixMultiply(float[] lhs, float[] rhs)
+		// The destination overloads fully overwrite their scratch space.
+		// Keep all inputs separate from the output during a multiply.
+		internal static void TranslationMatrix(float x, float y, float z, Span<float> mtx)
+		{
+			mtx.Clear();
+			mtx[0] = mtx[5] = mtx[10] = mtx[15] = 1;
+			mtx[12] = x;
+			mtx[13] = y;
+			mtx[14] = z;
+		}
+
+		public static float[] MatrixMultiply(float[] lhs, float[] rhs) => MatrixMultiply(lhs.AsSpan(), rhs);
+
+		internal static float[] MatrixMultiply(ReadOnlySpan<float> lhs, ReadOnlySpan<float> rhs)
 		{
 			var mtx = new float[16];
+			MatrixMultiply(lhs, rhs, mtx);
+			return mtx;
+		}
+
+		internal static void MatrixMultiply(ReadOnlySpan<float> lhs, ReadOnlySpan<float> rhs, Span<float> mtx)
+		{
 			for (var i = 0; i < 4; i++)
 				for (var j = 0; j < 4; j++)
 				{
@@ -111,27 +126,34 @@ namespace OpenRA.Mods.Cnc
 					for (var k = 0; k < 4; k++)
 						mtx[4 * i + j] += lhs[4 * k + j] * rhs[4 * i + k];
 				}
-
-			return mtx;
 		}
 
 		public static float[] MatrixVectorMultiply(float[] mtx, float[] vec)
 		{
 			var ret = new float[4];
+			MatrixVectorMultiply(mtx, vec, ret);
+			return ret;
+		}
+
+		internal static void MatrixVectorMultiply(ReadOnlySpan<float> mtx, ReadOnlySpan<float> vec, Span<float> ret)
+		{
 			for (var j = 0; j < 4; j++)
 			{
 				ret[j] = 0;
 				for (var k = 0; k < 4; k++)
 					ret[j] += mtx[4 * k + j] * vec[k];
 			}
-
-			return ret;
 		}
 
 		public static float[] MatrixInverse(float[] m)
 		{
 			var mtx = new float[16];
+			return TryMatrixInverse(m, mtx) ? mtx : null;
+		}
 
+		// Input and output must not overlap. A failed inversion leaves the output undefined.
+		internal static bool TryMatrixInverse(ReadOnlySpan<float> m, Span<float> mtx)
+		{
 			mtx[0] = m[5] * m[10] * m[15] -
 				m[5] * m[11] * m[14] -
 				m[9] * m[6] * m[15] +
@@ -246,12 +268,12 @@ namespace OpenRA.Mods.Cnc
 
 			var det = m[0] * mtx[0] + m[1] * mtx[4] + m[2] * mtx[8] + m[3] * mtx[12];
 			if (det == 0)
-				return null;
+				return false;
 
 			for (var i = 0; i < 16; i++)
 				mtx[i] *= 1 / det;
 
-			return mtx;
+			return true;
 		}
 
 		public static float[] MakeFloatMatrix(Int32Matrix4x4 imtx)
@@ -283,23 +305,33 @@ namespace OpenRA.Mods.Cnc
 
 		public static float[] MatrixAABBMultiply(float[] mtx, float[] bounds)
 		{
-			// Corner offsets.
-			var ix = new uint[] { 0, 0, 0, 0, 3, 3, 3, 3 };
-			var iy = new uint[] { 1, 1, 4, 4, 1, 1, 4, 4 };
-			var iz = new uint[] { 2, 5, 2, 5, 2, 5, 2, 5 };
+			var ret = new float[6];
+			MatrixAABBMultiply(mtx, bounds, ret);
+			return ret;
+		}
+
+		internal static void MatrixAABBMultiply(float[] mtx, ReadOnlySpan<float> bounds, Span<float> ret)
+		{
+			Span<float> vec = stackalloc float[4];
+			Span<float> tvec = stackalloc float[4];
 
 			// Vectors to opposing corner.
-			var ret = new[]
-			{
-				float.MaxValue, float.MaxValue, float.MaxValue,
-				float.MinValue, float.MinValue, float.MinValue
-			};
+			ret[0] = ret[1] = ret[2] = float.MaxValue;
+			ret[3] = ret[4] = ret[5] = float.MinValue;
 
 			// Transform vectors and find new bounding box.
 			for (var i = 0; i < 8; i++)
 			{
-				var vec = new[] { bounds[ix[i]], bounds[iy[i]], bounds[iz[i]], 1 };
-				var tvec = MatrixVectorMultiply(mtx, vec);
+				vec[0] = bounds[(i & 4) == 0 ? 0 : 3];
+				vec[1] = bounds[(i & 2) == 0 ? 1 : 4];
+				vec[2] = bounds[(i & 1) == 0 ? 2 : 5];
+				vec[3] = 1;
+				for (var j = 0; j < 4; j++)
+				{
+					tvec[j] = 0;
+					for (var k = 0; k < 4; k++)
+						tvec[j] += mtx[4 * k + j] * vec[k];
+				}
 
 				ret[0] = Math.Min(ret[0], tvec[0] / tvec[3]);
 				ret[1] = Math.Min(ret[1], tvec[1] / tvec[3]);
@@ -308,8 +340,6 @@ namespace OpenRA.Mods.Cnc
 				ret[4] = Math.Max(ret[4], tvec[1] / tvec[3]);
 				ret[5] = Math.Max(ret[5], tvec[2] / tvec[3]);
 			}
-
-			return ret;
 		}
 	}
 }

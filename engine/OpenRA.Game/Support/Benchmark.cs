@@ -23,16 +23,25 @@ namespace OpenRA.Support
 	sealed class Benchmark
 	{
 		readonly string prefix;
+		readonly bool profileCategories = PerformanceBenchmarkPolicy.ProfileCategories(
+			Environment.GetEnvironmentVariable("OPENRA_BENCHMARK_CATEGORIES"));
 		readonly Dictionary<string, List<BenchmarkPoint>> samples = new();
 		readonly List<PerformanceBenchmarkSample> performanceSamples = new(800);
 		readonly Queue<(int Frame, long Milliseconds)> frameTimings = new();
 		readonly RuntimeResourceSampler resourceSampler = new();
+		readonly RenderFrameSampler renderFrames = new(RenderFrameSampler.MaximumCapacity, Stopwatch.Frequency);
 		readonly Stopwatch clock = Stopwatch.StartNew();
 		readonly PerformanceBenchmarkWindow window;
 		readonly PerformanceBenchmarkGate gate;
+		int? firstWorldTick;
+		int? lastWorldTick;
 		bool samplingStarted;
 		bool completed;
+		bool mapSmokeAwaitingGameplay = Environment.GetEnvironmentVariable("OPENRA_BENCHMARK_MAP_SMOKE") == "1";
 		public bool Ready => gate.Ready;
+
+		// Control runs can retain the previous display scheduling in the same binary.
+		public bool DeferLateFrames { get; } = Environment.GetEnvironmentVariable("OPENRA_BENCHMARK_DEFER_LATE_FRAMES") == "1";
 
 		public Benchmark(string prefix)
 		{
@@ -41,14 +50,21 @@ namespace OpenRA.Support
 				ReadSeconds("OPENRA_BENCHMARK_WARMUP_SECONDS", 5) * 1000L,
 				ReadSeconds("OPENRA_BENCHMARK_DURATION_SECONDS", 30) * 1000L);
 			gate = new PerformanceBenchmarkGate(
-				!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("OPENRA_IOS_PERF_COUNT")));
+				mapSmokeAwaitingGameplay || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("OPENRA_IOS_PERF_COUNT")));
 			PerformanceBenchmarkPolicy.IsActive = true;
-			PerformanceCategoryProfiler.Global.Enabled = true;
+			PerformanceCategoryProfiler.Global.Enabled = profileCategories;
 		}
 
 		public void Tick(int localTick)
 		{
-			if (!gate.Ready)
+			if (mapSmokeAwaitingGameplay)
+			{
+				var active = Game.OrderManager?.World;
+				if (active == null || active.Type != WorldType.Regular || active.WorldTick < 2 || active.IsLoadingGameSave) return;
+				mapSmokeAwaitingGameplay = false;
+				Begin();
+			}
+			if (!gate.Ready || completed)
 				return;
 
 			var elapsed = clock.ElapsedMilliseconds;
@@ -66,7 +82,8 @@ namespace OpenRA.Support
 			if (phase == PerformanceBenchmarkPhase.Complete)
 			{
 				Write();
-				Game.Exit();
+				if (Environment.GetEnvironmentVariable("OPENRA_BENCHMARK_KEEP_RUNNING") != "1")
+					Game.Exit();
 				return;
 			}
 
@@ -75,6 +92,8 @@ namespace OpenRA.Support
 
 			var resources = resourceSampler.Sample();
 			var world = Game.OrderManager?.World;
+			firstWorldTick ??= world?.WorldTick;
+			lastWorldTick = world?.WorldTick;
 			var fps = FramesPerSecond(elapsed);
 			performanceSamples.Add(new PerformanceBenchmarkSample(
 				elapsed,
@@ -96,6 +115,19 @@ namespace OpenRA.Support
 				world?.Actors.Count() ?? 0,
 				world?.Effects.Count() ?? 0,
 				Value("batches")));
+		}
+
+		public RenderFrameMeasurement BeginRenderFrame(World world)
+		{
+			renderFrames.Enabled = gate.Ready && !completed && samplingStarted && world != null && !world.IsLoadingGameSave &&
+				window.PhaseAt(clock.ElapsedMilliseconds) == PerformanceBenchmarkPhase.Sampling;
+			return renderFrames.Enabled ? renderFrames.BeginFrame(Stopwatch.GetTimestamp(), world) : default;
+		}
+
+		public void EndRenderFrame(RenderFrameMeasurement measurement, RenderFrameTimings timings, World world, bool pairLateFrame)
+		{
+			if (measurement.IsValid)
+				renderFrames.EndFrame(measurement, Stopwatch.GetTimestamp(), timings, world, pairLateFrame);
 		}
 
 		double FramesPerSecond(long elapsed)
@@ -133,6 +165,7 @@ namespace OpenRA.Support
 				return;
 
 			completed = true;
+			renderFrames.Enabled = false;
 			PerformanceCategoryProfiler.Global.Enabled = false;
 			PerformanceBenchmarkPolicy.IsActive = false;
 
@@ -155,7 +188,13 @@ namespace OpenRA.Support
 				Prefix = prefix,
 				Build = Game.ModData?.Manifest.Metadata.DisplayVersionOrVersion,
 				Scenario = ReadScenario(),
-				Summary = PerformanceBenchmarkSummary.Create(performanceSamples),
+				ProfileCategories = profileCategories,
+				DeferLateFrames,
+				PairedFrames = renderFrames.PairedFrames,
+				FirstWorldTick = firstWorldTick,
+				LastWorldTick = lastWorldTick,
+				SimulationSeed = Game.OrderManager?.World?.LobbyInfo.GlobalSettings.RandomSeed,
+				Summary = PerformanceBenchmarkSummary.Create(performanceSamples, renderFrames.Snapshot()),
 				TopCategories = PerformanceCategoryProfiler.Global.SnapshotTop(20),
 				Samples = performanceSamples
 			};
@@ -166,9 +205,14 @@ namespace OpenRA.Support
 
 		public void Reset()
 		{
+			firstWorldTick = lastWorldTick = null;
 			samples.Clear();
 			performanceSamples.Clear();
 			frameTimings.Clear();
+			renderFrames.Enabled = false;
+			renderFrames.Reset();
+			PerformanceBenchmarkPolicy.IsActive = true;
+			PerformanceCategoryProfiler.Global.Enabled = profileCategories;
 			PerformanceCategoryProfiler.Global.Reset();
 			clock.Restart();
 			samplingStarted = false;
@@ -201,7 +245,8 @@ namespace OpenRA.Support
 			{
 				"OPENRA_IOS_PERF_COUNT", "OPENRA_IOS_PERF_STATE", "OPENRA_IOS_PERF_CAMERA",
 				"OPENRA_IOS_PERF_PAUSED", "OPENRA_IOS_PERF_AI", "OPENRA_IOS_PERF_RENDER_SCALE",
-				"OPENRA_IOS_PERF_RUNTIME"
+				"OPENRA_IOS_PERF_RUNTIME", "OPENRA_IOS_PERF_UNIT", "OPENRA_BENCHMARK_SEED",
+				"OPENRA_BENCHMARK_CATEGORIES"
 			})
 				result[name] = Environment.GetEnvironmentVariable(name) ?? "";
 

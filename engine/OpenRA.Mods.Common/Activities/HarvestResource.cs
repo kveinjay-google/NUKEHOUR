@@ -32,6 +32,8 @@ namespace OpenRA.Mods.Common.Activities
 
 		public HarvestResource(Actor self, CPos targetCell)
 		{
+			// Revalidate the destination while moving, not just after arriving there.
+			ChildHasPriority = false;
 			harv = self.Trait<Harvester>();
 			harvInfo = self.Info.TraitInfo<HarvesterInfo>();
 			facing = self.Trait<IFacing>();
@@ -54,8 +56,13 @@ namespace OpenRA.Mods.Common.Activities
 
 		public override bool Tick(Actor self)
 		{
-			if (harv.IsTraitDisabled)
+			if (!IsCanceling && (harv.IsTraitDisabled || self.Location != targetCell && !harv.CanHarvestCell(targetCell)))
 				Cancel(self, true);
+
+			// Allow an in-progress cell transition to finish before the parent searches
+			// again. Returning early would orphan movement and leave occupancy stale.
+			if (!TickChild(self))
+				return false;
 
 			if (IsCanceling || harv.IsFull)
 				return true;

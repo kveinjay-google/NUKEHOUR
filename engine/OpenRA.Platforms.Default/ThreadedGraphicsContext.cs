@@ -13,10 +13,17 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.ExceptionServices;
 using System.Threading;
+using OpenRA.Graphics;
 using OpenRA.Primitives;
 
 namespace OpenRA.Platforms.Default
 {
+	sealed class GraphicsWorkerTimeoutException : TimeoutException
+	{
+		internal readonly ThreadedGraphicsContext Context;
+		internal GraphicsWorkerTimeoutException(ThreadedGraphicsContext context, string message) : base(message) { Context = context; }
+	}
+
 	/// <summary>
 	/// Creates a dedicated thread for the graphics device. An internal message queue is used to perform actions on the
 	/// device. This allows calls to be enqueued to be processed asynchronously and thus free up the calling thread.
@@ -33,6 +40,24 @@ namespace OpenRA.Platforms.Default
 		readonly object syncObject = new();
 		readonly Thread renderThread;
 		volatile ExceptionDispatchInfo messageException;
+		ExceptionDispatchInfo initializationException;
+		bool initialized, stopping, workerStopped;
+		Action afterWorkerStopped;
+		internal void AfterWorkerStopped(Action action)
+		{
+			lock (syncObject)
+			{
+				if (!workerStopped) { afterWorkerStopped += action; return; }
+			}
+			action();
+		}
+		IGraphicsContext backend;
+		const int MaxQueuedMessages = 4096;
+
+		internal object Statistics => Send(() => backend is MetalGraphicsContext metal ? (object)metal.Statistics : null);
+		internal object ResourceStatistics => Send(() => backend is MetalGraphicsContext metal ? (object)metal.ResourceStatistics : null);
+		internal bool FrameReady => (bool)Send(() => (object)(backend is not MetalGraphicsContext metal || metal.FrameReady));
+		internal void PrepareExternalFrame() => Post(() => { if (backend is MetalGraphicsContext metal) metal.PrepareExternalFrame(); });
 
 		// Delegates that perform actions on the real device.
 		Func<object> doClear;
@@ -54,32 +79,48 @@ namespace OpenRA.Platforms.Default
 		Action<object> doSetVSync;
 
 		public ThreadedGraphicsContext(Sdl2GraphicsContext context, int vertexBatchSize, int indexBatchSize)
+			: this(() => { try { context.InitializeOpenGL(); return context; } catch { context.Dispose(); throw; } },
+				vertexBatchSize, indexBatchSize, context.Dispose) { }
+
+		internal ThreadedGraphicsContext(Func<IGraphicsContext> factory, int vertexBatchSize, int indexBatchSize,
+			Action startFailureCleanup = null, int initializationTimeoutMs = 30000)
 		{
+			if (factory == null) throw new ArgumentNullException(nameof(factory));
+			if (initializationTimeoutMs < 1 || initializationTimeoutMs > 30000) throw new ArgumentOutOfRangeException(nameof(initializationTimeoutMs));
+			if (vertexBatchSize <= 0 || vertexBatchSize > 1048576 || indexBatchSize <= 0 || indexBatchSize > 1048576)
+				throw new ArgumentOutOfRangeException(nameof(vertexBatchSize));
 			VertexBatchSize = vertexBatchSize;
 			IndexBatchSize = indexBatchSize;
-			renderThread = new Thread(RenderThread)
-			{
-				Name = "ThreadedGraphicsContext RenderThread",
-				IsBackground = true
-			};
+			renderThread = new Thread(RenderThread) { Name = "ThreadedGraphicsContext RenderThread", IsBackground = true };
 			lock (syncObject)
 			{
-				// Start and wait for the rendering thread to have initialized before returning.
-				// Otherwise, the delegates may not have been set yet.
-				renderThread.Start(context);
-				Monitor.Wait(syncObject);
+				try { renderThread.Start(factory); }
+				catch { startFailureCleanup?.Invoke(); throw; }
+				var initializationDeadline = Environment.TickCount64 + initializationTimeoutMs;
+				while (!initialized)
+					if (Environment.TickCount64 >= initializationDeadline ||
+						!Monitor.Wait(syncObject, (int)Math.Max(1, initializationDeadline - Environment.TickCount64)))
+					{
+						lock (messages) { stopping = true; Monitor.PulseAll(messages); }
+						throw new GraphicsWorkerTimeoutException(this, "Graphics worker initialization exceeded its deadline; native host resources must remain alive until the worker stops.");
+					}
+			}
+			if (initializationException != null)
+			{
+				renderThread.Join(5000);
+				initializationException.Throw();
 			}
 		}
 
-		void RenderThread(object contextObject)
+		void RenderThread(object factoryObject)
 		{
-			using (var context = (Sdl2GraphicsContext)contextObject)
+			IGraphicsContext context = null;
+			try
 			{
-				// This lock allows the constructor to block until initialization completes.
+				context = ((Func<IGraphicsContext>)factoryObject)() ?? throw new InvalidOperationException("Graphics factory returned null.");
+				backend = context;
 				lock (syncObject)
 				{
-					context.InitializeOpenGL();
-
 					doClear = () => { context.Clear(); return null; };
 					doClearDepthBuffer = () => context.ClearDepthBuffer();
 					doDisableDepthBuffer = () => context.DisableDepthBuffer();
@@ -87,13 +128,13 @@ namespace OpenRA.Platforms.Default
 					doDisableScissor = () => context.DisableScissor();
 					doPresent = () => context.Present();
 					getGLVersion = () => context.GLVersion;
-					getCreateTexture = () => new ThreadedTexture(this, (ITextureInternal)context.CreateTexture());
+					getCreateTexture = () => new ThreadedTexture(this, context.CreateTexture());
 					getCreateFrameBuffer =
 						tuple =>
 						{
 							var t = ((Size, Color))tuple;
 							return new ThreadedFrameBuffer(this,
-								context.CreateFrameBuffer(t.Item1, (ITextureInternal)CreateTexture(), t.Item2));
+								context.CreateFrameBuffer(t.Item1, t.Item2));
 						};
 					getCreateShader = bindings => new ThreadedShader(this, context.CreateShader((IShaderBindings)bindings));
 					getCreateVertexBuffer =
@@ -125,33 +166,48 @@ namespace OpenRA.Platforms.Default
 					doSetBlendMode = mode => context.SetBlendMode((BlendMode)mode);
 					doSetVSync = enabled => context.SetVSyncEnabled((bool)enabled);
 
-					Monitor.Pulse(syncObject);
+					initialized = true;
+					Monitor.PulseAll(syncObject);
 				}
-
-				// Run a message loop.
-				// Only this rendering thread can perform actions on the real device,
-				// so other threads must send us a message which we process here.
-				Message message;
 				while (true)
 				{
+					Message message;
 					lock (messages)
 					{
-						if (messages.Count == 0)
-						{
-							if (messageException != null)
-								break;
-
-							Monitor.Wait(messages);
-						}
-
+						while (messages.Count == 0 && !stopping && messageException == null) Monitor.Wait(messages);
+						if (messages.Count == 0) break;
 						message = messages.Dequeue();
+						if (messages.Count == MaxQueuedMessages - 1)
+							Monitor.PulseAll(messages);
 					}
-
-					if (message == null)
-						break;
-
-					message.Execute();
+					if (messageException != null) message.Reject(messageException);
+					else message.Execute();
 				}
+			}
+			catch (Exception error)
+			{
+				messageException = ExceptionDispatchInfo.Capture(error);
+				initializationException = messageException;
+			}
+			finally
+			{
+				try { context?.Dispose(); }
+				catch (Exception error) { messageException ??= ExceptionDispatchInfo.Capture(error); }
+				lock (messages)
+				{
+					stopping = true;
+					while (messages.Count != 0)
+						messages.Dequeue().Reject(messageException ?? ExceptionDispatchInfo.Capture(new ObjectDisposedException(nameof(ThreadedGraphicsContext))));
+					Monitor.PulseAll(messages);
+				}
+				Action cleanup;
+				lock (syncObject)
+				{
+					initialized = true; workerStopped = true;
+					cleanup = afterWorkerStopped; afterWorkerStopped = null;
+					Monitor.PulseAll(syncObject);
+				}
+				cleanup?.Invoke();
 			}
 		}
 
@@ -179,7 +235,10 @@ namespace OpenRA.Platforms.Default
 		{
 			if (vertices.Length == VertexBatchSize)
 				lock (vertexBufferPools)
-					((Stack<T[]>)vertexBufferPools[typeof(T)]).Push(vertices);
+					{
+						var pool = (Stack<T[]>)vertexBufferPools[typeof(T)];
+						if (pool.Count < 32) pool.Push(vertices);
+					}
 		}
 
 		sealed class Message
@@ -221,8 +280,17 @@ namespace OpenRA.Platforms.Default
 				param = state;
 			}
 
+			public void Reject(ExceptionDispatchInfo error)
+			{
+				var wasSend = action != null || actionWithParam != null;
+				edi = error;
+				action = null; actionWithParam = null; func = null; funcWithParam = null; param = null; result = null;
+				if (!wasSend) completed.Set();
+			}
+
 			public void Execute()
 			{
+				edi = null;
 				var wasSend = action != null || actionWithParam != null;
 				try
 				{
@@ -302,14 +370,17 @@ namespace OpenRA.Platforms.Default
 
 		void QueueMessage(Message message)
 		{
-			var exception = messageException;
-			exception?.Throw();
-
 			lock (messages)
 			{
+				var deadline = messages.Count >= MaxQueuedMessages ? Environment.TickCount64 + 5000 : 0;
+				while (messages.Count >= MaxQueuedMessages && !stopping && messageException == null)
+					if (Environment.TickCount64 >= deadline || !Monitor.Wait(messages, (int)Math.Max(1, deadline - Environment.TickCount64)))
+						throw new TimeoutException("Graphics command queue remained full.");
+				messageException?.Throw();
+				if (stopping) throw new ObjectDisposedException(nameof(ThreadedGraphicsContext));
 				messages.Enqueue(message);
 				if (messages.Count == 1)
-					Monitor.Pulse(messages);
+					Monitor.PulseAll(messages);
 			}
 		}
 
@@ -386,9 +457,9 @@ namespace OpenRA.Platforms.Default
 
 		public void Dispose()
 		{
-			// Use a null message to signal the rendering thread to clean up, then wait for it to complete.
-			QueueMessage(null);
-			renderThread.Join();
+			lock (messages) { stopping = true; Monitor.PulseAll(messages); }
+			if (renderThread != Thread.CurrentThread && !renderThread.Join(5000))
+				throw new GraphicsWorkerTimeoutException(this, "Graphics worker did not stop within five seconds; native host resources must remain alive.");
 		}
 
 		public string GLVersion => Send(getGLVersion);
@@ -451,6 +522,9 @@ namespace OpenRA.Platforms.Default
 			Post(doDisableScissor);
 		}
 
+		// Invoked only while executing the model command on the graphics worker.
+		internal void DrawModelPrimitives(int first, int count) => backend.DrawPrimitives(PrimitiveType.TriangleList, first, count);
+
 		public void DrawPrimitives(PrimitiveType type, int firstVertex, int numVertices)
 		{
 			Post(doDrawPrimitives, (type, firstVertex, numVertices));
@@ -500,7 +574,8 @@ namespace OpenRA.Platforms.Default
 		public ThreadedFrameBuffer(ThreadedGraphicsContext device, IFrameBuffer frameBuffer)
 		{
 			this.device = device;
-			getTexture = () => frameBuffer.Texture;
+			var texture = new ThreadedTexture(device, frameBuffer.Texture);
+			getTexture = () => texture;
 			bind = frameBuffer.Bind;
 			unbind = frameBuffer.Unbind;
 			dispose = frameBuffer.Dispose;
@@ -546,9 +621,13 @@ namespace OpenRA.Platforms.Default
 		readonly Func<object, object> setData3;
 		readonly Action dispose;
 
+		internal ThreadedGraphicsContext Device => device;
+		internal readonly IVertexBuffer<T> Inner;
+
 		public ThreadedVertexBuffer(ThreadedGraphicsContext device, IVertexBuffer<T> vertexBuffer)
 		{
 			this.device = device;
+			Inner = vertexBuffer;
 			bind = vertexBuffer.Bind;
 			setData1 = tuple =>
 			{
@@ -636,13 +715,12 @@ namespace OpenRA.Platforms.Default
 		}
 	}
 
-	sealed class ThreadedTexture : ITextureInternal
+	sealed class ThreadedTexture : ITexture
 	{
 		readonly ThreadedGraphicsContext device;
 		readonly Func<object> getScaleFilter;
 		readonly Action<object> setScaleFilter;
 		readonly Func<object> getSize;
-		readonly Action<object> setEmpty;
 		readonly Func<byte[]> getData;
 		readonly Action<object> setData1;
 		readonly Func<object, object> setData2;
@@ -651,14 +729,16 @@ namespace OpenRA.Platforms.Default
 		readonly Action<object> setData5;
 		readonly Action dispose;
 
-		public ThreadedTexture(ThreadedGraphicsContext device, ITextureInternal texture)
+		internal readonly ITexture Inner;
+		internal ThreadedGraphicsContext Device => device;
+
+		public ThreadedTexture(ThreadedGraphicsContext device, ITexture texture)
 		{
 			this.device = device;
-			ID = texture.ID;
+			Inner = texture;
 			getScaleFilter = () => texture.ScaleFilter;
 			setScaleFilter = value => texture.ScaleFilter = (TextureScaleFilter)value;
 			getSize = () => texture.Size;
-			setEmpty = tuple => { var t = ((int, int))tuple; texture.SetEmpty(t.Item1, t.Item2); };
 			getData = () => texture.GetData();
 			setData1 = tuple => { var t = ((byte[], int, int))tuple; texture.SetData(t.Item1, t.Item2, t.Item3); };
 			setData2 = tuple => { setData1(tuple); return null; };
@@ -668,7 +748,6 @@ namespace OpenRA.Platforms.Default
 			dispose = texture.Dispose;
 		}
 
-		public uint ID { get; }
 
 		public TextureScaleFilter ScaleFilter
 		{
@@ -679,10 +758,6 @@ namespace OpenRA.Platforms.Default
 
 		public Size Size => (Size)device.Send(getSize);
 
-		public void SetEmpty(int width, int height)
-		{
-			device.Post(setEmpty, (width, height));
-		}
 
 		public byte[] GetData()
 		{
@@ -738,8 +813,79 @@ namespace OpenRA.Platforms.Default
 		}
 	}
 
-	sealed class ThreadedShader : IShader
+	sealed class ThreadedShader : IShader, IModelDrawShader
 	{
+		// One message per section, preserving the original uniform/bind/draw order.
+		// Recycle only after DrawPrimitives returns, never while a packet is queued.
+		sealed class ModelDraw
+		{
+			public IVertexBuffer<ModelVertex> Vertices;
+			public ITexture Texture;
+			public int First, Count;
+			public float Color, Normals;
+			public readonly float[] Transform = new float[16], Direction = new float[4],
+				Ambient = new float[3], Diffuse = new float[3];
+		}
+
+		const int MaxPooledDraws = 512;
+		readonly Stack<ModelDraw> modelDraws = new();
+		readonly Action<object> drawModel;
+		readonly IShader inner;
+
+		public bool TryDrawModel(IVertexBuffer<ModelVertex> vertices, ITexture texture, int first, int count,
+			float color, float normals, float[] transform, float[] direction, float[] ambient, float[] diffuse)
+		{
+			if (vertices is not ThreadedVertexBuffer<ModelVertex> buffer)
+				return false;
+
+			if (buffer.Device != device || (texture is ThreadedTexture foreign && foreign.Device != device))
+				throw new ArgumentException("Model resources belong to another graphics context.");
+
+			ModelDraw draw;
+			lock (modelDraws)
+				draw = modelDraws.Count > 0 ? modelDraws.Pop() : null;
+
+			draw ??= new ModelDraw();
+			draw.Vertices = buffer.Inner;
+			draw.Texture = texture is ThreadedTexture wrapped ? wrapped.Inner : texture;
+			draw.First = first;
+			draw.Count = count;
+			draw.Color = color;
+			draw.Normals = normals;
+			Array.Copy(transform, draw.Transform, 16);
+			Array.Copy(direction, draw.Direction, 4);
+			Array.Copy(ambient, draw.Ambient, 3);
+			Array.Copy(diffuse, draw.Diffuse, 3);
+			device.Post(drawModel, draw);
+			return true;
+		}
+
+		void DrawModel(object state)
+		{
+			var draw = (ModelDraw)state;
+			try
+			{
+				inner.SetTexture("DiffuseTexture", draw.Texture);
+				inner.SetVec("Palettes", draw.Color, draw.Normals);
+				inner.SetMatrix("TransformMatrix", draw.Transform);
+				inner.SetVec("LightDirection", draw.Direction, 4);
+				inner.SetVec("AmbientLight", draw.Ambient, 3);
+				inner.SetVec("DiffuseLight", draw.Diffuse, 3);
+				inner.PrepareRender();
+				draw.Vertices.Bind();
+				inner.Bind();
+				device.DrawModelPrimitives(draw.First, draw.Count);
+			}
+			finally
+			{
+				draw.Vertices = null;
+				draw.Texture = null;
+				lock (modelDraws)
+					if (modelDraws.Count < MaxPooledDraws)
+						modelDraws.Push(draw);
+			}
+		}
+
 		readonly ThreadedGraphicsContext device;
 		readonly Action prepareRender;
 		readonly Action<object> setBool;
@@ -754,11 +900,15 @@ namespace OpenRA.Platforms.Default
 		public ThreadedShader(ThreadedGraphicsContext device, IShader shader)
 		{
 			this.device = device;
+			inner = shader;
+			drawModel = DrawModel;
 			bind = shader.Bind;
 			prepareRender = shader.PrepareRender;
 			setBool = tuple => { var t = ((string, bool))tuple; shader.SetBool(t.Item1, t.Item2); };
 			setMatrix = tuple => { var t = ((string, float[]))tuple; shader.SetMatrix(t.Item1, t.Item2); };
-			setTexture = tuple => { var t = ((string, ITexture))tuple; shader.SetTexture(t.Item1, t.Item2); };
+			setTexture = tuple => { var t = ((string, ITexture))tuple; if (t.Item2 is ThreadedTexture wrapped && wrapped.Device != device)
+				throw new ArgumentException("Texture belongs to another graphics context.");
+				shader.SetTexture(t.Item1, t.Item2 is ThreadedTexture threaded ? threaded.Inner : t.Item2); };
 			setVec1 = tuple => { var t = ((string, float))tuple; shader.SetVec(t.Item1, t.Item2); };
 			setVec2 = tuple => { var t = ((string, float[], int))tuple; shader.SetVec(t.Item1, t.Item2, t.Item3); };
 			setVec3 = tuple => { var t = ((string, float, float))tuple; shader.SetVec(t.Item1, t.Item2, t.Item3); };
@@ -782,7 +932,7 @@ namespace OpenRA.Platforms.Default
 
 		public void SetMatrix(string param, float[] mtx)
 		{
-			device.Post(setMatrix, (param, mtx));
+			device.Post(setMatrix, (param, (float[])mtx.Clone()));
 		}
 
 		public void SetTexture(string param, ITexture texture)
@@ -797,7 +947,7 @@ namespace OpenRA.Platforms.Default
 
 		public void SetVec(string name, float[] vec, int length)
 		{
-			device.Post(setVec2, (name, vec, length));
+			device.Post(setVec2, (name, (float[])vec.Clone(), length));
 		}
 
 		public void SetVec(string name, float x, float y)

@@ -1,0 +1,165 @@
+flags-eastasia:
+	Image: ra2|uibits/eastasia/country-flags.png
+	Regions:
+		china: 0, 0, 1024, 512
+		japan: 1024, 0, 1024, 512
+
+flags-eastasia-hd:
+	Image: ra2|uibits/eastasia/country-flags.png
+	Regions:
+		china: 0, 0, 1024, 512
+		japan: 1024, 0, 1024, 512
+
+radar-china:
+	Image: ra2|bits/eastasia-pack/eastasia/art/china-radar-insignia.png
+	Image2x: ra2|bits/eastasia-pack/eastasia/art/china-radar-insignia2x.png
+	Image3x: ra2|bits/eastasia-pack/eastasia/art/china-radar-insignia3x.png
+	Regions:
+		insignia: 0, 0, 202, 157
+
+lobby-poster-country-japan:
+	Image: ra2|uibits/eastasia/country-japan.png
+	Regions:
+		portrait: 0, 0, 1024, 1536
+
+classic-production-grid-china:
+	Image: ra2|uibits/eastasia/classic-production-grid-china.png
+	Regions:
+		one-column: 0, 0, 936, 464
+		two-column: 0, 464, 936, 320
+		three-column: 0, 784, 936, 200
+
+classic-production-grid-japan:
+	Image: ra2|uibits/eastasia/classic-production-grid-japan.png
+	Regions:
+		one-column: 0, 0, 936, 464
+		two-column: 0, 464, 936, 320
+		three-column: 0, 784, 936, 200
+
+eastasia-joystick-china:
+	Image: ra2|uibits/eastasia/hud-touch-china.png
+	Regions:
+		base: 0, 0, 432, 432
+		thumb: 448, 0, 192, 192
+		thumb-active: 448, 0, 192, 192
+
+eastasia-actions-china:
+	Image: ra2|uibits/eastasia/hud-touch-china.png
+	Regions:
+		ios-deploy: 656, 0, 160, 160
+		ios-select-type: 832, 0, 160, 160
+		ios-force-attack: 656, 176, 160, 160
+
+eastasia-actions-china-highlighted:
+	Inherits: eastasia-actions-china
+
+eastasia-quickbar-china:
+	Image: ra2|uibits/eastasia/hud-touch-china.png
+	PanelRegion: 832, 208, 16, 12, 128, 40, 16, 12
+
+eastasia-shortcuts-china:
+	Image: ra2|uibits/eastasia/hud-touch-china.png
+	Regions:
+		collapse: 0, 448, 128, 128
+		ctrl: 128, 448, 128, 128
+		group-1: 256, 448, 128, 128
+		group-2: 384, 448, 128, 128
+		group-3: 512, 448, 128, 128
+		group-4: 640, 448, 128, 128
+		group-5: 768, 448, 128, 128
+		production-x5: 896, 448, 128, 128
+		queue-orders: 0, 576, 128, 128
+		stop: 128, 576, 128, 128
+		sell: 256, 576, 128, 128
+		auto-repair: 384, 576, 128, 128
+		beacon: 512, 576, 128, 128
+		cycle-base: 640, 576, 128, 128
+		deselect: 768, 576, 128, 128
+		expand: 896, 576, 128, 128
+
+eastasia-shortcuts-china-highlighted:
+	Inherits: eastasia-shortcuts-china
+
+eastasia-joystick-japan:
+	Image: ra2|uibits/eastasia/hud-touch-japan.png
+	Regions:
+		base: 0, 0, 432, 432
+		thumb: 448, 0, 192, 192
+		thumb-active: 448, 0, 192, 192
+
+eastasia-actions-japan:
+	Image: ra2|uibits/eastasia/hud-touch-japan.png
+	Regions:
+		ios-deploy: 656, 0, 160, 160
+		ios-select-type: 832, 0, 160, 160
+		ios-force-attack: 656, 176, 160, 160
+
+eastasia-actions-japan-highlighted:
+	Inherits: eastasia-actions-japan
+
+eastasia-quickbar-japan:
+	Image: ra2|uibits/eastasia/hud-touch-japan.png
+	PanelRegion: 832, 208, 16, 12, 128, 40, 16, 12
+
+eastasia-shortcuts-japan:
+	Image: ra2|uibits/eastasia/hud-touch-japan.png
+	Regions:
+		collapse: 0, 448, 128, 128
+		ctrl: 128, 448, 128, 128
+		group-1: 256, 448, 128, 128
+		group-2: 384, 448, 128, 128
+		group-3: 512, 448, 128, 128
+		group-4: 640, 448, 128, 128
+		group-5: 768, 448, 128, 128
+		production-x5: 896, 448, 128, 128
+		queue-orders: 0, 576, 128, 128
+		stop: 128, 576, 128, 128
+		sell: 256, 576, 128, 128
+		auto-repair: 384, 576, 128, 128
+		beacon: 512, 576, 128, 128
+		cycle-base: 640, 576, 128, 128
+		deselect: 768, 576, 128, 128
+		expand: 896, 576, 128, 128
+
+eastasia-shortcuts-japan-highlighted:
+	Inherits: eastasia-shortcuts-japan
+
+hud-sidebar-china:
+	Image: ra2|uibits/eastasia/hud-sidebar-china.png
+	Regions:
+		frame: 0, 0, 468, 412
+		fps: 32, 42, 138, 46
+		controls: 470, 194, 124, 46
+		menu: 294, 42, 138, 46
+		panel: 0, 414, 800, 243
+		panel-active: 0, 659, 800, 243
+		repair: 0, 659, 400, 106
+		sell: 400, 659, 400, 106
+		building: 0, 765, 212, 137
+		support: 212, 765, 188, 137
+		infantry: 400, 765, 185, 137
+		vehicle: 585, 765, 215, 137
+		background-bottom: 470, 0, 468, 132
+		cancel: 0, 904, 680, 120
+		down: 470, 136, 154, 54
+		up: 624, 136, 154, 54
+
+hud-sidebar-japan:
+	Image: ra2|uibits/eastasia/hud-sidebar-japan.png
+	Regions:
+		frame: 0, 0, 468, 412
+		fps: 32, 42, 138, 46
+		controls: 470, 194, 124, 46
+		menu: 294, 42, 138, 46
+		panel: 0, 414, 800, 243
+		panel-active: 0, 659, 800, 243
+		repair: 0, 659, 400, 106
+		sell: 400, 659, 400, 106
+		building: 0, 765, 212, 137
+		support: 212, 765, 188, 137
+		infantry: 400, 765, 185, 137
+		vehicle: 585, 765, 215, 137
+		background-bottom: 470, 0, 468, 132
+		cancel: 0, 904, 680, 120
+		down: 470, 136, 154, 54
+		up: 624, 136, 154, 54

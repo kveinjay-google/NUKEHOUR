@@ -1,11 +1,42 @@
 ElectricBolt:
 	Inherits: ^TeslaZap
+	ReloadDelay: 60
+	Burst: 1
+	Warhead@1Dam:
+		Damage: 50
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 85
+			Medium: 100
+			Heavy: 100
+			Wood: 50
+			Steel: 50
+			Concrete: 50
+			Drone: 200
+			Rocket: 100
 
 ElectricBoltE:
 	Inherits: ElectricBolt
 	Range: 5c0
 	ReloadDelay: 40
 	Report: itesat2a.wav, itesat2b.wav
+	Burst: 1
+	Warhead@1Dam:
+		Damage: 50
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 85
+			Medium: 100
+			Heavy: 100
+			Wood: 50
+			Steel: 50
+			Concrete: 50
+			Drone: 200
+			Rocket: 100
 
 CRElectricBolt:
 	Inherits: ElectricBolt
@@ -13,6 +44,19 @@ CRElectricBolt:
 	ReloadDelay: 45
 	Warhead@1Dam: SpreadDamage
 		Damage: 60
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 85
+			Medium: 100
+			Heavy: 100
+			Wood: 50
+			Steel: 50
+			Concrete: 50
+			Drone: 200
+			Rocket: 100
+	Burst: 1
 
 AssaultBolt:
 	ReloadDelay: 70
@@ -52,11 +96,23 @@ TankBolt:
 	Inherits: ^TeslaZap
 	Range: 4c0
 	ReloadDelay: 75
-	Burst: 2
+	Burst: 1
 	BurstDelays: 75
 	Report: vtesatta.wav, vtesattb.wav
 	Warhead@1Dam: SpreadDamage
 		Damage: 135
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 85
+			Medium: 100
+			Heavy: 100
+			Wood: 50
+			Steel: 50
+			Concrete: 50
+			Drone: 200
+			Rocket: 100
 
 TankBoltE:
 	Inherits: TankBolt
@@ -65,9 +121,22 @@ TankBoltE:
 	BurstDelays: 60
 	Warhead@1Dam: SpreadDamage
 		Damage: 150
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 85
+			Medium: 100
+			Heavy: 100
+			Wood: 50
+			Steel: 50
+			Concrete: 50
+			Drone: 200
+			Rocket: 100
+	Burst: 1
 
 SonicZap:
-	ReloadDelay: 180
+	ReloadDelay: 120
 	Range: 6c0
 	Report: vdolatta.wav
 	ValidTargets: Water, Underwater
@@ -84,7 +153,7 @@ SonicZap:
 	Warhead@1Dam: SpreadDamage
 		Range: 0, 32
 		Falloff: 100, 100
-		Damage: 4
+		Damage: 8
 		AffectsParent: false
 		ValidRelationships: Neutral, Enemy
 		Versus:
@@ -130,18 +199,37 @@ PrismShot:
 			Rocket: 100
 		DamageTypes: ElectroDeath
 
+PrismSupport:
+	Inherits: PrismShot
+	Range: 8c0
+	ValidTargets: Ground, Water, Air
+	-Report:
+	Warhead@1Dam: SpreadDamage
+		Damage: 0
+
 Comet:
 	ValidTargets: Ground, Water
 	ReloadDelay: 100
 	Range: 10c0
 	Report: vpriatta.wav
 	Projectile: LaserZap
-		Width: 50
+		Width: 110
 		Duration: 15
+		HitTargetActor: true
 		UsePlayerColor: true
 		ZOffset: 2047
+		SecondaryBeam: true
+		SecondaryBeamWidth: 28
+		SecondaryBeamUsePlayerColor: false
+		SecondaryBeamColor: FFFFFF
+		SecondaryBeamZOffset: 2048
+	Warhead@Refraction: PrismRefraction
+		Weapon: CometFragment
+		Count: 5
+		ValidRelationships: Enemy, Neutral
 	Warhead@1Dam: SpreadDamage
-		Spread: 800
+		Range: 0
+		Falloff: 100
 		Damage: 100
 		Versus:
 			None: 100
@@ -153,9 +241,9 @@ Comet:
 			Wood: 200
 			Steel: 200
 			Concrete: 200
-			Drone: 200
+			Drone: 100
 			Rocket: 100
-		DamageTypes: Prone50Percent, TriggerProne, ElectroDeath
+		DamageTypes: Prone100Percent, TriggerProne, ElectroDeath
 	Warhead@2Eff: CreateEffect
 		Explosions: medium_clsn
 		ImpactSounds: gexp14a.wav
@@ -166,23 +254,73 @@ Comet:
 		ValidTargets: Water
 	Warhead@4Smu: LeaveSmudge
 		SmudgeType: SmallCrater, SmallScorch
+	Burst: 1
 
 SuperComet:
 	Inherits: Comet
+	Warhead@Refraction: PrismRefraction
+		Weapon: SuperCometFragment
 	Warhead@1Dam: SpreadDamage
+		DamageTypes: Prone100Percent, TriggerProne, ElectroDeath
 		Damage: 150
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 75
+			Medium: 50
+			Heavy: 50
+			Wood: 200
+			Steel: 200
+			Concrete: 200
+			Drone: 100
+			Rocket: 100
+	ReloadDelay: 100
+	Burst: 1
+
+CometFragment:
+	Inherits: Comet
+	ReloadDelay: 120
+	Projectile: LaserZap
+		HitTargetActor: true
+		Width: 70
+		SecondaryBeamWidth: 18
+	Range: 3c0
+	-Report:
+	-Warhead@Refraction:
+	-Warhead@2Eff:
+	-Warhead@3EffWater:
+	-Warhead@4Smu:
+	Warhead@1Dam: SpreadDamage
+		DamageTypes: Prone100Percent, TriggerProne, ElectroDeath
+		Range: 0
+		Falloff: 100
+		Damage: 30
+		ValidRelationships: Enemy, Neutral
+
+SuperCometFragment:
+	Inherits: CometFragment
+	ReloadDelay: 100
+	Range: 5c0
+	Warhead@1Dam: SpreadDamage
+		DamageTypes: Prone100Percent, TriggerProne, ElectroDeath
+		Damage: 50
+	Warhead@Refraction: PrismRefraction
+		Weapon: CometFragment
+		Count: 3
+		ValidRelationships: Enemy, Neutral
 
 RadBeamWeapon:
 	ValidTargets: Ground
 	Range: 6c0
-	ReloadDelay: 100
+	ReloadDelay: 50
 	Report: idesat1a.wav
 	Projectile: RadBeam
+		HitTargetActor: true
 		Amplitude: 476
 		WaveLength: 384
 		ZOffset: 2047
-	Warhead@1Dam: SpreadDamage
-		Spread: 42
+	Warhead@1Dam: RadiationTargetDamage
 		Damage: 125
 		InvalidTargets: Structure, Wall, ImmuneToRadiation
 		Versus:
@@ -195,58 +333,92 @@ RadBeamWeapon:
 			Wood: 0
 			Steel: 0
 			Concrete: 0
-			Drone: 0 # This is actually 100, but drones are immune to Radiation
+			Drone: 100
 			Rocket: 100
 		DamageTypes: RadiationDeath
+	Burst: 1
 
 RadBeamWeaponE:
 	Inherits: RadBeamWeapon
 	Range: 8c0
-	Warhead@1Dam: SpreadDamage
+	Warhead@1Dam: RadiationTargetDamage
 		Damage: 200
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 20
+			Medium: 15
+			Heavy: 10
+			Wood: 0
+			Steel: 0
+			Concrete: 0
+			Drone: 100
+			Rocket: 100
+	ReloadDelay: 50
+	Burst: 1
 
 CRRadBeamWeapon:
 	Inherits: RadBeamWeapon
 	Range: 7c0
 	ReloadDelay: 30
-	Warhead@1Dam: SpreadDamage
+	Warhead@1Dam: TargetDamage
 		Damage: 175
+		Versus:
+			None: 100
+			Flak: 100
+			Plate: 100
+			Light: 20
+			Medium: 15
+			Heavy: 10
+			Wood: 0
+			Steel: 0
+			Concrete: 0
+			Drone: 100
+			Rocket: 100
+	Burst: 1
 
 RadEruptionWeapon:
 	ReloadDelay: 60
 	Report: idesat2a.wav
 	Warhead@1Radiation: CreateTintedCells
-		Spread: 2c0
-		Falloff: 100, 75, 50, 25, 0
-		Level: 250
+		Spread: 10c0
+		Falloff: 100, 0
+		ApplyFalloffToLevel: false
+		Level: 500
 		MaxLevel: 500
 
 NeutronRifle:
-	ValidTargets: Ground
+	ValidTargets: ChronoDisable
 	ReloadDelay: 120
 	Range: 5c0
 	Report: ichratta.wav
 	Projectile: RadBeam
+		HitTargetActor: true
+		TrackTemporalChannel: true
+		BeamDuration: 5
+		ScaleAmplitudeWithDuration: false
 		Amplitude: 476
 		WaveLength: 384
 		Color: 80C8FF
 		ZOffset: 2047
-	Warhead@Damage: SpreadDamage
-		Spread: 64
+	Warhead@Temporal: TemporalDamage
 		Damage: 8
-	Warhead@Disable: GrantExternalCondition
-		Range: 64
-		Duration: 250
-		Condition: chronodisable, notmobile
+		DamageTypes: Temporal
 	Warhead@Stars: CreateEffect
 		Explosions: chronosk
-		ValidTargets: Ground, Water
+		ValidTargets: ChronoDisable
+
+NeutronRifleE:
+	Inherits: NeutronRifle
+	Warhead@Temporal: TemporalDamage
+		Damage: 16
 
 CRNeutronRifle:
 	Inherits: NeutronRifle
 	Range: 6c0
-	Warhead@Disable: GrantExternalCondition
-		Duration: 350
+	Warhead@Temporal: TemporalDamage
+		Damage: 5
 
 LightningStorm:
 	ReloadDelay: 0
@@ -295,3 +467,10 @@ LightningStorm:
 	Warhead@5Smu: LeaveSmudge
 		Delay: 56
 		SmudgeType: LargeScorch
+
+BuildableEiffelBolt:
+	Inherits: CoilBolt
+	Range: 30c0
+	ReloadDelay: 75
+	Warhead@1Dam:
+		Damage: 400

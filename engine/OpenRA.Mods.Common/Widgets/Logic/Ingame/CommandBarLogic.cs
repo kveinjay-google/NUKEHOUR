@@ -38,11 +38,43 @@ namespace OpenRA.Mods.Common.Widgets
 
 			return hasDeployed && !hasTransition ? DeployState.Deployed : null;
 		}
+
+		public static Order[] CreateOrders(TraitPair<IIssueDeployOrder>[] candidates, bool queued)
+		{
+			// Decide once for the whole selection, including different deployable infantry types.
+			var targetState = GetTargetState(candidates.Select(pair => pair.Trait)
+				.OfType<IStatefulDeployOrder>().Select(trait => trait.DeployState));
+
+			return candidates
+				.Where(pair => pair.Trait is not IStatefulDeployOrder stateful ||
+					(targetState.HasValue && stateful.DeployState == targetState.Value))
+				.Select(d => d.Trait.IssueDeployOrder(d.Actor, queued))
+				.Where(d => d != null)
+				.ToArray();
+		}
 	}
 
 	/// <summary>Contains all functions that are unit-specific.</summary>
 	public class CommandBarLogic : ChromeLogic
 	{
+		[FluentReference]
+		const string FormUpLabel = "button-command-bar-form-up.label";
+
+		[FluentReference]
+		const string FormUpTooltip = "button-command-bar-form-up.tooltip";
+
+		[FluentReference]
+		const string FormUpTooltipDesc = "button-command-bar-form-up.tooltipdesc";
+
+		[FluentReference]
+		const string LandLabel = "button-command-bar-land.label";
+
+		[FluentReference]
+		const string LandTooltip = "button-command-bar-land.tooltip";
+
+		[FluentReference]
+		const string LandTooltipDesc = "button-command-bar-land.tooltipdesc";
+
 		readonly World world;
 
 		int selectionHash;
@@ -97,6 +129,21 @@ namespace OpenRA.Mods.Common.Widgets
 			if (forceMoveButton != null)
 			{
 				WidgetUtils.BindButtonIcon(forceMoveButton);
+
+				var forceMoveLabel = forceMoveButton.GetOrNull<LabelWidget>("LABEL");
+				if (forceMoveLabel != null)
+				{
+					var originalLabel = forceMoveLabel.GetText;
+					forceMoveLabel.GetText = () => HasGroundLandingSelection(world)
+						? FluentProvider.GetMessage(LandLabel) : originalLabel();
+				}
+
+				var originalTooltip = forceMoveButton.GetTooltipText;
+				var originalDescription = forceMoveButton.GetTooltipDesc;
+				forceMoveButton.GetTooltipText = () => HasGroundLandingSelection(world)
+					? FluentProvider.GetMessage(LandTooltip) : originalTooltip();
+				forceMoveButton.GetTooltipDesc = () => HasGroundLandingSelection(world)
+					? FluentProvider.GetMessage(LandTooltipDesc) : originalDescription();
 
 				forceMoveButton.IsDisabled = () => { UpdateStateIfNecessary(); return forceMoveDisabled; };
 				forceMoveButton.IsHighlighted = () => !forceMoveButton.IsDisabled() && IsForceModifiersActive(Modifiers.Alt);
@@ -154,7 +201,22 @@ namespace OpenRA.Mods.Common.Widgets
 			var scatterButton = widget.GetOrNull<ButtonWidget>("SCATTER");
 			if (scatterButton != null)
 			{
-				WidgetUtils.BindButtonIcon(scatterButton);
+				var scatterFormUpState = ScatterFormUpState.Scatter;
+				WidgetUtils.BindButtonIcon(scatterButton,
+					() => scatterFormUpState == ScatterFormUpState.Scatter ? "scatter" : "form-up");
+
+				var scatterLabel = scatterButton.GetOrNull<LabelWidget>("LABEL");
+				if (scatterLabel != null)
+					scatterLabel.GetText = () => FluentProvider.GetMessage(
+						scatterFormUpState == ScatterFormUpState.Scatter ?
+							"button-command-bar-scatter.label" : FormUpLabel);
+
+				scatterButton.GetTooltipText = () => FluentProvider.GetMessage(
+					scatterFormUpState == ScatterFormUpState.Scatter ?
+						"button-command-bar-scatter.tooltip" : FormUpTooltip);
+				scatterButton.GetTooltipDesc = () => FluentProvider.GetMessage(
+					scatterFormUpState == ScatterFormUpState.Scatter ?
+						"button-command-bar-scatter.tooltipdesc" : FormUpTooltipDesc);
 
 				scatterButton.IsDisabled = () => { UpdateStateIfNecessary(); return scatterDisabled; };
 				scatterButton.IsHighlighted = () => scatterHighlighted > 0;
@@ -163,8 +225,18 @@ namespace OpenRA.Mods.Common.Widgets
 					if (highlightOnButtonPress)
 						scatterHighlighted = 2;
 
+					UpdateStateIfNecessary();
 					var queued = Game.GetModifierKeys().HasModifier(Modifiers.Shift);
-					PerformKeyboardOrderOnSelection(a => new Order("Scatter", a, queued));
+					var commandIssued = false;
+					if (scatterFormUpState == ScatterFormUpState.Scatter)
+					{
+						PerformKeyboardOrderOnSelection(a => new Order("Scatter", a, queued));
+						commandIssued = selectedActors.Any(a => a.Info.HasTraitInfo<IMoveInfo>());
+					}
+					else
+						commandIssued = PerformFormUpOrderOnSelection(queued);
+
+					scatterFormUpState = ScatterFormUpTogglePolicy.Next(scatterFormUpState, commandIssued);
 				};
 
 				scatterButton.OnKeyPress = ki => { scatterHighlighted = 2; scatterButton.OnClick(); };
@@ -230,6 +302,44 @@ namespace OpenRA.Mods.Common.Widgets
 				};
 			}
 
+			var cancelBuildButton = widget.GetOrNull<ButtonWidget>("CANCEL_BUILD");
+			if (cancelBuildButton != null)
+			{
+				WidgetUtils.BindButtonIcon(cancelBuildButton);
+				cancelBuildButton.IsDisabled = () => world.LocalPlayer == null ||
+					(world.OrderGenerator is not PlaceBuildingOrderGenerator &&
+						Ui.Root.GetOrNull<ProductionPaletteWidget>("PRODUCTION_PALETTE")?.CanCancelSelectedCategoryProduction != true);
+				cancelBuildButton.OnClick = () =>
+				{
+					if (world.LocalPlayer == null)
+						return;
+
+					if (world.OrderGenerator is PlaceBuildingOrderGenerator)
+					{
+						// Leaving placement preserves the completed building for another attempt.
+						world.CancelInputMode();
+						return;
+					}
+
+					Ui.Root.GetOrNull<ProductionPaletteWidget>("PRODUCTION_PALETTE")?.CancelSelectedCategoryProduction();
+				};
+			}
+
+			var deselectButton = widget.GetOrNull<ButtonWidget>("DESELECT");
+			if (deselectButton != null)
+			{
+				WidgetUtils.BindButtonIcon(deselectButton);
+				deselectButton.IsDisabled = () => world.Selection.Actors.Count == 0;
+				deselectButton.OnClick = () => world.Selection.Clear();
+			}
+
+			var escapeButton = widget.GetOrNull<ButtonWidget>("ESCAPE");
+			if (escapeButton != null)
+			{
+				WidgetUtils.BindButtonIcon(escapeButton);
+				escapeButton.OnClick = SendVirtualEscape;
+			}
+
 			var keyOverrides = widget.GetOrNull<LogicKeyListenerWidget>("MODIFIER_OVERRIDES");
 			if (keyOverrides != null)
 			{
@@ -278,6 +388,12 @@ namespace OpenRA.Mods.Common.Widgets
 			}
 		}
 
+		public static void SendVirtualEscape()
+		{
+			Ui.HandleKeyPress(new KeyInput { Event = KeyInputEvent.Down, Key = Keycode.ESCAPE, Modifiers = Modifiers.None, IsTouch = true });
+			Ui.HandleKeyPress(new KeyInput { Event = KeyInputEvent.Up, Key = Keycode.ESCAPE, Modifiers = Modifiers.None, IsTouch = true });
+		}
+
 		public override void Tick()
 		{
 			if (deployHighlighted > 0)
@@ -298,6 +414,28 @@ namespace OpenRA.Mods.Common.Widgets
 				return true;
 
 			return world.OrderGenerator is UnitOrderGenerator && Game.GetModifierKeys().HasFlag(modifiers);
+		}
+
+		public static bool HasGroundLandingSelection(World world)
+		{
+			if (world?.LocalPlayer == null)
+				return false;
+
+			var any = false;
+			foreach (var actor in world.Selection.Actors)
+			{
+				if (actor.Owner != world.LocalPlayer || !actor.IsInWorld || actor.IsDead)
+					continue;
+
+				var aircraft = actor.Info.TraitInfoOrDefault<AircraftInfo>();
+				if (aircraft == null || !aircraft.VTOL || !aircraft.CanHover || !aircraft.CanForceLand ||
+					aircraft.LandableTerrainTypes.Count == 0)
+					return false;
+
+				any = true;
+			}
+
+			return any;
 		}
 
 		void UpdateStateIfNecessary()
@@ -341,6 +479,65 @@ namespace OpenRA.Mods.Common.Widgets
 			orders.PlayVoiceForOrders();
 		}
 
+		bool PerformFormUpOrderOnSelection(bool queued)
+		{
+			UpdateStateIfNecessary();
+			var candidates = selectedActors
+				.Where(actor => actor.TraitOrDefault<Mobile>() != null || actor.TraitOrDefault<Aircraft>() != null)
+				.OrderBy(actor => actor.ActorID)
+				.ToArray();
+			if (candidates.Length == 0)
+				return false;
+
+			var usedCells = new HashSet<CPos>();
+			var orders = new List<Order>(candidates.Length);
+			var groups = candidates
+				.GroupBy(actor => actor.TraitOrDefault<Mobile>() is Mobile mobile ?
+					"mobile:" + mobile.Info.Locomotor : "aircraft")
+				.OrderBy(group => group.Key, StringComparer.Ordinal);
+
+			foreach (var group in groups)
+			{
+				var actors = group.ToArray();
+				var layer = actors[0].Location.Layer;
+				var center = new CPos(
+					(int)(actors.Sum(actor => (long)actor.Location.X) / actors.Length),
+					(int)(actors.Sum(actor => (long)actor.Location.Y) / actors.Length),
+					layer);
+
+				var assignments = FormationOrderPolicy.Assign(
+					actors,
+					actor => actor.ActorID,
+					actor => actor.Location,
+					center,
+					(actor, cell) =>
+					{
+						if (usedCells.Contains(cell) || !world.Map.Contains(cell))
+							return false;
+
+						var mobile = actor.TraitOrDefault<Mobile>();
+						return mobile == null || (mobile.CanStayInCell(cell) &&
+							mobile.CanEnterCell(cell, check: BlockedByActor.Immovable));
+					});
+
+				foreach (var assignment in assignments)
+				{
+					usedCells.Add(assignment.Cell);
+					orders.Add(new Order("Move", assignment.Unit,
+						Target.FromCell(world, assignment.Cell), queued));
+				}
+			}
+
+			if (orders.Count > 0 && world.OrderGenerator is ForceModifiersOrderGenerator forceMode && forceMode.IsForceAttackTargeting)
+				world.CancelInputMode();
+
+			foreach (var order in orders)
+				world.IssueOrder(order);
+
+			orders.ToArray().PlayVoiceForOrders();
+			return orders.Count > 0;
+		}
+
 		void PerformDeployOrderOnSelection(bool queued)
 		{
 			UpdateStateIfNecessary();
@@ -349,27 +546,10 @@ namespace OpenRA.Mods.Common.Widgets
 				.Where(pair => pair.Trait.CanIssueDeployOrder(pair.Actor, queued))
 				.ToArray();
 
-			var targetStates = candidates
-				.Where(pair => pair.Trait is IStatefulDeployOrder)
-				.GroupBy(pair => (pair.Actor.Info.Name, pair.Trait.GetType()))
-				.ToDictionary(
-					group => group.Key,
-					group => BatchDeployOrderPolicy.GetTargetState(
-						group.Select(pair => ((IStatefulDeployOrder)pair.Trait).DeployState)));
+			var orders = BatchDeployOrderPolicy.CreateOrders(candidates, queued);
 
-			var orders = candidates
-				.Where(pair =>
-				{
-					if (pair.Trait is not IStatefulDeployOrder stateful)
-						return true;
-
-					var key = (pair.Actor.Info.Name, pair.Trait.GetType());
-					var targetState = targetStates[key];
-					return targetState.HasValue && stateful.DeployState == targetState.Value;
-				})
-				.Select(d => d.Trait.IssueDeployOrder(d.Actor, queued))
-				.Where(d => d != null)
-				.ToArray();
+			if (orders.Length > 0 && world.OrderGenerator is ForceModifiersOrderGenerator forceMode && forceMode.IsForceAttackTargeting)
+				world.CancelInputMode();
 
 			foreach (var o in orders)
 				world.IssueOrder(o);

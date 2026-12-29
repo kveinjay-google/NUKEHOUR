@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using OpenRA.Effects;
 using OpenRA.Graphics;
+using OpenRA.Primitives;
 
 namespace OpenRA.Mods.Common.Effects
 {
@@ -25,6 +26,7 @@ namespace OpenRA.Mods.Common.Effects
 		readonly bool visibleThroughFog;
 		readonly string sequence;
 		WPos pos;
+		float3 spriteSize;
 		int delay;
 		bool initialized;
 
@@ -63,15 +65,21 @@ namespace OpenRA.Mods.Common.Effects
 			if (!initialized)
 			{
 				anim.PlayThen(sequence, () => world.AddFrameEndTask(w => { w.Remove(this); w.ScreenMap.Remove(this); }));
-				world.ScreenMap.Add(this, pos, anim.Image);
+				var image = anim.Image;
+				world.ScreenMap.Add(this, pos, image);
+				spriteSize = image.Size;
 				initialized = true;
 			}
 			else
 			{
 				anim.Tick();
 
+				var previousPos = pos;
 				pos = posFunc();
-				world.ScreenMap.Update(this, pos, anim.Image);
+				var image = anim.Image;
+				if (pos != previousPos || image.Size != spriteSize)
+					world.ScreenMap.Update(this, pos, image);
+				spriteSize = image.Size;
 			}
 		}
 

@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Graphics;
 using OpenRA.Mods.Common.Widgets;
+using OpenRA.Mods.Common.Widgets.Logic;
 using OpenRA.Primitives;
 using OpenRA.Support;
 using OpenRA.Traits;
@@ -184,6 +185,8 @@ namespace OpenRA.Mods.Common.Traits
 
 			var colors = PresetColors.Take(9).ToArray();
 			var grid = Ui.LoadWidget("IOS_SKIRMISH_COLOR_GRID", null, new WidgetArgs());
+			if (Game.ModData.Manifest.Id == "ra2")
+				LobbyColorGridLayout.Prepare(grid, IosScreenMetrics.SnapshotFor(Game.Renderer.Resolution));
 			for (var i = 0; i < 9; i++)
 			{
 				var swatch = grid.Get<ColorBlockWidget>($"SWATCH_{i}");

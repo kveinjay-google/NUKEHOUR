@@ -43,7 +43,7 @@ namespace OpenRA.Mods.Cnc.Traits
 
 		public void UnitProducedByOther(Actor self, Actor producer, Actor produced, string productionType, TypeDictionary init)
 		{
-			if (IsTraitDisabled)
+			if (IsTraitDisabled || !PopulationLimits.CanSpawn(self.World, self.Owner, produced.Info.Name))
 				return;
 
 			// No recursive cloning!
@@ -52,6 +52,10 @@ namespace OpenRA.Mods.Cnc.Traits
 
 			var ci = produced.Info.TraitInfoOrDefault<CloneableInfo>();
 			if (ci == null || !Info.CloneableTypes.Overlaps(ci.Types))
+				return;
+
+			var cloneable = produced.Trait<Cloneable>();
+			if (!cloneable.CanClone)
 				return;
 
 			var factionInit = init.GetOrDefault<FactionInit>();
@@ -69,7 +73,12 @@ namespace OpenRA.Mods.Cnc.Traits
 				};
 
 				if (p.Produce(self, produced.Info, Info.ProductionType, inits, 0))
+				{
+					// Reserve immediately: other vats are notified before the queued clone spawns.
+					cloneable.NotifyCloneProduced();
+					self.World.WorldActor.TraitOrDefault<PopulationLimits>()?.HoldDelivery(self.Owner, produced.Info);
 					return;
+				}
 			}
 		}
 	}

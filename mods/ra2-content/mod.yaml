@@ -20,11 +20,12 @@ Cursors:
 
 Chrome:
 	content|chrome.yaml
+	ra2content|chrome-images.yaml
 
 Assemblies: OpenRA.Mods.Common.dll, OpenRA.Mods.Cnc.dll, OpenRA.Mods.RA2.dll
 
 ChromeLayout:
-	content|content.yaml
+	ra2content|content.yaml
 
 Notifications:
 	content|notifications.yaml

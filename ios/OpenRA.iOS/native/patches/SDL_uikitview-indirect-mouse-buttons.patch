@@ -1,0 +1,159 @@
+--- /dev/null
++++ SDL_uikitmousebuttonpolicy.h
+@@ -0,0 +1,21 @@
++/* UIKit reports buttons still pressed, including zero on final release. */
++#ifndef SDL_UIKIT_MOUSE_BUTTON_POLICY_H
++#define SDL_UIKIT_MOUSE_BUTTON_POLICY_H
++
++#include <stdint.h>
++
++typedef struct UIKitMouseButtonTransitions
++{
++    uint32_t pressed;
++    uint32_t released;
++} UIKitMouseButtonTransitions;
++
++static inline UIKitMouseButtonTransitions UIKit_MouseButtonTransitions(uint32_t previous, uint32_t current)
++{
++    UIKitMouseButtonTransitions changes;
++    changes.pressed = current & ~previous;
++    changes.released = previous & ~current;
++    return changes;
++}
++
++#endif
+--- SDL_uikitview.m.orig
++++ SDL_uikitview.m
+@@ -35,6 +35,8 @@
+ #include "SDL_uikitwindow.h"
+ 
+ /* The maximum number of mouse buttons we support */
++#include "SDL_uikitmousebuttonpolicy.h"
++
+ #define MAX_MOUSE_BUTTONS    5
+ 
+ /* This is defined in SDL_sysjoystick.m */
+@@ -42,11 +44,14 @@
+ extern int SDL_AppleTVRemoteOpenedAsJoystick;
+ #endif
+ 
++const char OpenRA_UIKitMouseFallbackRevision2[] __attribute__((used, visibility("default"))) = "OpenRA UIKit mouse fallback: mask-delta-cancel-NHMC-v2";
++
+ @implementation SDL_uikitview {
+     SDL_Window *sdlwindow;
+ 
+     SDL_TouchID directTouchId;
+     SDL_TouchID indirectTouchId;
++    Uint32 indirectMouseButtons;
+ }
+ 
+ - (instancetype)initWithFrame:(CGRect)frame
+@@ -224,6 +229,38 @@
+     return 1.0f;
+ }
+ 
++- (void)updateIndirectMouseButtons:(Uint32)buttons
++{
++    buttons &= (1u << MAX_MOUSE_BUTTONS) - 1u;
++    UIKitMouseButtonTransitions changes = UIKit_MouseButtonTransitions(indirectMouseButtons, buttons);
++    indirectMouseButtons = buttons;
++
++    for (int i = 1; i <= MAX_MOUSE_BUTTONS; ++i) {
++        Uint8 button;
++        switch (i) {
++        case 1:
++            button = SDL_BUTTON_LEFT;
++            break;
++        case 2:
++            button = SDL_BUTTON_RIGHT;
++            break;
++        case 3:
++            button = SDL_BUTTON_MIDDLE;
++            break;
++        default:
++            button = (Uint8)i;
++            break;
++        }
++
++        if (changes.released & SDL_BUTTON(i)) {
++            SDL_SendMouseButton(sdlwindow, 0, SDL_RELEASED, button);
++        }
++        if (changes.pressed & SDL_BUTTON(i)) {
++            SDL_SendMouseButton(sdlwindow, 0, SDL_PRESSED, button);
++        }
++    }
++}
++
+ - (void)touchesBegan:(NSSet *)touches withEvent:(UIEvent *)event
+ {
+     for (UITouch *touch in touches) {
+@@ -233,29 +270,7 @@
+         if (@available(iOS 13.4, *)) {
+             if (touch.type == UITouchTypeIndirectPointer) {
+                 if (!SDL_HasGCMouse()) {
+-                    int i;
+-
+-                    for (i = 1; i <= MAX_MOUSE_BUTTONS; ++i) {
+-                        if (event.buttonMask & SDL_BUTTON(i)) {
+-                            Uint8 button;
+-
+-                            switch (i) {
+-                            case 1:
+-                                button = SDL_BUTTON_LEFT;
+-                                break;
+-                            case 2:
+-                                button = SDL_BUTTON_RIGHT;
+-                                break;
+-                            case 3:
+-                                button = SDL_BUTTON_MIDDLE;
+-                                break;
+-                            default:
+-                                button = (Uint8)i;
+-                                break;
+-                            }
+-                            SDL_SendMouseButton(sdlwindow, 0, SDL_PRESSED, button);
+-                        }
+-                    }
++                    [self updateIndirectMouseButtons:(Uint32)event.buttonMask];
+                 }
+                 handled = YES;
+             }
+@@ -289,29 +304,16 @@
+         if (@available(iOS 13.4, *)) {
+             if (touch.type == UITouchTypeIndirectPointer) {
+                 if (!SDL_HasGCMouse()) {
+-                    int i;
+-
+-                    for (i = 1; i <= MAX_MOUSE_BUTTONS; ++i) {
+-                        if (event.buttonMask & SDL_BUTTON(i)) {
+-                            Uint8 button;
+-
+-                            switch (i) {
+-                            case 1:
+-                                button = SDL_BUTTON_LEFT;
+-                                break;
+-                            case 2:
+-                                button = SDL_BUTTON_RIGHT;
+-                                break;
+-                            case 3:
+-                                button = SDL_BUTTON_MIDDLE;
+-                                break;
+-                            default:
+-                                button = (Uint8)i;
+-                                break;
+-                            }
+-                            SDL_SendMouseButton(sdlwindow, 0, SDL_RELEASED, button);
+-                        }
++                    const Uint32 buttons = touch.phase == UITouchPhaseCancelled ? 0 : (Uint32)event.buttonMask;
++                    if (touch.phase == UITouchPhaseCancelled && indirectMouseButtons != 0) {
++                        SDL_Event cancel;
++                        SDL_zero(cancel);
++                        cancel.type = SDL_USEREVENT;
++                        cancel.user.windowID = SDL_GetWindowID(sdlwindow);
++                        cancel.user.code = 0x4E484D43; /* NHMC: cancel focus before release events. */
++                        SDL_PushEvent(&cancel);
+                     }
++                    [self updateIndirectMouseButtons:buttons];
+                 }
+                 handled = YES;
+             }

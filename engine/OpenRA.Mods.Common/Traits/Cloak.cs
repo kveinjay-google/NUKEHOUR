@@ -117,7 +117,7 @@ namespace OpenRA.Mods.Common.Traits
 		readonly float3 cloakedColor;
 		readonly float cloakedColorAlpha;
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashRemainingTime))]
 		int remainingTime;
 
 		bool isDocking;
@@ -157,11 +157,13 @@ namespace OpenRA.Mods.Common.Traits
 
 		public bool Cloaked => !IsTraitDisabled && !IsTraitPaused && remainingTime <= 0;
 
+		bool UncloaksOn(UncloakType type) => (Info.UncloakOn & type) == type;
+
 		public void Uncloak() { Uncloak(Info.CloakDelay); }
 
 		public void Uncloak(int time) { remainingTime = Math.Max(remainingTime, time); }
 
-		void INotifyAttack.Attacking(Actor self, in Target target, Armament a, Barrel barrel) { if (Info.UncloakOn.HasFlag(UncloakType.Attack)) Uncloak(); }
+		void INotifyAttack.Attacking(Actor self, in Target target, Armament a, Barrel barrel) { if (UncloaksOn(UncloakType.Attack)) Uncloak(); }
 
 		void INotifyAttack.PreparingAttack(Actor self, in Target target, Armament a, Barrel barrel) { }
 
@@ -173,7 +175,7 @@ namespace OpenRA.Mods.Common.Traits
 			var type = e.Damage.Value < 0
 				? (e.Attacker == self ? UncloakType.SelfHeal : UncloakType.Heal)
 				: UncloakType.Damage;
-			if (Info.UncloakOn.HasFlag(type))
+			if (UncloaksOn(type))
 				Uncloak();
 		}
 
@@ -220,7 +222,7 @@ namespace OpenRA.Mods.Common.Traits
 				if (remainingTime > 0 && !isDocking)
 					remainingTime--;
 
-				if (Info.UncloakOn.HasFlag(UncloakType.Move) && (lastPos == null || lastPos.Value != self.Location))
+				if (UncloaksOn(UncloakType.Move) && (lastPos == null || lastPos.Value != self.Location))
 				{
 					Uncloak();
 					lastPos = self.Location;
@@ -228,7 +230,17 @@ namespace OpenRA.Mods.Common.Traits
 			}
 
 			var isCloaked = Cloaked;
-			if (isCloaked && !wasCloaked)
+			if (isCloaked != wasCloaked)
+				OnCloakChanged(self, isCloaked);
+
+			wasCloaked = isCloaked;
+			firstTick = false;
+		}
+
+		// Capture the actor for effect callbacks only when visibility changes.
+		void OnCloakChanged(Actor self, bool isCloaked)
+		{
+			if (isCloaked)
 			{
 				if (cloakedToken == Actor.InvalidConditionToken)
 					cloakedToken = self.GrantCondition(Info.CloakedCondition);
@@ -254,7 +266,7 @@ namespace OpenRA.Mods.Common.Traits
 					}
 				}
 			}
-			else if (!isCloaked && wasCloaked)
+			else
 			{
 				if (cloakedToken != Actor.InvalidConditionToken)
 					cloakedToken = self.RevokeCondition(cloakedToken);
@@ -279,9 +291,6 @@ namespace OpenRA.Mods.Common.Traits
 					}
 				}
 			}
-
-			wasCloaked = isCloaked;
-			firstTick = false;
 		}
 
 		protected override void TraitEnabled(Actor self)
@@ -296,9 +305,13 @@ namespace OpenRA.Mods.Common.Traits
 			if (!Cloaked || self.Owner.IsAlliedWith(viewer))
 				return true;
 
-			return self.World.ActorsWithTrait<DetectCloaked>().Any(a => a.Actor.IsInWorld
-				&& a.Actor.Owner.IsAlliedWith(viewer) && Info.DetectionTypes.Overlaps(a.Trait.Info.DetectionTypes)
-				&& (self.CenterPosition - a.Actor.CenterPosition).LengthSquared <= a.Trait.Range.LengthSquared);
+			foreach (var a in self.World.ActorsWithTrait<DetectCloaked>())
+				if (a.Actor.IsInWorld && a.Actor.Owner.IsAlliedWith(viewer)
+					&& Info.DetectionTypes.Overlaps(a.Trait.Info.DetectionTypes)
+					&& (self.CenterPosition - a.Actor.CenterPosition).LengthSquared <= a.Trait.Range.LengthSquared)
+					return true;
+
+			return false;
 		}
 
 		Color IRadarColorModifier.RadarColorOverride(Actor self, Color color)
@@ -311,7 +324,7 @@ namespace OpenRA.Mods.Common.Traits
 
 		void INotifyDockClient.Docked(Actor self, Actor host)
 		{
-			if (Info.UncloakOn.HasFlag(UncloakType.Dock))
+			if (UncloaksOn(UncloakType.Dock))
 			{
 				isDocking = true;
 				Uncloak();
@@ -320,13 +333,13 @@ namespace OpenRA.Mods.Common.Traits
 
 		void INotifyDockClient.Undocked(Actor self, Actor host)
 		{
-			if (Info.UncloakOn.HasFlag(UncloakType.Dock))
+			if (UncloaksOn(UncloakType.Dock))
 				isDocking = false;
 		}
 
 		void INotifyDockHost.Docked(Actor self, Actor client)
 		{
-			if (Info.UncloakOn.HasFlag(UncloakType.Dock))
+			if (UncloaksOn(UncloakType.Dock))
 			{
 				isDocking = true;
 				Uncloak();
@@ -335,31 +348,31 @@ namespace OpenRA.Mods.Common.Traits
 
 		void INotifyDockHost.Undocked(Actor self, Actor client)
 		{
-			if (Info.UncloakOn.HasFlag(UncloakType.Dock))
+			if (UncloaksOn(UncloakType.Dock))
 				isDocking = false;
 		}
 
 		void INotifyLoadCargo.Loading(Actor self)
 		{
-			if (Info.UncloakOn.HasFlag(UncloakType.Load))
+			if (UncloaksOn(UncloakType.Load))
 				Uncloak();
 		}
 
 		void INotifyUnloadCargo.Unloading(Actor self)
 		{
-			if (Info.UncloakOn.HasFlag(UncloakType.Unload))
+			if (UncloaksOn(UncloakType.Unload))
 				Uncloak();
 		}
 
 		void INotifyDemolition.Demolishing(Actor self)
 		{
-			if (Info.UncloakOn.HasFlag(UncloakType.Demolish))
+			if (UncloaksOn(UncloakType.Demolish))
 				Uncloak();
 		}
 
 		void INotifyInfiltration.Infiltrating(Actor self)
 		{
-			if (Info.UncloakOn.HasFlag(UncloakType.Infiltrate))
+			if (UncloaksOn(UncloakType.Infiltrate))
 				Uncloak();
 		}
 
@@ -367,8 +380,10 @@ namespace OpenRA.Mods.Common.Traits
 
 		void INotifySupportPower.Activated(Actor self)
 		{
-			if (Info.UncloakOn.HasFlag(UncloakType.SupportPower))
+			if (UncloaksOn(UncloakType.SupportPower))
 				Uncloak();
 		}
+
+		static int HashRemainingTime(object trait) => ((Cloak)trait).remainingTime;
 	}
 }

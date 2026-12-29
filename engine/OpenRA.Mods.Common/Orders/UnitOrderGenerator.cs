@@ -9,9 +9,12 @@
  */
 #endregion
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Graphics;
+using OpenRA.Mods.Common.Traits;
+using OpenRA.Mods.Common.Widgets;
 using OpenRA.Orders;
 using OpenRA.Traits;
 using OpenRA.Widgets;
@@ -39,12 +42,42 @@ namespace OpenRA.Mods.Common.Orders
 			if (frozen != null)
 				return Target.FromFrozenActor(frozen);
 
+			// Finger taps miss narrow infantry silhouettes easily. Keep direct hits and
+			// frozen targets authoritative; assist only a near-miss on empty ground.
+			if (TouchAttackTargeting.ShouldAssist(mi.IsTouch, Platform.IsIOS, mi.Modifiers, world.Selection.Actors.Count) &&
+				mi.Button == Game.Settings.Game.MouseButtonPreference.Action && world.LocalPlayer != null)
+			{
+				var radius = IosScreenMetrics.SnapshotFor(Game.Renderer.Resolution).LogicalPoints(12);
+				var candidates = world.ScreenMap.ActorsNearMouse(mi, radius, out var worldRadius)
+					.Where(a => !a.Actor.IsDead && !a.Actor.Disposed &&
+						a.Actor.Owner.RelationshipWith(world.LocalPlayer) == PlayerRelationship.Enemy &&
+						a.Actor.Info.HasTraitInfo<ITargetableInfo>() && !world.FogObscures(a.Actor))
+					.OrderBy(a => a.Actor.ActorID).ToArray();
+				var bounds = candidates.Select(a => a.Bounds.BoundingRect).ToArray();
+				var index = TouchAttackTargeting.NearestIndex(bounds, i =>
+				{
+					var candidate = Target.FromActor(candidates[i].Actor);
+					return world.Selection.Actors.Any(unit =>
+					{
+						var order = OrderForUnit(unit, candidate, cell, mi);
+						return order != null && order.Target.Type == TargetType.Actor &&
+							(order.Order.OrderID == "Attack" || order.Order.OrderID == "C4");
+					});
+				}, worldPixel, worldRadius);
+				if (index >= 0) return Target.FromActor(candidates[index].Actor);
+			}
+
 			return Target.FromCell(world, cell);
 		}
 
 		public virtual IEnumerable<Order> Order(World world, CPos cell, int2 worldPixel, MouseInput mi)
 		{
-			var target = TargetForInput(world, cell, worldPixel, mi);
+			return OrderTarget(world, TargetForInput(world, cell, worldPixel, mi), cell, mi);
+		}
+
+		// Radar targets are resolved in map space, independently of the camera and UI overlays.
+		public IEnumerable<Order> OrderTarget(World world, Target target, CPos cell, MouseInput mi)
+		{
 			var orders = world.Selection.Actors
 				.Select(a => OrderForUnit(a, target, cell, mi))
 				.Where(o => o != null)
@@ -58,8 +91,33 @@ namespace OpenRA.Mods.Common.Orders
 			// TODO: Reimplement APM properly and then remove this
 			yield return new Order("CreateGroup", actorsInvolved[0].Owner.PlayerActor, false, actorsInvolved);
 
+			var queued = mi.Modifiers.HasModifier(Modifiers.Shift);
+			var formation = UseGroundMoveFormation && !queued && target.TerrainCell == cell && world.Map.Contains(cell)
+				&& world.LocalPlayer.Shroud.IsExplored(cell) ? AssignGroundMoveTargets(orders, world, cell) : null;
 			foreach (var o in orders)
-				yield return CheckSameOrder(o.Order, o.Trait.IssueOrder(o.Actor, o.Order, o.Target, mi.Modifiers.HasModifier(Modifiers.Shift)));
+			{
+				if (formation != null && formation.TryGetValue(o.Actor, out var destination))
+					yield return new Order("Move", o.Actor, Target.FromCell(world, destination), false) { ExtraData = Mobile.FormationMoveOrder };
+				else
+					yield return CheckSameOrder(o.Order, o.Trait.IssueOrder(o.Actor, o.Order, o.Target, queued));
+			}
+		}
+
+		protected virtual bool UseGroundMoveFormation => false;
+
+		static Dictionary<Actor, CPos> AssignGroundMoveTargets(List<UnitOrderResult> orders, World world, CPos cell)
+		{
+			var vehicles = orders.Where(o => o.Order.OrderID == "Move" &&
+				o.Trait is Mobile mobile && !mobile.Info.LocomotorInfo.SharesCell &&
+				o.Actor.Location.Layer == cell.Layer).Select(o => o.Actor).ToArray();
+
+			return FormationOrderPolicy.AssignMove(vehicles, a => a.ActorID, a => a.Location, cell, (actor, candidate) =>
+			{
+				var mobile = (Mobile)actor.OccupiesSpace;
+				return world.Map.Contains(candidate) && actor.Owner.Shroud.IsExplored(candidate)
+					&& mobile.CanStayInCell(candidate) && mobile.CanEnterCell(candidate, check: BlockedByActor.Immovable)
+					&& mobile.PathFinder.PathMightExistForLocomotorBlockedByImmovable(mobile.Locomotor, actor.Location, candidate);
+			}).ToDictionary(assignment => assignment.Unit, assignment => assignment.Cell);
 		}
 
 		public virtual void Tick(World world) { }
@@ -76,13 +134,24 @@ namespace OpenRA.Mods.Common.Orders
 				useSelect = target.Type == TargetType.Actor && target.Actor.Info.HasTraitInfo<ISelectableInfo>();
 			else
 			{
-				var ordersWithCursor = world.Selection.Actors
-					.Select(a => OrderForUnit(a, target, cell, mi))
-					.Where(o => o != null && o.Cursor != null);
+				string bestCursor = null;
+				var bestPriority = int.MinValue;
+				foreach (var actor in world.Selection.Actors)
+				{
+					var candidate = target;
+					if (!TryOrderForUnit(actor, ref candidate, cell, mi, out var match) || match.Cursor == null)
+						continue;
 
-				var cursorOrder = ordersWithCursor.MaxByOrDefault(o => o.Order.OrderPriority);
-				if (cursorOrder != null)
-					return cursorOrder.Cursor;
+					var priority = match.Order.OrderPriority;
+					if (bestCursor == null || priority > bestPriority)
+					{
+						bestCursor = match.Cursor;
+						bestPriority = priority;
+					}
+				}
+
+				if (bestCursor != null)
+					return bestCursor;
 
 				useSelect = target.Type == TargetType.Actor && target.Actor.Info.HasTraitInfo<ISelectableInfo>() &&
 					(mi.Modifiers.HasModifier(Modifiers.Shift) || world.Selection.Actors.Count == 0);
@@ -130,6 +199,8 @@ namespace OpenRA.Mods.Common.Orders
 			return false;
 		}
 
+		public virtual bool PreserveOnSelection => false;
+
 		public virtual void SelectionChanged(World world, IEnumerable<Actor> selected) { }
 
 		/// <summary>
@@ -139,17 +210,27 @@ namespace OpenRA.Mods.Common.Orders
 		/// </summary>
 		protected static UnitOrderResult OrderForUnit(Actor self, Target target, CPos xy, MouseInput mi)
 		{
-			if (mi.Button != Game.Settings.Game.MouseButtonPreference.Action)
+			if (!TryOrderForUnit(self, ref target, xy, mi, out var match))
 				return null;
+
+			return new UnitOrderResult(self, match.Order, match.Trait, match.Cursor, target);
+		}
+
+		static bool TryOrderForUnit(Actor self, ref Target target, CPos xy, MouseInput mi,
+			out (IIssueOrder Trait, IOrderTargeter Order, string Cursor) match)
+		{
+			match = default;
+			if (mi.Button != Game.Settings.Game.MouseButtonPreference.Action)
+				return false;
 
 			if (self.Owner != self.World.LocalPlayer)
-				return null;
+				return false;
 
 			if (self.World.IsGameOver)
-				return null;
+				return false;
 
 			if (self.Disposed || !target.IsValidFor(self))
-				return null;
+				return false;
 
 			var modifiers = TargetModifiers.None;
 			if (mi.Modifiers.HasModifier(Modifiers.Ctrl))
@@ -159,33 +240,64 @@ namespace OpenRA.Mods.Common.Orders
 			if (mi.Modifiers.HasModifier(Modifiers.Alt))
 				modifiers |= TargetModifiers.ForceMove;
 
-			// The Select(x => x) is required to work around an issue on mono 5.0
-			// where calling OrderBy* on SelectManySingleSelectorIterator can in some
-			// circumstances (which we were unable to identify) replace entries in the
-			// enumeration with duplicates of other entries.
-			// Other action that replace the SelectManySingleSelectorIterator with a
-			// different enumerator type (e.g. .Where(true) or .ToList()) also work.
-			var orders = self.TraitsImplementing<IIssueOrder>()
-				.SelectMany(trait => trait.Orders.Select(x => new { Trait = trait, Order = x }))
-				.Select(x => x)
-				.OrderByDescending(x => x.Order.OrderPriority)
-				.ToList();
+			return ResolveOrder(self.TraitsImplementing<IIssueOrder>(), self, ref target, xy, modifiers, out match);
+		}
 
-			for (var i = 0; i < 2; i++)
+		// The cursor probes every selected unit. Reuse only the storage, never the targeters
+		// or their priorities. Mods may change both between queries and may nest queries.
+		[ThreadStatic] static List<(IIssueOrder Trait, IOrderTargeter Order, int Priority, int Index)> cachedOrders;
+
+		internal static bool ResolveOrder(IEnumerable<IIssueOrder> traits, Actor self, ref Target target, CPos xy,
+			TargetModifiers modifiers, out (IIssueOrder Trait, IOrderTargeter Order, string Cursor) match)
+		{
+			var orders = cachedOrders ?? new List<(IIssueOrder Trait, IOrderTargeter Order, int Priority, int Index)>(8);
+			cachedOrders = null;
+			try
 			{
-				foreach (var o in orders)
+				foreach (var trait in traits)
+					foreach (var order in trait.Orders)
+						orders.Add((trait, order, 0, orders.Count));
+
+				// Match OrderByDescending: enumerate first, evaluate each key once, keep ties stable.
+				if (orders.Count > 1)
 				{
-					var localModifiers = modifiers;
-					string cursor = null;
-					if (o.Order.CanTarget(self, target, ref localModifiers, ref cursor))
-						return new UnitOrderResult(self, o.Order, o.Trait, cursor, target);
+					for (var i = 0; i < orders.Count; i++)
+					{
+						var entry = orders[i];
+						entry.Priority = entry.Order.OrderPriority;
+						orders[i] = entry;
+					}
+
+					orders.Sort(static (a, b) => a.Priority != b.Priority
+						? b.Priority.CompareTo(a.Priority) : a.Index.CompareTo(b.Index));
 				}
 
-				// No valid orders, so check for orders against the cell
-				target = Target.FromCell(self.World, xy);
-			}
+				for (var pass = 0; pass < 2; pass++)
+				{
+					if (pass == 1)
+						target = Target.FromCell(self.World, xy);
 
-			return null;
+					foreach (var entry in orders)
+					{
+						var localModifiers = modifiers;
+						string cursor = null;
+						if (entry.Order.CanTarget(self, target, ref localModifiers, ref cursor))
+						{
+							match = (entry.Trait, entry.Order, cursor);
+							return true;
+						}
+					}
+				}
+
+				match = default;
+				return false;
+			}
+			finally
+			{
+				orders.Clear();
+				if (orders.Capacity <= 64)
+					cachedOrders = orders;
+			}
 		}
 
 		static Order CheckSameOrder(IOrderTargeter iot, Order order)

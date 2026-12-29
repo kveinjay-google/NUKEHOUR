@@ -1,0 +1,72 @@
+silo-linear-trial:
+	icon:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/silo-linear-trial-cameo.png
+		Offset: 0,0
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-silo-alpha-v16.shp
+		Offset: 0,-42,42
+		DepthSprite: isodepth.shp
+	idle:
+		Length: 24
+		Frames: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23
+		Tick: 80
+	critical-idle:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-silo-critical-v51.shp
+		Length: 24
+		Frames: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23
+		Tick: 80
+	damaged-idle:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-silo-damaged-v51.shp
+		Length: 24
+		Frames: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23
+		Tick: 80
+	offline:
+		Length: 24
+		Frames: 24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24
+		Tick: 80
+	critical-offline:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-silo-critical-v51.shp
+		Length: 24
+		Frames: 24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24
+		Tick: 80
+	damaged-offline:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-silo-damaged-v51.shp
+		Length: 24
+		Frames: 24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24
+		Tick: 80
+	ground-shadow:
+		Length: 24
+		Frames: 58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58
+		Tick: 80
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-42,1
+		ZOffset: -512
+	make:
+		Length: 17
+		Frames: 42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58
+		Tick: 60
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-42,1
+		ZOffset: -512
+	make-body:
+		Length: 17
+		Frames: 25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41
+		Tick: 60
+	charged:
+		Start: 59
+		Length: 16
+		Tick: 150
+	loop:
+		Start: 75
+		Length: 32
+		Tick: 80
+	end:
+		Start: 107
+		Length: 16
+		Tick: 150
+	active:
+		Start: 123
+		Length: 10
+		Tick: 80

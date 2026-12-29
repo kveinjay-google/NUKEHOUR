@@ -742,9 +742,11 @@ namespace OpenRA
 				settings.Name = IosMultiplayerSmokeDiscovery.RoomName(
 					config.RunId, config.LaunchNonce, config.ParticipantNonce, runtimeHash);
 				settings.ListenPort = config.Port;
+				settings.AdvertiseOnline = false;
 				settings.DiscoverNatDevices = false;
 				settings.EnableSingleplayer = false;
 				settings.EnableGeoIP = false;
+				settings.QueryMapRepository = false;
 				settings.EnableSyncReports = true;
 				settings.Map = map.Uid;
 				AttachOrderManager(Game.JoinServer(

@@ -28,7 +28,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		public int FooterHeight { get; }
 		public int MinimumReadableTextHeight { get; }
 		public int ContentDragThreshold { get; }
-		public int OptionColumnCount => IsPhone ? 1 : 3;
+		public int OptionColumnCount => IsPhone ?
+			(ViewportBounds.Width > ViewportBounds.Height ? 2 : 1) : 3;
+		public WidgetBounds ViewportBounds { get; }
+		public Rectangle SafeBounds { get; }
 		public WidgetBounds ContentBounds { get; }
 
 		IosMenuLayoutPolicy(bool enabled, IosScreenSnapshot snapshot)
@@ -36,6 +39,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			Enabled = enabled;
 			LogicalPerPoint = enabled ? snapshot.LogicalPerPoint : 1;
 			IsPhone = enabled && Math.Min(snapshot.NativePointSize.Width, snapshot.NativePointSize.Height) < 600;
+			ViewportBounds = new WidgetBounds(0, 0, snapshot.EffectiveSize.Width, snapshot.EffectiveSize.Height);
 			MinimumTarget = enabled ? Point(MinimumTouchTargetPoints) : MinimumTouchTargetPoints;
 			Gap = enabled ? Point(IsPhone ? 8 : 12) : 12;
 			HeaderHeight = enabled ? Math.Max(MinimumTarget, Point(IsPhone ? 48 : 56)) : 56;
@@ -45,11 +49,13 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 			if (!enabled)
 			{
-				ContentBounds = new WidgetBounds(0, 0, snapshot.EffectiveSize.Width, snapshot.EffectiveSize.Height);
+				SafeBounds = ViewportBounds.ToRectangle();
+				ContentBounds = ViewportBounds;
 				return;
 			}
 
 			var safe = snapshot.SafeBounds;
+			SafeBounds = safe;
 			var horizontalInset = Math.Min(Point(16), safe.Width / 2);
 			var verticalInset = Math.Min(Point(12), safe.Height / 2);
 			ContentBounds = new WidgetBounds(
@@ -72,25 +78,24 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		public int OptionRowHeight(bool dropdown)
 		{
-			var itemHeight = dropdown ? OptionLabelHeight + Gap + MinimumTarget : MinimumTarget;
-			return OptionColumnCount == 1 ? 3 * itemHeight + 2 * Gap : itemHeight;
+			var itemHeight = dropdown ? OptionLabelHeight + Gap + Point(60) : MinimumTarget;
+			var rowCount = (3 + OptionColumnCount - 1) / OptionColumnCount;
+			return rowCount * itemHeight + (rowCount - 1) * Gap;
 		}
 
 		public WidgetBounds OptionControlBounds(int index, int width, bool dropdown)
 		{
 			var item = Math.Clamp(index, 0, 2);
-			var itemHeight = dropdown ? OptionLabelHeight + Gap + MinimumTarget : MinimumTarget;
-			if (OptionColumnCount == 1)
-			{
-				var y = item * (itemHeight + Gap) + (dropdown ? OptionLabelHeight + Gap : 0);
-				return new WidgetBounds(0, y, Math.Max(MinimumTarget, width), MinimumTarget);
-			}
-
-			var availableWidth = Math.Max(0, width - 2 * Gap);
-			var start = (int)((long)item * availableWidth / 3) + item * Gap;
-			var end = (int)((long)(item + 1) * availableWidth / 3) + item * Gap;
-			return new WidgetBounds(start, dropdown ? OptionLabelHeight + Gap : 0,
-				Math.Max(MinimumTarget, end - start), MinimumTarget);
+			var column = item % OptionColumnCount;
+			var row = item / OptionColumnCount;
+			var target = dropdown ? Point(60) : MinimumTarget;
+			var itemHeight = dropdown ? OptionLabelHeight + Gap + target : target;
+			var availableWidth = Math.Max(0, width - (OptionColumnCount - 1) * Gap);
+			var start = (int)((long)column * availableWidth / OptionColumnCount) + column * Gap;
+			var end = (int)((long)(column + 1) * availableWidth / OptionColumnCount) + column * Gap;
+			var y = row * (itemHeight + Gap) + (dropdown ? OptionLabelHeight + Gap : 0);
+			return new WidgetBounds(start, y,
+				Math.Max(MinimumTarget, end - start), target);
 		}
 
 		public WidgetBounds OptionLabelBounds(int index, int width)

@@ -14,7 +14,10 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using OpenRA.FileFormats;
 using OpenRA.FileSystem;
 using OpenRA.Graphics;
@@ -75,9 +78,12 @@ namespace OpenRA
 			public MapGridType GridType;
 			public Rectangle Bounds;
 			public Png Preview;
+			public Lazy<Png> DeferredPreview;
 			public MapStatus Status;
 			public MapClassification Class;
 			public MapVisibility Visibility;
+			public bool DeclaresMissionData;
+			public string MissionPrerequisiteHint;
 			public DateTime ModifiedDate;
 
 			public MiniYaml RuleDefinitions;
@@ -90,8 +96,10 @@ namespace OpenRA
 			public MiniYaml FluentMessageDefinitions;
 
 			public FluentBundle FluentBundle { get; private set; }
-			public ActorInfo WorldActorInfo { get; private set; }
-			public ActorInfo PlayerActorInfo { get; private set; }
+			Lazy<(ActorInfo World, ActorInfo Player)> actors;
+			public bool ActorInfoLoaded => actors?.IsValueCreated == true;
+			public ActorInfo WorldActorInfo => actors?.Value.World;
+			public ActorInfo PlayerActorInfo => actors?.Value.Player;
 
 			static MiniYaml LoadRuleSection(Dictionary<string, MiniYaml> yaml, string section)
 			{
@@ -110,8 +118,87 @@ namespace OpenRA
 				return key == "world" || key == "player";
 			}
 
-			public void SetCustomRules(ModData modData, IReadOnlyFileSystem fileSystem, Dictionary<string, MiniYaml> yaml, IEnumerable<List<MiniYamlNode>> modDataRules)
+			// A hint may exclude an unrelated mission, never establish a match.
+			// Ambiguous declarations must go through the normal MiniYaml merge.
+			public static string DirectPrerequisite(IEnumerable<List<MiniYamlNode>> mapSources,
+				IEnumerable<List<MiniYamlNode>> modSources, MiniYaml overlay)
 			{
+				static bool MentionsMission(string key) =>
+					key.StartsWith("MissionData", StringComparison.OrdinalIgnoreCase) ||
+					key.StartsWith("-MissionData", StringComparison.OrdinalIgnoreCase);
+
+				static bool Inherits(string key) => key.StartsWith("Inherits", StringComparison.OrdinalIgnoreCase) ||
+					key.StartsWith("-Inherits", StringComparison.OrdinalIgnoreCase);
+
+				MiniYamlNode mission = null;
+				foreach (var source in mapSources)
+					foreach (var actor in source)
+					{
+						if (actor.Key != "World" && actor.Key.Equals("World", StringComparison.OrdinalIgnoreCase))
+							return null;
+
+						foreach (var trait in actor.Value.Nodes)
+						{
+							if (Inherits(trait.Key))
+								return null;
+							if (!MentionsMission(trait.Key))
+								continue;
+							if (actor.Key != "World" || trait.Key != "MissionData" || mission != null)
+								return null;
+
+							mission = trait;
+						}
+					}
+
+				if (mission == null)
+					return null;
+
+				string prerequisite = null;
+				foreach (var field in mission.Value.Nodes)
+				{
+					if (Inherits(field.Key) || field.Key.StartsWith("-UnlockPrerequisite", StringComparison.OrdinalIgnoreCase))
+						return null;
+					if (!field.Key.StartsWith("UnlockPrerequisite", StringComparison.OrdinalIgnoreCase))
+						continue;
+					if (field.Key != "UnlockPrerequisite" || prerequisite != null ||
+						field.Value.Nodes.Length != 0 || string.IsNullOrWhiteSpace(field.Value.Value))
+						return null;
+
+					prerequisite = field.Value.Value.Trim();
+				}
+
+				if (prerequisite == null)
+					return null;
+
+				// Base World normally inherits ^BaseWorld. Require the entire base
+				// rule set to be free of mission traits, including abstract actors.
+				foreach (var source in modSources)
+					foreach (var actor in source)
+					{
+						if (actor.Key != "World" && actor.Key.Equals("World", StringComparison.OrdinalIgnoreCase))
+							return null;
+						if (actor.Key != "World" && !actor.Key.StartsWith('^') && actor.Key != "Player")
+							continue;
+
+						foreach (var trait in actor.Value.Nodes)
+							if (MentionsMission(trait.Key))
+								return null;
+					}
+
+				if (overlay != null)
+					foreach (var actor in overlay.Nodes)
+						if (actor.Key.StartsWith('-') || Inherits(actor.Key) ||
+							(actor.Key != "World" && actor.Key.Equals("World", StringComparison.OrdinalIgnoreCase)) ||
+							actor.Value.Nodes.Any(trait => Inherits(trait.Key) || MentionsMission(trait.Key)))
+							return null;
+
+				return prerequisite;
+			}
+
+			public void SetCustomRules(ModData modData, IReadOnlyFileSystem fileSystem, Dictionary<string, MiniYaml> yaml, IEnumerable<List<MiniYamlNode>> modDataRules, bool deferDetails = false)
+			{
+				DeclaresMissionData = false;
+				MissionPrerequisiteHint = null;
 				RuleDefinitions = LoadRuleSection(yaml, "Rules");
 				WeaponDefinitions = LoadRuleSection(yaml, "Weapons");
 				VoiceDefinitions = LoadRuleSection(yaml, "Voices");
@@ -147,32 +234,63 @@ namespace OpenRA
 
 					// PERF: Implement a minimal custom loader for custom world and player actors to minimize loading time
 					// This assumes/enforces that these actor types can only inherit abstract definitions (starting with ^)
-					if (RuleDefinitions != null)
+					if (RuleDefinitions != null || modData.RuntimeMapOverlay?.PreviewRules != null)
 					{
 						modDataRules ??= modData.GetRulesYaml();
 						var files = Enumerable.Empty<string>();
-						if (RuleDefinitions.Value != null)
+						if (RuleDefinitions?.Value != null)
 						{
 							var mapFiles = FieldLoader.GetValue<string[]>("value", RuleDefinitions.Value);
 							files = files.Append(mapFiles);
 						}
 
 						var stringPool = new HashSet<string>(); // Reuse common strings in YAML
-						var sources =
-							modDataRules.Select(x => x.Where(IsLoadableRuleDefinition).ToList())
-							.Concat(files.Select(s => MiniYaml.FromStream(fileSystem.Open(s), s, stringPool: stringPool).Where(IsLoadableRuleDefinition).ToList()));
-						if (RuleDefinitions.Nodes.Length > 0)
-							sources = sources.Append(RuleDefinitions.Nodes.Where(IsLoadableRuleDefinition).ToList());
+						// Snapshot map-local input before the index releases the open map package.
+						// Only the shared mod YAML and immutable world/player overrides survive the scan.
+						var mapSources = files.Select(s => MiniYaml.FromStream(fileSystem.Open(s), s, stringPool: stringPool)
+							.Where(IsLoadableRuleDefinition).ToList()).ToList();
+						if (RuleDefinitions?.Nodes.Length > 0)
+							mapSources.Add(RuleDefinitions.Nodes.Where(IsLoadableRuleDefinition).ToList());
 
-						var yamlNodes = MiniYaml.Merge(sources);
-						WorldActorInfo = new ActorInfo(
-							modData.ObjectCreator,
-							"world",
-							yamlNodes.First(n => string.Equals(n.Key, "world", StringComparison.InvariantCultureIgnoreCase)).Value);
-						PlayerActorInfo = new ActorInfo(
-							modData.ObjectCreator,
-							"player",
-							yamlNodes.First(n => string.Equals(n.Key, "player", StringComparison.InvariantCultureIgnoreCase)).Value);
+						// A custom mission can omit MissionSelector. Index inline and external
+						// declarations, including inherited traits, without forcing the lazy merge.
+						DeclaresMissionData = mapSources.Any(source => source.Any(actor => actor.Value.Nodes.Any(
+							trait => trait.Key == "MissionData" || trait.Key.StartsWith("MissionData@", StringComparison.Ordinal))));
+
+						var overlayRules = modData.RuntimeMapOverlay?.PreviewRules;
+						if (DeclaresMissionData)
+							MissionPrerequisiteHint = DirectPrerequisite(mapSources, modDataRules, overlayRules);
+
+						var fingerprint = modData.RuntimeMapOverlay?.Fingerprint;
+						actors = new Lazy<(ActorInfo, ActorInfo)>(() =>
+						{
+							try
+							{
+								var sources = modDataRules.Select(x => x.Where(IsLoadableRuleDefinition).ToList()).Concat(mapSources);
+								var yamlNodes = MiniYaml.Merge(sources);
+								ActorInfo Actor(string name) => new ActorInfo(modData.ObjectCreator, name,
+									yamlNodes.First(n => string.Equals(n.Key, name, StringComparison.InvariantCultureIgnoreCase)).Value);
+								var world = Actor("world");
+								var snapshots = world.TraitInfos<IRuntimeRulesSnapshot>().ToArray();
+								foreach (var snapshot in snapshots)
+									snapshot.ValidateRuntimeIdentity(fingerprint);
+								if (snapshots.Length == 0 && (Visibility & MapVisibility.Shellmap) == 0 && overlayRules != null)
+								{
+									yamlNodes = MiniYaml.Merge(sources.Append(overlayRules.Nodes.ToList()));
+									world = Actor("world");
+								}
+
+								return (world, Actor("player"));
+							}
+							catch (Exception e)
+							{
+								Log.Write("debug", $"Failed to load rules for `{Title}` with error:");
+								Log.Write("debug", e);
+								return (modData.DefaultRules.Actors[SystemActors.World], modData.DefaultRules.Actors[SystemActors.Player]);
+							}
+						});
+						if (!deferDetails)
+							_ = actors.Value;
 						return;
 					}
 				}
@@ -182,13 +300,25 @@ namespace OpenRA
 					Log.Write("debug", e);
 				}
 
-				WorldActorInfo = modData.DefaultRules.Actors[SystemActors.World];
-				PlayerActorInfo = modData.DefaultRules.Actors[SystemActors.Player];
+				actors = new Lazy<(ActorInfo, ActorInfo)>(() => (modData.DefaultRules.Actors[SystemActors.World], modData.DefaultRules.Actors[SystemActors.Player]));
+				if (!deferDetails)
+					_ = actors.Value;
 			}
 
 			public InnerData Clone()
 			{
 				return (InnerData)MemberwiseClone();
+			}
+
+			public void SetSavedActors(ModData modData, OpenRA.Saves.SavedWorldRules rules)
+			{
+				MissionPrerequisiteHint = null;
+				var definitions = rules.Nodes("Rules");
+				ActorInfo Actor(string name) => new ActorInfo(modData.ObjectCreator, name,
+					definitions.Single(node => string.Equals(node.Key, name, StringComparison.OrdinalIgnoreCase)).Value);
+				var world = Actor("world");
+				var player = Actor("player");
+				actors = new Lazy<(ActorInfo, ActorInfo)>(() => (world, player));
 			}
 		}
 
@@ -224,10 +354,20 @@ namespace OpenRA
 		public CPos[] SpawnPoints => innerData.SpawnPoints;
 		public MapGridType GridType => innerData.GridType;
 		public Rectangle Bounds => innerData.Bounds;
-		public Png Preview => innerData.Preview;
+		public Png Preview
+		{
+			get
+			{
+				var data = innerData;
+				return data.DeferredPreview?.Value ?? data.Preview;
+			}
+		}
 		public MapStatus Status => innerData.Status;
 		public MapClassification Class => innerData.Class;
 		public MapVisibility Visibility => innerData.Visibility;
+		public bool IsMissionCandidate => Visibility.HasFlag(MapVisibility.MissionSelector) || innerData.DeclaresMissionData;
+		public string MissionPrerequisiteHint => innerData.MissionPrerequisiteHint;
+		public bool ActorInfoLoaded => innerData.ActorInfoLoaded;
 
 		public MiniYaml RuleDefinitions => innerData.RuleDefinitions;
 		public MiniYaml WeaponDefinitions => innerData.WeaponDefinitions;
@@ -299,6 +439,12 @@ namespace OpenRA
 
 		public Ruleset LoadRuleset()
 		{
+			if ((Visibility & MapVisibility.Shellmap) == 0 && !string.IsNullOrEmpty(modData.RuntimeMapOverlay?.Fingerprint))
+			{
+				using var map = new Map(modData, Package);
+				if (map.InvalidCustomRules) throw new InvalidDataException("Imported Mod rules are invalid: " + map.InvalidCustomRulesException?.Message);
+				return map.Rules;
+			}
 			return Ruleset.Load(modData, this, TileSet, innerData.RuleDefinitions,
 				innerData.WeaponDefinitions, innerData.VoiceDefinitions, innerData.NotificationDefinitions,
 				innerData.MusicDefinitions, innerData.ModelSequenceDefinitions);
@@ -327,6 +473,26 @@ namespace OpenRA
 				Class = MapClassification.Unknown,
 				Visibility = MapVisibility.Lobby,
 			};
+		}
+
+		// Server player indexes must use the same declarations as the restored world.
+		// Keep the shared map-browser preview unchanged.
+		internal MapPreview WithSavedRules(OpenRA.Saves.SavedWorldRules rules)
+		{
+			var preview = new MapPreview(modData, Uid, GridType, cache)
+			{
+				PackageName = PackageName,
+				innerData = innerData.Clone()
+			};
+			var data = preview.innerData;
+			data.TileSet = rules.Tileset;
+			data.GridType = rules.CreateGrid().Type;
+			data.Players = new MapPlayers(rules.PlayerDefinitions);
+			data.PlayerCount = data.Players.Players.Count(player => player.Value.Playable);
+			data.SpawnPoints = rules.ActorDefinitions.Where(node => node.Value.Value == "mpspawn")
+				.Select(node => new ActorReference(node.Value.Value, node.Value.ToDictionary()).Get<LocationInit>().Value).ToArray();
+			data.SetSavedActors(modData, rules);
+			return preview;
 		}
 
 		// For linting purposes only!
@@ -379,6 +545,10 @@ namespace OpenRA
 
 		public void UpdateFromMap(IReadOnlyPackage p, IReadOnlyPackage parent, MapClassification classification,
 			string[] mapCompatibility, MapGridType gridType, IEnumerable<List<MiniYamlNode>> modDataRules)
+			=> UpdateFromMap(p, parent, classification, mapCompatibility, gridType, modDataRules, false);
+
+		internal void UpdateFromMap(IReadOnlyPackage p, IReadOnlyPackage parent, MapClassification classification,
+			string[] mapCompatibility, MapGridType gridType, IEnumerable<List<MiniYamlNode>> modDataRules, bool deferDetails)
 		{
 			Dictionary<string, MiniYaml> yaml;
 			using (var yamlStream = p.GetStream("map.yaml"))
@@ -448,8 +618,9 @@ namespace OpenRA
 				else
 					newData.SpawnPoints = Array.Empty<CPos>();
 			}
-			catch (Exception)
+			catch (Exception error)
 			{
+				Log.Write("debug", $"Map preview spawn parsing failed: uid={Uid}, package={p.Name}: {error}");
 				newData.SpawnPoints = Array.Empty<CPos>();
 				newData.Status = MapStatus.Unavailable;
 			}
@@ -463,16 +634,39 @@ namespace OpenRA
 					newData.PlayerCount = newData.Players.Players.Count(x => x.Value.Playable);
 				}
 			}
-			catch (Exception)
+			catch (Exception error)
 			{
+				Log.Write("debug", $"Map preview player parsing failed: uid={Uid}, package={p.Name}: {error}");
 				newData.Status = MapStatus.Unavailable;
 			}
 
-			newData.SetCustomRules(modData, this, yaml, modDataRules);
+			newData.SetCustomRules(modData, this, yaml, modDataRules, deferDetails);
 
 			if (cache.LoadPreviewImages && p.Contains("map.png"))
 				using (var dataStream = p.GetStream("map.png"))
-					newData.Preview = new Png(dataStream);
+				{
+					newData.Preview = null;
+					newData.DeferredPreview = null;
+					if (deferDetails)
+					{
+						var encoded = dataStream.ReadAllBytes();
+						newData.DeferredPreview = new Lazy<Png>(() =>
+						{
+							try
+							{
+								using var stream = new MemoryStream(encoded, false);
+								return new Png(stream);
+							}
+							catch (Exception e)
+							{
+								Log.Write("debug", $"Failed to decode minimap for `{newData.Title}`: {e}");
+								return null;
+							}
+						});
+					}
+					else
+						newData.Preview = new Png(dataStream);
+				}
 
 			newData.ModifiedDate = File.GetLastWriteTime(p.Name);
 
@@ -482,6 +676,9 @@ namespace OpenRA
 
 		public void UpdateRemoteSearch(MapStatus status, MiniYaml yaml, string[] mapCompatibility, Action<MapPreview> parseMetadata = null)
 		{
+			// A stale repository response must never replace local/room-transfer state.
+			if (Status == MapStatus.Available || Status == MapStatus.Downloading)
+				return;
 			var newData = innerData.Clone();
 			newData.Status = status;
 			newData.Class = MapClassification.Remote;
@@ -514,6 +711,7 @@ namespace OpenRA
 					newData.GridType = r.map_grid_type;
 					if (cache.LoadPreviewImages)
 					{
+						newData.DeferredPreview = null;
 						try
 						{
 							newData.Preview = new Png(new MemoryStream(Convert.FromBase64String(r.minimap)));
@@ -560,12 +758,91 @@ namespace OpenRA
 			innerData = newData;
 		}
 
+		public void Install(string mapRepositoryUrl, Action onSuccess)
+		{
+			if ((Status != MapStatus.DownloadError && Status != MapStatus.DownloadAvailable) || !Game.Settings.Game.AllowDownloading)
+				return;
+
+			BeginDownloadAttempt();
+			var installLocation = cache.MapLocations.FirstOrDefault(p => p.Value == MapClassification.User);
+			if (installLocation.Key is not IReadWritePackage mapInstallPackage)
+			{
+				Log.Write("debug", "Map install directory not found");
+				innerData.Status = MapStatus.DownloadError;
+				return;
+			}
+
+			Task.Run(async () =>
+			{
+				// Request the filename from the server
+				// Run in a worker thread to avoid network delays
+				var mapUrl = mapRepositoryUrl + Uid;
+				try
+				{
+					void OnDownloadProgress(long total, long received, int percentage)
+					{
+						DownloadBytes = total;
+						DownloadPercentage = percentage;
+					}
+
+					var client = HttpClientFactory.Create();
+
+					var response = await client.GetAsync(mapUrl, HttpCompletionOption.ResponseHeadersRead);
+
+					if (!response.IsSuccessStatusCode)
+					{
+						innerData.Status = MapStatus.DownloadError;
+						return;
+					}
+
+					var mapFilename = response.Content.Headers.ContentDisposition?.FileName;
+
+					// Map not found
+					if (string.IsNullOrEmpty(mapFilename))
+					{
+						innerData.Status = MapStatus.DownloadError;
+						return;
+					}
+
+					var fileStream = new MemoryStream();
+
+					await response.ReadAsStreamWithProgress(fileStream, OnDownloadProgress, CancellationToken.None);
+
+					mapInstallPackage.Update(mapFilename, fileStream.ToArray());
+					Log.Write("debug", $"Downloaded map to '{mapFilename}'");
+
+					var package = mapInstallPackage.OpenPackage(mapFilename, modData.ModFiles);
+					if (package == null)
+						innerData.Status = MapStatus.DownloadError;
+					else
+					{
+						UpdateFromMap(package, mapInstallPackage, MapClassification.User, null, GridType, null);
+						Game.RunAfterTick(onSuccess);
+					}
+				}
+				catch (Exception e)
+				{
+					Log.Write("debug", "Map installation failed with error:");
+					Log.Write("debug", e);
+					innerData.Status = MapStatus.DownloadError;
+				}
+			});
+		}
+
 		internal void BeginDownloadAttempt()
 		{
 			DownloadBytes = 0;
 			DownloadPercentage = 0;
 			innerData.Status = MapStatus.Downloading;
 		}
+
+		internal void RoomDownloadProgress(int bytes, int total)
+		{
+			DownloadBytes = bytes;
+			DownloadPercentage = bytes * 100 / total;
+		}
+
+		internal void RoomDownloadFailed() => innerData.Status = MapStatus.DownloadError;
 
 		public void Invalidate()
 		{

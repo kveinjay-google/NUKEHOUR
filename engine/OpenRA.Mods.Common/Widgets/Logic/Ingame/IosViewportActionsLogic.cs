@@ -19,6 +19,13 @@ using OpenRA.Widgets;
 
 namespace OpenRA.Mods.Common.Widgets.Logic.Ingame
 {
+	public interface ICustomViewportActionsOwner
+	{
+		bool OwnsViewportActions { get; }
+		bool IsEditingControls => false;
+		Rectangle ControlPlacementBounds => Rectangle.Empty;
+	}
+
 	public interface IIosViewportControlsSkinTarget
 	{
 		void ApplyViewportSkin(string skin);
@@ -38,8 +45,8 @@ namespace OpenRA.Mods.Common.Widgets.Logic.Ingame
 				return false;
 			}
 
-			var skin = TouchFactionSkin.ActivateForPlayer(factionInternalName, spectating);
-			target.ApplyViewportSkin(skin);
+			TouchFactionSkin.ActivateForPlayer(factionInternalName, spectating);
+			target.ApplyViewportSkin(TouchFactionSkin.ActiveControls);
 			return true;
 		}
 	}
@@ -82,6 +89,8 @@ namespace OpenRA.Mods.Common.Widgets.Logic.Ingame
 		readonly WorldRenderer worldRenderer;
 		readonly Widget widget;
 		readonly VirtualViewportJoystickWidget joystick;
+		bool lastLeftHandedMode;
+		Rectangle lastPlacementBounds;
 		readonly ITouchFactionSkinTarget joystickSkinTarget;
 		readonly ButtonWidget[] actionButtons;
 		readonly ImageWidget[] actionIcons;
@@ -112,35 +121,41 @@ namespace OpenRA.Mods.Common.Widgets.Logic.Ingame
 			actionIcons = actionButtons.Select(button => button.Get<ImageWidget>("ICON")).ToArray();
 			actionLabels = actionButtons.Select(button => button.Get<LabelWidget>("LABEL")).ToArray();
 
+			if (Ui.Root.GetOrNull("COMMAND_BAR_BACKGROUND") is not ICustomViewportActionsOwner { OwnsViewportActions: true })
+				for (var i = 0; i < actionButtons.Length; i++)
+					actionButtons[i].AddChild(new ButtonActivationOverlayWidget(actionButtons[i], actionIcons[i], () => TouchFactionSkin.Active));
+
 			var selectType = widget.Get<ButtonWidget>("SELECT_TYPE");
 			WidgetUtils.BindButtonIcon(selectType);
 			selectType.IsDisabled = () => world.IsGameOver || world.Selection.Actors.Count == 0;
 			selectType.OnClick = SelectUnitsByType;
 
-			var isIos = RefreshCurrentSkin();
-			if (isIos)
-				ApplyLayout(Game.Settings.Game.IosVirtualJoystickSize);
+			RefreshControls();
 		}
 
-		public override void Tick()
+		public override void Tick() => RefreshControls();
+
+		void RefreshControls()
 		{
-			var isIos = RefreshCurrentSkin();
-			if (!isIos)
+			if (RefreshCurrentSkin())
+				RefreshLayout(IosScreenMetrics.SnapshotFor(Game.Renderer.Resolution, forTouchControls: true));
+		}
+
+		void RefreshLayout(IosScreenSnapshot snapshot)
+		{
+			var bottomObstacleBounds = BottomObstacleBounds(snapshot);
+			if (!bottomObstacleBounds.HasValue)
 				return;
 
 			var storedJoystickPoints = Game.Settings.Game.IosVirtualJoystickSize;
 			var refreshForJoystickSize = IosViewportControlsLayout.ShouldRefreshForJoystickSize(
-				isIos, layoutInitialized, lastRequestedJoystickPoints, storedJoystickPoints);
+				true, layoutInitialized, lastRequestedJoystickPoints, storedJoystickPoints);
 
-			var resolution = Game.Renderer.Resolution;
-			var snapshot = IosScreenMetrics.SnapshotFor(resolution);
-			var requestedJoystickPoints = IosViewportControlsLayout.NormalizeJoystickPoints(
-				storedJoystickPoints);
-			var bottomObstacleBounds = BottomObstacleBounds();
-			if (refreshForJoystickSize || resolution != lastResolution ||
+			if (refreshForJoystickSize || lastLeftHandedMode != Game.Settings.Game.LeftHandedMode ||
+				lastPlacementBounds != joystick.ControlPlacementBounds || snapshot.EffectiveSize != lastResolution ||
 				snapshot.NativePointSize != lastNativePointSize || snapshot.SafeBounds != lastSafeBounds ||
-				bottomObstacleBounds != lastBottomObstacleBounds)
-				ApplyLayout(requestedJoystickPoints);
+				bottomObstacleBounds.Value != lastBottomObstacleBounds)
+				ApplyLayout(snapshot, storedJoystickPoints, bottomObstacleBounds.Value);
 		}
 
 		bool RefreshCurrentSkin()
@@ -169,31 +184,32 @@ namespace OpenRA.Mods.Common.Widgets.Logic.Ingame
 					button.Background = string.Empty;
 					button.VisualHeight = 0;
 				},
-				(index, imageCollection) => actionIcons[index].ImageCollection = imageCollection,
+				(index, imageCollection) => actionIcons[index].ImageCollection =
+					TouchFactionSkin.ControlIconCollection(skin, actionIcons[index].GetImageName(), imageCollection),
 				index =>
 				{
 					var button = actionButtons[index];
 					WidgetUtils.BindButtonIcon(button);
+
 				});
 
 			lastSkin = skin;
 		}
 
-		static Rectangle BottomObstacleBounds()
+		static Rectangle? BottomObstacleBounds(IosScreenSnapshot snapshot)
 		{
 			var commandBar = Ui.Root.GetOrNull("COMMAND_BAR_BACKGROUND");
 			return commandBar != null && commandBar.IsVisible()
-				? commandBar.RenderBounds
+				? commandBar is IIosViewportControlsObstacle obstacle ? obstacle.ViewportObstacleFor(snapshot) : commandBar.RenderBounds
 				: Rectangle.Empty;
 		}
 
-		void ApplyLayout(int requestedJoystickPoints)
+		void ApplyLayout(IosScreenSnapshot snapshot, int requestedJoystickPoints, Rectangle bottomObstacleBounds)
 		{
-			var resolution = Game.Renderer.Resolution;
-			var snapshot = IosScreenMetrics.SnapshotFor(resolution);
-			requestedJoystickPoints = IosViewportControlsLayout.NormalizeJoystickPoints(requestedJoystickPoints);
-			var bottomObstacleBounds = BottomObstacleBounds();
-			var layout = IosViewportControlsLayout.Create(snapshot, requestedJoystickPoints, bottomObstacleBounds);
+			if (!IosViewportControlsLayout.TryCreate(snapshot, requestedJoystickPoints, bottomObstacleBounds,
+				Game.Settings.Game.LeftHandedMode, out var layout))
+				return;
+
 			var labelLayout = IosViewportActionLabelLayout.Create(snapshot, layout.ButtonDiameter);
 			joystick.ApplyLayout(layout.JoystickBounds, layout.ThumbDiameter, layout.MovementRadius);
 
@@ -205,6 +221,8 @@ namespace OpenRA.Mods.Common.Widgets.Logic.Ingame
 				layout.ActionsBounds.Height);
 			for (var i = 0; i < actionButtons.Length; i++)
 			{
+				if (Ui.Root.GetOrNull("COMMAND_BAR_BACKGROUND") is ICustomViewportActionsOwner owner && owner.OwnsViewportActions)
+					break;
 				var bounds = layout.ActionBounds[i];
 				actionButtons[i].Bounds = new WidgetBounds(
 					bounds.X - layout.ActionsBounds.X,
@@ -216,10 +234,12 @@ namespace OpenRA.Mods.Common.Widgets.Logic.Ingame
 				actionLabels[i].IsVisible = () => false;
 			}
 
-			lastResolution = resolution;
+			lastLeftHandedMode = Game.Settings.Game.LeftHandedMode;
+			lastPlacementBounds = joystick.ControlPlacementBounds;
+			lastResolution = snapshot.EffectiveSize;
 			lastNativePointSize = snapshot.NativePointSize;
 			lastSafeBounds = snapshot.SafeBounds;
-			lastRequestedJoystickPoints = requestedJoystickPoints;
+			lastRequestedJoystickPoints = layout.NormalizedJoystickPoints;
 			lastBottomObstacleBounds = bottomObstacleBounds;
 			layoutInitialized = true;
 		}

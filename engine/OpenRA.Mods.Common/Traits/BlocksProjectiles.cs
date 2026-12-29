@@ -9,6 +9,8 @@
  */
 #endregion
 
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Traits;
 
@@ -44,27 +46,50 @@ namespace OpenRA.Mods.Common.Traits
 					.Any(Exts.IsTraitEnabled));
 		}
 
+		// The broad phase tests geometry and can return ordinary infantry. Avoid
+		// building a sequence for actors with no blocking trait. Do not read gate
+		// height or allegiance until the original checks below.
+		static readonly Func<IBlocksProjectiles, Actor, int, bool> HasBlocker = (trait, actor, state) => true;
+
 		public static bool AnyBlockingActorsBetween(World world, Player owner, WPos start, WPos end, WDist width, out WPos hit)
 		{
+			// The stock map only indexes actors from this world. Recheck registration
+			// on every shot so changes within one tick are visible immediately.
+			if (world.ActorMap?.GetType() == typeof(ActorMap) && !world.HasActorsWithTrait<IBlocksProjectiles>())
+			{
+				hit = WPos.Zero;
+				return false;
+			}
+
 			var actors = world.FindBlockingActorsOnLine(start, end, width);
 			var length = (end - start).Length;
+			List<IBlocksProjectiles> blockers = null;
 
 			foreach (var a in actors)
 			{
-				var blockers = a.TraitsImplementing<IBlocksProjectiles>()
-					.Where(Exts.IsTraitEnabled).Where(t => t.ValidRelationships.HasRelationship(a.Owner.RelationshipWith(owner)))
-					.ToList();
+				if (!a.AnyTrait(0, HasBlocker))
+					continue;
+
+				// Finish filtering before sampling the projection and live heights.
+				// Keep the scratch list local to this ray in case a query is nested.
+				blockers ??= new List<IBlocksProjectiles>();
+				blockers.Clear();
+				foreach (var blocker in a.TraitsImplementing<IBlocksProjectiles>())
+					if (blocker.IsTraitEnabled() && blocker.ValidRelationships.HasRelationship(a.Owner.RelationshipWith(owner)))
+						blockers.Add(blocker);
 
 				if (blockers.Count == 0)
 					continue;
 
 				var hitPos = start.MinimumPointLineProjection(end, a.CenterPosition);
 				var dat = world.Map.DistanceAboveTerrain(hitPos);
-				if ((hitPos - start).Length < length && blockers.Any(t => t.BlockingHeight > dat))
-				{
-					hit = hitPos;
-					return true;
-				}
+				if ((hitPos - start).Length < length)
+					foreach (var blocker in blockers)
+						if (blocker.BlockingHeight > dat)
+						{
+							hit = hitPos;
+							return true;
+						}
 			}
 
 			hit = WPos.Zero;

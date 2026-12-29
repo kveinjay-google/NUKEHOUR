@@ -22,7 +22,7 @@ button-prompt-other = Restart
 button-text-input-prompt-accept = OK
 
 ## connection.yaml
-label-connectionfailed-panel-password = Password:
+label-connectionfailed-panel-password = Password (4–6):
 button-connectionfailed-panel-abort = Abort
 label-connecting-panel-title = Connecting
 button-connecting-panel-abort = Abort
@@ -303,7 +303,7 @@ checkbox-edgescroll-container = Screen Edge Panning
 ## mainmenu.yaml
 label-singleplayer-title = Singleplayer
 button-extras-title = Extras
-button-main-menu-content = Manage Content
+button-main-menu-content = Resource Management
 button-singleplayer-menu-skirmish = Skirmish
 button-singleplayer-menu-load = Load
 button-extras-menu-replays = Replays
@@ -350,6 +350,9 @@ button-missionbrowser-panel-stop-info-video = Stop Info Video
 button-missionbrowser-panel-play = Play
 button-missionbrowser-panel-mission-info = Mission Info
 button-missionbrowser-panel-mission-options = Options
+label-missionbrowser-available = Available
+label-missionbrowser-completed = Completed
+label-missionbrowser-locked = Locked
 dropdown-missionbrowser-difficulty =
     .label = Difficulty
     .description = The difficulty of the mission
@@ -365,7 +368,7 @@ dropdownbutton-multiplayer-panel-filters = Filter Games
 button-multiplayer-panel-directconnect = Direct IP
 button-multiplayer-panel-create = Create
 button-multiplayer-panel-local = Local
-button-multiplayer-panel-online = Online
+button-multiplayer-panel-online = Internet
 button-multiplayer-panel-room-code = Join Room Code
 
 ## multiplayer-browserpanels.yaml
@@ -378,7 +381,7 @@ checkbox-multiplayer-filter-panel-incompatible-version = Incompatible
 ## multiplayer-createserver.yaml
 label-multiplayer-createserver-panel-title = Create Server
 label-multiplayer-createserver-panel-server-name = Server Name:
-label-multiplayer-createserver-panel-password = Password:
+label-multiplayer-createserver-panel-password = Password (4–6):
 label-multiplayer-createserver-panel-after-password = (optional)
 label-multiplayer-createserver-panel-listen-port = Port:
 checkbox-multiplayer-createserver-panel-advertise = Advertise Online
@@ -401,7 +404,7 @@ button-multiplayer-createserver-panel-create = Create
 
 ## multiplayer-directconnect.yaml
 label-directconnect-panel-title = Connect to Server
-label-directconnect-panel-address = Server Address:
+label-directconnect-panel-address = Server address or observation link:
 label-directconnect-panel-port = :
 button-directconnect-panel-join = Join
 
@@ -492,6 +495,10 @@ checkbox-transients-container =
     .label = Show Game Event Notifications
     .tooltip = Show transient text notifications for game events
 
+checkbox-fog-overlay-container =
+    .label = Show Fog Over Explored Areas
+    .tooltip = Dim explored terrain outside the current field of view without changing unit visibility
+
 checkbox-pause-shellmap-container = Pause Menu Background
 checkbox-hide-replay-chat-container = Hide Chat in Replays
 label-video-section-header = Video
@@ -572,3 +579,71 @@ button-ios-lobby-start-no-players = Add a player
 button-ios-lobby-start-two-players = Need 2 players
 button-ios-lobby-start-spawns = Enable more spawns
 button-ios-lobby-start-waiting = Please wait…
+label-missionbrowser-intel-theme = MISSION THEME
+label-missionbrowser-intel-history = HISTORICAL BACKGROUND
+label-missionbrowser-intel-objectives = PRIMARY OBJECTIVES
+label-missionbrowser-intel-assets = AVAILABLE RESOURCES
+label-missionbrowser-intel-notes = OPERATIONAL NOTES
+
+label-container-client-version = Client version
+label-server-client-version-current = Current compatible
+label-server-client-version-unknown = Unspecified
+
+label-container-latency = TCP ms
+label-latency-pending = …
+label-latency-unavailable = N/A
+label-latency-stale = Stale
+label-latency-tcp-tooltip = Estimated TCP connection time (including DNS), not gameplay RTT. In-progress rooms cannot be probed.
+label-performance-latency = Network RTT: { $latency }
+
+checkbox-lobby-allow-spectators = Allow observation
+
+label-observation-loading = Loading observation…
+label-observation-failed = Observation unavailable or expired
+label-observation-map-unavailable = Observation map unavailable
+
+label-observation-stopped = Observation stopped
+label-observation-completed = Observation complete
+label-observation-catching-up = Catching up…
+label-observation-live = Live observation
+
+checkbox-friendly-fire =
+    .label = Friendly fire
+    .description = Allow attacks and damage between teammates in multiplayer. Off by default.
+
+room-input-any = Unrestricted
+room-input-touch = Touch only
+room-input-mouse = Keyboard & mouse only
+dropdown-room-input =
+    .label = Room controls
+    .description = Restricts gameplay input after starting. Connected devices can join; incompatible controls are disabled. Chat and the menu remain available.
+
+label-touch-pan-speed = Two-finger pan speed
+
+checkbox-touch-trails = Touch trails
+
+notification-reconnect-unavailable = Reconnection is unavailable for this match. Keep connected to continue playing.
+
+label-reconnect-connecting = Reconnecting… { $seconds }s remaining
+label-reconnect-progress = Restoring match… { $percent }%
+
+label-multiplayer-room-code-hint = Enter room code
+
+label-server-incompatible-status = Incompatible
+
+label-server-map-column = Map
+
+label-server-client-version-different = Different version
+label-server-detail-mode = Mode    { $mode }
+label-server-detail-connection = Connection    { $latency }
+
+label-server-browser-players = Players
+label-server-browser-compatibility = Compatibility
+label-server-browser-latency = Latency
+button-server-browser-join = Join Room
+label-server-detail-players = Players    { $players } / { $maximum }
+
+label-server-mode-ra2 = Red Alert 2
+
+label-guest-room-joinable = Joinable
+label-guest-room-closed = Closed

@@ -24,6 +24,7 @@
 	TerrainLighting:
 	DebugVisualizations:
 	Locomotor@FOOT:
+		UseMapTerrainBounds: true
 		Name: foot
 		Crushes: crate
 		SharesCell: true
@@ -37,6 +38,7 @@
 			Ore: 90
 			Gems: 80
 	Locomotor@SWIMSUIT:
+		UseMapTerrainBounds: true
 		Name: swimsuit
 		Crushes: crate
 		SharesCell: true
@@ -51,6 +53,7 @@
 			Gems: 80
 			Water: 70
 	Locomotor@FLAMEGUY:
+		UseMapTerrainBounds: true
 		Name: flameguy
 		Crushes: crate
 		SharesCell: true
@@ -63,6 +66,7 @@
 			Ore: 45
 			Gems: 45
 	Locomotor@WHEELED:
+		UseMapTerrainBounds: true
 		Name: wheeled
 		Crushes: crate
 		TerrainSpeeds:
@@ -76,6 +80,7 @@
 			Ore: 70
 			Gems: 70
 	Locomotor@TRACKED:
+		UseMapTerrainBounds: true
 		Name: tracked
 		Crushes: crate, infantry
 		TerrainSpeeds:
@@ -89,6 +94,7 @@
 			Ore: 70
 			Gems: 70
 	Locomotor@HEAVYTRACKED:
+		UseMapTerrainBounds: true
 		Name: heavytracked
 		Crushes: wall, crate, infantry
 		TerrainSpeeds:
@@ -101,7 +107,22 @@
 			Beach: 100
 			Ore: 70
 			Gems: 70
+	Locomotor@BATTLEFORTRESS:
+		UseMapTerrainBounds: true
+		Name: battlefortress
+		Crushes: wall, crate, infantry, vehicle
+		TerrainSpeeds:
+			Clear: 100
+			Rough: 100
+			Rail: 50
+			Road: 100
+			Bridge: 100
+			DirtRoad: 100
+			Beach: 100
+			Ore: 70
+			Gems: 70
 	Locomotor@AMPHIBIOUS:
+		UseMapTerrainBounds: true
 		Name: amphibious
 		Crushes: crate
 		TerrainSpeeds:
@@ -116,11 +137,13 @@
 			Gems: 100
 			Water: 100
 	Locomotor@NAVAL:
+		UseMapTerrainBounds: true
 		Name: naval
 		Crushes: crate
 		TerrainSpeeds:
 			Water: 100
 	Locomotor@LANDINGCRAFT:
+		UseMapTerrainBounds: true
 		Name: lcraft
 		Crushes: crate
 		TerrainSpeeds:
@@ -211,6 +234,8 @@
 	ControlGroups:
 
 World:
+	GameSaveSnapshotProvider:
+	PopulationLimits:
 	Inherits: ^BaseWorld
 	ChatCommands:
 	DevCommands:
@@ -258,7 +283,9 @@ World:
 		SmokeChance: 25
 		SmokeSequences: idle
 	ResourceLayer:
-		RecalculateResourceDensity: true
+		# Retail imports already preserve OverlayDataPack density; do not replace
+		# sparse and edge cells with a lower value inferred from their neighbors.
+		RecalculateResourceDensity: false
 		ResourceTypes:
 			Ore:
 				ResourceIndex: 1
@@ -272,8 +299,10 @@ World:
 				MaxDensity: 12
 	ResourceClaimLayer:
 	BridgeLayer:
+	ElevatedBridgeLayer:
 	WarheadDebugOverlay:
 	CustomTerrainDebugOverlay:
+	NuclearEffectsOptions:
 	TintedCellsLayer@radiation:
 		Darkest: 32
 		Brightest: 128
@@ -282,6 +311,8 @@ World:
 		AllyBuildRadiusCheckboxDisplayOrder: 4
 		BuildRadiusCheckboxVisible: false
 	MapOptions:
+		InputModeDropdownVisible: true
+		FriendlyFireCheckboxVisible: true
 		ShortGameCheckboxDisplayOrder: 2
 		TechLevelDropdownDisplayOrder: 3
 		GameSpeedDropdownDisplayOrder: 4
@@ -394,12 +425,15 @@ World:
 		SupportActorsFacing: 896
 		InnerSupportRadius: 3
 		OuterSupportRadius: 5
+	Ra2EconomyRules:
+	Ra2CrateRules:
 	CrateSpawner:
+		PlacementSlotLimit: 256
+		ReplaceCollectedAndExpired: true
+		InitialCratesPerHuman: true
 		Minimum: 1
-		Maximum: 3
-		SpawnInterval: 3000
+		Maximum: 255
 		WaterChance: 25
-		InitialSpawnDelay: 1000
 		CheckboxDisplayOrder: 1
 	MapStartingLocations:
 		SeparateTeamSpawnsCheckboxDisplayOrder: 6
@@ -413,7 +447,8 @@ World:
 	ObjectivesPanel:
 		PanelName: SKIRMISH_STATS
 	LoadWidgetAtGameStart:
-		ShellmapRoot: MAINMENU_PRERELEASE_NOTIFICATION
+		ShellmapRoot: MAINMENU
+	PeaceTime:
 	TimeLimitManager:
 		TimeLimitDisplayOrder: 1
 		TimeLimitWarnings:

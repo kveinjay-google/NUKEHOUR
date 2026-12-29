@@ -1,0 +1,995 @@
+# Japan • Air and sea support. Body and propeller use the same house-color ramp.
+^BaseWorld:
+	PaletteFromFile@renew-jp-kite:
+		Name: renew-jp-kite
+		Filename: ra2|uibits/frontiers/vehicles/jp-kite.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-kite:
+		BasePalette: renew-jp-kite
+		BaseName: renew-jp-kite
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-crane:
+		Name: renew-jp-crane
+		Filename: ra2|uibits/frontiers/vehicles/jp-crane.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-crane:
+		BasePalette: renew-jp-crane
+		BaseName: renew-jp-crane
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-ibis:
+		Name: renew-jp-ibis
+		Filename: ra2|uibits/frontiers/vehicles/jp-ibis.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-ibis:
+		BasePalette: renew-jp-ibis
+		BaseName: renew-jp-ibis
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-heron:
+		Name: renew-jp-heron
+		Filename: ra2|uibits/frontiers/vehicles/jp-heron.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-heron:
+		BasePalette: renew-jp-heron
+		BaseName: renew-jp-heron
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-hibari:
+		Name: renew-jp-hibari
+		Filename: ra2|uibits/frontiers/vehicles/jp-hibari.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-hibari:
+		BasePalette: renew-jp-hibari
+		BaseName: renew-jp-hibari
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-petrel:
+		Name: renew-jp-petrel
+		Filename: ra2|uibits/frontiers/vehicles/jp-petrel.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-petrel:
+		BasePalette: renew-jp-petrel
+		BaseName: renew-jp-petrel
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-skiff:
+		Name: renew-jp-skiff
+		Filename: ra2|uibits/frontiers/vehicles/jp-skiff.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-skiff:
+		BasePalette: renew-jp-skiff
+		BaseName: renew-jp-skiff
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-barge:
+		Name: renew-jp-barge
+		Filename: ra2|uibits/frontiers/vehicles/jp-barge.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-barge:
+		BasePalette: renew-jp-barge
+		BaseName: renew-jp-barge
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-tug:
+		Name: renew-jp-tug
+		Filename: ra2|uibits/frontiers/vehicles/jp-tug.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-tug:
+		BasePalette: renew-jp-tug
+		BaseName: renew-jp-tug
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-hosp:
+		Name: renew-jp-hosp
+		Filename: ra2|uibits/frontiers/vehicles/jp-hosp.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-hosp:
+		BasePalette: renew-jp-hosp
+		BaseName: renew-jp-hosp
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-beacon:
+		Name: renew-jp-beacon
+		Filename: ra2|uibits/frontiers/vehicles/jp-beacon.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-beacon:
+		BasePalette: renew-jp-beacon
+		BaseName: renew-jp-beacon
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-ferry:
+		Name: renew-jp-ferry
+		Filename: ra2|uibits/frontiers/vehicles/jp-ferry.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-ferry:
+		BasePalette: renew-jp-ferry
+		BaseName: renew-jp-ferry
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@renew-jp-survey:
+		Name: renew-jp-survey
+		Filename: ra2|uibits/frontiers/vehicles/jp-survey.pal
+		ShadowIndex: 1
+	PlayerColorPalette@renew-jp-survey:
+		BasePalette: renew-jp-survey
+		BaseName: renew-jp-survey
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+
+^Infantry:
+	ExternalCondition@SEA_AIR_RECOVERY:
+		Condition: seaair-aid
+		SourceCap: 1
+	ChangesHealth@SEA_AIR_RECOVERY:
+		Step: 6
+		Delay: 25
+		DamageCooldown: 50
+		StartIfBelow: 100
+		RequiresCondition: seaair-aid
+
+^Ship:
+	ExternalCondition@SEA_AIR_RECOVERY:
+		Condition: seaair-repair
+		SourceCap: 1
+	ChangesHealth@SEA_AIR_RECOVERY:
+		Step: 12
+		Delay: 25
+		DamageCooldown: 50
+		StartIfBelow: 100
+		RequiresCondition: seaair-repair
+
+jp-dlph:
+	ExternalCondition@SEA_AIR_RECOVERY:
+		Condition: seaair-repair
+		SourceCap: 1
+	ChangesHealth@SEA_AIR_RECOVERY:
+		Step: 12
+		Delay: 25
+		DamageCooldown: 50
+		StartIfBelow: 100
+		RequiresCondition: seaair-repair
+
+jp-kite:
+	Inherits: jp-courier
+	Buildable:
+		Queue: Aircraft
+		BuildAtProductionType: Aircraft
+		Prerequisites: ~eastasia.japan, ~jp-gaairc, jp-gapile
+		BuildPaletteOrder: 12
+		Icon: arch-kite-portrait
+		Description: eastasia-jp-kite-desc
+	Tooltip:
+		Name: eastasia-jp-kite-name
+	Valued:
+		Cost: 600
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 115
+	RevealsShroud:
+		Range: 7c0
+	Selectable:
+		Bounds: 1448, 2413, 0, -875
+	RenderSprites:
+		Image: jp-kite
+	RenderVoxels:
+		Image: jp-kite
+		PlayerPalette: renew-jp-kite
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	SpawnActorOnDeath:
+		Actor: jp-kite-husk
+	Aircraft:
+		CruiseAltitude: 2050
+		Speed: 190
+		TurnSpeed: 32
+	Cargo:
+		LoadSounds: genter1a.wav
+		UnloadSounds: gexit1a.wav
+		Types: Infantry
+		MaxWeight: 1
+		UnloadVoice: Move
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		PipCount: 1
+		RequiresSelection: true
+		Palette: pips
+		CustomPipSequences:
+			blue: pip-blue
+			yellow: pip-yellow
+			green: pip-green
+			red: pip-red
+
+jp-kite-husk:
+	Inherits: jp-courier-husk
+	Tooltip:
+		Name: eastasia-jp-kite-name
+	Aircraft:
+		Speed: 190
+	RevealsShroud:
+		Range: 3c0
+	RenderVoxels:
+		Image: jp-kite
+		PlayerPalette: renew-jp-kite
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+
+jp-crane:
+	Inherits: jp-courier
+	Buildable:
+		Queue: Aircraft
+		BuildAtProductionType: Aircraft
+		Prerequisites: ~eastasia.japan, ~jp-gaairc, jp-gaweap, jp-gatech
+		BuildPaletteOrder: 36
+		Icon: arch-crane-portrait
+		Description: eastasia-jp-crane-desc
+	Tooltip:
+		Name: eastasia-jp-crane-name
+	Valued:
+		Cost: 1550
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 285
+	RevealsShroud:
+		Range: 6c0
+	Selectable:
+		Bounds: 2264, 3600, 0, -965
+	RenderSprites:
+		Image: jp-crane
+	RenderVoxels:
+		Image: jp-crane
+		PlayerPalette: renew-jp-crane
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	SpawnActorOnDeath:
+		Actor: jp-crane-husk
+	Aircraft:
+		CruiseAltitude: 2600
+		Speed: 115
+		TurnSpeed: 18
+	Cargo:
+		LoadSounds: genter1a.wav
+		UnloadSounds: gexit1a.wav
+		Types: Infantry
+		MaxWeight: 8
+		UnloadVoice: Move
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		PipCount: 8
+		RequiresSelection: true
+		Palette: pips
+		CustomPipSequences:
+			blue: pip-blue
+			yellow: pip-yellow
+			green: pip-green
+			red: pip-red
+
+jp-crane-husk:
+	Inherits: jp-courier-husk
+	Tooltip:
+		Name: eastasia-jp-crane-name
+	Aircraft:
+		Speed: 115
+	RevealsShroud:
+		Range: 3c0
+	RenderVoxels:
+		Image: jp-crane
+		PlayerPalette: renew-jp-crane
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+
+jp-ibis:
+	Inherits: jp-courier
+	Buildable:
+		Queue: Aircraft
+		BuildAtProductionType: Aircraft
+		Prerequisites: ~eastasia.japan, ~jp-gaairc, jp-gapile, jp-gadept
+		BuildPaletteOrder: 24
+		Icon: arch-ibis-portrait
+		Description: eastasia-jp-ibis-desc
+	Tooltip:
+		Name: eastasia-jp-ibis-name
+	Valued:
+		Cost: 1000
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 165
+	RevealsShroud:
+		Range: 7c0
+	Selectable:
+		Bounds: 1689, 2896, 0, -965
+	RenderSprites:
+		Image: jp-ibis
+	RenderVoxels:
+		Image: jp-ibis
+		PlayerPalette: renew-jp-ibis
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	SpawnActorOnDeath:
+		Actor: jp-ibis-husk
+	Aircraft:
+		CruiseAltitude: 2020
+		Speed: 145
+		TurnSpeed: 32
+	IdleAircraftLanding:
+		Delay: 40
+	ProximityExternalCondition@RECOVERY:
+		Condition: seaair-aid
+		Range: 3c0
+		ValidRelationships: Ally
+		AffectsParent: false
+		RequiresCondition: !airborne
+
+jp-ibis-husk:
+	Inherits: jp-courier-husk
+	Tooltip:
+		Name: eastasia-jp-ibis-name
+	Aircraft:
+		Speed: 145
+	RevealsShroud:
+		Range: 3c0
+	RenderVoxels:
+		Image: jp-ibis
+		PlayerPalette: renew-jp-ibis
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+
+jp-heron:
+	Inherits: jp-courier
+	Buildable:
+		Queue: Aircraft
+		BuildAtProductionType: Aircraft
+		Prerequisites: ~eastasia.japan, ~jp-gaairc, jp-gayard
+		BuildPaletteOrder: 28
+		Icon: arch-heron-portrait
+		Description: eastasia-jp-heron-desc
+	Tooltip:
+		Name: eastasia-jp-heron-name
+	Valued:
+		Cost: 950
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 175
+	RevealsShroud:
+		Range: 11c0
+	Selectable:
+		Bounds: 1830, 2986, 0, -965
+	RenderSprites:
+		Image: jp-heron
+	RenderVoxels:
+		Image: jp-heron
+		PlayerPalette: renew-jp-heron
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	SpawnActorOnDeath:
+		Actor: jp-heron-husk
+	Aircraft:
+		CruiseAltitude: 2300
+		Speed: 157
+		TurnSpeed: 32
+		LandableTerrainTypes: Water
+	-IdleAircraftLanding:
+	GrantConditionOnTerrain@WATER:
+		Condition: seaair-water
+		TerrainTypes: Water
+	DetectCloaked:
+		DetectionTypes: Underwater
+		Range: 8c0
+		RequiresCondition: seaair-water
+	RenderDetectionCircle:
+
+jp-heron-husk:
+	Inherits: jp-courier-husk
+	Tooltip:
+		Name: eastasia-jp-heron-name
+	Aircraft:
+		Speed: 157
+	RevealsShroud:
+		Range: 3c0
+	RenderVoxels:
+		Image: jp-heron
+		PlayerPalette: renew-jp-heron
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+
+jp-hibari:
+	Inherits: jp-courier
+	Buildable:
+		Queue: Aircraft
+		BuildAtProductionType: Aircraft
+		Prerequisites: ~eastasia.japan, ~jp-gaairc, jp-gatech
+		BuildPaletteOrder: 42
+		Icon: arch-hibari-portrait
+		Description: eastasia-jp-hibari-desc
+	Tooltip:
+		Name: eastasia-jp-hibari-name
+	Valued:
+		Cost: 1300
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 295
+	RevealsShroud:
+		Range: 16c0
+	Selectable:
+		Bounds: 2380, 3650, 0, -1100
+	RenderSprites:
+		Image: jp-hibari
+	RenderVoxels:
+		Image: jp-hibari
+		PlayerPalette: renew-jp-hibari
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	SpawnActorOnDeath:
+		Actor: jp-hibari-husk
+	Aircraft:
+		CruiseAltitude: 3100
+		Speed: 68
+		TurnSpeed: 18
+		CanForceLand: false
+	-IdleAircraftLanding:
+	DetectCloaked:
+		DetectionTypes: Cloak
+		Range: 5c0
+		RequiresCondition: airborne
+	RenderDetectionCircle:
+
+jp-hibari-husk:
+	Inherits: jp-courier-husk
+	Tooltip:
+		Name: eastasia-jp-hibari-name
+	Aircraft:
+		Speed: 68
+	RevealsShroud:
+		Range: 3c0
+	RenderVoxels:
+		Image: jp-hibari
+		PlayerPalette: renew-jp-hibari
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+
+jp-petrel:
+	Inherits: jp-courier
+	Buildable:
+		Queue: Aircraft
+		BuildAtProductionType: Aircraft
+		Prerequisites: ~eastasia.japan, ~jp-gaairc, jp-garefn, jp-gatech, ~techlevel.unrestricted
+		BuildPaletteOrder: 50
+		Icon: arch-petrel-portrait
+		Description: eastasia-jp-petrel-desc
+		BuildLimit: 2
+	Tooltip:
+		Name: eastasia-jp-petrel-name
+	Valued:
+		Cost: 1150
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 105
+	RevealsShroud:
+		Range: 7c0
+	Selectable:
+		Bounds: 1544, 2680, 0, -875
+	RenderSprites:
+		Image: jp-petrel
+	RenderVoxels:
+		Image: jp-petrel
+		PlayerPalette: renew-jp-petrel
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	SpawnActorOnDeath:
+		Actor: jp-petrel-husk
+	Aircraft:
+		CruiseAltitude: 2700
+		Speed: 232
+		TurnSpeed: 32
+	-IdleAircraftLanding:
+	GrantConditionOnPowerState@POST:
+		ValidPowerStates: Low, Critical
+		Condition: lowpower
+	GrantConditionOnPrerequisite@POST:
+		Prerequisites: jp-gaairc
+		Condition: seaair-station
+	CashTrickler:
+		Amount: 15
+		Interval: 150
+		InitialDelay: 150
+		ShowTicks: true
+		RequiresCondition: airborne && seaair-station && !lowpower
+
+jp-petrel-husk:
+	Inherits: jp-courier-husk
+	Tooltip:
+		Name: eastasia-jp-petrel-name
+	Aircraft:
+		Speed: 232
+	RevealsShroud:
+		Range: 3c0
+	RenderVoxels:
+		Image: jp-petrel
+		PlayerPalette: renew-jp-petrel
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+
+jp-skiff:
+	Inherits: ^Ship
+	Inherits@MC: ^MindControllable
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: Ship
+		Prerequisites: ~eastasia.japan, ~jp-gayard
+		BuildPaletteOrder: 8
+		Icon: arch-skiff-portrait
+		Description: eastasia-jp-skiff-desc
+	Tooltip:
+		Name: eastasia-jp-skiff-name
+	Valued:
+		Cost: 350
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 145
+	RevealsShroud:
+		Range: 11c0
+	Selectable:
+		Bounds: 1100, 2048, 0, -218
+	RenderSprites:
+		Image: jp-skiff
+	RenderVoxels:
+		Image: jp-skiff
+		PlayerPalette: renew-jp-skiff
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	Mobile:
+		Speed: 186
+		TurnSpeed: 32
+		Locomotor: naval
+	Armor:
+		Type: Light
+	Voiced:
+		VoiceSet: AlliedNavalVoice
+	RepairableNear:
+		RepairActors: gayard, nayard, yayard, jp-gayard
+	HitShape:
+		Type: Circle
+			Radius: 330
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: true
+
+jp-barge:
+	Inherits: ^Ship
+	Inherits@MC: ^MindControllable
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: Ship
+		Prerequisites: ~eastasia.japan, ~jp-gayard, jp-gaweap
+		BuildPaletteOrder: 24
+		Icon: arch-barge-portrait
+		Description: eastasia-jp-barge-desc
+	Tooltip:
+		Name: eastasia-jp-barge-name
+	Valued:
+		Cost: 1350
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 975
+	RevealsShroud:
+		Range: 6c0
+	Selectable:
+		Bounds: 1810, 3850, 0, -330
+	RenderSprites:
+		Image: jp-barge
+	RenderVoxels:
+		Image: jp-barge
+		PlayerPalette: renew-jp-barge
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	Mobile:
+		Speed: 78
+		TurnSpeed: 16
+		Locomotor: lcraft
+		PauseOnCondition: notmobile || chronodisable
+	Armor:
+		Type: Heavy
+	Voiced:
+		VoiceSet: AlliedNavalVoice
+	RepairableNear:
+		RepairActors: gayard, nayard, yayard, jp-gayard
+	HitShape:
+		Type: Circle
+			Radius: 505
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: true
+	Cargo:
+		LoadSounds: genter1a.wav
+		UnloadSounds: gexit1a.wav
+		Types: Infantry, Vehicle
+		MaxWeight: 20
+		UnloadVoice: Move
+		PassengerFacing: 384
+		UnloadTerrainTypes: Clear, Rough, Rail, Road, DirtRoad, Beach, Ore, Gems
+		LoadingCondition: notmobile
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		PipCount: 10
+		RequiresSelection: true
+		Palette: pips
+		CustomPipSequences:
+			blue: pip-blue
+			yellow: pip-yellow
+			green: pip-green
+			red: pip-red
+
+jp-tug:
+	Inherits: ^Ship
+	Inherits@MC: ^MindControllable
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: Ship
+		Prerequisites: ~eastasia.japan, ~jp-gayard, jp-gadept
+		BuildPaletteOrder: 34
+		Icon: arch-tug-portrait
+		Description: eastasia-jp-tug-desc
+	Tooltip:
+		Name: eastasia-jp-tug-name
+	Valued:
+		Cost: 900
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 410
+	RevealsShroud:
+		Range: 6c0
+	Selectable:
+		Bounds: 1550, 2590, 0, -280
+	RenderSprites:
+		Image: jp-tug
+	RenderVoxels:
+		Image: jp-tug
+		PlayerPalette: renew-jp-tug
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	Mobile:
+		Speed: 106
+		TurnSpeed: 24
+		Locomotor: naval
+	Armor:
+		Type: Light
+	Voiced:
+		VoiceSet: AlliedNavalVoice
+	RepairableNear:
+		RepairActors: gayard, nayard, yayard, jp-gayard
+	HitShape:
+		Type: Circle
+			Radius: 400
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: true
+	ProximityExternalCondition@RECOVERY:
+		Condition: seaair-repair
+		Range: 3c0
+		ValidRelationships: Ally
+		AffectsParent: false
+		RequiresCondition: !chronodisable && !magne-lift
+
+jp-hosp:
+	Inherits: ^Ship
+	Inherits@MC: ^MindControllable
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: Ship
+		Prerequisites: ~eastasia.japan, ~jp-gayard, jp-gapile, jp-gaairc
+		BuildPaletteOrder: 38
+		Icon: arch-hosp-portrait
+		Description: eastasia-jp-hosp-desc
+	Tooltip:
+		Name: eastasia-jp-hosp-name
+	Valued:
+		Cost: 950
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 475
+	RevealsShroud:
+		Range: 7c0
+	Selectable:
+		Bounds: 1770, 3530, 0, -455
+	RenderSprites:
+		Image: jp-hosp
+	RenderVoxels:
+		Image: jp-hosp
+		PlayerPalette: renew-jp-hosp
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	Mobile:
+		Speed: 89
+		TurnSpeed: 16
+		Locomotor: naval
+	Armor:
+		Type: Light
+	Voiced:
+		VoiceSet: AlliedNavalVoice
+	RepairableNear:
+		RepairActors: gayard, nayard, yayard, jp-gayard
+	HitShape:
+		Type: Circle
+			Radius: 505
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: true
+	ProximityExternalCondition@RECOVERY:
+		Condition: seaair-aid
+		Range: 4c0
+		ValidRelationships: Ally
+		AffectsParent: false
+		RequiresCondition: !chronodisable && !magne-lift
+
+jp-beacon:
+	Inherits: ^Ship
+	Inherits@MC: ^MindControllable
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: Ship
+		Prerequisites: ~eastasia.japan, ~jp-gayard, jp-gaairc
+		BuildPaletteOrder: 49
+		Icon: arch-beacon-portrait
+		Description: eastasia-jp-beacon-desc
+	Tooltip:
+		Name: eastasia-jp-beacon-name
+	Valued:
+		Cost: 1050
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 340
+	RevealsShroud:
+		Range: 13c0
+	Selectable:
+		Bounds: 1660, 3390, 0, -450
+	RenderSprites:
+		Image: jp-beacon
+	RenderVoxels:
+		Image: jp-beacon
+		PlayerPalette: renew-jp-beacon
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	Mobile:
+		Speed: 82
+		TurnSpeed: 24
+		Locomotor: naval
+	Armor:
+		Type: Light
+	Voiced:
+		VoiceSet: AlliedNavalVoice
+	RepairableNear:
+		RepairActors: gayard, nayard, yayard, jp-gayard
+	HitShape:
+		Type: Circle
+			Radius: 505
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: true
+	ProvidesRadar:
+		RequiresCondition: !chronodisable && !magne-lift
+
+jp-ferry:
+	Inherits: ^Ship
+	Inherits@MC: ^MindControllable
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: Ship
+		Prerequisites: ~eastasia.japan, ~jp-gayard, jp-gapile
+		BuildPaletteOrder: 13
+		Icon: arch-ferry-portrait
+		Description: eastasia-jp-ferry-desc
+	Tooltip:
+		Name: eastasia-jp-ferry-name
+	Valued:
+		Cost: 600
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 365
+	RevealsShroud:
+		Range: 7c0
+	Selectable:
+		Bounds: 1448, 2990, 0, -305
+	RenderSprites:
+		Image: jp-ferry
+	RenderVoxels:
+		Image: jp-ferry
+		PlayerPalette: renew-jp-ferry
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	Mobile:
+		Speed: 172
+		TurnSpeed: 32
+		Locomotor: lcraft
+		PauseOnCondition: notmobile || chronodisable
+	Armor:
+		Type: Light
+	Voiced:
+		VoiceSet: AlliedNavalVoice
+	RepairableNear:
+		RepairActors: gayard, nayard, yayard, jp-gayard
+	HitShape:
+		Type: Circle
+			Radius: 400
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: true
+	Cargo:
+		LoadSounds: genter1a.wav
+		UnloadSounds: gexit1a.wav
+		Types: Infantry
+		MaxWeight: 6
+		UnloadVoice: Move
+		PassengerFacing: 384
+		UnloadTerrainTypes: Clear, Rough, Rail, Road, DirtRoad, Beach, Ore, Gems
+		LoadingCondition: notmobile
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		PipCount: 6
+		RequiresSelection: true
+		Palette: pips
+		CustomPipSequences:
+			blue: pip-blue
+			yellow: pip-yellow
+			green: pip-green
+			red: pip-red
+
+jp-survey:
+	Inherits: ^Ship
+	Inherits@MC: ^MindControllable
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: Ship
+		Prerequisites: ~eastasia.japan, ~jp-gayard, jp-gatech
+		BuildPaletteOrder: 54
+		Icon: arch-survey-portrait
+		Description: eastasia-jp-survey-desc
+	Tooltip:
+		Name: eastasia-jp-survey-name
+	Valued:
+		Cost: 1150
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 245
+	RevealsShroud:
+		Range: 10c0
+	Selectable:
+		Bounds: 1350, 2840, 0, -198
+	RenderSprites:
+		Image: jp-survey
+	RenderVoxels:
+		Image: jp-survey
+		PlayerPalette: renew-jp-survey
+		NormalsPalette: normals
+		ShadowPalette: shadow
+		Scale: 11.7
+		LightYaw: 800
+		LightPitch: 150
+		LightAmbientColor: -0.04,-0.04,-0.04
+		LightDiffuseColor: 0.74,0.74,0.74
+	Mobile:
+		Speed: 97
+		TurnSpeed: 24
+		Locomotor: naval
+	Armor:
+		Type: Light
+	Voiced:
+		VoiceSet: AlliedNavalVoice
+	RepairableNear:
+		RepairActors: gayard, nayard, yayard, jp-gayard
+	HitShape:
+		Type: Circle
+			Radius: 400
+	WithVoxelBody:
+		Sequence: idle
+		ShowShadow: true
+	Cloak:
+		DetectionTypes: Underwater
+		InitialDelay: 50
+		CloakDelay: 100
+		CloakedCondition: underwater
+		UncloakOn: Damage
+		IsPlayerPalette: true
+		CloakedPalette: cloak
+		CloakStyle: Palette
+		RequiresCondition: !magne-lift
+	Targetable:
+		TargetTypes: Ground, Water, Submergeable
+		RequiresCondition: !underwater && !magne-lift
+	Targetable@underwater:
+		TargetTypes: Underwater, Submergeable
+		RequiresCondition: underwater && !magne-lift
+	DetectCloaked:
+		DetectionTypes: Underwater
+		Range: 5c0
+	RenderDetectionCircle:

@@ -1,4 +1,9 @@
 lcrf:
+	DeliversCash:
+		Payload: 900
+		Type: Recycling
+		CapToActorValue: true
+		Voice: Move
 	Inherits: ^Ship
 	Inherits@MC: ^MindControllable
 	Buildable:
@@ -26,6 +31,8 @@ lcrf:
 	RevealsShroud:
 		Range: 6c0
 	Cargo:
+		LoadSounds: genter1a.wav
+		UnloadSounds: gexit1a.wav
 		Types: Infantry, Vehicle
 		MaxWeight: 12
 		PassengerFacing: 384
@@ -42,13 +49,28 @@ lcrf:
 	HitShape:
 	WithCargoPipsDecoration:
 		Position: BottomLeft
-		RequiresSelection: true
+		PipCount: 12
+		RequiresSelection: false
 		Palette: pips
 		CustomPipSequences:
 			blue: pip-blue
 			yellow: pip-yellow
 			green: pip-green
 			red: pip-red
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 dest:
 	Inherits: ^Ship
@@ -170,6 +192,7 @@ aegis:
 	HitShape:
 
 dlph:
+	Population:
 	Inherits@1: ^ExistsInWorld
 	Inherits@2: ^SpriteActor
 	Inherits@3: ^GainsExperience
@@ -249,9 +272,10 @@ dlph:
 		DefaultAttackSequence: shoot
 	WithDeathAnimation:
 		UseDeathTypeSuffix: false
-	Repairable:
+	RepairableNear:
 		Voice: Attack
-		RepairActors: gayard, nayard
+		CloseEnough: 3c0
+		RepairActors: gayard, nayard, yayard
 	HitShape:
 	OwnerLostAction:
 		Action: Kill
@@ -283,8 +307,6 @@ carrier:
 	Mobile:
 		TurnSpeed: 4
 		Speed: 60
-	RevealsShroud:
-		Range: 7c0
 	AttackFrontal:
 		Voice: Attack
 		FacingTolerance: 512

@@ -1,0 +1,59 @@
+pla-sentry-v3:
+	Inherits@Muzzle: ^WithMachineGunMuzzle
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-team185-pla-sentry-v3.shp
+		Offset: 0,-22,22
+		DepthSprite: isodepth.shp
+	muzzle:
+		Offset: 0,0,0
+		DepthSprite:
+	idle:
+		Start: 88
+	damaged-idle:
+		Start: 88
+	build:
+		Start: 88
+	damaged-build:
+		Start: 88
+	make:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-team185-sentry-ground102.shp
+		Start: 0
+		Length: 26
+		Tick: 40
+	make-shadow:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-team185-sentry-ground102.shp
+		Start: 26
+		Length: 26
+		Tick: 40
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-22,1
+		ZOffset: -512
+	turret:
+		Start: 0
+		Facings: 32
+	damaged-turret:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-team185-sentry-wear161.shp
+		Start: 0
+		Facings: 32
+	critical-turret:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-team185-sentry-wear161.shp
+		Start: 32
+		Facings: 32
+	ground-shadow:
+		Start: 44
+		Facings: 32
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-22,1
+		ZOffset: -512
+	damaged-ground-shadow:
+		Start: 44
+		Facings: 32
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-22,1
+		ZOffset: -512
+	icon:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/sentry-v3-redesign-cameo.png
+		Offset: 0,0

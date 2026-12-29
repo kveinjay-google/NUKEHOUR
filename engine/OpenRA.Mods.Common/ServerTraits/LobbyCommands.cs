@@ -25,7 +25,7 @@ using S = OpenRA.Server.Server;
 
 namespace OpenRA.Mods.Common.Server
 {
-	public class LobbyCommands : ServerTrait, IInterpretCommand, INotifyServerStart, INotifyServerEmpty, IClientJoined, OpenRA.Server.ITick
+	public class LobbyCommands : ServerTrait, IInterpretCommand, INotifyServerStart, INotifyRoomRuntimeChanged, INotifyServerEmpty, IClientJoined, OpenRA.Server.ITick
 	{
 		[FluentReference]
 		const string CustomRules = "notification-custom-rules";
@@ -103,6 +103,9 @@ namespace OpenRA.Mods.Common.Server
 		const string UnknownMap = "notification-unknown-map";
 
 		[FluentReference]
+		const string SearchingMap = "notification-searching-map";
+
+		[FluentReference]
 		const string NotAdmin = "notification-admin-change-configuration";
 
 		[FluentReference]
@@ -176,6 +179,7 @@ namespace OpenRA.Mods.Common.Server
 				{ "startgame", StartGame },
 				{ "startgame_safe", StartGameSafe },
 				{ "slot", Slot },
+				{ "allow_spectators", AllowSpectators },
 				{ "slot_close", SlotClose },
 				{ "slot_open", SlotOpen },
 				{ "slot_bot", SlotBot },
@@ -195,6 +199,29 @@ namespace OpenRA.Mods.Common.Server
 				{ "color", PlayerColor },
 				{ "sync_lobby", SyncLobby }
 			};
+		}
+
+		public static bool CanChangeSpectatorPermission(bool isHost, bool isRanked, bool gameStarted,
+			bool isReady, string value, out bool allowed)
+		{
+			allowed = false;
+			return isHost && !isRanked && !gameStarted && !isReady && bool.TryParse(value, out allowed);
+		}
+
+		static bool AllowSpectators(S server, Connection conn, Session.Client client, string value)
+		{
+			lock (server.LobbyInfo)
+			{
+				if (!CanChangeSpectatorPermission(client.IsAdmin, server.IsRanked,
+					server.State == ServerState.GameStarted, client.IsReady, value, out var allowed))
+					return false;
+
+				// This is room-owner permission for the independent observation feed.
+				// It does not grant administrative access or create a lockstep participant.
+				server.LobbyInfo.GlobalSettings.AllowSpectators = allowed;
+				server.SyncLobbyGlobalSettings();
+				return true;
+			}
 		}
 
 		static bool ValidateSlotCommand(S server, Connection conn, Session.Client client, string arg, bool requiresHost)
@@ -232,17 +259,27 @@ namespace OpenRA.Mods.Common.Server
 				commandName == "startgame_safe" || commandName == "map_status";
 		}
 
+		public static bool IsSilentAfterGameStart(string commandName)
+		{
+			return commandName == "state" || commandName == "startgame" ||
+				commandName == "startgame_safe" || commandName == "map_status";
+		}
+
 		public static bool ValidateCommand(S server, Connection conn, Session.Client client, string command)
 		{
 			lock (server.LobbyInfo)
 			{
+				if (server.IsRanked && !RankedServerPolicy.IsAllowedLobbyCommand(CommandName(command)))
+					return false;
+
 				// Kick command is always valid for the host
 				if (command.StartsWith("kick ", StringComparison.Ordinal) || command.StartsWith("vote_kick ", StringComparison.Ordinal))
 					return true;
 
 				if (server.State == ServerState.GameStarted)
 				{
-					server.SendFluentMessageTo(conn, StateUnchangedGameStarted, new object[] { "command", command });
+					if (!IsSilentAfterGameStart(CommandName(command)))
+						server.SendFluentMessageTo(conn, StateUnchangedGameStarted, new object[] { "command", command });
 					return false;
 				}
 				else if (client.State == Session.ClientState.Ready && !IsAllowedWhileReady(CommandName(command)))
@@ -257,15 +294,16 @@ namespace OpenRA.Mods.Common.Server
 
 		public bool InterpretCommand(S server, Connection conn, Session.Client client, string cmd)
 		{
-			if (server == null || conn == null || client == null || !ValidateCommand(server, conn, client, cmd))
+			if (server == null || conn == null || client == null)
 				return false;
 
-			var cmdName = cmd.Split(' ').First();
-			var cmdValue = cmd.Split(' ').Skip(1).JoinWith(" ");
-
+			var cmdName = CommandName(cmd);
 			if (!commandHandlers.TryGetValue(cmdName, out var a))
 				return false;
+			if (!ValidateCommand(server, conn, client, cmd))
+				return true;
 
+			var cmdValue = cmd.Split(' ').Skip(1).JoinWith(" ");
 			return a(server, conn, client, cmdValue);
 		}
 
@@ -440,8 +478,14 @@ namespace OpenRA.Mods.Common.Server
 		{
 			lock (server.LobbyInfo)
 			{
-				if (!EvaluateStartAvailability(server, LobbyStartMode.Automatic, true).CanStart)
+				var availability = EvaluateStartAvailability(server, LobbyStartMode.Automatic, true);
+				if (!availability.CanStart)
+				{
+					if (!server.IsMultiplayer && Environment.GetEnvironmentVariable("OPENRA_CAMPAIGN_START_DIAGNOSTIC") == "1")
+						Log.Write("server", $"Campaign local start blocked: {availability.Reason}; mapStatus={server.LobbyInfo.GlobalSettings.MapStatus}; " +
+							$"slots={string.Join(",", server.LobbyInfo.Slots.Select(s => s.Key + ":" + s.Value.Required + ":" + server.LobbyInfo.ClientInSlot(s.Key)?.Index))}");
 					return;
+				}
 
 				server.StartGame();
 			}
@@ -630,7 +674,7 @@ namespace OpenRA.Mods.Common.Server
 			lock (server.LobbyInfo)
 			{
 				var parts = s.Split(' ');
-				if (parts.Length < 3)
+				if (parts.Length < 3 || parts.Length > 4)
 				{
 					server.SendFluentMessageTo(conn, MalformedCommand, new object[] { "command", "slot_bot" });
 					return true;
@@ -646,6 +690,18 @@ namespace OpenRA.Mods.Common.Server
 					Log.Write("server", $"Invalid bot controller client index: {parts[1]}");
 					return false;
 				}
+
+				var requestedControllerClientIndex = controllerClientIndex;
+				controllerClientIndex = server.LobbyInfo.ResolveBotControllerClientIndex(controllerClientIndex);
+				if (controllerClientIndex < 0)
+				{
+					Log.Write("server", "Cannot add a bot without an eligible human controller.");
+					return false;
+				}
+
+				if (controllerClientIndex != requestedControllerClientIndex)
+					Log.Write("server", $"Reassigned stale bot controller {requestedControllerClientIndex} " +
+						$"to active client {controllerClientIndex}.");
 
 				// Invalid slot
 				if (bot != null && bot.Bot == null)
@@ -664,6 +720,13 @@ namespace OpenRA.Mods.Common.Server
 					return true;
 				}
 
+				if (!server.Map.Players.Players[parts[0]].AllowBots ||
+					!AiDifficultyLobbyPolicy.TrySnapshot(botType, parts.Length == 4 ? parts[3] : "", out var difficulty, out var customName))
+				{
+					server.SendFluentMessageTo(conn, InvalidBotType);
+					return true;
+				}
+
 				slot.Closed = false;
 				if (bot == null)
 				{
@@ -671,7 +734,8 @@ namespace OpenRA.Mods.Common.Server
 					bot = new Session.Client()
 					{
 						Index = server.ChooseFreePlayerIndex(),
-						Name = botInfo.Name,
+						Name = customName ?? botInfo.Name,
+						BotDifficulty = difficulty,
 						Bot = botType,
 						Slot = parts[0],
 						Faction = "Random",
@@ -695,8 +759,10 @@ namespace OpenRA.Mods.Common.Server
 				else
 				{
 					// Change the type of the existing bot
-					bot.Name = botInfo.Name;
+					bot.Name = customName ?? botInfo.Name;
+					bot.BotDifficulty = difficulty;
 					bot.Bot = botType;
+					bot.BotControllerClientIndex = controllerClientIndex;
 				}
 
 				S.SyncClientToPlayerReference(bot, server.Map.Players.Players[parts[0]]);
@@ -832,6 +898,19 @@ namespace OpenRA.Mods.Common.Server
 				var m = server.ModData.MapCache[s];
 				if (m.Status == MapStatus.Available || m.Status == MapStatus.DownloadAvailable)
 					SelectMap(m);
+				else if (server.Settings.QueryMapRepository)
+				{
+					server.SendFluentMessageTo(conn, SearchingMap);
+					var mapRepository = server.ModData.Manifest.Get<WebServices>().MapRepository;
+					var reported = false;
+					server.ModData.MapCache.QueryRemoteMapDetails(mapRepository, new[] { s }, SelectMap, _ =>
+					{
+						if (!reported)
+							QueryFailed();
+
+						reported = true;
+					});
+				}
 				else
 					QueryFailed();
 
@@ -868,13 +947,19 @@ namespace OpenRA.Mods.Common.Server
 					return true;
 				}
 
-				if (option.IsLocked)
+				if (option.IsLocked || (server.IsMultiplayer && option.Id == "cheats") ||
+					(SkirmishHeroUnlockPolicy.IsLocalSkirmishOption(option.Id) && server.Type != ServerType.Skirmish))
 				{
 					server.SendFluentMessageTo(conn, OptionLocked, new object[] { "option", option.Name });
 					return true;
 				}
 
-				var oo = server.LobbyInfo.GlobalSettings.LobbyOptions[option.Id];
+				if (!server.LobbyInfo.GlobalSettings.LobbyOptions.TryGetValue(option.Id, out var oo))
+				{
+					server.SendFluentMessageTo(conn, InvalidConfigurationCommand);
+					return true;
+				}
+
 				if (oo.Value == split[1])
 					return true;
 
@@ -914,7 +999,7 @@ namespace OpenRA.Mods.Common.Server
 				var options = new Dictionary<string, Session.LobbyOptionState>();
 				foreach (var o in allOptions)
 				{
-					if (o.DefaultValue != server.LobbyInfo.GlobalSettings.LobbyOptions[o.Id].Value)
+					if (o.DefaultValue != server.LobbyInfo.GlobalSettings.OptionOrDefault(o.Id, o.DefaultValue))
 						server.SendFluentMessage(ValueChanged,
 							"player", client.Name,
 							"name", o.Name,
@@ -1025,7 +1110,7 @@ namespace OpenRA.Mods.Common.Server
 				Log.Write("server", $"Kicking client {kickClientID}.");
 				server.SendFluentMessage(AdminKicked, "admin", client.Name, "player", kickClient.Name);
 				server.SendOrderTo(kickConn, "ServerError", YouWereKicked);
-				server.DropClient(kickConn);
+				server.DropClient(kickConn, allowReconnect: false);
 
 				if (bool.TryParse(split[1], out var tempBan) && tempBan)
 				{
@@ -1085,7 +1170,7 @@ namespace OpenRA.Mods.Common.Server
 					Log.Write("server", $"Kicking client {kickClientID}.");
 					server.SendFluentMessage(Kicked, "player", kickClient.Name);
 					server.SendOrderTo(kickConn, "ServerError", YouWereKicked);
-					server.DropClient(kickConn);
+					server.DropClient(kickConn, allowReconnect: false);
 
 					server.SyncLobbyClients();
 					server.SyncLobbySlots();
@@ -1192,7 +1277,7 @@ namespace OpenRA.Mods.Common.Server
 
 				var faction = parts[1];
 				var isValidFaction = server.Map.WorldActorInfo.TraitInfos<FactionInfo>()
-					.Any(f => f.Selectable && f.InternalName == client.Faction);
+					.Any(f => f.Selectable && f.InternalName == faction);
 
 				if (!isValidFaction)
 				{
@@ -1334,7 +1419,7 @@ namespace OpenRA.Mods.Common.Server
 					return true;
 				}
 
-				if (server.LobbyInfo.Clients.Any(cc => cc != client && (cc.SpawnPoint == spawnPoint) && (cc.SpawnPoint != 0)))
+				if (server.LobbyInfo.Clients.Any(cc => cc != targetClient && (cc.SpawnPoint == spawnPoint) && (cc.SpawnPoint != 0)))
 				{
 					server.SendFluentMessageTo(conn, SpawnOccupied);
 					return true;
@@ -1416,6 +1501,7 @@ namespace OpenRA.Mods.Common.Server
 				try
 				{
 					server.LobbyInfo = Session.Deserialize(s, nameof(SyncLobby));
+					SkirmishHeroUnlockPolicy.NormalizeScope(server.LobbyInfo.GlobalSettings, server.Type == ServerType.Skirmish);
 					server.SyncLobbyInfo();
 				}
 				catch (Exception)
@@ -1435,15 +1521,39 @@ namespace OpenRA.Mods.Common.Server
 			var mapCache = server.ModData.MapCache;
 			if (server.Settings.MapPool.Length > 0)
 				server.MapPool = server.Settings.MapPool.ToHashSet();
-			else
+			// NUKE HOUR has its own authenticated room transfer. Disabling the public
+			// repository must not silently turn the initial cache into an upload whitelist.
+			// An explicitly configured MapPool remains authoritative for every mod.
+			else if (!server.Settings.QueryMapRepository && server.ModData.Manifest.Id != "ra2")
 				server.MapPool = mapCache
 					.Where(p => p.Status == MapStatus.Available && p.Visibility.HasFlag(MapVisibility.Lobby))
 					.Select(p => p.Uid)
 					.ToHashSet();
+			else
+				return;
 
 			var unknownMaps = server.MapPool.Where(server.MapIsUnknown).ToList();
 			if (unknownMaps.Count == 0)
 				return;
+
+			if (server.Settings.QueryMapRepository)
+			{
+				Log.Write("server", $"Querying Resource Center for information on {unknownMaps.Count} maps...");
+
+				// Query any missing maps and wait up to 10 seconds for a response
+				// Maps that have not resolved will not be valid for the initial map choice
+				var mapRepository = server.ModData.Manifest.Get<WebServices>().MapRepository;
+				mapCache.QueryRemoteMapDetails(mapRepository, unknownMaps);
+
+				var searchingMaps = server.MapPool.Where(uid => mapCache[uid].Status == MapStatus.Searching);
+				var stopwatch = Stopwatch.StartNew();
+
+				// Each time we check, some map statuses may have updated.
+#pragma warning disable CA1851 // Possible multiple enumerations of 'IEnumerable' collection
+				while (searchingMaps.Any() && stopwatch.ElapsedMilliseconds < 10000)
+					Thread.Sleep(100);
+#pragma warning restore CA1851
+			}
 
 			var stillUnknownMaps = server.MapPool.Where(server.MapIsUnknown).ToList();
 			if (stillUnknownMaps.Count != 0)
@@ -1483,6 +1593,50 @@ namespace OpenRA.Mods.Common.Server
 
 				LoadMapSettings(server, server.LobbyInfo.GlobalSettings, server.Map);
 			}
+		}
+
+		public void RoomRuntimeChanged(S server)
+		{
+			var oldPlayers = server.LobbyInfo.Slots.Keys.Select(server.LobbyInfo.ClientInSlot).Where(c => c != null).ToArray();
+			// Rebind the local pool without starting remote downloads during a transaction.
+			server.MapPool = server.Settings.MapPool.Length > 0 ? server.Settings.MapPool.ToHashSet() :
+				server.Type == ServerType.Dedicated && !server.Settings.QueryMapRepository && server.ModData.Manifest.Id != "ra2"
+					? server.ModData.MapCache.Where(p => p.Status == MapStatus.Available && p.Visibility.HasFlag(MapVisibility.Lobby)).Select(p => p.Uid).ToHashSet()
+					: null;
+			if (server.MapPool != null && !server.MapPool.Contains(server.Map.Uid))
+				throw new InvalidOperationException("Selected map is outside the server map pool");
+			server.LobbyInfo.Slots = server.Map.Players.Players.Select(p => MakeSlotFromPlayerReference(p.Value))
+				.Where(s => s != null).ToDictionary(s => s.PlayerReference, s => s);
+			var optionIds = server.Map.PlayerActorInfo.TraitInfos<ILobbyOptions>()
+				.Concat(server.Map.WorldActorInfo.TraitInfos<ILobbyOptions>()).SelectMany(t => t.LobbyOptions(server.Map))
+				.Select(o => o.Id).ToHashSet();
+			foreach (var id in server.LobbyInfo.GlobalSettings.LobbyOptions.Keys.Where(id => !optionIds.Contains(id)).ToArray())
+				server.LobbyInfo.GlobalSettings.LobbyOptions.Remove(id);
+			LoadMapSettings(server, server.LobbyInfo.GlobalSettings, server.Map);
+			server.LobbyInfo.GlobalSettings.MapStatus = server.MapStatusCache[server.Map];
+			server.LobbyInfo.DisabledSpawnPoints.Clear();
+			var factions = server.Map.WorldActorInfo.TraitInfos<FactionInfo>().Where(f => f.Selectable).Select(f => f.InternalName).ToList();
+			var bots = server.Map.PlayerActorInfo.TraitInfos<IBotInfo>().Select(b => b.Type).ToHashSet();
+			var slots = server.LobbyInfo.Slots.Keys.ToArray();
+			var index = 0;
+			foreach (var client in oldPlayers)
+			{
+				client.Slot = index < slots.Length ? slots[index++] : null;
+				if (client.Bot != null && (client.Slot == null || !bots.Contains(client.Bot) || !server.LobbyInfo.Slots[client.Slot].AllowBots))
+					server.LobbyInfo.Clients.Remove(client);
+			}
+			foreach (var client in server.LobbyInfo.Clients)
+			{
+				client.SpawnPoint = 0;
+				client.BotDifficulty = "";
+				var requestedFaction = !factions.Contains(client.Faction) && factions.Contains(server.ModData.RoomDefaultFaction)
+					? server.ModData.RoomDefaultFaction : client.Faction;
+				client.Faction = SanitizePlayerFaction(server, requestedFaction, factions);
+				client.State = Session.ClientState.Invalid;
+				client.MapUid = server.Map.Uid; client.MapPhase = Session.ClientMapPhase.Unknown; client.MapProgress = -1;
+				if (client.Slot != null) S.SyncClientToPlayerReference(client, server.Map.Players.Players[client.Slot]);
+			}
+			mapReadinessThrottle.Reset();
 		}
 
 		static Session.Slot MakeSlotFromPlayerReference(PlayerReference pr)
@@ -1535,6 +1689,11 @@ namespace OpenRA.Mods.Common.Server
 					state.IsLocked = o.IsLocked;
 					state.Value = value;
 					state.PreferredValue = preferredValue;
+					if (o.Id == SkirmishHeroUnlockPolicy.OptionId)
+						SkirmishHeroUnlockPolicy.Configure(state, server.Type == ServerType.Skirmish,
+							Game.Settings.Game.UnlockSkirmishHeroes, !gs.LobbyOptions.ContainsKey(o.Id));
+					if (o.Id == SkirmishHeroUnlockPolicy.EliteProductionOptionId)
+						SkirmishHeroUnlockPolicy.Configure(state, server.Type == ServerType.Skirmish, o.DefaultValue == "True", !gs.LobbyOptions.ContainsKey(o.Id));
 					gs.LobbyOptions[o.Id] = state;
 				}
 			}

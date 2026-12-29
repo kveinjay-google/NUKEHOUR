@@ -309,7 +309,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				cache = new CachedTransform<(string Text, int Width, SpriteFont Font), string>(state =>
 					WidgetUtils.TruncateText(state.Text, Math.Max(1, state.Width), state.Font));
 				Wrapper = () => cache.Update((Original?.Invoke() ?? "",
-					button.Bounds.Width - button.LeftMargin - button.RightMargin,
+					button.UsableWidth - button.LeftMargin - button.RightMargin,
 					Game.Renderer.Fonts[button.Font]));
 			}
 		}
@@ -317,8 +317,22 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		static readonly ConditionalWeakTable<LabelWidget, LabelState> LabelStates = new();
 		static readonly ConditionalWeakTable<ButtonWidget, ButtonState> ButtonStates = new();
 
+		public static string SourceText(Widget widget)
+		{
+			if (widget is LabelWidget label)
+				return (LabelStates.TryGetValue(label, out var labelState) && label.GetText == labelState.Wrapper
+					? labelState.Original : label.GetText)?.Invoke() ?? "";
+			if (widget is ButtonWidget button)
+				return (ButtonStates.TryGetValue(button, out var buttonState) && button.GetText == buttonState.Wrapper
+					? buttonState.Original : button.GetText)?.Invoke() ?? "";
+			return widget is TextFieldWidget field ? field.Text : "";
+		}
+
 		public static void Configure(LabelWidget label, bool twoLines)
 		{
+			// A marquee requires the full source string; its renderer clips pixels.
+			if (label is LabelWithTooltipWidget { ScrollOverflow: true })
+				return;
 			if (!LabelStates.TryGetValue(label, out var state))
 			{
 				state = new LabelState(label, twoLines);

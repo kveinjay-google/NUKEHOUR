@@ -389,6 +389,7 @@ options-camera =
     .medium = Medium
     .far = Far
     .furthest = Furthest
+    .extended = Extended
 
 options-display-mode =
     .windowed = Windowed
@@ -427,6 +428,13 @@ options-touch-joystick-size =
     .medium = Medium (128 pt)
     .large = Large (144 pt)
 
+label-touch-production-layout-container = Mobile production bar
+options-touch-production-layout =
+    .automatic = Automatic (large on phone)
+    .large = Large tiles
+    .double = Two columns
+    .compact = Compact three columns
+
 ## InputSettingsLogic, IntroductionPromptLogic
 options-control-scheme =
     .classic = Classic (Left-Click Orders)
@@ -463,6 +471,9 @@ label-could-not-connect-to-target = Could not connect to { $target }
 label-unknown-error = Unknown error
 label-password-required = Password Required
 label-connection-failed = Connection Failed
+label-local-game-interrupted = Local Game Interrupted
+label-local-session-failed = The local game could not continue. Please restart the game.
+label-local-session-background-expired = Background session expired. Please restart the game.
 notification-mod-switch-failed = Failed to switch mod.
 
 ## GameSaveBrowserLogic
@@ -1144,3 +1155,7 @@ keycode =
     .sleep = Sleep
     .mouse4 = Mouse 4
     .mouse5 = Mouse 5
+
+notification-player-high-latency = { $player } has high network latency ({ $latency } ms). Please check your connection.
+
+label-audio-default-output = Default Output

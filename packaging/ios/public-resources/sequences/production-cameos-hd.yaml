@@ -1,0 +1,51 @@
+# PublicClean variant: retail-derived HD/wide cameo blocks omitted.
+# Classic actor icon sequences resolve from user-imported game resources.
+
+# Generated from artsrc/production-cameos-hd/catalog.json.
+
+hd-production-yacnst:
+	icon:
+		Filename: uibits/production-cameos-hd/yuri/yacnst.png
+
+hd-support-amradr-americanparatroopers:
+	icon:
+		Filename: uibits/production-cameos-hd/support/gaairc.paratroopers.png
+
+hd-support-caairp-alliedparatroopers:
+	icon:
+		Filename: uibits/production-cameos-hd/support/cairf.paradrop.allies.png
+
+hd-support-caairp-sovietparatroopers:
+	icon:
+		Filename: uibits/production-cameos-hd/support/cairf.paradrop.soviets.png
+
+hd-support-gaweat-weathercontroldevice:
+	icon:
+		Filename: uibits/superweapons-v1/lightning.png
+
+hd-support-gacsph-chronoshift:
+	icon:
+		Filename: uibits/superweapons-v1/chrono.png
+
+hd-support-nairon-grantexternalconditionpowerinfoorder:
+	icon:
+		Filename: uibits/superweapons-v1/iron.png
+
+hd-support-namisl-nukepowerinfoorder:
+	icon:
+		Filename: uibits/superweapons-v1/nuke.png
+
+hd-support-yagntc-geneticmutator:
+	icon:
+		Filename: uibits/superweapons-v1/genetic.png
+
+hd-support-yappet-psychicdominator:
+	icon:
+		Filename: uibits/superweapons-v1/psychic.png
+
+# Wide single-column variants; original HD sequences above remain unchanged.
+
+wide-production-yacnst:
+	icon:
+		Filename: uibits/production-cameos-wide/yuri/yacnst.png
+

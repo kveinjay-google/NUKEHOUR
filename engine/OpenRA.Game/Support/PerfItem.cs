@@ -75,6 +75,8 @@ namespace OpenRA.Support
 
 		public void ResetSamples()
 		{
+			// LastValue and Average can read slot zero before the next Tick.
+			samples[0] = 0;
 			head = 1;
 			tail = 0;
 			Val = 0.0;

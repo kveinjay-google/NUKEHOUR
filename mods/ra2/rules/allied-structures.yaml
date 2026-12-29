@@ -1,4 +1,5 @@
 gacnst:
+	Population:
 	Inherits: ^BaseBuilding
 	Inherits@shape: ^4x4Shape
 	Buildable:
@@ -21,6 +22,7 @@ gacnst:
 		Cost: 3000
 	Production:
 		Produces: Building,Support
+		RequiresCondition: !build-incomplete
 	Tooltip:
 		Name: actor-gacnst.name
 	BaseBuilding:
@@ -86,11 +88,14 @@ gacnst:
 
 gapowr:
 	Inherits: ^BaseBuilding
+	Inherits@DISK: ^DiskDrainable
+	DiskDrainTarget:
+		Mode: Power
 	Inherits@shape: ^2x2Shape
 	Buildable:
 		Queue: Building
 		BuildPaletteOrder: 10
-		Prerequisites: ~structures.allies
+		Prerequisites: ~structures.allies, ~techlevel.infonly
 		Description: actor-gapowr.description
 	IsometricSelectable:
 		Height: 60
@@ -114,7 +119,7 @@ gapowr:
 		RequiresCondition: !build-incomplete
 	Power:
 		Amount: 200
-		RequiresCondition: !power-outage
+		RequiresCondition: !power-outage && !diskdrain
 	InfiltrateForPowerOutage:
 		Types: SpyInfiltrate
 		InfiltrationNotification: BuildingInfiltratedPowerSabotaged
@@ -137,7 +142,7 @@ gapile:
 	Buildable:
 		Queue: Building
 		BuildPaletteOrder: 20
-		Prerequisites: power, ~structures.allies
+		Prerequisites: power, ~structures.allies, ~techlevel.infonly
 		Description: actor-gapile.description
 	IsometricSelectable:
 		Height: 60
@@ -170,17 +175,22 @@ gapile:
 	Exit@0_n1:
 		SpawnOffset: 170,-810,0
 		ExitCell: 0, -1
+		EgressDirection: 0,-1
 	Exit@0_2:
 		SpawnOffset: -900,220,0
 		ExitCell: 0, 2
+		EgressDirection: 0,1
 	Exit@2_n1:
 		SpawnOffset: 900,-220,0
 		ExitCell: 2, -1
+		EgressDirection: 0,-1
 	Exit@2_2:
 		SpawnOffset: -170,810,0
 		ExitCell: 2, 2
+		EgressDirection: 0,1
 	Production:
 		Produces: Infantry
+		RequiresCondition: !build-incomplete
 	PrimaryBuilding:
 		PrimaryCondition: primary
 		SelectionNotification: PrimaryBuildingSelected
@@ -209,11 +219,12 @@ gapile:
 
 garefn:
 	Inherits: ^BaseBuilding
+	Inherits@DISK: ^DiskStealable
 	Inherits@shape: ^4x3Shape
 	Buildable:
 		Queue: Building
 		BuildPaletteOrder: 30
-		Prerequisites: power, ~structures.allies
+		Prerequisites: power, ~structures.allies, ~techlevel.infonly
 		Description: actor-garefn.description
 	IsometricSelectable:
 		Height: 60
@@ -274,7 +285,7 @@ gaairc:
 	Buildable:
 		Queue: Building
 		BuildPaletteOrder: 60
-		Prerequisites: garefn, ~structures.allies, ~!structures.america
+		Prerequisites: garefn, ~structures.allies, ~!structures.america, ~techlevel.medium
 		Description: actor-gaairc.description
 	Valued:
 		Cost: 1000
@@ -328,6 +339,8 @@ gaairc:
 	Power:
 		Amount: -50
 	Reservable:
+		Capacity: 4
+		EvictYieldingReservations: false
 	Exit@1:
 		SpawnOffset: -370,370,0
 		Facing: 896
@@ -342,6 +355,7 @@ gaairc:
 		Facing: 896
 	Production:
 		Produces: Aircraft
+		RequiresCondition: !build-incomplete
 	ProductionBar:
 		ProductionType: Aircraft
 	PrimaryBuilding:
@@ -365,7 +379,7 @@ amradr:
 	Tooltip:
 		Name: actor-amradr.name
 	Buildable:
-		Prerequisites: garefn, ~structures.america
+		Prerequisites: garefn, ~structures.america, ~techlevel.medium
 	WithSpriteBody:
 	QuantizeFacingsFromSequence:
 	RenderSprites:
@@ -379,7 +393,7 @@ amradr:
 		ChargeInterval: 9000
 		Name: actor-amradr.paratrooperspower-paratroopers-name
 		Description: actor-amradr.paratrooperspower-paratroopers-description
-		DropItems: e1,e1,e1,e1,e1,e1,e1,e1
+		DropItems: e1,e1,e1,e1,e1,e1,e1,e1,e1,e1,e1,e1,e1
 		QuantizedFacings: 8
 		UnitType: pdplane
 		CameraActor: camera
@@ -391,7 +405,7 @@ gaweap:
 	Buildable:
 		Queue: Building
 		BuildPaletteOrder: 40
-		Prerequisites: garefn, gapile, ~structures.allies
+		Prerequisites: garefn, gapile, ~structures.allies, ~techlevel.low
 		Description: actor-gaweap.description
 	IsometricSelectable:
 		Height: 60
@@ -404,7 +418,7 @@ gaweap:
 		Factions: germany
 	ProvidesPrerequisite@default:
 	Building:
-		Footprint: xxxx= xxxx= xxxx=
+		Footprint: xxxx= xxxx+ xxxx=
 		Dimensions: 5,3
 	Health:
 		HP: 1000
@@ -413,7 +427,7 @@ gaweap:
 	RevealsShroud:
 		Range: 4c0
 	RallyPoint:
-		Path: 5,1
+		Path: 7,1
 		Palette: mouse
 		IsPlayerPalette: false
 		Notification: NewRallyPointEstablished
@@ -422,8 +436,10 @@ gaweap:
 	Exit@1:
 		SpawnOffset: -384,-384,0
 		ExitCell: 4,1
+		EgressDirection: 1,0
 	Production:
 		Produces: Vehicle
+		RequiresCondition: !build-incomplete
 	PrimaryBuilding:
 		PrimaryCondition: primary
 		SelectionNotification: PrimaryBuildingSelected
@@ -488,7 +504,7 @@ gayard:
 	Buildable:
 		Queue: Building
 		BuildPaletteOrder: 50
-		Prerequisites: power, refinery, ~structures.allies
+		Prerequisites: power, refinery, ~structures.allies, ~techlevel.low
 		Description: actor-gayard.description
 	Targetable:
 		TargetTypes: Ground, Water, C4
@@ -576,6 +592,7 @@ gayard:
 		ExitCell: 5,5
 	Production:
 		Produces: Ship
+		RequiresCondition: !build-incomplete
 	PrimaryBuilding:
 		PrimaryCondition: primary
 		SelectionNotification: PrimaryBuildingSelected
@@ -610,7 +627,7 @@ gayard:
 	-SpawnActorsOnSell@allies:
 	-SpawnActorsOnSell@soviets:
 	RequiresBuildableArea:
-		Adjacent: 13
+		Adjacent: 26
 
 gadept:
 	Inherits: ^BaseBuilding
@@ -618,7 +635,7 @@ gadept:
 	Buildable:
 		Queue: Building
 		BuildPaletteOrder: 70
-		Prerequisites: gaweap, ~structures.allies
+		Prerequisites: gaweap, ~structures.allies, ~techlevel.medium
 		Description: actor-gadept.description
 	IsometricSelectable:
 		Height: 45
@@ -665,13 +682,57 @@ gadept:
 		DeathTypes: ExplosionDeath, BulletDeath
 		Actors: e1, e1
 
+garobo:
+	Inherits: ^BaseBuilding
+	Inherits@shape: ^2x2Shape
+	Buildable:
+		Queue: Building
+		BuildPaletteOrder: 70
+		Prerequisites: gaweap, ~structures.allies, ~techlevel.unrestricted
+		Description: actor-garobo.description
+	Valued:
+		Cost: 600
+	Tooltip:
+		Name: actor-garobo.name
+	Building:
+		Footprint: xx xx
+		Dimensions: 2,2
+	IsometricSelectable:
+		Height: 45
+	Health:
+		HP: 600
+	Armor:
+		Type: Wood
+	RevealsShroud:
+		Range: 6c0
+	WithIdleOverlay@ACTIVE:
+		Sequence: active
+		RequiresCondition: !build-incomplete
+		PauseOnCondition: lowpower
+	Power:
+		Amount: -100
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	ProvidesPrerequisite@ROBOT_CONTROL:
+		Prerequisite: robot-control
+		RequiresCondition: !build-incomplete && !lowpower
+	ProvidesPrerequisite:
+	RequiresBuildableArea:
+		AreaTypes: building
+		Adjacent: 2
+	SpawnSurvivors:
+		DeathTypes: ExplosionDeath, BulletDeath
+		Actors: e1, e1
+
 gatech:
+	Inherits@force-shield: ^ForceShieldSource
 	Inherits: ^BaseBuilding
 	Inherits@shape: ^3x2Shape
 	Buildable:
 		Queue: Building
 		BuildPaletteOrder: 80
-		Prerequisites: radar, gaweap, ~structures.allies
+		Prerequisites: radar, gaweap, ~structures.allies, ~techlevel.unrestricted
 		Description: actor-gatech.description
 	IsometricSelectable:
 		Height: 180
@@ -680,6 +741,9 @@ gatech:
 	Tooltip:
 		Name: actor-gatech.name
 	ProvidesPrerequisite@default:
+	ProvidesPrerequisite@TECH_EXPANSION:
+		Prerequisite: expansion-tech
+		RequiresCondition: !build-incomplete
 	Building:
 		Footprint: xx xx xx
 		Dimensions: 3,2
@@ -710,7 +774,7 @@ gawall:
 	Buildable:
 		Queue: Support
 		BuildPaletteOrder: 10
-		Prerequisites: barracks, ~structures.allies
+		Prerequisites: barracks, ~structures.allies, ~techlevel.low
 		Description: actor-gawall.description
 	Tooltip:
 		Name: actor-gawall.name
@@ -718,10 +782,12 @@ gawall:
 gapill:
 	Inherits: ^SupportBuilding
 	Inherits@AUTOTARGET: ^AutoTargetGround
+	# Defensive/support structures require a base but must not extend it.
+	-GivesBuildableArea:
 	Buildable:
 		Queue: Support
 		BuildPaletteOrder: 20
-		Prerequisites: barracks, ~structures.allies
+		Prerequisites: barracks, ~structures.allies, ~techlevel.low
 		Description: actor-gapill.description
 	Valued:
 		Cost: 500
@@ -758,12 +824,15 @@ gapill:
 		Adjacent: 5
 
 nasam:
+	Inherits@DISK: ^DiskDrainable
 	Inherits: ^VoxelLighting
 	Inherits@AUTOTARGET: ^AutoTargetAir
+	# Defensive/support structures require a base but must not extend it.
+	-GivesBuildableArea:
 	Buildable:
 		Queue: Support
 		BuildPaletteOrder: 30
-		Prerequisites: barracks, ~structures.allies
+		Prerequisites: barracks, ~structures.allies, ~techlevel.low
 		Description: actor-nasam.description
 	Valued:
 		Cost: 1000
@@ -777,7 +846,7 @@ nasam:
 	Armor:
 		Type: Steel
 	RevealsShroud:
-		Range: 7c0
+		Range: 12c0
 	IsometricSelectable:
 		Height: 45
 	Turreted:
@@ -785,11 +854,16 @@ nasam:
 		InitialFacing: 896
 		Offset: 550,0,0
 	AttackTurreted:
+		RescanWhileAttacking: true
 		Voice: Attack
 		PauseOnCondition: lowpower
 		RequiresCondition: !build-incomplete
 	Armament:
 		Weapon: RedEye2
+		LocalOffset: 500,200,900, 500,-200,900
+	Armament@INTERCEPTOR:
+		Name: secondary
+		Weapon: RedEye2Interceptor
 		LocalOffset: 500,200,900, 500,-200,900
 	BodyOrientation:
 		QuantizedFacings: 16
@@ -801,6 +875,15 @@ nasam:
 		Range: 12c0
 		Type: patriot
 	AutoTarget:
+		ScanRadius: 12
+		MinimumScanTimeInterval: 1
+		MaximumScanTimeInterval: 3
+		InitialStance: AttackAnything
+		ScanOnIdle: false
+	AutoTargetPriority@MISSILE:
+		ValidTargets: Missile
+		InvalidTargets: NoAutoTarget
+		Priority: 2
 	Power:
 		Amount: -50
 	GrantConditionOnPowerState@LOWPOWER:
@@ -810,13 +893,16 @@ nasam:
 		Adjacent: 5
 
 gtgcan:
+	Inherits@DISK: ^DiskDrainable
 	Inherits: ^VoxelLighting
 	Inherits@shape: ^2x2Shape
 	Inherits@AUTOTARGET: ^AutoTargetGround
+	# Defensive/support structures require a base but must not extend it.
+	-GivesBuildableArea:
 	Buildable:
 		Queue: Support
 		BuildPaletteOrder: 50
-		Prerequisites: radar, ~structures.france
+		Prerequisites: ~can-build-gtgcan
 		Description: actor-gtgcan.description
 	Valued:
 		Cost: 2000
@@ -904,6 +990,8 @@ gaorep:
 gaspysat:
 	Inherits: ^BaseBuilding
 	Inherits@shape: ^2x2Shape
+	# Defensive/support structures require a base but must not extend it.
+	-GivesBuildableArea:
 	Buildable:
 		Queue: Support
 		BuildPaletteOrder: 70
@@ -944,6 +1032,8 @@ gaspysat:
 
 gagap:
 	Inherits: ^SupportBuilding
+	# Defensive/support structures require a base but must not extend it.
+	-GivesBuildableArea:
 	Valued:
 		Cost: 1000
 	Tooltip:
@@ -977,10 +1067,12 @@ gagap:
 gaweat:
 	Inherits: ^BaseBuilding
 	Inherits@shape: ^3x3Shape
+	# Defensive/support structures require a base but must not extend it.
+	-GivesBuildableArea:
 	Buildable:
 		Queue: Support
 		BuildPaletteOrder: 90
-		Prerequisites: gatech, ~structures.allies, ~techlevel.unrestricted
+		Prerequisites: gatech, ~structures.allies, ~techlevel.unrestricted, ~!superweapon-ban.weather
 		BuildLimit: 1
 		Description: actor-gaweat.description
 	IsometricSelectable:
@@ -1015,6 +1107,7 @@ gaweat:
 		OrderName: WeatherControlDevice
 		ChargeInterval: 15000
 		Icon: lightningstorm
+		IconLabel: support-power-icon-lightning
 		Name: actor-gaweat.weathercontrolsupportpower-lightningstorm-name
 		Description: actor-gaweat.weathercontrolsupportpower-lightningstorm-description
 		InsufficientPowerSpeechNotification: WeathercontrolDeviceOffline
@@ -1030,19 +1123,45 @@ gaweat:
 		PauseOnCondition: lowpower
 		Cursor: weatherstorm
 		PaletteEffectType: LightningStorm
-	SupportPowerChargeBar:
 	WithSupportPowerChargedOverlay:
 	SpawnSurvivors:
 		DeathTypes: ExplosionDeath, BulletDeath
 		Actors: e1, e1, e1, e1, e1
 
+^ChronospherePower:
+	ChronoshiftPower@chronoshift:
+		OrderName: Chronoshift
+		Icon: chrono
+		IconLabel: support-power-icon-chrono
+		ChargeInterval: 7500
+		Name: actor-gacsph.chronoshiftpower-chronoshift-name
+		Description: actor-gacsph.chronoshiftpower-chronoshift-description
+		# Those sounds don't work: OpenRA/OpenRA#10540
+		# They also want to be played successive
+		#SelectTargetSound: schrlo1.wav, schrlo2a.wav schrlo2b.wav, schrlo2c.wav, schrlo3.wav
+		EndChargeSound: schropen.wav
+		EndChargeSpeechNotification: ChronosphereReady
+		DisplayTimerRelationships: Ally, Neutral, Enemy
+		DisplayRadarPing: True
+		KillCargo: False
+		SelectionCursor: chronosphere
+		TargetCursor: chronosphere
+		TargetOverlayPalette: effect75alpha
+		TargetAnimationImage: chrono
+		TargetAnimationSequence: warpout
+		Dimensions: 3, 3
+		Footprint: xxx xxx xxx
+
 gacsph:
+	Inherits@CHRONOSPHERE: ^ChronospherePower
 	Inherits: ^BaseBuilding
 	Inherits@shape: ^4x3Shape
+	# Defensive/support structures require a base but must not extend it.
+	-GivesBuildableArea:
 	Buildable:
 		Queue: Support
 		BuildPaletteOrder: 80
-		Prerequisites: gatech, ~structures.allies, ~techlevel.unrestricted
+		Prerequisites: gatech, ~structures.allies, ~techlevel.unrestricted, ~!superweapon-ban.chrono
 		Description: actor-gacsph.description
 		BuildLimit: 1
 	IsometricSelectable:
@@ -1078,32 +1197,16 @@ gacsph:
 		TargetTypes: Ground, C4, DetonateAttack, Structure, SpyInfiltrate
 	WithSupportPowerChargedOverlay:
 	ChronoshiftPower@chronoshift:
-		OrderName: Chronoshift
-		Icon: chrono
-		ChargeInterval: 7500
-		Name: actor-gacsph.chronoshiftpower-chronoshift-name
-		Description: actor-gacsph.chronoshiftpower-chronoshift-description
-		# Those sounds don't work: OpenRA/OpenRA#10540
-		# They also want to be played successive
-		#SelectTargetSound: schrlo1.wav, schrlo2a.wav schrlo2b.wav, schrlo2c.wav, schrlo3.wav
-		EndChargeSound: schropen.wav
-		EndChargeSpeechNotification: ChronosphereReady
-		DisplayTimerRelationships: Ally, Neutral, Enemy
-		DisplayRadarPing: True
-		KillCargo: False
-		SelectionCursor: chronosphere
-		TargetCursor: chronosphere
-		TargetOverlayPalette: effect75alpha
 		PauseOnCondition: lowpower
-		Dimensions: 3, 3
-		Footprint: xxx xxx xxx
 	SpawnSurvivors:
 		DeathTypes: ExplosionDeath, BulletDeath
 		Actors: e1, e1, e1, e1, e1
 
 atesla:
+	Inherits@DISK: ^DiskDrainable
 	Inherits: ^SupportBuilding
 	Inherits@AUTOTARGET: ^AutoTargetGround
+	-GivesBuildableArea:
 	Buildable:
 		Queue: Support
 		BuildPaletteOrder: 40
@@ -1128,15 +1231,38 @@ atesla:
 	Armament:
 		Weapon: PrismShot
 		LocalOffset: 0,0,2500
-	AttackTesla:
+	Armament@Support:
+		Name: support
+		Weapon: PrismSupport
+		LocalOffset: 0,0,2500
+		TargetRelationships: Ally
+	AttackPrismSupported:
+		Armaments: primary
 		Voice: Attack
-		ReloadDelay: 60
+		ReloadDelay: 45
+		InitialChargeDelay: 12
+		TicksPerHop: 3
+		ReceiverOffset: 0,0,2500
 		ChargeAudio: bpripow.wav
+		SupportArmament: support
+		BuffCondition: prism-stack
+		MaxSupporters: 3
 		PauseOnCondition: lowpower
 		RequiresCondition: !build-incomplete
+	FirepowerMultiplier@PRISM1:
+		Modifier: 200
+		RequiresCondition: prism-stack == 1
+	FirepowerMultiplier@PRISM2:
+		Modifier: 300
+		RequiresCondition: prism-stack == 2
+	FirepowerMultiplier@PRISM3:
+		Modifier: 400
+		RequiresCondition: prism-stack >= 3
 	Power:
 		Amount: -75
 	AutoTarget:
+		MinimumScanTimeInterval: 1
+		MaximumScanTimeInterval: 4
 	GrantConditionOnPowerState@LOWPOWER:
 		Condition: lowpower
 		ValidPowerStates: Low, Critical
@@ -1179,3 +1305,16 @@ repairpad:
 	Interactable:
 	Tooltip:
 		Name: actor-repairpad-name
+
+script-chronowarp:
+	AlwaysVisible:
+	Inherits: ^ChronospherePower
+	ChronoshiftPower@chronoshift:
+		OrderName: ChronoWarp
+		Name: script-chronowarp-name
+		SourcePower: Chronoshift
+		ChargeInterval: 1500
+		DisplayTimerRelationships: None
+		DisplayRadarPing: False
+		EndChargeSound:
+		EndChargeSpeechNotification:

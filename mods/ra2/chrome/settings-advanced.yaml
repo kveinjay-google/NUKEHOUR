@@ -7,157 +7,113 @@ Container@ADVANCED_PANEL:
 			Width: PARENT_WIDTH
 			Height: PARENT_HEIGHT
 			CollapseHiddenChildren: True
-			TopBottomSpacing: 5
-			ItemSpacing: 10
+			TopBottomSpacing: 8
+			ItemSpacing: 12
 			Children:
-				Background@NETWORK_SECTION_HEADER:
+				Container@REPLAY_RECORDING_ROW:
+					Width: PARENT_WIDTH - 24
+					Height: 86
+					Children:
+						Checkbox@RECORD_REPLAYS:
+							X: 16
+							Y: 4
+							Width: PARENT_WIDTH - 32
+							Height: 40
+							Text: replay-recording-option
+						Label@REPLAY_RECORDING_HINT:
+							X: 16
+							Y: 48
+							Width: PARENT_WIDTH - 32
+							Height: 30
+							Font: Tiny
+							Text: replay-recording-hint
+				Background@SKIRMISH_SECTION_HEADER:
 					X: 5
-					Width: PARENT_WIDTH - 24 - 10
-					Height: 13
-					Background: separator
+					Width: PARENT_WIDTH - 34
+					Height: 28
+					Background: settings-section-header
 					ClickThrough: True
 					Children:
 						Label@LABEL:
 							Width: PARENT_WIDTH
 							Height: PARENT_HEIGHT
-							Font: TinyBold
+							Font: Bold
 							Align: Center
-							Text: label-network-section-header
+							Text: label-settings-skirmish-section
+				Container@SKIRMISH_HEROES_ROW:
+					Width: PARENT_WIDTH - 24
+					Height: 86
+					Children:
+						Checkbox@UNLOCK_SKIRMISH_HEROES:
+							X: 16
+							Y: 4
+							Width: PARENT_WIDTH - 32
+							Height: 40
+							Text: skirmish-heroes-label
+						Label@SKIRMISH_HEROES_HINT:
+							X: 16
+							Y: 48
+							Width: PARENT_WIDTH - 32
+							Height: 30
+							Font: Tiny
+							Text: skirmish-heroes-settings-hint
+				Container@SPACER:
+					Height: 4
+				Background@NETWORK_SECTION_HEADER:
+					X: 5
+					Width: PARENT_WIDTH - 34
+					Height: 28
+					Background: settings-section-header
+					ClickThrough: True
+					Children:
+						Label@LABEL:
+							Width: PARENT_WIDTH
+							Height: PARENT_HEIGHT
+							Font: Bold
+							Align: Center
+							Text: label-settings-network-section
 				Container@ROW:
 					Width: PARENT_WIDTH - 24
-					Height: 20
+					Height: 44
 					Children:
 						Container@NAT_DISCOVERY_CONTAINER:
-							X: 10
-							Width: PARENT_WIDTH / 2 - 20
+							X: 16
+							Y: 6
+							Width: PARENT_WIDTH - 32
+							Height: 32
 							Children:
 								Checkbox@NAT_DISCOVERY:
 									Width: PARENT_WIDTH
-									Height: 20
+									Height: PARENT_HEIGHT
 									Font: Regular
 									Text: checkbox-nat-discovery-container
-				Container@ROW:
-					Width: PARENT_WIDTH - 24
-					Height: 20
-					Children:
-						Container@PERFGRAPH_CHECKBOX_CONTAINER:
-							X: 10
-							Width: PARENT_WIDTH / 2 - 20
-							Children:
-								Checkbox@PERFGRAPH_CHECKBOX:
-									Width: PARENT_WIDTH
-									Height: 20
-									Font: Regular
-									Text: checkbox-perfgraph-container
-				Container@ROW:
-					Width: PARENT_WIDTH - 24
-					Height: 50
-					Children:
-						Container@PERFTEXT_CHECKBOX_CONTAINER:
-							X: 10
-							Width: PARENT_WIDTH / 2 - 20
-							Children:
-								Checkbox@PERFTEXT_CHECKBOX:
-									Width: PARENT_WIDTH
-									Height: 20
-									Font: Regular
-									Text: checkbox-perftext-container
 				Container@SPACER:
-				Background@DEBUG_SECTION_HEADER:
+					Height: 4
+				Background@PERFORMANCE_SECTION_HEADER:
 					X: 5
-					Width: PARENT_WIDTH - 24 - 10
-					Height: 13
-					Background: separator
+					Width: PARENT_WIDTH - 34
+					Height: 28
+					Background: settings-section-header
 					ClickThrough: True
 					Children:
 						Label@LABEL:
 							Width: PARENT_WIDTH
 							Height: PARENT_HEIGHT
-							Font: TinyBold
+							Font: Bold
 							Align: Center
-							Text: label-debug-section-header
+							Text: label-settings-diagnostics-section
 				Container@ROW:
 					Width: PARENT_WIDTH - 24
-					Height: 40
+					Height: 44
 					Children:
-						Container@DEBUG_HIDDEN_CONTAINER:
-							X: 10
-							Width: PARENT_WIDTH - 10
+						Container@PERFTEXT_CHECKBOX_CONTAINER:
+							X: 16
+							Y: 6
+							Width: PARENT_WIDTH - 32
+							Height: 32
 							Children:
-								Label@A:
+								Checkbox@PERFTEXT_CHECKBOX:
 									Width: PARENT_WIDTH
-									Height: 20
-									Text: label-debug-hidden-container-a
-									Align: Center
-								Label@B:
-									Y: 20
-									Width: PARENT_WIDTH
-									Height: 20
-									Text: label-debug-hidden-container-b
-									Align: Center
-				Container@ROW:
-					Width: PARENT_WIDTH - 24
-					Height: 20
-					Children:
-						Container@BOTDEBUG_CHECKBOX_CONTAINER:
-							X: 10
-							Width: PARENT_WIDTH / 2 - 20
-							Children:
-								Checkbox@BOTDEBUG_CHECKBOX:
-									Width: PARENT_WIDTH
-									Height: 20
+									Height: PARENT_HEIGHT
 									Font: Regular
-									Text: checkbox-botdebug-container
-						Container@CHECKBOTSYNC_CHECKBOX_CONTAINER:
-							X: PARENT_WIDTH / 2 + 10
-							Width: PARENT_WIDTH / 2 - 20
-							Children:
-								Checkbox@CHECKBOTSYNC_CHECKBOX:
-									Width: PARENT_WIDTH
-									Height: 20
-									Font: Regular
-									Text: checkbox-checkbotsync-container
-				Container@ROW:
-					Width: PARENT_WIDTH - 24
-					Height: 20
-					Children:
-						Container@LUADEBUG_CHECKBOX_CONTAINER:
-							X: 10
-							Width: PARENT_WIDTH / 2 - 20
-							Children:
-								Checkbox@LUADEBUG_CHECKBOX:
-									Width: PARENT_WIDTH
-									Height: 20
-									Font: Regular
-									Text: checkbox-luadebug-container
-						Container@CHECKUNSYNCED_CHECKBOX_CONTAINER:
-							X: PARENT_WIDTH / 2 + 10
-							Width: PARENT_WIDTH / 2 - 20
-							Children:
-								Checkbox@CHECKUNSYNCED_CHECKBOX:
-									Width: PARENT_WIDTH
-									Height: 20
-									Font: Regular
-									Text: checkbox-checkunsynced-container
-				Container@ROW:
-					Width: PARENT_WIDTH - 24
-					Height: 20
-					Children:
-						Container@REPLAY_COMMANDS_CHECKBOX_CONTAINER:
-							X: 10
-							Width: PARENT_WIDTH / 2 - 20
-							Children:
-								Checkbox@REPLAY_COMMANDS_CHECKBOX:
-									Width: PARENT_WIDTH
-									Height: 20
-									Font: Regular
-									Text: checkbox-replay-commands-container
-						Container@PERFLOGGING_CHECKBOX_CONTAINER:
-							X: PARENT_WIDTH / 2 + 10
-							Width: PARENT_WIDTH / 2 - 20
-							Children:
-								Checkbox@PERFLOGGING_CHECKBOX:
-									Width: PARENT_WIDTH
-									Height: 20
-									Font: Regular
-									Text: checkbox-perflogging-container
+									Text: checkbox-perftext-container

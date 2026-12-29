@@ -1,0 +1,72 @@
+--- SDL_uikitevents.h.orig
++++ SDL_uikitevents.h
+@@ -24,6 +24,7 @@
+ #include "../SDL_sysvideo.h"
+
+ extern void UIKit_PumpEvents(_THIS);
++extern void UIKit_SetAnimationCallbackRunning(SDL_bool running);
+
+ extern void SDL_InitGCKeyboard(void);
+ extern SDL_bool SDL_HasGCKeyboard(void);
+--- SDL_uikitevents.m.orig
++++ SDL_uikitevents.m
+@@ -40,6 +40,7 @@
+ #endif
+
+ static BOOL UIKit_EventPumpEnabled = YES;
++static SDL_bool UIKit_AnimationCallbackRunning = SDL_FALSE;
+
+
+ @interface SDL_LifecycleObserver : NSObject
+@@ -121,6 +122,11 @@
+     [lifecycleObserver eventPumpChanged];
+ }
+
++void UIKit_SetAnimationCallbackRunning(SDL_bool running)
++{
++    UIKit_AnimationCallbackRunning = running;
++}
++
+ void UIKit_PumpEvents(_THIS)
+ {
+     /* Let the run loop run for a short amount of time: long enough for
+@@ -135,15 +141,20 @@
+         return;
+     }
+
+-    /* Pump most event types. */
+-    do {
+-        result = CFRunLoopRunInMode(kCFRunLoopDefaultMode, seconds, TRUE);
+-    } while (result == kCFRunLoopRunHandledSource);
++    /* UIKit is already dispatching events between CADisplayLink callbacks.
++       Entering the run loop again from the animation callback can re-enter
++       that callback before the current engine frame has finished. */
++    if (!UIKit_AnimationCallbackRunning) {
++        /* Pump most event types. */
++        do {
++            result = CFRunLoopRunInMode(kCFRunLoopDefaultMode, seconds, TRUE);
++        } while (result == kCFRunLoopRunHandledSource);
+
+-    /* Make sure UIScrollView objects scroll properly. */
+-    do {
+-        result = CFRunLoopRunInMode((CFStringRef)UITrackingRunLoopMode, seconds, TRUE);
+-    } while(result == kCFRunLoopRunHandledSource);
++        /* Make sure UIScrollView objects scroll properly. */
++        do {
++            result = CFRunLoopRunInMode((CFStringRef)UITrackingRunLoopMode, seconds, TRUE);
++        } while(result == kCFRunLoopRunHandledSource);
++    }
+
+     /* See the comment in the function definition. */
+ #if defined(SDL_VIDEO_OPENGL_ES) || defined(SDL_VIDEO_OPENGL_ES2)
+--- SDL_uikitviewcontroller.m.orig
++++ SDL_uikitviewcontroller.m
+@@ -213,7 +213,9 @@
+         UIKit_GL_RestoreCurrentContext();
+ #endif
+
++        UIKit_SetAnimationCallbackRunning(SDL_TRUE);
+         animationCallback(animationCallbackParam);
++        UIKit_SetAnimationCallbackRunning(SDL_FALSE);
+     }
+ }

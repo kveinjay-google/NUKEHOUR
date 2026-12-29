@@ -7,6 +7,8 @@ Container@CHAT_PANEL:
 	Logic: IngameChatLogic
 		OpenTeamChatKey: OpenTeamChat
 		OpenGeneralChatKey: OpenGeneralChat
+		OpenAllChatKey: RetailAllChat
+		RetailBeaconMessages: true
 		Templates:
 			Chat: CHAT_LINE_TEMPLATE
 			System: SYSTEM_LINE_TEMPLATE
@@ -23,11 +25,13 @@ Container@CHAT_PANEL:
 					Height: PARENT_HEIGHT
 					DisplayDurationMs: 10000
 					BottomSpacing: 3
-		Container@CHAT_CHROME:
+		Background@CHAT_CHROME:
+			Background: cc-mp-control
 			Width: PARENT_WIDTH
 			Height: PARENT_HEIGHT
 			Children:
 				Button@CHAT_MODE:
+					Background: cc-mp-control
 					Y: PARENT_HEIGHT - HEIGHT
 					Width: 50
 					Height: 25
@@ -37,11 +41,13 @@ Container@CHAT_PANEL:
 					TooltipText: button-chat-chrome-mode.tooltip
 					TooltipContainer: TOOLTIP_CONTAINER
 				TextField@CHAT_TEXTFIELD:
+					Background: cc-mp-field
 					X: 55
 					Y: PARENT_HEIGHT - HEIGHT
 					Width: 356
 					Height: 25
 				Button@CHAT_CLOSE:
+					Background: cc-mp-control
 					X: 416
 					Y: PARENT_HEIGHT - HEIGHT
 					Width: 24
@@ -54,6 +60,9 @@ Container@CHAT_PANEL:
 							Y: 8
 				LogicKeyListener@KEY_LISTENER:
 				ScrollPanel@CHAT_SCROLLPANEL:
+					Background: cc-mp-control
+					ScrollBarBackground: cc-mp-control
+					Button: cc-mp-control
 					Y: PARENT_HEIGHT - HEIGHT - 30
 					Width: PARENT_WIDTH
 					Height: 164

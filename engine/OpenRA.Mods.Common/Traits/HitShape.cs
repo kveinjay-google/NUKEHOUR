@@ -113,7 +113,16 @@ namespace OpenRA.Mods.Common.Traits
 			if (cachedTargetablePositions == null ||
 				cacheInput != newCacheInput)
 			{
-				cachedTargetablePositions = TargetablePositions(self).ToArray();
+				// The usual mobile shape has one offset. Avoid the iterator and
+				// ToArray builder, but never mutate an array retained by a caller.
+				if (!Info.UseTargetableCellsOffsets && Info.TargetableOffsets.Length == 1)
+				{
+					var offset = CalculateTargetableOffset(self, Info.TargetableOffsets[0]);
+					cachedTargetablePositions = new[] { self.CenterPosition + offset };
+				}
+				else
+					cachedTargetablePositions = TargetablePositions(self).ToArray();
+
 				cacheInput = newCacheInput;
 			}
 

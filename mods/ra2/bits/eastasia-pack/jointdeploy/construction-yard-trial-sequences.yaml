@@ -1,0 +1,77 @@
+construction-yard-operating:
+	icon:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/construction-yard-trial-cameo.png
+		Offset: 0,0
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-yard-metal.shp
+		Offset: 6,-48,128
+		DepthSprite: ra2|bits/eastasia-pack/jointdeploy/yard-phase-depth.shp
+	idle:
+		Start: 0
+		Length: 24
+		Tick: 80
+	damaged-idle:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-yard-burn.shp
+		Start: 0
+		Length: 24
+		Tick: 80
+	critical-idle:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-yard-burn.shp
+		Start: 24
+		Length: 24
+		Tick: 80
+	ground-shadow:
+		Start: 24
+		Length: 24
+		Tick: 80
+		ZRamp: 1
+		DepthSprite:
+		Offset: 6,-48,1
+		ZOffset: -512
+
+	make:
+		DepthSpriteFrame: 1
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-yard-ground91.shp
+		Start: 0
+		Length: 42
+		Tick: 40
+	make-shadow:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-yard-ground91.shp
+		Start: 42
+		Length: 42
+		Tick: 40
+		ZRamp: 1
+		DepthSprite:
+		Offset: 6,-48,1
+		ZOffset: -512
+	build:
+		Start: 0
+		Length: 24
+		Tick: 60
+	damaged-build:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-yard-burn.shp
+		Start: 0
+		Length: 24
+		Tick: 60
+	critical-build:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-yard-burn.shp
+		Start: 24
+		Length: 24
+		Tick: 60
+
+	return-home:
+		Start: 0
+		Length: 24
+		Tick: 40
+
+	damaged-return-home:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-yard-burn.shp
+		Start: 0
+		Length: 24
+		Tick: 40
+
+	critical-return-home:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-yard-burn.shp
+		Start: 24
+		Length: 24
+		Tick: 40

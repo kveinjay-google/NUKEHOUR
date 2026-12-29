@@ -1,64 +1,93 @@
-Background@SETTINGS_PANEL:
+StretchBackground@SETTINGS_PANEL:
 	Logic: SettingsLogic
-		ButtonStride: 0, 44
+		ButtonStride: 0, 76
 		Panels:
 			DISPLAY_PANEL: button-settings-tab-display
 			AUDIO_PANEL: button-settings-tab-audio
 			INPUT_PANEL: button-settings-tab-input
 			HOTKEYS_PANEL: button-settings-tab-hotkeys
 			ADVANCED_PANEL: button-settings-tab-advanced
-	Background: settings-panel
+			AI_PANEL: ai-settings-tab
+	Background: settings-v3-background
+	TabletBackground: settings-ipad-fullscreen
+	TabletFillViewport: false
+	TabletPreserveAspectRatio: false
+	PreserveAspectRatio: false
+	ClickThrough: false
+	OpaqueSurface: true
+	SettingsSurface: true
+	CompactPhoneSurface: true
 	X: (WINDOW_WIDTH - WIDTH) / 2
 	Y: (WINDOW_HEIGHT - HEIGHT) / 2
-	Width: 1000
-	Height: 580
+	Width: WINDOW_WIDTH - 32
+	Height: WINDOW_HEIGHT - 32
 	Children:
 		Label@SETTINGS_LABEL_TITLE:
-			Y: 22
-			Width: PARENT_WIDTH
-			Height: 28
+			X: PARENT_WIDTH * 21 / 100
+			Y: PARENT_HEIGHT * 11 / 100
+			Width: 300
+			Height: 48
 			Text: button-settings-title
-			Align: Center
-			Font: Bold
+			Align: Left
+			Font: SettingsTitle
+			Shadow: true
+		Label@SETTINGS_LABEL_CONTEXT:
+			X: PARENT_WIDTH * 50 / 100
+			Y: PARENT_HEIGHT * 11 / 100
+			Width: PARENT_WIDTH * 44 / 100
+			Height: 48
+			Align: Right
+			Font: MediumBold
 			Shadow: true
 		Button@RESET_BUTTON:
-			X: 28
-			Y: PARENT_HEIGHT - 52
-			Width: 160
-			Height: 36
+			X: PARENT_WIDTH * 21 / 100
+			Y: PARENT_HEIGHT * 86 / 100
+			Width: PARENT_WIDTH * 35 / 100
+			Height: PARENT_HEIGHT * 7 / 100
 			VisualHeight: 0
-			Background: menu-button
+			Background: settings-v3-navigation
+			StretchBackground: false
 			Text: button-settings-panel-reset
-			Font: Bold
+			Font: SettingsBold
 		Button@BACK_BUTTON:
 			Key: escape
-			X: PARENT_WIDTH - 188
-			Y: PARENT_HEIGHT - 52
-			Width: 160
-			Height: 36
+			X: PARENT_WIDTH * 59 / 100
+			Y: PARENT_HEIGHT * 86 / 100
+			Width: PARENT_WIDTH * 35 / 100
+			Height: PARENT_HEIGHT * 7 / 100
 			VisualHeight: 0
-			Background: menu-button
+			Background: settings-v3-navigation
+			StretchBackground: false
 			Text: button-back
-			Font: Bold
+			Font: SettingsBold
 		Container@SETTINGS_TAB_CONTAINER:
-			X: 28
-			Y: 64
-			Width: PARENT_WIDTH
-			Height: 36
+			X: PARENT_WIDTH * 4 / 100
+			Y: PARENT_HEIGHT * 13 / 100
+			Width: PARENT_WIDTH * 13 / 100
+			Height: PARENT_HEIGHT * 65 / 100
 			Children:
 				Button@BUTTON_TEMPLATE:
-					Width: 168
-					Height: 36
+					Width: PARENT_WIDTH
+					Height: 66
 					VisualHeight: 0
-					Background: menu-button
-					Font: Bold
+					Background: settings-v3-navigation
+					StretchBackground: false
+					Font: SettingsBold
+		Background@SETTINGS_CONTENT_WELL:
+			X: PARENT_WIDTH * 21 / 100
+			Y: PARENT_HEIGHT * 18 / 100
+			Width: PARENT_WIDTH * 73 / 100
+			Height: PARENT_HEIGHT * 65 / 100
+			Background: settings-v2-scrollpanel
+			Visible: false
+			ClickThrough: True
 		Container@PANEL_CONTAINER:
 			Width: PARENT_WIDTH
 			Height: PARENT_HEIGHT
 			Children:
 				Container@PANEL_TEMPLATE:
-					X: 208
-					Y: 112
-					Width: PARENT_WIDTH - 208 - 28
-					Height: PARENT_HEIGHT - 112 - 68
+					X: PARENT_WIDTH * 21 / 100
+					Y: PARENT_HEIGHT * 18 / 100
+					Width: PARENT_WIDTH * 73 / 100
+					Height: PARENT_HEIGHT * 65 / 100
 		TooltipContainer@SETTINGS_TOOLTIP_CONTAINER:

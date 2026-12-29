@@ -18,12 +18,31 @@ namespace OpenRA.Mods.Cnc.Traits
 	public class CloneableType { }
 
 	[Desc("Actors with the \"ClonesProducedUnits\" trait will produce a free duplicate of me.")]
-	public class CloneableInfo : TraitInfo<Cloneable>
+	public class CloneableInfo : TraitInfo
 	{
 		[FieldLoader.Require]
 		[Desc("This unit's cloneable type is:")]
 		public readonly BitSet<CloneableType> Types = default;
+
+		[Desc("Maximum successful duplicates of each produced unit. Zero means unlimited.")]
+		public readonly int MaxClonesPerProduction = 0;
+
+		public override object Create(ActorInitializer init) => new Cloneable(this);
 	}
 
-	public class Cloneable { }
+	public class Cloneable : ISync
+	{
+		readonly CloneableInfo info;
+
+		[Sync(IosHashMethod = nameof(HashClonesProduced))]
+		int clonesProduced;
+
+		public Cloneable(CloneableInfo info) { this.info = info; }
+
+		public bool CanClone => info.MaxClonesPerProduction <= 0 || clonesProduced < info.MaxClonesPerProduction;
+
+		public void NotifyCloneProduced() { clonesProduced++; }
+
+		static int HashClonesProduced(object trait) => ((Cloneable)trait).clonesProduced;
+	}
 }

@@ -1,0 +1,96 @@
+^BaseWorld:
+	PaletteFromFile@factory-v3-trial:
+		Name: factory-v3-trial
+		Filename: ra2|bits/eastasia-pack/jointdeploy/flush-hoist.pal
+		ShadowIndex: 1
+	PlayerColorPalette@factory-v3-player:
+		BasePalette: factory-v3-trial
+		BaseName: factory-v3-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+
+cn-naweap:
+	Building:
+		Dimensions: 5,4
+		Footprint: xxxx= xxxx= xxxx= xxxx=
+	ConstructionLayers:
+	-WithExitOverlay@door:
+	RenderSprites:
+		Image: factory-v3-trial
+		PlayerPalette: factory-v3-player
+	WithIdleOverlay@trial-shadow:
+		Sequence: ground-shadow
+		Palette: factory-v3-trial
+
+	Production:
+		Produces: Vehicle, FactoryVTOL
+	FactoryApron:
+		Offset: 5,1
+	Exit@vtol:
+		RequiresCondition: !apron-blocked
+		ProductionTypes: FactoryVTOL
+		ExitCell: 5,1
+		SpawnOffset: 2534,1810,0
+		Facing: 640
+	Exit@1:
+		ProductionTypes: Vehicle
+		ExitCell: 4,1
+		SpawnOffset: 512,-512,0
+		ExitDelay: 28
+	-WithSpriteBody:
+	-WithIdleOverlay@trial-shadow:
+	WithProductionDoorBody:
+		PauseOnCondition: factory-dark && !build-incomplete
+		ClearanceCells: 3
+		DepartingCondition: bay-clearing
+		OperatingPhases: 12
+		TicksPerPhase: 2
+	WithSynchronizedSpriteBody@ground-shadow:
+		Name: ground-shadow
+		Sequence: ground-shadow
+		Palette: factory-v3-trial
+		SequenceMap:
+			make: make-shadow
+		ForceToGround: True
+
+	GrantConditionOnPowerState@factory:
+		Condition: factory-dark
+		ValidPowerStates: Low, Critical
+	AffectedByPowerOutage:
+		Condition: factory-dark
+	WithSynchronizedSpriteBody@work:
+		Name: work
+		Sequence: work
+		RequiresCondition: !factory-dark && !build-incomplete
+		Palette: factory-v3-trial
+
+
+	WithProductionOverlay@assembly:
+		RequiresCondition: !factory-dark && !build-incomplete && !bay-clearing
+		Sequence: assembly
+		Palette: factory-v3-trial
+
+cn-narefn:
+	ConstructionLayers:
+
+cn-natech:
+	ConstructionLayers:
+
+cn-nanrct:
+	ConstructionLayers:
+
+cn-naclon:
+	ConstructionLayers:
+
+cn-namisl:
+	ConstructionLayers:
+
+cn-nayard:
+	ConstructionLayers:
+
+cn-zep:
+	Buildable:
+		BuildAtProductionType: FactoryVTOL
+
+pla-recon-drone:
+	Buildable:
+		BuildAtProductionType: FactoryVTOL

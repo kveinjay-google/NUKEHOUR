@@ -11,7 +11,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using OpenRA.Primitives;
 
 namespace OpenRA.Traits
@@ -91,11 +90,30 @@ namespace OpenRA.Traits
 
 		public static IEnumerable<Actor> SubsetWithHighestSelectionPriority(this IEnumerable<Actor> actors, Modifiers modifiers)
 		{
-			return actors.GroupBy(x => x.SelectionPriority(modifiers))
-				.OrderByDescending(g => g.Key)
-				.Select(g => g.AsEnumerable())
-				.DefaultIfEmpty(NoActors)
-				.FirstOrDefault();
+			if (actors == null)
+				throw new ArgumentNullException(nameof(actors));
+
+			// Keep the leading group in source order, including ties and duplicates.
+			// Materialize immediately so later owner or modifier changes cannot affect it.
+			List<Actor> best = null;
+			var highest = int.MinValue;
+			foreach (var actor in actors)
+			{
+				var priority = actor.SelectionPriority(modifiers);
+				if (priority < highest)
+					continue;
+
+				if (priority > highest)
+				{
+					best?.Clear();
+					highest = priority;
+				}
+
+				best ??= new List<Actor>();
+				best.Add(actor);
+			}
+
+			return best == null ? NoActors : best;
 		}
 	}
 }

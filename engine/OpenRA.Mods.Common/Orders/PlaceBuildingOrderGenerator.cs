@@ -298,6 +298,8 @@ namespace OpenRA.Mods.Common.Orders
 						t,
 						MakeCellType(
 							isCloseEnough &&
+							world.Map.Contains(topLeft) && world.Map.Contains(t) &&
+							world.Map.Height[t] == world.Map.Height[topLeft] &&
 							world.IsCellBuildable(t, actorInfo, buildingInfo) &&
 							(resourceLayer == null || resourceLayer.GetResource(t).Type == null)));
 			}

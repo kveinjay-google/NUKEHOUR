@@ -1,0 +1,39 @@
+arch-mcv:
+	idle: ra2|bits/eastasia-pack/arch/kizuna
+arch-ore:
+	idle: ra2|bits/eastasia-pack/arch/kogan
+	unload: ra2|bits/eastasia-pack/arch/kogan-unload
+eas-finished-hayate:
+	idle: ra2|bits/eastasia-pack/arch/finish-hayate-body
+	turret: ra2|bits/eastasia-pack/eastasia/models/hayate-turret
+	barrel: ra2|bits/eastasia-pack/eastasia/models/hayate-barrel
+eas-finished-raijin:
+	idle: ra2|bits/eastasia-pack/arch/finish-raijin-body
+	turret: ra2|bits/eastasia-pack/eastasia/models/raijin-turret
+	turret-stage1: ra2|bits/eastasia-pack/eastasia/models/raijin-charge1
+	turret-stage2: ra2|bits/eastasia-pack/eastasia/models/raijin-charge2
+	turret-stage3: ra2|bits/eastasia-pack/eastasia/models/raijin-charge3
+eas-finished-kagero:
+	idle: ra2|bits/eastasia-pack/arch/finish-kagero-body
+arch-kite:
+	idle: ra2|bits/eastasia-pack/arch/kite
+	wheels: ra2|bits/eastasia-pack/arch/kite-wheels
+	turret-missile: ra2|bits/eastasia-pack/eastasia/models/kite-missile
+	turret-mg: ra2|bits/eastasia-pack/eastasia/models/kite-mg
+	turret-repair: ra2|bits/eastasia-pack/eastasia/models/kite-repair
+	turret-hitech: ra2|bits/eastasia-pack/eastasia/models/kite-hitech
+arch-swallow:
+	idle: ra2|bits/eastasia-pack/arch/swallow
+arch-kumo:
+	idle: ra2|bits/eastasia-pack/arch/kumo
+arch-rain:
+	idle: ra2|bits/eastasia-pack/arch/rain
+	empty: ra2|bits/eastasia-pack/arch/rain-empty
+arch-mist:
+	idle: ra2|bits/eastasia-pack/arch/mist
+arch-dawn:
+	idle: ra2|bits/eastasia-pack/arch/dawn
+arch-ferry:
+	idle: ra2|bits/eastasia-pack/arch/ferry
+
+

@@ -155,7 +155,11 @@ namespace OpenRA
 			}
 		}
 
-		public DiagnosticTraceSnapshot Snapshot()
+		public DiagnosticTraceSnapshot Snapshot() => Snapshot(true);
+
+		internal DiagnosticTraceSnapshot ActiveOnly() => Snapshot(false);
+
+		DiagnosticTraceSnapshot Snapshot(bool includeHistory)
 		{
 			if (!Monitor.TryEnter(sync))
 				return new DiagnosticTraceSnapshot
@@ -170,8 +174,8 @@ namespace OpenRA
 			try
 			{
 				DrainPendingEnds();
-				var result = new DiagnosticTraceEvent[count];
-				for (var i = 0; i < count; i++)
+				var result = includeHistory ? new DiagnosticTraceEvent[count] : Array.Empty<DiagnosticTraceEvent>();
+				for (var i = 0; i < result.Length; i++)
 					result[i] = events[(start + i) % events.Length];
 
 				var active = scopes.Values.Where(s => s.Count > 0).Select(stack => new DiagnosticActiveScope
@@ -188,7 +192,8 @@ namespace OpenRA
 					DroppedEvents = Interlocked.Read(ref droppedEvents),
 					Events = result,
 					ActiveScopes = active,
-					Heartbeats = new Dictionary<DiagnosticSubsystem, DiagnosticHeartbeat>(heartbeats)
+					Heartbeats = includeHistory ? new Dictionary<DiagnosticSubsystem, DiagnosticHeartbeat>(heartbeats) :
+						new Dictionary<DiagnosticSubsystem, DiagnosticHeartbeat>()
 				};
 			}
 			finally

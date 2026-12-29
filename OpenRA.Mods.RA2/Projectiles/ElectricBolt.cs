@@ -23,6 +23,9 @@ namespace OpenRA.Mods.RA2.Projectiles
 	[Desc("Not a sprite, but an engine effect.")]
 	public class ElectricBoltInfo : IProjectileInfo
 	{
+		[Desc("Apply warheads to the targeted actor instead of the impact cell.")]
+		public readonly bool HitTargetActor = false;
+
 		[Desc("The width of the zap.")]
 		public readonly WDist Width = new(12);
 
@@ -141,7 +144,11 @@ namespace OpenRA.Mods.RA2.Projectiles
 					info.LaunchEffectImage, info.LaunchEffectSequence, info.LaunchEffectPalette)));
 
 			if (ticks == 0)
-				args.Weapon.Impact(Target.FromPos(target), new WarheadArgs(args));
+			{
+				var impactTarget = info.HitTargetActor && args.GuidedTarget.IsValidFor(args.SourceActor)
+					? args.GuidedTarget : Target.FromPos(target);
+				args.Weapon.Impact(impactTarget, new WarheadArgs(args) { ImpactPosition = target });
+			}
 
 			if (++ticks >= info.Duration)
 				world.AddFrameEndTask(w => w.Remove(this));

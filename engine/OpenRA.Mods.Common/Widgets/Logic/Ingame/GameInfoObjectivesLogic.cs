@@ -83,7 +83,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				var checkbox = widget.Get<CheckboxWidget>("OBJECTIVE_STATUS");
 				checkbox.IsChecked = () => objective.State != ObjectiveState.Incomplete;
 				checkbox.GetCheckmark = () => objective.State == ObjectiveState.Completed ? "tick" : "cross";
-				checkbox.GetText = () => objective.Description;
+				checkbox.GetText = () => FluentProvider.GetMessage(objective.Description);
 
 				parent.AddChild(widget);
 			}

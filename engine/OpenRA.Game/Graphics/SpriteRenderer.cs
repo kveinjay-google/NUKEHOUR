@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using OpenRA.Primitives;
+using OpenRA.Support;
 
 namespace OpenRA.Graphics
 {
@@ -45,12 +46,14 @@ namespace OpenRA.Graphics
 			{
 				for (var i = 0; i < sheetCount; i++)
 				{
-					shader.SetTexture(SheetIndexToTextureName[i], sheets[i].GetTexture());
+					using (PerformanceCategoryProfiler.Global.Measure("Sprite Texture"))
+						shader.SetTexture(SheetIndexToTextureName[i], sheets[i].GetTexture());
 					sheets[i] = null;
 				}
 
 				renderer.Context.SetBlendMode(currentBlend);
-				shader.PrepareRender();
+				using (PerformanceCategoryProfiler.Global.Measure("Sprite Prepare"))
+					shader.PrepareRender();
 
 				renderer.DrawQuadBatch(ref vertices, shader, vertexCount);
 				renderer.Context.SetBlendMode(BlendMode.None);

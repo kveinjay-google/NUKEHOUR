@@ -14,6 +14,12 @@ using System.Collections.Generic;
 
 namespace OpenRA.Mods.Common.Installer
 {
+	// Optional non-fatal publication details; successful actions must not throw to report rejected files.
+	public interface ISourceActionWarnings
+	{
+		IReadOnlyList<string> Warnings { get; }
+	}
+
 	public interface ISourceAction
 	{
 		void RunActionOnSource(MiniYaml actionYaml, string path, ModData modData, List<string> extracted, Action<string> updateMessage);

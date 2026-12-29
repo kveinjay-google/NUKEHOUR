@@ -274,9 +274,11 @@ namespace OpenRA.Mods.Common.Traits
 		readonly (CPos, SubCell)[] targetableCells;
 		readonly CPos[] transitOnlyCells;
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashTopLeft))]
 		public CPos TopLeft { get; }
 		public WPos CenterPosition { get; }
+
+		static int HashTopLeft(object trait) => Sync.HashCPos(((Building)trait).TopLeft);
 
 		public Building(ActorInitializer init, BuildingInfo info)
 		{

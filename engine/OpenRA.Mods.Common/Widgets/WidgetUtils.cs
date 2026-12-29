@@ -88,15 +88,77 @@ namespace OpenRA.Mods.Common.Widgets
 			Game.Renderer.SpriteRenderer.DrawSprite(s, p, pos - 0.5f * scale * s.Size, scale);
 		}
 
+		internal static bool UsesStretchedMetalPanel(string collection) =>
+			collection != null && (collection.StartsWith("lobby-metal-", StringComparison.Ordinal)
+				|| collection.StartsWith("soviet-console-", StringComparison.Ordinal)
+				|| collection.StartsWith("map-browser-", StringComparison.Ordinal)
+				|| collection.StartsWith("cc-gamesave-control", StringComparison.Ordinal)
+				|| collection.StartsWith("settings-form-field", StringComparison.Ordinal));
+
+		internal static bool UsesStretchedSettingsPanel(string collection)
+		{
+			if (collection == null)
+				return false;
+
+			const string themePrefix = "tactical-theme-";
+			if (collection.StartsWith(themePrefix, StringComparison.Ordinal))
+				collection = collection.Substring(themePrefix.Length);
+
+			return collection.StartsWith("settings-v3-navigation", StringComparison.Ordinal)
+				|| collection.StartsWith("settings-v2-control", StringComparison.Ordinal)
+				|| collection.StartsWith("settings-tab", StringComparison.Ordinal);
+		}
+
 		public static void DrawPanel(string collection, Rectangle bounds)
 		{
+			if (ChromeProvider.IsTransparentPanel(collection)) return;
+			if (collection?.StartsWith("match-options-", StringComparison.Ordinal) == true)
+			{
+				LobbyPosterArt.DrawPanel(collection, bounds, 8);
+				return;
+			}
+			// Preserve the authored 18px frame and fit the complete interior gradient.
+			// Tiling crops the center on compact buttons, leaving a visible seam at the right edge.
+			if (UsesStretchedSettingsPanel(collection))
+			{
+				LobbyPosterArt.DrawPanel(collection, bounds, 18);
+				return;
+			}
+
+			// Scale the machined button surfaces without repeating their metal shading.
+			if (UsesStretchedMetalPanel(collection))
+			{
+				LobbyPosterArt.DrawPanel(collection, bounds, collection == "soviet-console-fill" ? 0 : 10);
+				return;
+			}
+
 			var sprites = ChromeProvider.TryGetPanelImages(collection);
 			if (sprites != null)
 				DrawPanel(bounds, sprites);
+			else if (!string.IsNullOrEmpty(collection))
+			{
+				ChromeProvider.ReportMissingArt(collection);
+				FillRectWithColor(bounds, Color.Black);
+			}
 		}
 
 		public static void FillRectWithSprite(Rectangle r, Sprite s)
+			=> FillRectWithSprite(r, s, DrawSprite);
+
+		public static void FillRectWithSprite(Rectangle r, Sprite s, Action<Sprite, float2, float2> drawSprite)
 		{
+			if (r.Width <= 0 || r.Height <= 0)
+				return;
+
+			// A single texel is a solid fill, even when the UI scales its sprite size.
+			// Stretch it once instead of submitting a quad for every pixel of a panel.
+			// Larger sprites must keep tiling so patterned artwork is not distorted.
+			if (s.Bounds.Width == 1 && s.Bounds.Height == 1)
+			{
+				drawSprite(s, new float2(r.Left, r.Top), new float2(r.Width, r.Height));
+				return;
+			}
+
 			var scale = s.Size.X / s.Bounds.Width;
 			for (var x = (float)r.Left; x < r.Right; x += s.Size.X)
 			{
@@ -115,7 +177,7 @@ namespace OpenRA.Mods.Common.Widgets
 						ss = new Sprite(s.Sheet, rr, s.Channel, scale);
 					}
 
-					DrawSprite(ss, new float2(x, y));
+					drawSprite(ss, new float2(x, y), new float2(ss.Size.X, ss.Size.Y));
 				}
 			}
 		}
@@ -324,9 +386,26 @@ namespace OpenRA.Mods.Common.Widgets
 		public static void BindButtonIcon(ButtonWidget button)
 		{
 			var icon = button.Get<ImageWidget>("ICON");
+			var cache = new CachedTransform<
+				(string Collection, string ImageName, bool Disabled, bool Pressed, bool Hover, bool Focused, bool Highlighted), Sprite>(args =>
+				{
+					var collectionName = args.Collection + (args.Highlighted ? "-highlighted" : "");
+					var variantImageName = GetStatefulImageName(
+						args.ImageName, args.Disabled, args.Pressed, args.Hover, args.Focused);
+					return ChromeProvider.TryGetImage(collectionName, variantImageName) ??
+						ChromeProvider.GetImage(collectionName, args.ImageName);
+				});
 
-			var cache = GetCachedStatefulImage(icon.ImageCollection, icon.ImageName);
-			icon.GetSprite = () => cache.Update((button.IsDisabled(), button.IsVisuallyPressed, Ui.MouseOverWidget == button, false, button.IsHighlighted()));
+			icon.GetSprite = () => cache.Update((
+				icon.GetImageCollection(), icon.GetImageName(), button.IsDisabled(), button.IsVisuallyPressed,
+				Ui.MouseOverWidget == button, false, button.IsHighlighted()));
+		}
+
+		public static void BindButtonIcon(ButtonWidget button, Func<string> getImageName)
+		{
+			var icon = button.Get<ImageWidget>("ICON");
+			icon.GetImageName = getImageName;
+			BindButtonIcon(button);
 		}
 
 		public static void BindPlayerNameAndStatus(LabelWidget label, Player p)

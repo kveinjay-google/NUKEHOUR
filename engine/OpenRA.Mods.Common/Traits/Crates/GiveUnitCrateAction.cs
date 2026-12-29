@@ -58,6 +58,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (info.ValidFactions.Count > 0 && !info.ValidFactions.Contains(collector.Owner.Faction.InternalName))
 				return false;
 
+			var limits = collector.World.WorldActor.TraitOrDefault<PopulationLimits>();
+			var owner = info.Owner == null ? collector.Owner : collector.World.Players.First(p => p.InternalName == info.Owner);
+			if (limits != null && limits.Enabled && !limits.Snapshot(owner).CanAdd(limits.PlayerLimit, limits.TotalLimit,
+				info.Units.Count(a => PopulationLimits.Counts(collector.World.Map.Rules.Actors[a]))))
+				return false;
+
 			var pathFinder = collector.World.WorldActor.TraitOrDefault<IPathFinder>();
 			var locomotorsByName = collector.World.WorldActor.TraitsImplementing<Locomotor>().ToDictionary(l => l.Info.Name);
 			foreach (var unit in info.Units)
@@ -87,7 +93,8 @@ namespace OpenRA.Mods.Common.Traits
 				foreach (var unit in info.Units)
 				{
 					var location = ChooseEmptyCellNear(collector, unit, pathFinder, locomotorsByName);
-					if (location != null)
+					if (location != null && PopulationLimits.CanSpawn(w,
+						info.Owner == null ? collector.Owner : w.Players.First(p => p.InternalName == info.Owner), unit))
 					{
 						var actor = w.CreateActor(unit, new TypeDictionary
 						{

@@ -24,13 +24,19 @@ namespace OpenRA.Mods.Common.Traits
 			this.nudger = nudger;
 		}
 
-		protected override void OnFirstRun(Actor self)
+		public override bool Tick(Actor self)
 		{
+			if (IsCanceling)
+				return true;
+
 			var move = self.Trait<IMove>();
 			if (move is Mobile mobile)
 			{
-				if (mobile.IsTraitDisabled || mobile.IsTraitPaused || mobile.IsImmovable)
-					return;
+				if (mobile.IsTraitDisabled || mobile.IsImmovable)
+					return true;
+
+				if (mobile.IsTraitPaused)
+					return !mobile.HasMoveOverride;
 
 				var cell = mobile.GetAdjacentCell(nudger.Location);
 				if (cell != null)
@@ -39,11 +45,11 @@ namespace OpenRA.Mods.Common.Traits
 			else if (move is Aircraft aircraft)
 			{
 				if (aircraft.IsTraitDisabled || aircraft.IsTraitPaused || aircraft.RequireForceMove)
-					return;
+					return true;
 
 				// Disable nudging if the aircraft is outside the map.
 				if (!self.World.Map.Contains(self.Location))
-					return;
+					return true;
 
 				var offset = new WVec(0, -self.World.SharedRandom.Next(512, 2048), 0)
 					.Rotate(WRot.FromFacing(self.World.SharedRandom.Next(256)));
@@ -52,6 +58,8 @@ namespace OpenRA.Mods.Common.Traits
 				QueueChild(new Fly(self, target, targetLineColor: aircraft.Info.TargetLineColor));
 				aircraft.UnReserve();
 			}
+
+			return true;
 		}
 
 		public override IEnumerable<TargetLineNode> TargetLineNodes(Actor self)

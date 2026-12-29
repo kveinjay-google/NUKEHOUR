@@ -72,6 +72,9 @@ namespace OpenRA.Mods.Common.Traits
 		[Desc("Can the actor be ordered to move in to shroud?")]
 		public readonly bool MoveIntoShroud = true;
 
+		[Desc("Allow movement on allocated terrain outside playable bounds. Campaign compatibility candidate; does not change visibility or camera bounds.")]
+		public readonly bool AllowOutsidePlayableBounds = false;
+
 		[Desc("e.g. crate, wall, infantry")]
 		public readonly BitSet<CrushClass> Crushes = default;
 
@@ -126,6 +129,9 @@ namespace OpenRA.Mods.Common.Traits
 		public virtual bool DisableDomainPassabilityCheck => false;
 
 		public override object Create(ActorInitializer init) { return new Locomotor(init.Self, this); }
+
+		[Desc("Use allocated map terrain for player and scripted movement, independently of projected camera bounds.")]
+		public readonly bool UseMapTerrainBounds;
 	}
 
 	public class Locomotor : IWorldLoaded
@@ -174,6 +180,13 @@ namespace OpenRA.Mods.Common.Traits
 					terrainInfos[i] = LocomotorInfo.TerrainInfo.Impassable;
 		}
 
+		public bool ContainsCell(CPos cell)
+		{
+			// CellLayer.Contains also rejects mirrored invalid isometric coordinates.
+			return Info.UseMapTerrainBounds || Info.AllowOutsidePlayableBounds
+				? world.Map.Tiles.Contains(cell) : world.Map.Contains(cell);
+		}
+
 		public short MovementCostForCell(CPos cell)
 		{
 			return MovementCostForCell(cell, null);
@@ -181,7 +194,7 @@ namespace OpenRA.Mods.Common.Traits
 
 		short MovementCostForCell(CPos cell, CPos? fromCell)
 		{
-			if (!world.Map.Contains(cell))
+			if (!ContainsCell(cell))
 				return PathGraph.MovementCostForUnreachableCell;
 
 			// Prevent units from jumping over height discontinuities.
@@ -192,7 +205,16 @@ namespace OpenRA.Mods.Common.Traits
 					return PathGraph.MovementCostForUnreachableCell;
 			}
 
-			return cellsCost[cell.Layer][cell];
+			// A map actor can be created on a custom movement layer before that
+			// layer has supplied terrain data for this locomotor.  This occurs on
+			// retail campaign maps that start actors on bridge cells.  Treat the
+			// missing layer as impassable instead of crashing while the bridge
+			// validates its initial footprint.
+			if (cellsCost == null || cell.Layer >= cellsCost.Length)
+				return PathGraph.MovementCostForUnreachableCell;
+
+			var layer = cellsCost[cell.Layer];
+			return layer != null ? layer[cell] : PathGraph.MovementCostForUnreachableCell;
 		}
 
 		public int MovementSpeedForCell(CPos cell)
@@ -310,7 +332,7 @@ namespace OpenRA.Mods.Common.Traits
 
 		public bool CanStayInCell(CPos cell)
 		{
-			if (!world.Map.Contains(cell))
+			if (!ContainsCell(cell))
 				return false;
 
 			return !GetCache(cell).CellFlag.HasCellFlag(CellFlag.HasTransitOnlyActor);

@@ -15,6 +15,11 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Common.Traits
 {
+	public interface IBotSupportPowerTarget
+	{
+		CPos? PreferredTarget(Player owner, SupportPowerInfo power);
+	}
+
 	[TraitLocation(SystemActors.Player)]
 	[Desc("Manages bot support power handling.")]
 	public class SupportPowerBotModuleInfo : ConditionalTraitInfo, Requires<SupportPowerManagerInfo>
@@ -66,6 +71,7 @@ namespace OpenRA.Mods.Common.Traits
 
 		void IBotTick.BotTick(IBot bot)
 		{
+			var overrideTargets = world.WorldActor.TraitsImplementing<IBotSupportPowerTarget>();
 			foreach (var sp in supportPowerManager.Powers.Values)
 			{
 				if (sp.Disabled)
@@ -79,13 +85,23 @@ namespace OpenRA.Mods.Common.Traits
 
 				// If we have recently tried and failed to find a use location for a power, then do not try again until later
 				var isDelayed = waitingPowers[sp] > 0;
-				if (sp.Ready && !isDelayed && powerDecisions.TryGetValue(sp.Info.OrderName, out var powerDecision))
+				if (sp.Ready && !isDelayed)
 				{
-					if (powerDecision == null)
+					foreach (var targetProvider in overrideTargets)
 					{
-						AIUtils.BotDebug($"{player.ResolvedPlayerName} couldn't find powerDecision for {sp.Info.OrderName}");
-						continue;
+						var target = targetProvider.PreferredTarget(player, sp.Info);
+						if (!target.HasValue || !world.Map.Contains(target.Value))
+							continue;
+
+						QueueSupportPowerOrder(bot, sp, target.Value);
+						break;
 					}
+
+					if (waitingPowers[sp] > 0)
+						continue;
+
+					if (!powerDecisions.TryGetValue(sp.Info.OrderName, out var powerDecision) || powerDecision == null)
+						continue;
 
 					var attackLocation = FindCoarseAttackLocationToSupportPower(sp);
 					if (attackLocation == null)
@@ -108,12 +124,7 @@ namespace OpenRA.Mods.Common.Traits
 
 					// Valid target found, delay by a few ticks to avoid rescanning before power fires via order
 					AIUtils.BotDebug($"{player.ResolvedPlayerName} found new target location {attackLocation} for support power {sp.Info.OrderName}.");
-					waitingPowers[sp] += 10;
-
-					// Note: SelectDirectionalTarget uses uint.MaxValue in ExtraData to indicate that the player did not pick a direction.
-					bot.QueueOrder(
-						new Order(sp.Key, supportPowerManager.Self, Target.FromCell(world, attackLocation.Value), false)
-						{ SuppressVisualFeedback = true, ExtraData = uint.MaxValue });
+					QueueSupportPowerOrder(bot, sp, attackLocation.Value);
 				}
 			}
 
@@ -123,6 +134,14 @@ namespace OpenRA.Mods.Common.Traits
 				waitingPowers.Remove(p);
 
 			stalePowers.Clear();
+		}
+
+		void QueueSupportPowerOrder(IBot bot, SupportPowerInstance power, CPos target)
+		{
+			waitingPowers[power] += 10;
+			// Use the default direction for directional support powers.
+			bot.QueueOrder(new Order(power.Key, supportPowerManager.Self, Target.FromCell(world, target), false)
+			{ SuppressVisualFeedback = true, ExtraData = uint.MaxValue });
 		}
 
 		/// <summary>Scans the map in chunks, evaluating all actors in each.</summary>

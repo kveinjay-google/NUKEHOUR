@@ -27,7 +27,7 @@ using OpenRA.Widgets;
 
 namespace OpenRA
 {
-	public static class Game
+	public static partial class Game
 	{
 		// Hosts such as iOS can provide a statically linked platform implementation.
 		// Desktop hosts leave this unset and continue to load OpenRA.Platforms.*.dll.
@@ -37,6 +37,10 @@ namespace OpenRA
 		const string SavedScreenshot = "notification-saved-screenshot";
 
 		public const int TimestepJankThreshold = 250; // Don't catch up for delays larger than 250ms
+
+		// Set by the native launcher before discovering mods. Keep the selection
+		// for content-installer reloads and any later room runtime construction.
+		public static bool UseClassicYuri { get; set; }
 
 		public static InstalledMods Mods { get; private set; }
 		public static ExternalMods ExternalMods { get; private set; }
@@ -48,10 +52,12 @@ namespace OpenRA
 		public static bool ContentManagerReturnToLauncher { get; private set; }
 
 		static WorldRenderer worldRenderer;
+		internal static WorldRenderer GetWorldRenderer() => worldRenderer;
 		static string modLaunchWrapper;
 
 		internal static OrderManager OrderManager;
 		static Server.Server server;
+		static ConnectionTarget localServerTarget;
 
 		public static MersenneTwister CosmeticRandom = new(); // not synced
 
@@ -69,8 +75,21 @@ namespace OpenRA
 
 		public static OrderManager JoinServer(ConnectionTarget endpoint, string password, bool recordReplay = true)
 		{
-			var newConnection = new NetworkConnection(endpoint);
-			if (recordReplay)
+			(OrderManager?.Connection as NetworkConnection)?.LeaveSession();
+			reconnectDeadline = 0;
+			reconnectCatchupDeadline = 0;
+			reconnectNextAttempt = 0;
+			reconnectAttempts = 0;
+			CurrentServerSettings.ClearRankedAdmission();
+			return JoinServerInner(endpoint, password, recordReplay);
+		}
+
+		static OrderManager JoinServerInner(ConnectionTarget endpoint, string password, bool recordReplay)
+		{
+			var ownedLocal = ReferenceEquals(endpoint, localServerTarget) && server != null && !server.IsMultiplayer && endpoint.IsLoopback;
+			var newConnection = new NetworkConnection(endpoint, localSession: ownedLocal,
+				localSocket: ownedLocal && Platform.IsIOS ? server.TakeLocalClientSocket() : null);
+			if (Settings.Game.ShouldRecordReplay(recordReplay))
 				newConnection.StartRecording(() => TimestampedFilename());
 
 			var om = new OrderManager(newConnection);
@@ -82,6 +101,25 @@ namespace OpenRA
 			ConnectionStateChanged(OrderManager, password, newConnection);
 
 			return om;
+		}
+
+		public static OrderManager ResumeServer(NetworkConnection previous)
+		{
+			if (previous.ResumeTicket == null)
+				throw new InvalidOperationException("No reconnect lease is available.");
+			var connection = new NetworkConnection(CurrentServerSettings.Target, previous.ResumeTicket);
+			var manager = new OrderManager(connection);
+			JoinInner(manager);
+			lastConnectionState = ConnectionState.PreConnecting;
+			ConnectionStateChanged(manager, CurrentServerSettings.Password, connection);
+			return manager;
+		}
+
+		public static OrderManager JoinRankedServer(RankedMatchAssignment assignment, bool recordReplay = true)
+		{
+			ArgumentNullException.ThrowIfNull(assignment);
+			CurrentServerSettings.SetRankedAdmission(assignment);
+			return JoinServerInner(assignment.Endpoint, "", recordReplay);
 		}
 
 		public static string TimestampedFilename(bool includemilliseconds = false, string extra = "")
@@ -105,6 +143,11 @@ namespace OpenRA
 				OrderManager?.Dispose();
 
 			OrderManager = om;
+		}
+
+		public static void JoinLiveObservation(LiveReplayConnection connection)
+		{
+			JoinInner(new OrderManager(connection));
 		}
 
 		public static void JoinReplay(string replayFile)
@@ -142,7 +185,68 @@ namespace OpenRA
 		public static event Action<ConnectionTarget> OnRemoteDirectConnect = _ => { };
 		public static event Action<OrderManager, string, NetworkConnection> ConnectionStateChanged = (om, pass, conn) => { };
 		static ConnectionState lastConnectionState = ConnectionState.PreConnecting;
+		static long reconnectDeadline;
+		static long reconnectCatchupDeadline;
+		static long reconnectNextAttempt;
+		static int reconnectAttempts;
+		static int applicationBackgrounded;
 		public static int LocalClientId => OrderManager.Connection.LocalClientId;
+		public static OrderManager ActiveOrderManager => OrderManager;
+		public static int ReconnectRemainingSeconds
+		{
+			get
+			{
+				var deadline = reconnectCatchupDeadline != 0 ? reconnectCatchupDeadline : reconnectDeadline;
+				return (int)Math.Max(0, (deadline - RunTime + 999) / 1000);
+			}
+		}
+
+		public static bool CanRecoverConnection(OrderManager manager)
+		{
+			if (manager?.Connection is not NetworkConnection connection || connection.ResumeTicket == null ||
+				!(manager.GameStarted || connection.IsReconnectAttempt) || connection.ReconnectFailed ||
+				manager.IsOutOfSync || manager.ServerError != null || reconnectAttempts >= 12)
+				return false;
+
+			var deadline = reconnectCatchupDeadline != 0 ? reconnectCatchupDeadline : reconnectDeadline;
+			// Include the first disconnected tick, before the retry loop has set its deadline.
+			return deadline == 0 || RunTime < deadline;
+		}
+
+		public static void NotifyApplicationBackgrounded() => Interlocked.Exchange(ref applicationBackgrounded, 1);
+
+		// iOS also becomes inactive for system prompts without entering background.
+		// Keep this separate from the remote reconnect lifecycle.
+		public static bool HasActiveLocalSession => OrderManager?.Connection is NetworkConnection connection &&
+			connection.IsLocalSession && connection.ConnectionState == ConnectionState.Connected;
+
+		public static void NotifyLocalSessionInactive()
+		{
+			if (OrderManager?.Connection is NetworkConnection connection) connection.NotifyLocalSessionInactive();
+		}
+
+		public static void NotifyLocalSessionActivated()
+		{
+			if (OrderManager?.Connection is NetworkConnection connection) connection.NotifyLocalSessionActivated();
+		}
+
+		public static void NotifyApplicationForegrounded()
+		{
+			if (Interlocked.Exchange(ref applicationBackgrounded, 0) == 0)
+				return;
+
+			// Platform callbacks may run on the UI thread while Android's game thread runs.
+			RunAfterTick(() =>
+			{
+				if (!CanRecoverConnection(OrderManager)) return;
+				var connection = (NetworkConnection)OrderManager.Connection;
+				if (connection.PrepareForForegroundRecovery() || connection.ConnectionState == ConnectionState.NotConnected)
+				{
+					reconnectNextAttempt = 0;
+					Log.Write("client", "Application foregrounded: restoring the existing multiplayer session.");
+				}
+			});
+		}
 
 		public static void RemoteDirectConnect(ConnectionTarget endpoint)
 		{
@@ -187,18 +291,43 @@ namespace OpenRA
 
 		public static event Action BeforeGameStart = () => { };
 		public static event Action AfterGameStart = () => { };
+		public static Action OpenScreenOrientation;
+		public static Func<int> GetScreenOrientation;
+		public static Action OpenContentManagement = () => { };
+		public static Action OpenSpecialThanks = () => { };
+		public static Action OpenMouseSettings = () => { };
+		public static Action OpenSupportPage = () => { };
+		public static Action OpenSupportersPage = () => { };
+		public static Action<string> OpenRecommendedProject = _ => { };
 		internal static void StartGame(string mapUID, WorldType type)
 		{
 			HangDiagnostics.Record("loading.start-game.enter");
 			using var startGameTrace = DiagnosticTrace.Scope(DiagnosticSubsystem.Loading, "Game.StartGame");
+			// Closing the old menus can query player traits and synthesize tooltip input.
+			// Run their callbacks while the old world and renderer are still alive.
+			using (DiagnosticTrace.Scope(DiagnosticSubsystem.Loading, "BeforeGameStart"))
+				BeforeGameStart();
+			IosLoadStageJournal.Record("dispose-old-world", $"nextType={type} nextMap={mapUID}");
 			// Dispose of the old world before creating a new one.
 			using (DiagnosticTrace.Scope(DiagnosticSubsystem.Loading, "DisposeOldWorld"))
 				worldRenderer?.Dispose();
+			IosLoadStageJournal.Record("old-world-disposed");
+			// Clear owning roots before the replacement constructor allocates atlases.
+			// Assignment after `new World` would keep the disposed match alive
+			// throughout menu loading, including when construction fails.
+			worldRenderer = null;
+			OrderManager.World = null;
+			ReleaseRetainedRoomShell();
 
 			Cursor.SetCursor(null);
-			using (DiagnosticTrace.Scope(DiagnosticSubsystem.Loading, "BeforeGameStart"))
-				BeforeGameStart();
 
+			if (OrderManager.LoadSnapshot || OrderManager.Connection is ReplayConnection { Snapshot: not null })
+			{
+				StartSnapshotWorld(OrderManager, mapUID, type);
+				return;
+			}
+
+			IosLoadStageJournal.Record("create-world", $"type={type} map={mapUID}");
 			using (new PerfTimer("NewWorld"))
 			using (DiagnosticTrace.Scope(DiagnosticSubsystem.Loading, "World.ctor"))
 				OrderManager.World = new World(mapUID, ModData, OrderManager, type);
@@ -227,6 +356,7 @@ namespace OpenRA
 			using (new PerfTimer("LoadComplete"))
 			using (DiagnosticTrace.Scope(DiagnosticSubsystem.Loading, "World.LoadComplete"))
 				world.LoadComplete(worldRenderer);
+			HangDiagnostics.MapLoaded(world);
 			HangDiagnostics.Record("loading.world-load-complete.exit");
 			IosLoadStageJournal.Record("load-complete", $"map={mapUID}");
 
@@ -266,6 +396,7 @@ namespace OpenRA
 			// e.g. audio notifications that the game is starting.
 			using (DiagnosticTrace.Scope(DiagnosticSubsystem.Loading, "World.PostLoadComplete"))
 				world.PostLoadComplete(worldRenderer);
+			world.Map.Sequences.FinishShellLoad();
 			IosLoadStageJournal.Record("post-load-complete", $"map={mapUID}");
 
 			AfterGameStart();
@@ -308,23 +439,30 @@ namespace OpenRA
 			if (replay != null)
 				JoinReplay(replayName);
 			else
-				CreateAndStartLocalServer(lobbyInfo.GlobalSettings.Map, orders);
+				CreateAndStartLocalServer(lobbyInfo.GlobalSettings.Map, orders, lobbyInfo.GlobalSettings.Skirmish);
 		}
 
-		public static void CreateAndStartLocalServer(string mapUID, IEnumerable<Order> setupOrders)
+		public static (string DisplayName, string PreviewPath) GetLocalSavePresentation(World world) =>
+			(world.OrderManager.GameSaveDisplayName, world.OrderManager.GameSavePreviewPath);
+
+		public static void CreateAndStartLocalServer(string mapUID, IEnumerable<Order> setupOrders, bool isSkirmish = false, string saveDisplayName = null, string savePreviewPath = null)
 		{
+			var orders = setupOrders.ToArray();
+			var restoringSave = orders.Any(o => o.OrderString == "LoadGameSave");
 			OrderManager om = null;
 
 			void LobbyReady()
 			{
 				LobbyInfoChanged -= LobbyReady;
-				foreach (var o in setupOrders)
+				foreach (var o in orders)
 					om.IssueOrder(o);
 			}
 
 			LobbyInfoChanged += LobbyReady;
 
-			om = JoinServer(CreateLocalServer(mapUID), "");
+			om = JoinServer(CreateLocalServer(mapUID, isSkirmish, restoringSave), "");
+			om.GameSaveDisplayName = saveDisplayName;
+			om.GameSavePreviewPath = savePreviewPath;
 		}
 
 		public static bool IsHost
@@ -344,6 +482,7 @@ namespace OpenRA
 		public static void InitializeSettings(Arguments args)
 		{
 			Settings = new Settings(Path.Combine(Platform.SupportDir, "settings.yaml"), args);
+			IosMemoryPolicy.StartSession(Platform.IsIOS, Settings.Graphics.IosMemoryMode);
 		}
 
 		public static string ReadEngineVersion(string engineDirectory)
@@ -366,13 +505,18 @@ namespace OpenRA
 
 		public static RunStatus InitializeAndRun(string[] args)
 		{
+			InitializeRuntime(args);
+			return Run();
+		}
+
+		static void InitializeRuntime(string[] args)
+		{
 			Initialize(new Arguments(args));
 			IosSmokeTestJournal.RecordStart();
 
 			// Proactively collect memory during loading to reduce peak memory.
 			if (LoadMemoryPolicy.ShouldForceCollection(OperatingSystem.IsIOS()))
 				GC.Collect();
-			return Run();
 		}
 
 		static void Initialize(Arguments args)
@@ -551,6 +695,8 @@ namespace OpenRA
 
 			worldRenderer?.Dispose();
 			worldRenderer = null;
+			ReleaseRetainedRoomShell();
+			ReleaseRoomBaseRuntime();
 			server?.Shutdown();
 			OrderManager?.Dispose();
 
@@ -576,14 +722,21 @@ namespace OpenRA
 
 			LocalPlayerProfile = new LocalPlayerProfile(Path.Combine(Platform.SupportDir, Settings.Game.AuthProfile), ModData.Manifest.Get<PlayerDatabase>());
 
+			// RA2 prepares retail maps inside BeforeLoad. Its bundled fonts are
+			// available now, so display a readable progress screen during that work.
+			var earlyLoadingFonts = ModData.Manifest.Id == "ra2";
+			if (earlyLoadingFonts)
+				Renderer.InitializeFonts(ModData);
+
 			if (!ModData.LoadScreen.BeforeLoad())
 				return;
 
 			ModData.InitializeLoaders(ModData.DefaultFileSystem);
-			Renderer.InitializeFonts(ModData);
+			if (!earlyLoadingFonts)
+				Renderer.InitializeFonts(ModData);
 
 			using (new PerfTimer("LoadMaps"))
-				ModData.MapCache.LoadMaps();
+				ModData.MapCache.LoadMaps(deferPreviewDetails: Platform.IsIOS);
 
 			var grid = ModData.Manifest.Contains<MapGrid>() ? ModData.Manifest.Get<MapGrid>() : null;
 			Renderer.InitializeDepthBuffer(grid);
@@ -615,6 +768,7 @@ namespace OpenRA
 
 		public static void LoadShellMap()
 		{
+			RestoreRoomBaseRuntimeForShell();
 			var shellmap = ChooseShellmap();
 			using (new PerfTimer("StartGame"))
 			{
@@ -694,6 +848,7 @@ namespace OpenRA
 
 		static void InnerLogicTick(OrderManager orderManager)
 		{
+			using var networkTiming = MultiplayerTiming.Measure(MultiplayerMetric.InnerLogicTick, frame: orderManager.NetFrameNumber);
 			HangDiagnostics.Record("logic.inner.enter");
 			var tick = RunTime;
 
@@ -743,7 +898,7 @@ namespace OpenRA
 					}
 
 					// Wait until we have done our first world Tick before TickRendering
-					if (orderManager.LocalFrameNumber > 0)
+					if (orderManager.LocalFrameNumber > 0 && !orderManager.SnapshotSaveBarrierActive)
 					{
 						HangDiagnostics.Record("logic.world-render-state.enter");
 						Sync.RunUnsynced(world, () => world.TickRender(worldRenderer));
@@ -758,7 +913,36 @@ namespace OpenRA
 		static void LogicTick()
 		{
 			HangDiagnostics.Record("logic.tick.enter");
+			HangDiagnostics.Record("logic.delayed-actions.enter");
 			PerformDelayedActions();
+			HangDiagnostics.Record("logic.delayed-actions.exit");
+
+			if (OrderManager.Connection is NetworkConnection retryConnection && retryConnection.ResumeTicket != null)
+			{
+				if (retryConnection.IsCatchingUp && !retryConnection.CanIssueGameplayOrders && reconnectCatchupDeadline == 0)
+					reconnectCatchupDeadline = RunTime + retryConnection.CatchupTimeoutSeconds * 1000L;
+				if (retryConnection.IsReconnectAttempt && retryConnection.CanIssueGameplayOrders &&
+					retryConnection.ConnectionState == ConnectionState.Connected)
+				{
+					reconnectDeadline = 0;
+					reconnectCatchupDeadline = 0;
+					reconnectAttempts = 0;
+				}
+				else if (retryConnection.ConnectionState == ConnectionState.NotConnected &&
+					(OrderManager.GameStarted || retryConnection.IsReconnectAttempt) &&
+					!retryConnection.ReconnectFailed && !OrderManager.IsOutOfSync && OrderManager.ServerError == null)
+				{
+					if (reconnectDeadline == 0)
+						reconnectDeadline = RunTime + retryConnection.ResumeTicket.GraceSeconds * 1000L;
+					if (CanRecoverConnection(OrderManager) && RunTime >= reconnectNextAttempt)
+					{
+						reconnectAttempts++;
+						reconnectNextAttempt = RunTime + Math.Min(10000, 1000 * reconnectAttempts);
+						ResumeServer(retryConnection);
+						return;
+					}
+				}
+			}
 
 			if (OrderManager.Connection is NetworkConnection nc && nc.ConnectionState != lastConnectionState)
 			{
@@ -766,6 +950,7 @@ namespace OpenRA
 				ConnectionStateChanged(OrderManager, null, nc);
 			}
 
+			HangDiagnostics.Record("logic.connection-check.exit");
 			InnerLogicTick(OrderManager);
 			if (worldRenderer != null && OrderManager.World != worldRenderer.World)
 				InnerLogicTick(worldRenderer.World.OrderManager);
@@ -782,8 +967,12 @@ namespace OpenRA
 			takeScreenshot = true;
 		}
 
-		static void RenderTick()
+		static void RenderTick(bool pairLateFrame)
 		{
+			MultiplayerTiming.Frame(RenderFrame);
+			using var networkTiming = MultiplayerTiming.Measure(MultiplayerMetric.RenderTick, frame: RenderFrame);
+			var frameMeasurement = benchmark?.BeginRenderFrame(worldRenderer?.World) ?? default;
+			var frameTimings = default(RenderFrameTimings);
 			HangDiagnostics.Record("render.tick.enter");
 			using (new PerfSample("render"))
 			{
@@ -831,6 +1020,7 @@ namespace OpenRA
 						worldRenderer.DrawAnnotations();
 
 					Ui.Draw();
+					TouchTrailOverlay.Current.Draw();
 
 					if (ModData != null && ModData.CursorProvider != null)
 					{
@@ -849,7 +1039,8 @@ namespace OpenRA
 				using (new PerfSample("render_flip"))
 				{
 					HangDiagnostics.Record("render.present.enter");
-					Renderer.EndFrame(new DefaultInputHandler(OrderManager.World));
+					frameTimings = Renderer.EndFrame(new DefaultInputHandler(OrderManager.World), frameMeasurement.IsValid);
+					MultiplayerTiming.Presented(RenderFrame);
 					HangDiagnostics.Record("render.present.exit");
 
 					if (worldRenderer != null)
@@ -868,6 +1059,8 @@ namespace OpenRA
 				}
 			}
 
+			benchmark?.EndRenderFrame(frameMeasurement, frameTimings, worldRenderer?.World, pairLateFrame);
+
 			PerfHistory.Items["render"].Tick();
 			PerfHistory.Items["batches"].Tick();
 			PerfHistory.Items["render_world"].Tick();
@@ -876,144 +1069,177 @@ namespace OpenRA
 			PerfHistory.Items["terrain_lighting"].Tick();
 		}
 
-		static void Loop()
+		sealed class GameLoopState
 		{
-			// The game loop mainly does two things: logic updates and
-			// drawing on the screen.
-			// ---
-			// We ideally want the logic to run every 'Timestep' ms and
-			// rendering to be done at 'MaxFramerate', so 1000 / MaxFramerate ms.
-			// Any additional free time is used in 'Sleep' so we don't
-			// consume more CPU/GPU resources than necessary.
-			// ---
-			// In case logic or rendering takes more time than the ideal
-			// and we're getting behind, we can skip rendering some frames
-			// but there's a fail-safe minimum FPS to make sure the screen
-			// gets updated at least that often.
-			// ---
-			// TODO: Separate world/UI rendering
-			// It would be nice to separate the world rendering from the UI rendering
-			// so that we can update the UI more often than the world. This would
-			// help make the game playable (mouse/controls) even in low world
-			// framerates.
-			// It's not possible at the moment because the render buffer is cleared
-			// before rendering and we don't keep the last rendered world buffer.
-
 			// When the logic has fallen behind by this much, skip the pending
-			// updates and start fresh.
-			// For example, if we want to update logic every 10 ms but each loop
-			// temporarily takes 100 ms, the 'nextLogic' timestamp will be too low
-			// and the current timestamp ('now') will have moved on. Even if the
-			// update time returns to normal, it will take a long time to catch up
-			// (if ever).
-			// This also means that the 'logicInterval' cannot be longer than this
-			// value.
-			const int MaxLogicTicksBehind = 250;
+			// updates and start fresh. The logic interval cannot exceed this value.
+			public const int MaxLogicTicksBehind = 250;
 
 			// Try to maintain at least this many FPS during replays, even if it slows down logic.
-			// However, if the user has enabled a framerate limit that is even lower
-			// than this, then that limit will be used.
-			const int MinReplayFps = 10;
+			public const int MinReplayFps = 10;
 
-			// Timestamps for when the next logic and rendering should run
-			var nextLogic = RunTime;
-			var nextRender = RunTime;
-			var forcedNextRender = RunTime;
-			var renderBeforeNextTick = false;
-			HangDiagnostics.Resume();
-			HangDiagnostics.Record("loop.started");
+			public long NextLogic;
+			public long NextRender;
+			public long ForcedNextRender;
+			public bool RenderBeforeNextTick;
 
-			while (state == RunStatus.Running)
+			public GameLoopState(long now)
 			{
-				HangDiagnostics.Record("loop.dispatch");
-				var logicInterval = Ui.Timestep;
-				var logicWorld = worldRenderer?.World;
-
-				// ReplayTimestep = 0 means the replay is paused: we need to keep logicInterval as UI.Timestep to avoid breakage
-				if (logicWorld != null && (!logicWorld.IsReplay || logicWorld.ReplayTimestep != 0))
-					logicInterval = logicWorld == OrderManager.World ? OrderManager.SuggestedTimestep : logicWorld.Timestep;
-
-				// Ideal time between screen updates
-				var renderInterval = logicInterval;
-				if (!Settings.Graphics.CapFramerateToGameFps)
-				{
-					var maxFramerate = Settings.Graphics.CapFramerate ? Settings.Graphics.MaxFramerate.Clamp(1, 1000) : 1000;
-					renderInterval = 1000 / maxFramerate;
-				}
-
-				// Tick as fast as possible while restoring game saves, capping rendering at 5 FPS
-				if (OrderManager.World != null && OrderManager.World.IsLoadingGameSave)
-				{
-					logicInterval = 1;
-					renderInterval = 200;
-				}
-
-				var now = RunTime;
-
-				// If the logic has fallen behind too much, skip it and catch up
-				if (now - nextLogic > MaxLogicTicksBehind)
-					nextLogic = now;
-
-				// When's the next update (logic or render)
-				var nextUpdate = Math.Min(nextLogic, nextRender);
-				if (now >= nextUpdate)
-				{
-					var forceRender = renderBeforeNextTick || now >= forcedNextRender;
-
-					if (now >= nextLogic && !renderBeforeNextTick)
-					{
-						nextLogic += logicInterval;
-
-						LogicTick();
-
-						// Force at least one render per tick during regular gameplay
-						if (OrderManager.World != null && !OrderManager.World.IsLoadingGameSave && !OrderManager.World.IsReplay)
-							renderBeforeNextTick = true;
-					}
-
-					var haveSomeTimeUntilNextLogic = now < nextLogic;
-					var isTimeToRender = now >= nextRender;
-					if (!Renderer.WindowIsSuspended && ((isTimeToRender && haveSomeTimeUntilNextLogic) || forceRender))
-					{
-						nextRender = now + renderInterval;
-
-						// Pick the minimum allowed FPS (the lower between 'minReplayFPS'
-						// and the user's max frame rate) and convert it to maximum time
-						// allowed between screen updates.
-						// We do this before rendering to include the time rendering takes
-						// in this interval.
-						var maxRenderInterval = Math.Max(1000 / MinReplayFps, renderInterval);
-						forcedNextRender = now + maxRenderInterval;
-
-						RenderTick();
-						renderBeforeNextTick = false;
-					}
-
-					// Simulate a render tick if it was time to render but we skip actually rendering
-					if (Renderer.WindowIsSuspended && isTimeToRender)
-					{
-						// Make sure that nextUpdate is set to a proper minimum interval
-						nextRender = now + renderInterval;
-
-						// Still process SDL events to allow a restore to come through
-						Renderer.Window.PumpInput(new NullInputHandler());
-
-						// Ensure that we still logic tick despite not rendering
-						renderBeforeNextTick = false;
-					}
-				}
-				else
-					Thread.Sleep((int)(nextUpdate - now));
+				NextLogic = now;
+				NextRender = now;
+				ForcedNextRender = now;
 			}
 		}
 
-		static RunStatus Run()
+		static GameLoopState StartLoop()
+		{
+			var loopState = new GameLoopState(RunTime);
+			HangDiagnostics.Resume();
+			HangDiagnostics.Record("loop.started");
+			return loopState;
+		}
+
+		static bool IsLiveDisplayWorld(World world) =>
+			state == RunStatus.Running && world != null && world == worldRenderer?.World && world == OrderManager?.World &&
+			world.Type == WorldType.Regular && !world.Paused && !world.IsGameOver && !world.IsReplay &&
+			!world.IsLoadingGameSave && OrderManager.GameStarted && !OrderManager.SnapshotSaveBarrierActive &&
+			!OrderManager.IsOutOfSync && OrderManager.Connection is not NetworkConnection { IsCatchingUp: true };
+
+		static void RunLoopIteration(GameLoopState loopState, bool allowSleep)
+		{
+			HangDiagnostics.Record("loop.dispatch");
+			var logicInterval = Ui.Timestep;
+			var logicWorld = worldRenderer?.World;
+
+			// ReplayTimestep = 0 means the replay is paused: we need to keep logicInterval as UI.Timestep to avoid breakage
+			if (logicWorld != null && (!logicWorld.IsReplay || logicWorld.ReplayTimestep != 0))
+				logicInterval = logicWorld == OrderManager.World ? OrderManager.SuggestedTimestep : logicWorld.Timestep;
+
+			// Ideal time between screen updates
+			var renderInterval = logicInterval;
+			if (!Settings.Graphics.CapFramerateToGameFps)
+			{
+				var maxFramerate = Settings.Graphics.CapFramerate ? Settings.Graphics.MaxFramerate.Clamp(1, 1000) : 1000;
+				renderInterval = 1000 / maxFramerate;
+			}
+
+			// Tick as fast as possible while restoring game saves, capping rendering at 5 FPS
+			if (OrderManager.World != null && OrderManager.World.IsLoadingGameSave)
+			{
+				logicInterval = 1;
+				renderInterval = 200;
+			}
+
+			var now = RunTime;
+
+			// If the logic has fallen behind too much, skip it and catch up
+			if (now - loopState.NextLogic > GameLoopState.MaxLogicTicksBehind)
+				loopState.NextLogic = now;
+
+			// When's the next update (logic or render)
+			var nextUpdate = Math.Min(loopState.NextLogic, loopState.NextRender);
+			if (now >= nextUpdate)
+			{
+				var pairLateFrame = false;
+				var forceRender = loopState.RenderBeforeNextTick || now >= loopState.ForcedNextRender;
+
+				if (now >= loopState.NextLogic && !loopState.RenderBeforeNextTick)
+				{
+					loopState.NextLogic += logicInterval;
+
+					// A display link calls us only once per refresh. If the next tick is
+					// already due, deferring a mandatory draw consumes a second callback
+					// in which no logic can run. Keep the original frame deadline.
+					var canPair = !allowSleep && Platform.IsIOS &&
+						DisplayLinkRenderPolicy.IsLateFrameDue(now, loopState.NextLogic, loopState.NextRender, forceRender) &&
+						benchmark?.DeferLateFrames != true && IsLiveDisplayWorld(logicWorld);
+					var previousTick = canPair ? logicWorld.WorldTick : 0;
+
+					LogicTick();
+
+					// Force at least one render per tick during regular gameplay
+					if (OrderManager.World != null && !OrderManager.World.IsLoadingGameSave && !OrderManager.World.IsReplay &&
+						OrderManager.Connection is not NetworkConnection { IsCatchingUp: true })
+						loopState.RenderBeforeNextTick = true;
+
+					pairLateFrame = canPair && IsLiveDisplayWorld(logicWorld) &&
+						DisplayLinkRenderPolicy.CanPair(loopState.RenderBeforeNextTick, previousTick, logicWorld.WorldTick);
+				}
+
+				var haveSomeTimeUntilNextLogic = now < loopState.NextLogic;
+				var isTimeToRender = now >= loopState.NextRender;
+				if (!Renderer.WindowIsSuspended && ((isTimeToRender && (haveSomeTimeUntilNextLogic || pairLateFrame)) || forceRender))
+				{
+					loopState.NextRender = now + renderInterval;
+
+					// Pick the minimum allowed FPS (the lower between 'minReplayFPS'
+					// and the user's max frame rate) and convert it to maximum time
+					// allowed between screen updates.
+					// We do this before rendering to include the time rendering takes
+					// in this interval.
+					var maxRenderInterval = Math.Max(1000 / GameLoopState.MinReplayFps, renderInterval);
+					loopState.ForcedNextRender = now + maxRenderInterval;
+
+					RenderTick(pairLateFrame);
+					loopState.RenderBeforeNextTick = false;
+				}
+
+				// Simulate a render tick if it was time to render but we skip actually rendering
+				if (Renderer.WindowIsSuspended && isTimeToRender)
+				{
+					// Make sure that nextUpdate is set to a proper minimum interval
+					loopState.NextRender = now + renderInterval;
+
+					// Still process SDL events to allow a restore to come through
+					Renderer.Window.PumpInput(new NullInputHandler());
+
+					// Ensure that we still logic tick despite not rendering
+					loopState.RenderBeforeNextTick = false;
+				}
+			}
+			else if (allowSleep)
+				Thread.Sleep((int)(nextUpdate - now));
+		}
+
+		static void Loop()
+		{
+			// Desktop platforms keep the original blocking loop. iOS advances the
+			// same timing state once per CADisplayLink callback instead.
+			var loopState = StartLoop();
+			while (state == RunStatus.Running)
+				RunLoopIteration(loopState, allowSleep: true);
+		}
+
+		static void PrepareRun()
 		{
 			if (Settings.Graphics.MaxFramerate < 1)
 			{
 				Settings.Graphics.MaxFramerate = new GraphicSettings().MaxFramerate;
 				Settings.Graphics.CapFramerate = false;
 			}
+		}
+
+		static void FinishRun()
+		{
+			HangDiagnostics.Stop();
+
+			// Ensure that the active replay is properly saved
+			OrderManager?.Dispose();
+
+			worldRenderer?.Dispose();
+			ModData?.Dispose();
+			ChromeProvider.Deinitialize();
+
+			Sound?.Dispose();
+			Haptics?.Dispose();
+			Renderer?.Dispose();
+
+			OnQuit();
+		}
+
+		static RunStatus Run()
+		{
+			PrepareRun();
 
 			try
 			{
@@ -1021,22 +1247,110 @@ namespace OpenRA
 			}
 			finally
 			{
-				HangDiagnostics.Stop();
-				// Ensure that the active replay is properly saved
-				OrderManager?.Dispose();
+				FinishRun();
 			}
 
-			worldRenderer?.Dispose();
-			ModData.Dispose();
-			ChromeProvider.Deinitialize();
-
-			Sound.Dispose();
-			Haptics.Dispose();
-			Renderer.Dispose();
-
-			OnQuit();
-
 			return state;
+		}
+
+		static GameLoopState externalLoopState;
+		static bool externalLoopFinished;
+
+		public static void InitializeForExternalLoop(string[] args)
+		{
+			if (externalLoopState != null && !externalLoopFinished)
+				throw new InvalidOperationException("The external game loop is already running.");
+
+			state = RunStatus.Running;
+			InitializeRuntime(args);
+			PrepareRun();
+			externalLoopFinished = false;
+			externalLoopState = StartLoop();
+		}
+
+		// Read-only eligibility for a one-shot UIKit wake. The ordinary external
+		// loop still owns both clocks, order readiness, ticking and presentation.
+		public static World DueFrameWorld
+		{
+			get
+			{
+				var world = worldRenderer?.World;
+				return externalLoopState != null && !externalLoopFinished && HasActiveLocalSession &&
+					IsLiveDisplayWorld(world) && !Renderer.WindowIsSuspended ? world : null;
+			}
+		}
+
+		public static bool IsExternalFrameDue(World world, int tick, int renderFrame)
+		{
+			if (world == null || world != DueFrameWorld || tick != world.WorldTick || renderFrame != RenderFrame)
+				return false;
+
+			var now = RunTime;
+			return DisplayLinkRenderPolicy.CanWake(now, externalLoopState.NextLogic, externalLoopState.NextRender,
+				GameLoopState.MaxLogicTicksBehind, OrderManager.SuggestedTimestep, externalLoopState.RenderBeforeNextTick,
+				OrderManager.LastTickTime.ShouldAdvance(now));
+		}
+
+		public static bool RunExternalLoopFrame()
+		{
+			if (externalLoopState == null || externalLoopFinished)
+				throw new InvalidOperationException("The external game loop has not been initialized.");
+
+			if (state == RunStatus.Running)
+			{
+				if (Renderer.Window is IExternalFramePumpWindow externalFrameWindow)
+					externalFrameWindow.PrepareExternalFrame();
+
+				RunLoopIteration(externalLoopState, allowSleep: false);
+
+				// Native display links invoke us only once per refresh. Save restoration
+				// must replay faster than real time, but must not monopolize UIKit.
+				var catchUpStarted = Stopwatch.GetTimestamp();
+				var iterations = 1;
+				while (state == RunStatus.Running && GameSaveCatchUpPolicy.ShouldContinue(
+					OrderManager.World?.IsLoadingGameSave == true ||
+					OrderManager.Connection is NetworkConnection { IsCatchingUp: true }, iterations,
+					(Stopwatch.GetTimestamp() - catchUpStarted) * 1000 / Stopwatch.Frequency))
+				{
+					externalLoopState.NextLogic = RunTime;
+					externalLoopState.RenderBeforeNextTick = false;
+					OrderManager.LastTickTime.Value = RunTime - 1;
+					RunLoopIteration(externalLoopState, allowSleep: false);
+					iterations++;
+				}
+			}
+
+			if (state == RunStatus.Running)
+				return true;
+
+			FinishExternalLoop();
+			return false;
+		}
+
+		public static void AbortExternalLoop()
+		{
+			if (externalLoopState == null || externalLoopFinished)
+				return;
+
+			state = RunStatus.Error;
+			FinishExternalLoop();
+		}
+
+		static void FinishExternalLoop()
+		{
+			if (externalLoopFinished)
+				return;
+
+			externalLoopFinished = true;
+			try
+			{
+				FinishRun();
+			}
+			finally
+			{
+				externalLoopState = null;
+				HangDiagnostics.Pause();
+			}
 		}
 
 		public static void Exit()
@@ -1062,15 +1376,23 @@ namespace OpenRA
 
 		public static void Disconnect()
 		{
+			(OrderManager?.Connection as NetworkConnection)?.LeaveSession();
+			reconnectDeadline = 0;
+			reconnectCatchupDeadline = 0;
+			reconnectNextAttempt = 0;
+			reconnectAttempts = 0;
 			OrderManager.World?.TraitDict.PrintReport();
 
+			var leavingLobby = !OrderManager.GameStarted;
 			OrderManager.Dispose();
 			CloseServer();
+			if (leavingLobby) RestoreRoomBaseRuntimeAfterLobby();
 			JoinLocal();
 		}
 
 		public static void CloseServer()
 		{
+			localServerTarget = null;
 			server?.Shutdown();
 		}
 
@@ -1091,12 +1413,13 @@ namespace OpenRA
 			return server.GetEndpointForLocalConnection();
 		}
 
-		public static ConnectionTarget CreateLocalServer(string map, bool isSkirmish = false)
+		public static ConnectionTarget CreateLocalServer(string map, bool isSkirmish = false, bool restoringSave = false)
 		{
 			var settings = new ServerSettings()
 			{
 				Name = ModData.Manifest.Metadata.TitleTranslated,
-				Map = map
+				Map = map,
+				AdvertiseOnline = false
 			};
 
 			// Always connect to local games using the same loopback connection
@@ -1106,9 +1429,10 @@ namespace OpenRA
 			{
 				new(IPAddress.Loopback, 0)
 			};
-			server = new Server.Server(endpoints, settings, ModData, isSkirmish ? ServerType.Skirmish : ServerType.Local);
+			server = new Server.Server(Platform.IsIOS ? new() : endpoints, settings, ModData,
+				isSkirmish ? ServerType.Skirmish : ServerType.Local, useLocalSocketPair: Platform.IsIOS, restoringSave: restoringSave);
 
-			return server.GetEndpointForLocalConnection();
+			return localServerTarget = server.GetEndpointForLocalConnection();
 		}
 
 		public static bool IsCurrentWorld(World world)
@@ -1139,7 +1463,11 @@ namespace OpenRA
 				Order.Command($"state {Session.ClientState.Ready}")
 			};
 
-			var map = ModData.MapCache.SingleOrDefault(m => m.Uid == launchMap || Path.GetFileName(m.PackageName) == launchMap);
+			var map = ModData.MapCache.SingleOrDefault(m =>
+				string.Equals(m.Uid, launchMap, StringComparison.OrdinalIgnoreCase) ||
+				string.Equals(Path.GetFileName(m.PackageName), launchMap, StringComparison.OrdinalIgnoreCase) ||
+				string.Equals(Path.GetFileNameWithoutExtension(m.PackageName), launchMap, StringComparison.OrdinalIgnoreCase) ||
+				string.Equals(m.Title, launchMap, StringComparison.OrdinalIgnoreCase));
 			if (map == null)
 				throw new ArgumentException($"Could not find map '{launchMap}'.");
 
@@ -1161,5 +1489,36 @@ namespace OpenRA
 		public static string Password;
 		public static ConnectionTarget Target;
 		public static ExternalMod ServerExternalMod;
+		static RankedConnectionAdmission rankedAdmission;
+
+		public static void SetRankedAdmission(RankedMatchAssignment assignment)
+		{
+			ArgumentNullException.ThrowIfNull(assignment);
+			rankedAdmission = new RankedConnectionAdmission(
+				assignment.MatchId, assignment.AdmissionToken, assignment.DeviceFingerprint);
+		}
+
+		public static RankedConnectionAdmission TakeRankedAdmission()
+		{
+			var value = rankedAdmission;
+			rankedAdmission = null;
+			return value;
+		}
+
+		public static void ClearRankedAdmission() => rankedAdmission = null;
+	}
+
+	public sealed class RankedConnectionAdmission
+	{
+		public string MatchId { get; }
+		public string AdmissionToken { get; }
+		public string DeviceFingerprint { get; }
+
+		public RankedConnectionAdmission(string matchId, string admissionToken, string deviceFingerprint)
+		{
+			MatchId = matchId;
+			AdmissionToken = admissionToken;
+			DeviceFingerprint = deviceFingerprint;
+		}
 	}
 }

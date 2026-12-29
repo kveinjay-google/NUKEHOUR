@@ -1,0 +1,68 @@
+cn-wall-pitch:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-wall136.shp
+		Offset: 0,-12,12
+		DepthSprite: isodepth.shp
+	icon:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/wall-trial-cameo.png
+		Offset: 0,0
+	idle:
+		Start: 0
+		Length: 16
+		ShadowStart: 48
+	damaged-idle:
+		Start: 16
+		Length: 16
+		ShadowStart: 64
+	critical-idle:
+		Start: 32
+		Length: 16
+		ShadowStart: 80
+
+	rise0:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-wall136-rise.shp
+		Start: 0
+		Length: 16
+		ShadowStart: 16
+
+	rise1:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-wall136-rise.shp
+		Start: 32
+		Length: 16
+		ShadowStart: 48
+
+	rise2:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-wall136-rise.shp
+		Start: 64
+		Length: 16
+		ShadowStart: 80
+
+	rise3:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-wall136-rise.shp
+		Start: 96
+		Length: 16
+		ShadowStart: 112
+
+	rise4:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-wall136-rise.shp
+		Start: 128
+		Length: 16
+		ShadowStart: 144
+
+	rise5:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-wall136-rise.shp
+		Start: 160
+		Length: 16
+		ShadowStart: 176
+
+	rise6:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-wall136-rise.shp
+		Start: 192
+		Length: 16
+		ShadowStart: 208
+
+	rise7:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-wall136-rise.shp
+		Start: 224
+		Length: 16
+		ShadowStart: 240

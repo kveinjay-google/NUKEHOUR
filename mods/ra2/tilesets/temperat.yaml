@@ -7054,7 +7054,7 @@ Templates:
 	Template@277:
 		Categories: Bridges
 		Id: 277
-		Images: ovrps01.tem, ovrps01a.tem
+		Images: ovrps01.tem
 		Size: 3, 5
 		Tiles:
 			0: Cliff
@@ -7143,7 +7143,7 @@ Templates:
 	Template@278:
 		Categories: Bridges
 		Id: 278
-		Images: ovrps02.tem, ovrps02a.tem
+		Images: ovrps02.tem
 		Size: 3, 5
 		Tiles:
 			0: Cliff
@@ -7232,7 +7232,7 @@ Templates:
 	Template@279:
 		Categories: Bridges
 		Id: 279
-		Images: ovrps03.tem, ovrps03a.tem
+		Images: ovrps03.tem
 		Size: 2, 5
 		Tiles:
 			0: Cliff
@@ -7296,7 +7296,7 @@ Templates:
 	Template@280:
 		Categories: Bridges
 		Id: 280
-		Images: ovrps04.tem, ovrps04a.tem
+		Images: ovrps04.tem
 		Size: 5, 3
 		Tiles:
 			0: Cliff
@@ -7385,7 +7385,7 @@ Templates:
 	Template@281:
 		Categories: Bridges
 		Id: 281
-		Images: ovrps05.tem, ovrps05a.tem
+		Images: ovrps05.tem
 		Size: 5, 3
 		Tiles:
 			0: Cliff
@@ -7474,7 +7474,7 @@ Templates:
 	Template@282:
 		Categories: Bridges
 		Id: 282
-		Images: ovrps06.tem, ovrps06a.tem
+		Images: ovrps06.tem
 		Size: 5, 2
 		Tiles:
 			0: Cliff
@@ -15609,7 +15609,7 @@ Templates:
 	Template@821:
 		Categories: Wood Bridges
 		Id: 821
-		Images: ovrpsb01.tem, ovrpsb01a.tem
+		Images: ovrpsb01.tem
 		Size: 3, 5
 		Tiles:
 			0: Cliff
@@ -15698,7 +15698,7 @@ Templates:
 	Template@822:
 		Categories: Wood Bridges
 		Id: 822
-		Images: ovrpsb02.tem, ovrpsb02a.tem
+		Images: ovrpsb02.tem
 		Size: 3, 5
 		Tiles:
 			0: Cliff
@@ -15787,7 +15787,7 @@ Templates:
 	Template@823:
 		Categories: Wood Bridges
 		Id: 823
-		Images: ovrpsb03.tem, ovrpsb03a.tem
+		Images: ovrpsb03.tem
 		Size: 2, 5
 		Tiles:
 			0: Cliff
@@ -15851,7 +15851,7 @@ Templates:
 	Template@824:
 		Categories: Wood Bridges
 		Id: 824
-		Images: ovrpsb04.tem, ovrpsb04a.tem
+		Images: ovrpsb04.tem
 		Size: 5, 3
 		Tiles:
 			0: Cliff
@@ -15940,7 +15940,7 @@ Templates:
 	Template@825:
 		Categories: Wood Bridges
 		Id: 825
-		Images: ovrpsb05.tem, ovrpsb05a.tem
+		Images: ovrpsb05.tem
 		Size: 5, 3
 		Tiles:
 			0: Cliff
@@ -16029,7 +16029,7 @@ Templates:
 	Template@826:
 		Categories: Wood Bridges
 		Id: 826
-		Images: ovrpsb06.tem, ovrpsb06a.tem
+		Images: ovrpsb06.tem
 		Size: 5, 2
 		Tiles:
 			0: Cliff

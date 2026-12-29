@@ -14,10 +14,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using OpenRA.Mods.Common.Traits;
-using OpenRA.Primitives;
 
 namespace OpenRA.Mods.Common.Pathfinder
 {
+	using SearchQueue = Primitives.PriorityQueue<GraphConnection, GraphConnection.CostComparer>;
+
 	public sealed class PathSearch : IDisposable
 	{
 		public interface IRecorder
@@ -89,7 +90,7 @@ namespace OpenRA.Mods.Common.Pathfinder
 		/// </summary>
 		public static bool CellAllowsMovement(World world, Locomotor locomotor, CPos cell, Func<CPos, int> customCost)
 		{
-			return world.Map.Contains(cell) &&
+			return locomotor.ContainsCell(cell) &&
 				(cell.Layer == 0 || world.GetCustomMovementLayers()[cell.Layer].EnabledForLocomotor(locomotor.Info)) &&
 				(customCost == null || customCost(cell) != PathGraph.PathCostForInvalidPath);
 		}
@@ -165,7 +166,7 @@ namespace OpenRA.Mods.Common.Pathfinder
 		readonly Func<CPos, bool, int> heuristic;
 		readonly int heuristicWeightPercentage;
 		readonly IRecorder recorder;
-		readonly IPriorityQueue<GraphConnection> openQueue;
+		SearchQueue openQueue;
 
 		/// <summary>
 		/// Initialize a new search.
@@ -192,7 +193,7 @@ namespace OpenRA.Mods.Common.Pathfinder
 			this.heuristicWeightPercentage = heuristicWeightPercentage;
 			TargetPredicate = targetPredicate;
 			this.recorder = recorder;
-			openQueue = new Primitives.PriorityQueue<GraphConnection, GraphConnection.CostComparer>(default);
+			openQueue = cachedQueues != null && cachedQueues.Count != 0 ? cachedQueues.Pop() : new SearchQueue(default);
 		}
 
 		void AddInitialCell(CPos location, Func<CPos, int> customCost)
@@ -244,14 +245,23 @@ namespace OpenRA.Mods.Common.Pathfinder
 		/// using the A* algorithm (A-star) and returns that node.
 		/// </summary>
 		/// <returns>The most promising node of the iteration.</returns>
-		CPos Expand()
+		CPos Expand(ref List<GraphConnection> buffer)
 		{
 			var currentMinNode = openQueue.Pop().Destination;
 
 			var currentInfo = Graph[currentMinNode];
 			Graph[currentMinNode] = new CellInfo(CellStatus.Closed, currentInfo.CostSoFar, currentInfo.EstimatedTotalCost, currentInfo.PreviousNode);
 
-			foreach (var connection in Graph.GetConnections(currentMinNode, TargetPredicate))
+			// Scratch space lives on the calling stack so nested searches (including
+			// callbacks that re-enter this search) never mutate an active enumeration.
+			// Sparse graphs return their own edge lists, which must never be cleared.
+			List<GraphConnection> connections;
+			if (Graph is DensePathGraph dense)
+				connections = buffer = dense.GetConnections(currentMinNode, TargetPredicate, buffer);
+			else
+				connections = Graph.GetConnections(currentMinNode, TargetPredicate);
+
+			foreach (var connection in connections)
 			{
 				// Calculate the cost up to that point
 				var costSoFarToNeighbor = currentInfo.CostSoFar + connection.Cost;
@@ -301,8 +311,9 @@ namespace OpenRA.Mods.Common.Pathfinder
 		/// </remarks>
 		public bool ExpandToTarget()
 		{
+			List<GraphConnection> buffer = null;
 			while (CanExpand())
-				if (TargetPredicate(Expand()))
+				if (TargetPredicate(Expand(ref buffer)))
 					return true;
 
 			return false;
@@ -314,9 +325,10 @@ namespace OpenRA.Mods.Common.Pathfinder
 		/// </summary>
 		public List<CPos> ExpandAll()
 		{
+			List<GraphConnection> buffer = null;
 			var consideredCells = new List<CPos>();
 			while (CanExpand())
-				consideredCells.Add(Expand());
+				consideredCells.Add(Expand(ref buffer));
 			return consideredCells;
 		}
 
@@ -326,9 +338,10 @@ namespace OpenRA.Mods.Common.Pathfinder
 		/// </summary>
 		public List<CPos> FindPath()
 		{
+			List<GraphConnection> buffer = null;
 			while (CanExpand())
 			{
-				var p = Expand();
+				var p = Expand(ref buffer);
 				if (TargetPredicate(p))
 					return MakePath(Graph, p);
 			}
@@ -359,17 +372,18 @@ namespace OpenRA.Mods.Common.Pathfinder
 		/// </summary>
 		public static List<CPos> FindBidiPath(PathSearch first, PathSearch second)
 		{
+			List<GraphConnection> buffer = null;
 			while (first.CanExpand() && second.CanExpand())
 			{
 				// make some progress on the first search
-				var p = first.Expand();
+				var p = first.Expand(ref buffer);
 				var pInfo = second.Graph[p];
 				if (pInfo.Status == CellStatus.Closed &&
 					pInfo.CostSoFar != PathGraph.PathCostForInvalidPath)
 					return MakeBidiPath(first, second, p);
 
 				// make some progress on the second search
-				var q = second.Expand();
+				var q = second.Expand(ref buffer);
 				var qInfo = first.Graph[q];
 				if (qInfo.Status == CellStatus.Closed &&
 					qInfo.CostSoFar != PathGraph.PathCostForInvalidPath)
@@ -413,9 +427,29 @@ namespace OpenRA.Mods.Common.Pathfinder
 			return ret;
 		}
 
+		// Bidirectional searches need two independent heaps. Do not retain unusually large
+		// frontiers or let a nested search borrow a heap that is still in use.
+		const int MaxCachedQueues = 2;
+		const int MaxCachedQueueCapacity = 4096;
+		[ThreadStatic] static Stack<SearchQueue> cachedQueues;
+
 		public void Dispose()
 		{
+			var queue = openQueue;
+			if (queue == null)
+				return;
+
+			openQueue = null;
 			Graph.Dispose();
+			if (queue.Capacity > MaxCachedQueueCapacity)
+				return;
+
+			cachedQueues ??= new Stack<SearchQueue>(MaxCachedQueues);
+			if (cachedQueues.Count < MaxCachedQueues)
+			{
+				queue.Clear();
+				cachedQueues.Push(queue);
+			}
 		}
 	}
 }

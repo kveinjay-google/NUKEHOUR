@@ -117,18 +117,26 @@ namespace OpenRA.Mods.Common.Widgets
 				if (item == null || item.Info == null || item.Info.Icon == null)
 					continue;
 
-				icon = new Animation(worldRenderer.World, item.Info.IconImage);
-				icon.Play(item.Info.Icon);
+				var ownerActor = item.Instances.Count > 0 ? item.Instances[0].Self.Info.Name : string.Empty;
+				var hdImage = ProductionIconPresentation.SupportImage(ownerActor, item.Info.OrderName);
+				var hasHdImage = ProductionIconPresentation.ShouldUseHighDefinition(
+					Game.Settings.Game, worldRenderer.World, hdImage);
+				icon = new Animation(worldRenderer.World, hasHdImage ? hdImage : item.Info.IconImage);
+				icon.Play(hasHdImage ? "icon" : item.Info.Icon);
 				var location = new float2(RenderBounds.Location) + new float2(power.i * (IconWidth + IconSpacing), 0);
 
 				supportPowerIconsIcons.Add(new SupportPowersWidget.SupportPowerIcon { Power = item, Pos = location });
 				supportPowerIconsBounds.Add(new Rectangle((int)location.X, (int)location.Y, (int)iconSize.X, (int)iconSize.Y));
 
-				WidgetUtils.DrawSpriteCentered(icon.Image, worldRenderer.Palette(item.Info.IconPalette), location + 0.5f * iconSize, 0.5f);
+				var cameoScale = ProductionIconPresentation.Scale(
+					new Size((int)icon.Image.Size.X, (int)icon.Image.Size.Y),
+					new Size(IconWidth, IconHeight));
+				WidgetUtils.DrawSpriteCentered(icon.Image, worldRenderer.Palette(item.Info.IconPalette),
+					location + 0.5f * iconSize, cameoScale);
 
 				var clock = clocks[power.a.Key];
 				clock.PlayFetchIndex(ClockSequence,
-					() => item.TotalTicks == 0 ? 0 : ((item.TotalTicks - item.RemainingTicks)
+					() => item.TotalTicks == 0 ? 0 : (int)((long)(item.TotalTicks - item.RemainingTicks)
 						* (clock.CurrentSequence.Length - 1) / item.TotalTicks));
 				clock.Tick();
 				WidgetUtils.DrawSpriteCentered(clock.Image, worldRenderer.Palette(ClockPalette), location + 0.5f * iconSize, 0.5f);

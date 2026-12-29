@@ -136,14 +136,22 @@ namespace OpenRA.Mods.Common.Traits
 		void IGameSaveTraitData.ResolveTraitData(Actor self, MiniYaml data)
 		{
 			var groupsNode = data.NodeWithKeyOrDefault("Groups");
-			if (groupsNode != null)
+			if (groupsNode == null)
+				return;
+
+			foreach (var controlGroup in controlGroups)
+				controlGroup.Clear();
+
+			foreach (var node in groupsNode.Value.Nodes)
 			{
-				foreach (var n in groupsNode.Value.Nodes)
-				{
-					var group = FieldLoader.GetValue<uint[]>(n.Key, n.Value.Value)
-						.Select(a => self.World.GetActorById(a)).Where(a => a != null);
-					controlGroups[Exts.ParseInt32Invariant(n.Key)].AddRange(group);
-				}
+				if (!Exts.TryParseInt32Invariant(node.Key, out var index) || index < 0 || index >= controlGroups.Length)
+					continue;
+
+				var actors = FieldLoader.GetValue<uint[]>(node.Key, node.Value.Value)
+					.Select(id => self.World.GetActorById(id))
+					.Where(actor => actor != null && !actor.Disposed && actor.Owner == world.LocalPlayer)
+					.Distinct();
+				controlGroups[index].AddRange(actors);
 			}
 		}
 	}

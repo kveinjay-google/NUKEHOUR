@@ -1,7 +1,12 @@
 ^BasePlayer:
 	AlwaysVisible:
 	Shroud:
+		FogCheckboxEnabled: false
+		FogCheckboxLocked: true
+		FogCheckboxVisible: false
 	PlayerResources:
+		DefaultCashDropdownLabel: dropdown-starting-cash.label
+		DefaultCashDropdownDescription: dropdown-starting-cash.description
 		ResourceValues:
 			Ore: 25
 			Gems: 50
@@ -10,11 +15,107 @@ EditorPlayer:
 	Inherits: ^BasePlayer
 
 Player:
+	LobbyPrerequisiteCheckbox@AI_0:
+		ID: ai-repair-buildings
+		Label: checkbox-ai-repair-buildings.label
+		Description: checkbox-ai-repair-buildings.description
+		Enabled: True
+		DisplayOrder: 11
+		Prerequisites: global-ai-repair-buildings
+	GrantConditionOnPrerequisite@AI_0:
+		Prerequisites: global-ai-repair-buildings
+		Condition: ai-repair-buildings
+	LobbyPrerequisiteCheckbox@AI_1:
+		ID: ai-capture-tech
+		Label: checkbox-ai-capture-tech.label
+		Description: checkbox-ai-capture-tech.description
+		Enabled: True
+		DisplayOrder: 12
+		Prerequisites: global-ai-capture-tech
+	GrantConditionOnPrerequisite@AI_1:
+		Prerequisites: global-ai-capture-tech
+		Condition: ai-capture-tech
+	LobbyPrerequisiteCheckbox@AI_2:
+		ID: ai-superweapons
+		Label: checkbox-ai-superweapons.label
+		Description: checkbox-ai-superweapons.description
+		Enabled: True
+		DisplayOrder: 13
+		Prerequisites: global-ai-superweapons
+	GrantConditionOnPrerequisite@AI_2:
+		Prerequisites: global-ai-superweapons
+		Condition: ai-superweapons
+	LobbyPrerequisiteCheckbox@AI_3:
+		ID: ai-expand-base
+		Label: checkbox-ai-expand-base.label
+		Description: checkbox-ai-expand-base.description
+		Enabled: True
+		DisplayOrder: 14
+		Prerequisites: global-ai-expand-base
+	GrantConditionOnPrerequisite@AI_3:
+		Prerequisites: global-ai-expand-base
+		Condition: ai-expand-base
+	BridgeRepairBotModule:
+	RetailKeyboardCommands:
+	GrantConditionOnPrerequisite@NATIVE_SNIPE:
+		Prerequisites: radar, ~infantry.england
+		Condition: native-snipe
+	ProvidesPrerequisite@NATIVE_SNIPE:
+		Prerequisite: can-build-snipe
+		RequiresCondition: native-snipe
+	GrantConditionOnPrerequisite@NATIVE_TERROR:
+		Prerequisites: naradr, ~infantry.cuba
+		Condition: native-terror
+	ProvidesPrerequisite@NATIVE_TERROR:
+		Prerequisite: can-build-terror
+		RequiresCondition: native-terror
+	GrantConditionOnPrerequisite@NATIVE_DESO:
+		Prerequisites: naradr, ~infantry.iraq
+		Condition: native-deso
+	ProvidesPrerequisite@NATIVE_DESO:
+		Prerequisite: can-build-deso
+		RequiresCondition: native-deso
+	GrantConditionOnPrerequisite@NATIVE_YURI:
+		Prerequisites: natech, ~nahand
+		Condition: native-yuri
+	ProvidesPrerequisite@NATIVE_YURI:
+		Prerequisite: can-build-yuri
+		RequiresCondition: native-yuri
+	GrantConditionOnPrerequisite@NATIVE_TNKD:
+		Prerequisites: ~vehicles.germany
+		Condition: native-tnkd
+	ProvidesPrerequisite@NATIVE_TNKD:
+		Prerequisite: can-build-tnkd
+		RequiresCondition: native-tnkd
+	GrantConditionOnPrerequisite@NATIVE_TTNK:
+		Prerequisites: ~naweap, naradr, ~vehicles.russia
+		Condition: native-ttnk
+	ProvidesPrerequisite@NATIVE_TTNK:
+		Prerequisite: can-build-ttnk
+		RequiresCondition: native-ttnk
+	GrantConditionOnPrerequisite@NATIVE_DTRUCK:
+		Prerequisites: naradr, ~vehicles.libya
+		Condition: native-dtruck
+	ProvidesPrerequisite@NATIVE_DTRUCK:
+		Prerequisite: can-build-dtruck
+		RequiresCondition: native-dtruck
+	GrantConditionOnPrerequisite@NATIVE_GTGCAN:
+		Prerequisites: radar, ~structures.france
+		Condition: native-gtgcan
+	ProvidesPrerequisite@NATIVE_GTGCAN:
+		Prerequisite: can-build-gtgcan
+		RequiresCondition: native-gtgcan
+	Ra2GameRules:
+	Ra2CratePurchase:
+	SuperweaponBans:
+	SkirmishHeroUnlocks:
+	SkirmishEliteProductionOptions:
 	Inherits: ^BasePlayer
 	TechTree:
 	ClassicProductionQueue@Building:
 		Type: Building
 		ItemLimit: 1
+		QueueLimit: 1
 		DisplayOrder: 0
 		LowPowerModifier: 300
 		QueuedAudio: Building
@@ -23,9 +124,11 @@ Player:
 		OnHoldAudio: OnHold
 		CancelledAudio: Cancelled
 		SpeedUp: true
+		BuildTimeSpeedReduction: 100, 75, 60, 50, 45, 40
 	ClassicProductionQueue@Support:
 		Type: Support
 		ItemLimit: 1
+		QueueLimit: 1
 		DisplayOrder: 1
 		LowPowerModifier: 300
 		QueuedAudio: Building
@@ -34,6 +137,7 @@ Player:
 		OnHoldAudio: OnHold
 		CancelledAudio: Cancelled
 		SpeedUp: true
+		BuildTimeSpeedReduction: 100, 75, 60, 50, 45, 40
 	ClassicProductionQueue@Vehicle:
 		Type: Vehicle
 		DisplayOrder: 3
@@ -44,6 +148,7 @@ Player:
 		OnHoldAudio: OnHold
 		CancelledAudio: Cancelled
 		SpeedUp: true
+		BuildTimeSpeedReduction: 100, 75, 60, 50, 45, 40
 	ClassicProductionQueue@Infantry:
 		Type: Infantry
 		DisplayOrder: 2
@@ -54,6 +159,7 @@ Player:
 		OnHoldAudio: OnHold
 		CancelledAudio: Cancelled
 		SpeedUp: true
+		BuildTimeSpeedReduction: 100, 75, 60, 50, 45, 40
 	ClassicProductionQueue@Aircraft:
 		Type: Aircraft
 		DisplayOrder: 4
@@ -74,6 +180,7 @@ Player:
 		OnHoldAudio: OnHold
 		CancelledAudio: Cancelled
 		SpeedUp: true
+		BuildTimeSpeedReduction: 100, 75, 60, 50, 45, 40
 	PlaceBuilding:
 		NewOptionsNotification: NewOptions
 		CannotPlaceNotification: BuildingCannotPlaceAudio
@@ -84,12 +191,17 @@ Player:
 		LoseNotification: Lose
 		LeaveNotification: Leave
 	ConquestVictoryConditions:
+		EnemyDefeatedNotification: PlayerDefeated
+		EnemyDefeatedTextNotification: notification-enemy-defeated
+		Objective: checkbox-stats-objective
 	PowerManager:
 		AdviceInterval: 30000
 		SpeechNotification: LowPower
 	AllyRepair:
 	AutoRepairManager:
 	PlayerResources:
+		DefaultCashDropdownLabel: dropdown-starting-cash.label
+		DefaultCashDropdownDescription: dropdown-starting-cash.description
 		CashTickUpNotification: CashTickUp
 		CashTickDownNotification: CashTickDown
 	DeveloperMode:
@@ -98,6 +210,13 @@ Player:
 	GpsWatcher:
 	Shroud:
 		FogCheckboxDisplayOrder: 3
+	LobbyPrerequisiteCheckbox@TECH_EXPANSION:
+		ID: buildtech
+		Label: checkbox-build-tech.label
+		Description: checkbox-build-tech.description
+		Enabled: False
+		DisplayOrder: 8
+		Prerequisites: global-buildtech
 	LobbyPrerequisiteCheckbox@GLOBALFACTUNDEPLOY:
 		ID: factundeploy
 		Label: checkbox-redeployable-mcvs.label
@@ -134,6 +253,7 @@ Player:
 		Prerequisites: techlevel.infonly, techlevel.low, techlevel.medium, techlevel.unrestricted
 		Id: unrestricted
 	GrantConditionOnPrerequisiteManager:
+	DebugEliteProductionIconOverlay:
 	ProductionIconOverlayManager:
 		Image: cameo-chevron
 		Sequence: idle

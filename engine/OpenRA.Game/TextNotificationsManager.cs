@@ -18,7 +18,8 @@ namespace OpenRA
 	public static class TextNotificationsManager
 	{
 		public const int SystemClientId = -1;
-		static readonly string SystemMessageLabel;
+		static string SystemMessageLabel => FluentProvider.GetMessage(SystemMessageLabelKey);
+		static readonly string SystemMessageLabelKey;
 
 		public static long ChatDisabledUntil { get; internal set; }
 		public static readonly Dictionary<int, bool> MutedPlayers = new();
@@ -28,8 +29,8 @@ namespace OpenRA
 
 		static TextNotificationsManager()
 		{
-			if (!ChromeMetrics.TryGet("SystemMessageLabel", out SystemMessageLabel))
-				SystemMessageLabel = "Battlefield Control";
+			if (!ChromeMetrics.TryGet("SystemMessageLabel", out SystemMessageLabelKey))
+				SystemMessageLabelKey = "Battlefield Control";
 		}
 
 		public static void AddTransientLine(Player player, string text)

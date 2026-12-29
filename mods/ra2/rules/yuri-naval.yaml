@@ -1,5 +1,6 @@
 yhvr:
 	Inherits: ^Vehicle
+	-Passenger:
 	Inherits@MC: ^MindControllable
 	Buildable:
 		Queue: Ship
@@ -11,7 +12,7 @@ yhvr:
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	DeliversCash:
-		Payload: 250
+		Payload: 900
 		PlayerExperience: 25
 		Voice: Move
 	Tooltip:
@@ -19,9 +20,9 @@ yhvr:
 	Selectable:
 		Bounds: 1544, 2509, 0, -289
 	Health:
-		HP: 400
+		HP: 300
 	Armor:
-		Type: Light
+		Type: Heavy
 	Mobile:
 		Speed: 110
 		TurnSpeed: 24
@@ -32,12 +33,16 @@ yhvr:
 	RevealsShroud:
 		Range: 6c0
 	Cargo:
+		LoadSounds: genter1a.wav
+		UnloadSounds: gexit1a.wav
 		Types: Infantry, Vehicle
 		MaxWeight: 12
 		PassengerFacing: 384
 		UnloadTerrainTypes: Clear, Rough, Rail, Road, DirtRoad, Beach, Ore, Gems
 		UnloadVoice: Move
 		LoadingCondition: notmobile
+	Guard:
+		Voice: Move
 	FireWarheadsOnDeath:
 		Weapon: UnitExplode
 		EmptyWeapon: UnitExplode
@@ -45,20 +50,34 @@ yhvr:
 		Image: yhvr
 	RenderVoxels:
 		Image: yhvr
-		NormalsPalette: ts-normals
 	WithVoxelBody:
 	Voiced:
-		VoiceSet: SovietVehicleVoice
+		VoiceSet: YuriAmphibiousTransportVoice
 	HitShape:
 	WithCargoPipsDecoration:
 		Position: BottomLeft
-		RequiresSelection: true
+		PipCount: 12
+		RequiresSelection: false
 		Palette: pips
 		CustomPipSequences:
 			blue: pip-blue
 			yellow: pip-yellow
 			green: pip-green
 			red: pip-red
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 bsub:
 	Inherits: ^Ship
@@ -74,13 +93,13 @@ bsub:
 	Valued:
 		Cost: 2000
 	DeliversCash:
-		Payload: 1000
+		Payload: 2000
 		PlayerExperience: 100
 		Voice: Move
 	Tooltip:
 		Name: actor-bsub.name
 	Health:
-		HP: 800
+		HP: 1200
 	Armor:
 		Type: Heavy
 	Mobile:
@@ -127,7 +146,11 @@ bsub:
 		FacingTolerance: 512
 		TargetFrozenActors: True
 		PauseOnCondition: chronodisable
+	AutoTarget:
+		InitialStance: Defend
+		InitialStanceAI: AttackAnything
 	MissileSpawnerMaster:
+		ArmamentNames: secondary
 		Actors: bmisl, bmisl
 		SpawnAllAtOnce: true
 		RespawnTicks: 300
@@ -143,14 +166,13 @@ bsub:
 		Image: bsub
 	RenderVoxels:
 		Image: bsub
-		NormalsPalette: ts-normals
 	WithVoxelBody@FULL:
 		RequiresCondition: loaded >= 1
 	WithVoxelBody@EMPTY:
 		Sequence: empty
 		RequiresCondition: !loaded
 	Voiced:
-		VoiceSet: SovietNavalVoice
+		VoiceSet: BoomerVoice
 	HitShape:
 	RenderDetectionCircle:
 
@@ -208,7 +230,6 @@ bmisl:
 		Condition: rank-elite
 	RenderVoxels:
 		Image: bsubmisl
-		NormalsPalette: ts-normals
 	WithVoxelBody:
 	HiddenUnderFog:
 		Type: GroundPosition

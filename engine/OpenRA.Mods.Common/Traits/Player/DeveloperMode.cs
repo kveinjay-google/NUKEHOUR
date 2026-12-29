@@ -73,7 +73,7 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new DeveloperMode(this); }
 	}
 
-	public class DeveloperMode : IResolveOrder, ISync, INotifyCreated, IUnlocksRenderPlayer
+	public class DeveloperMode : IResolveOrder, ISync, INotifyCreated, IUnlocksRenderPlayer, INotifyOtherProduction
 	{
 		[FluentReference("cheat", "player", "suffix")]
 		const string CheatUsed = "notification-cheat-used";
@@ -102,6 +102,13 @@ namespace OpenRA.Mods.Common.Traits
 		[Sync]
 		bool buildAnywhere;
 
+		[Sync]
+		bool eliteBuild;
+
+		[Sync]
+		bool skirmishEliteBuild;
+
+		public bool EliteBuild => skirmishEliteBuild || Enabled && eliteBuild;
 		public bool FastCharge => Enabled && fastCharge;
 		public bool AllTech => Enabled && allTech;
 		public bool FastBuild => Enabled && fastBuild;
@@ -125,17 +132,29 @@ namespace OpenRA.Mods.Common.Traits
 
 		void INotifyCreated.Created(Actor self)
 		{
-			Enabled = self.World.LobbyInfo.NonBotPlayers.Count() == 1 || self.World.LobbyInfo.GlobalSettings
-				.OptionOrDefault("cheats", info.CheckboxEnabled);
+			skirmishEliteBuild = SkirmishHeroUnlockPolicy.EliteProductionEnabled(self.World.LobbyInfo.GlobalSettings);
+			Enabled = MultiplayerCheatPolicy.AllowsCheats(self.World.LobbyInfo) &&
+				(self.World.LobbyInfo.NonBotPlayers.Count() == 1 || self.World.LobbyInfo.GlobalSettings
+				.OptionOrDefault("cheats", info.CheckboxEnabled));
 
 			// Launcher "调试模式": apply DevAll for the local human as soon as the world is ready.
-			if (Enabled && Game.Settings.Debug.AutoDevCheats)
+			if (Enabled && !self.World.IsReplay && Game.Settings.Debug.AutoDevCheats)
 				self.World.AddFrameEndTask(_ => ApplyAutoDevCheats(self));
+		}
+
+		void INotifyOtherProduction.UnitProducedByOther(Actor self, Actor producer, Actor produced, string productionType, TypeDictionary init)
+		{
+			if (!EliteBuild || produced.Owner != self.Owner)
+				return;
+
+			var experience = produced.TraitOrDefault<GainsExperience>();
+			if (experience != null && experience.CanGainLevel)
+				experience.GiveLevels(experience.MaxLevel - experience.Level, true);
 		}
 
 		void ApplyAutoDevCheats(Actor self)
 		{
-			if (self.IsDead || self.Disposed)
+			if (!Enabled || !MultiplayerCheatPolicy.AllowsCheats(self.World.LobbyInfo) || self.IsDead || self.Disposed)
 				return;
 
 			// Only the local player — bots stay normal difficulty.
@@ -143,7 +162,7 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			enableAll = true;
-			allTech = fastCharge = fastBuild = disableShroud = unlimitedPower = buildAnywhere = true;
+			allTech = fastCharge = fastBuild = disableShroud = unlimitedPower = buildAnywhere = eliteBuild = true;
 
 			// Generous cash on top of lobby startingcash (max selectable is often 20k).
 			self.Trait<PlayerResources>().ChangeCash(1000000);
@@ -169,7 +188,7 @@ namespace OpenRA.Mods.Common.Traits
 				case "DevAll":
 				{
 					enableAll ^= true;
-					allTech = fastCharge = fastBuild = disableShroud = unlimitedPower = buildAnywhere = enableAll;
+					allTech = fastCharge = fastBuild = disableShroud = unlimitedPower = buildAnywhere = eliteBuild = enableAll;
 
 					if (enableAll)
 					{
@@ -193,6 +212,12 @@ namespace OpenRA.Mods.Common.Traits
 				case "DevFastCharge":
 				{
 					fastCharge ^= true;
+					break;
+				}
+
+				case "DevEliteBuild":
+				{
+					eliteBuild ^= true;
 					break;
 				}
 

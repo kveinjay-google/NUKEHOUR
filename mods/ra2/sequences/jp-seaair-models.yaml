@@ -1,0 +1,44 @@
+jp-kite:
+	idle: ra2|uibits/frontiers/vehicles/jp-kite
+	fan: ra2|uibits/frontiers/vehicles/jp-kite-fan
+
+jp-crane:
+	idle: ra2|uibits/frontiers/vehicles/jp-crane
+	fan: ra2|uibits/frontiers/vehicles/jp-crane-fan
+
+jp-ibis:
+	idle: ra2|uibits/frontiers/vehicles/jp-ibis
+	fan: ra2|uibits/frontiers/vehicles/jp-ibis-fan
+
+jp-heron:
+	idle: ra2|uibits/frontiers/vehicles/jp-heron
+	fan: ra2|uibits/frontiers/vehicles/jp-heron-fan
+
+jp-hibari:
+	idle: ra2|uibits/frontiers/vehicles/jp-hibari
+	fan: ra2|uibits/frontiers/vehicles/jp-hibari-fan
+
+jp-petrel:
+	idle: ra2|uibits/frontiers/vehicles/jp-petrel
+	fan: ra2|uibits/frontiers/vehicles/jp-petrel-fan
+
+jp-skiff:
+	idle: ra2|uibits/frontiers/vehicles/jp-skiff
+
+jp-barge:
+	idle: ra2|uibits/frontiers/vehicles/jp-barge
+
+jp-tug:
+	idle: ra2|uibits/frontiers/vehicles/jp-tug
+
+jp-hosp:
+	idle: ra2|uibits/frontiers/vehicles/jp-hosp
+
+jp-beacon:
+	idle: ra2|uibits/frontiers/vehicles/jp-beacon
+
+jp-ferry:
+	idle: ra2|uibits/frontiers/vehicles/jp-ferry
+
+jp-survey:
+	idle: ra2|uibits/frontiers/vehicles/jp-survey

@@ -93,7 +93,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				var titleLabel = parent.Get<LabelWithTooltipWidget>("MAP_TITLE");
 				titleLabel.IsVisible = () => getMap().Map != MapCache.UnknownMap;
 				var titleCache = ResponsiveTextCache.WithTooltip(titleLabel);
-				titleLabel.GetText = () => titleCache.Update(getMap().Map.Title, titleLabel.Bounds.Width,
+				titleLabel.GetText = () => titleCache.Update(modData.Manifest.Get<ReplayMapTitleCatalog>().DisplayTitle(getMap().Map), titleLabel.Bounds.Width,
 					Game.Renderer.Fonts[titleLabel.Font]);
 
 				return parent;
@@ -117,10 +117,16 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				return parent;
 			}
 
+			var mapRepository = modData.Manifest.Get<WebServices>().MapRepository;
+
 			Widget SetUpInstallButton(Widget parent)
 			{
 				var button = parent.Get<ButtonWidget>("MAP_INSTALL");
-				button.Visible = false;
+				button.IsHighlighted = () => blink;
+				button.OnClick = () =>
+				{
+					getMap().Map.Install(mapRepository, OnMapInstallSucceeded);
+				};
 
 				return parent;
 			}
@@ -159,7 +165,21 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			}
 
 			retryButton = widget.Get<ButtonWidget>("MAP_RETRY");
-			retryButton.Visible = false;
+			retryButton.OnClick = () =>
+			{
+				retryTriggered = true;
+				var (map, _) = getMap();
+				if (orderManager.RoomMapTransfer.Retry(map.Uid))
+					return;
+
+				var uid = modData.MapCache.GetUpdatedMap(map.Uid);
+				mapUpdateAvailable = mapUpdatesEnabled && uid != null && map.Uid != uid;
+
+				if (map.Status == MapStatus.DownloadError)
+					map.Install(mapRepository, OnMapInstallSucceeded);
+				else if (map.Status == MapStatus.Unavailable)
+					modData.MapCache.QueryRemoteMapDetails(mapRepository, new[] { map.Uid });
+			};
 
 			var retryInstall = FluentProvider.GetMessage(RetryInstall);
 			var retrySearch = FluentProvider.GetMessage(RetrySearch);

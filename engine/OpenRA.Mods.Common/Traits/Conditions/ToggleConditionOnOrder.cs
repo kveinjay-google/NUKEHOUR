@@ -85,12 +85,21 @@ namespace OpenRA.Mods.Common.Traits
 			}
 		}
 
+		// Scripts need an idempotent state change, unlike the player's toggle order.
+		public void SetEnabled(Actor self, bool value)
+		{
+			if (IsTraitDisabled)
+				return;
+
+			enabled = value;
+			SetCondition(self, enabled && !IsTraitPaused);
+		}
+
 		void IResolveOrder.ResolveOrder(Actor self, Order order)
 		{
 			if (!IsTraitDisabled && !IsTraitPaused && order.OrderString == Info.OrderName)
 			{
-				enabled = !enabled;
-				SetCondition(self, enabled);
+				SetEnabled(self, !enabled);
 			}
 		}
 

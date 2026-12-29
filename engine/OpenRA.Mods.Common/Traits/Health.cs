@@ -75,9 +75,11 @@ namespace OpenRA.Mods.Common.Traits
 			DisplayHP = HP;
 		}
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashHP))]
 		public int HP { get; private set; }
 		public int MaxHP { get; }
+
+		static int HashHP(object trait) => ((Health)trait).HP;
 
 		public bool IsDead => HP <= 0;
 		public bool RemoveOnDeath = true;
@@ -158,7 +160,7 @@ namespace OpenRA.Mods.Common.Traits
 		public void InflictDamage(Actor self, Actor attacker, Damage damage, bool ignoreModifiers)
 		{
 			// Overkill! Don't count extra hits as more kills!
-			if (IsDead)
+			if (IsDead || (FriendlyFirePolicy.BlocksDamage(attacker, self, damage.Value) || PeaceTime.BlocksDamage(attacker, self, damage.Value)))
 				return;
 
 			var oldState = DamageState;
@@ -168,7 +170,7 @@ namespace OpenRA.Mods.Common.Traits
 			{
 				// PERF: Util.ApplyPercentageModifiers has been manually inlined to
 				// avoid unnecessary loop enumerations and allocations
-				var appliedDamage = (decimal)damage.Value;
+				var appliedDamage = (decimal)damage.Value * AiDifficultyRuntime.DamagePercent(attacker?.Owner.AiDifficulty) / 100m;
 				foreach (var dm in damageModifiers)
 				{
 					var modifier = dm.GetDamageModifier(attacker, damage);
@@ -183,7 +185,9 @@ namespace OpenRA.Mods.Common.Traits
 						appliedDamage *= modifier / 100m;
 				}
 
-				damage = new Damage((int)appliedDamage, damage.DamageTypes);
+				damage = damage is WeaponDamage
+					? new WeaponDamage((int)appliedDamage, damage.DamageTypes)
+					: new Damage((int)appliedDamage, damage.DamageTypes);
 			}
 
 			HP = (HP - damage.Value).Clamp(0, MaxHP);

@@ -1,0 +1,344 @@
+# Game movement classes and role costs. Keep inherited utility and healing effects unchanged.
+pla-ztq15:
+	Valued:
+		Cost: 780
+	Mobile:
+		Speed: 108
+	FirepowerMultiplier@FACTIONROLE:
+		Modifier: 82
+
+pla-ztz96a:
+	Valued:
+		Cost: 980
+	Mobile:
+		Speed: 88
+	FirepowerMultiplier@FACTIONROLE:
+		Modifier: 105
+
+pla-ztz99a:
+	Valued:
+		Cost: 1450
+	Mobile:
+		Speed: 96
+	FirepowerMultiplier@FACTIONROLE:
+		Modifier: 139
+
+pla-ztd05:
+	Valued:
+		Cost: 1120
+	Mobile:
+		Speed: 101
+	FirepowerMultiplier@FACTIONROLE:
+		Modifier: 113
+
+pla-plz05:
+	Valued:
+		Cost: 1550
+	Mobile:
+		Speed: 79
+
+pla-h6k:
+	Valued:
+		Cost: 2400
+	Aircraft:
+		Speed: 169
+
+pla-j20:
+	Valued:
+		Cost: 2150
+	Aircraft:
+		Speed: 272
+
+pla-j35a:
+	Valued:
+		Cost: 2050
+	Aircraft:
+		Speed: 246
+	Armament:
+		Weapon: FleetAirPatrol
+
+pla-j16:
+	Valued:
+		Cost: 1750
+	Aircraft:
+		Speed: 254
+
+pla-j10c:
+	Valued:
+		Cost: 1250
+	Aircraft:
+		Speed: 260
+
+pla-gj2:
+	Valued:
+		Cost: 1000
+	Aircraft:
+		Speed: 111
+
+pla-type054a:
+	Valued:
+		Cost: 1350
+	Mobile:
+		Speed: 83
+
+pla-type052d:
+	Valued:
+		Cost: 1850
+	Mobile:
+		Speed: 89
+	Armament@gun:
+		Weapon: FleetGuardGun
+
+pla-type055:
+	Valued:
+		Cost: 2500
+	Mobile:
+		Speed: 88
+
+jp-mtnk:
+	Valued:
+		Cost: 875
+	Mobile:
+		Speed: 109
+
+jp-sref:
+	Valued:
+		Cost: 1550
+
+jp-beag:
+	Valued:
+		Cost: 1450
+	Aircraft:
+		Speed: 250
+	Armament:
+		Weapon: IslandStrike
+
+jp-tankette:
+	Valued:
+		Cost: 575
+	Mobile:
+		Speed: 121
+	FirepowerMultiplier@FACTIONROLE:
+		Modifier: 121
+
+jp-kame:
+	Valued:
+		Cost: 1850
+	Mobile:
+		Speed: 71
+	FirepowerMultiplier@FACTIONROLE:
+		Modifier: 120
+
+jp-yama:
+	Valued:
+		Cost: 1700
+	Mobile:
+		Speed: 82
+
+jp-raicho:
+	Valued:
+		Cost: 925
+	FirepowerMultiplier@FACTIONROLE:
+		Modifier: 116
+
+jp-sidecar:
+	Valued:
+		Cost: 425
+	Mobile:
+		Speed: 148
+
+tr-warden:
+	Valued:
+		Cost: 250
+	FirepowerMultiplier@FACTIONROLE:
+		Modifier: 123
+
+vn-pathfinder:
+	Valued:
+		Cost: 190
+	FirepowerMultiplier@FACTIONROLE:
+		Modifier: 108
+
+mn-rider:
+	Valued:
+		Cost: 475
+	FirepowerMultiplier@FACTIONROLE:
+		Modifier: 107
+
+pla-zbl08:
+	Mobile:
+		Speed: 120
+
+pla-zbd04a:
+	Mobile:
+		Speed: 94
+
+pla-pgz09:
+	Mobile:
+		Speed: 84
+
+pla-hq17a:
+	Mobile:
+		Speed: 105
+
+pla-supply:
+	Mobile:
+		Speed: 97
+
+pla-recovery:
+	Mobile:
+		Speed: 74
+
+pla-type056a:
+	Mobile:
+		Speed: 81
+
+pla-type071:
+	Mobile:
+		Speed: 69
+
+pla-type075:
+	Mobile:
+		Speed: 66
+
+pla-type039b:
+	Mobile:
+		Speed: 71
+	FirepowerMultiplier@FACTIONROLE:
+		Modifier: 122
+
+pla-fujian:
+	Mobile:
+		Speed: 87
+
+jp-nami:
+	Mobile:
+		Speed: 107
+
+jp-dest:
+	Mobile:
+		Speed: 92
+
+jp-aegis:
+	Mobile:
+		Speed: 89
+
+jp-carrier:
+	Mobile:
+		Speed: 80
+
+jp-lcrf:
+	Mobile:
+		Speed: 112
+
+vn-river:
+	Mobile:
+		Speed: 108
+
+tr-survey:
+	Mobile:
+		Speed: 128
+
+mn-supply:
+	Mobile:
+		Speed: 92
+
+in-recovery:
+	Mobile:
+		Speed: 73
+
+pla-j35:
+	Aircraft:
+		Speed: 238
+
+pla-kj500:
+	Aircraft:
+		Speed: 133
+
+pla-wz7:
+	Aircraft:
+		Speed: 186
+
+pla-z20:
+	Aircraft:
+		Speed: 96
+
+pla-z10:
+	Aircraft:
+		Speed: 91
+
+pla-recon-drone:
+	Aircraft:
+		Speed: 86
+
+jp-shad:
+	Aircraft:
+		Speed: 94
+
+jp-scout:
+	Aircraft:
+		Speed: 101
+
+jp-kite:
+	Aircraft:
+		Speed: 187
+
+jp-kite-husk:
+	Aircraft:
+		Speed: 187
+
+jp-crane:
+	Aircraft:
+		Speed: 131
+
+jp-crane-husk:
+	Aircraft:
+		Speed: 131
+
+jp-ibis:
+	Aircraft:
+		Speed: 153
+
+jp-ibis-husk:
+	Aircraft:
+		Speed: 153
+
+jp-heron:
+	Aircraft:
+		Speed: 164
+
+jp-heron-husk:
+	Aircraft:
+		Speed: 164
+
+jp-hibari:
+	Aircraft:
+		Speed: 88
+
+jp-hibari-husk:
+	Aircraft:
+		Speed: 88
+
+jp-petrel:
+	Aircraft:
+		Speed: 229
+
+jp-petrel-husk:
+	Aircraft:
+		Speed: 229
+
+jp-sora:
+	FirepowerMultiplier@FACTIONROLE:
+		Modifier: 105
+
+jp-mgtk:
+	FirepowerMultiplier@FACTIONROLE:
+		Modifier: 109
+
+jp-tnkd:
+	FirepowerMultiplier@FACTIONROLE:
+		Modifier: 118
+
+jp-cutter:
+	FirepowerMultiplier@FACTIONROLE:
+		Modifier: 108

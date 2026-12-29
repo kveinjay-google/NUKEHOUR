@@ -58,22 +58,24 @@ namespace OpenRA.Mods.Common.Traits
 		[Desc("Cursor to display when unable to enter target actor.")]
 		public readonly string EnterBlockedCursor = "enter-blocked";
 
-		public override object Create(ActorInitializer init) { return new Passenger(this); }
+		public override object Create(ActorInitializer init) { return new Passenger(init.Self, this); }
 	}
 
 	public class Passenger : IIssueOrder, IResolveOrder, IOrderVoice,
 		INotifyRemovedFromWorld, INotifyEnteredCargo, INotifyExitedCargo, INotifyKilled, IObservesVariables
 	{
 		public readonly PassengerInfo Info;
+		readonly Actor self;
 		public Actor Transport;
 		bool requireForceMove;
 
 		int anyCargoToken = Actor.InvalidConditionToken;
 		int specificCargoToken = Actor.InvalidConditionToken;
 
-		public Passenger(PassengerInfo info)
+		public Passenger(Actor self, PassengerInfo info)
 		{
 			Info = info;
+			this.self = self;
 		}
 
 		public Cargo ReservedCargo { get; private set; }
@@ -116,7 +118,7 @@ namespace OpenRA.Mods.Common.Traits
 
 		bool CanEnter(Cargo cargo)
 		{
-			return cargo != null && !cargo.IsTraitDisabled && cargo.HasSpace(Info.Weight);
+			return cargo != null && cargo.CanLoad(self);
 		}
 
 		bool CanEnter(Actor target)
@@ -187,7 +189,7 @@ namespace OpenRA.Mods.Common.Traits
 		public bool Reserve(Actor self, Cargo cargo)
 		{
 			if (cargo == ReservedCargo)
-				return true;
+				return cargo != null && cargo.CanLoad(self);
 
 			Unreserve(self);
 			if (!cargo.ReserveSpace(self))

@@ -7,6 +7,7 @@ caoild:
 		Footprint: xx xx
 		Dimensions: 2, 2
 	InstantlyRepairable:
+	Ra2OilIncome:
 	CashTrickler:
 		Interval: 100
 		Amount: 20
@@ -30,6 +31,94 @@ caoild:
 	SpawnActorOnDeath:
 		Actor: caoild.rubble
 	UpdatesDerrickCount:
+
+camach:
+	Inherits: ^TechBuilding
+	Inherits@shape: ^3x3Shape
+	Building:
+		Footprint: xxx xxx xxx
+		Dimensions: 3, 3
+	IsometricSelectable:
+		Height: 75
+	Tooltip:
+		Name: actor-camach.name
+	Health:
+		HP: 800
+	Armor:
+		Type: Concrete
+	ProvidesPrerequisite:
+		Prerequisite: machine-shop
+	WithIdleOverlay@flag:
+		Sequence: flag
+	SpawnActorOnDeath:
+		Actor: camach.rubble
+
+camach.rubble:
+	Inherits: ^Rubble
+	Inherits@shape: ^3x3Shape
+	Building:
+		Dimensions: 3, 3
+		Footprint: === === ===
+	RenderSprites:
+		Image: camach
+
+caslab:
+	Inherits: ^TechBuilding
+	Inherits@shape: ^3x3Shape
+	Building:
+		Footprint: xxx xxx xxx
+		Dimensions: 3, 3
+	IsometricSelectable:
+		Height: 90
+	Tooltip:
+		Name: actor-caslab.name
+	Health:
+		HP: 1000
+	Armor:
+		Type: Steel
+	SecretLab:
+	WithIdleOverlay@flag:
+		Sequence: flag
+	SpawnActorOnDeath:
+		Actor: caslab.rubble
+
+caslab.rubble:
+	Inherits: ^Rubble
+	Inherits@shape: ^3x3Shape
+	Building:
+		Dimensions: 3, 3
+		Footprint: === === ===
+	RenderSprites:
+		Image: caslab
+
+capowr:
+	Inherits: ^TechBuilding
+	Inherits@shape: ^2x2Shape
+	Building:
+		Footprint: xx xx
+		Dimensions: 2, 2
+	IsometricSelectable:
+		Height: 90
+	Tooltip:
+		Name: actor-capowr.name
+	Health:
+		HP: 800
+	Armor:
+		Type: Concrete
+	Power:
+		Amount: 200
+	WithIdleOverlay:
+	SpawnActorOnDeath:
+		Actor: capowr.rubble
+
+capowr.rubble:
+	Inherits: ^Rubble
+	Inherits@shape: ^2x2Shape
+	Building:
+		Dimensions: 2, 2
+		Footprint: == ==
+	RenderSprites:
+		Image: capowr
 
 caoild.rubble:
 	Inherits: ^Rubble
@@ -68,7 +157,7 @@ caairp:
 		ChargeInterval: 9000
 		Name: actor-caairp.paratrooperspower-allies-name
 		Description: actor-caairp.paratrooperspower-allies-description
-		DropItems: e1,e1,e1,e1,e1,e1
+		DropItems: e1,e1,e1,e1,e1,e1,e1,e1,e1,e1,e1
 		QuantizedFacings: 8
 		UnitType: pdplane
 		CameraActor: camera
@@ -80,7 +169,7 @@ caairp:
 		ChargeInterval: 9000
 		Name: actor-caairp.paratrooperspower-soviets-name
 		Description: actor-caairp.paratrooperspower-soviets-description
-		DropItems: e2,e2,e2,e2,e2,e2,e2,e2,e2
+		DropItems: e2,e2,e2,e2,e2,e2,e2,e2,e2,e2,e2,e2,e2,e2
 		QuantizedFacings: 8
 		UnitType: pdplane
 		CameraActor: camera
@@ -130,6 +219,8 @@ cahosp:
 		Offset: 0,-500,2520
 	SpawnActorOnDeath:
 		Actor: cahosp.rubble
+	ProvidesPrerequisite@HOSPITAL:
+		Prerequisite: tech-hospital
 
 cahosp.rubble:
 	Inherits: ^Rubble
@@ -217,3 +308,86 @@ caoutp.rubble:
 	RenderSprites:
 		Image: caoutp
 		Palette: outpost-rubble
+
+^BuildableTechExpansion:
+	Buildable:
+		Queue: Building
+		Prerequisites: ~global-buildtech, expansion-tech, ~techlevel.unrestricted
+		BuildLimit: 1
+		IconPalette: player
+		IconPaletteIsPlayerPalette: true
+	RequiresBuildableArea:
+		AreaTypes: building
+		Adjacent: 3
+	Sellable:
+		SellSounds: uselbuil.wav
+	OwnerLostAction:
+		Action: Kill
+		DeathTypes: BulletDeath
+	MustBeDestroyed:
+		RequiredForShortGame: true
+	GivesExperience:
+	UpdatesPlayerStatistics:
+
+camach.buildable:
+	Inherits: camach
+	Inherits@expansion: ^BuildableTechExpansion
+	-MapEditorData:
+	Buildable:
+		BuildPaletteOrder: 180
+		Description: actor-camach-buildable.description
+	Valued:
+		Cost: 1500
+	RenderSprites:
+		Image: camach
+
+caslab.buildable:
+	Inherits: caslab
+	Inherits@expansion: ^BuildableTechExpansion
+	-MapEditorData:
+	Buildable:
+		BuildPaletteOrder: 181
+		Description: actor-caslab-buildable.description
+	Valued:
+		Cost: 2500
+	RenderSprites:
+		Image: caslab
+
+capowr.buildable:
+	Inherits: capowr
+	Inherits@expansion: ^BuildableTechExpansion
+	-MapEditorData:
+	Buildable:
+		BuildPaletteOrder: 182
+		Description: actor-capowr-buildable.description
+	Valued:
+		Cost: 1000
+	RenderSprites:
+		Image: capowr
+
+capars01.buildable:
+	Inherits: capars01
+	Inherits@expansion: ^BuildableTechExpansion
+	Inherits@AUTOTARGET: ^AutoTargetGround
+	-MapEditorData:
+	Buildable:
+		BuildPaletteOrder: 183
+		Description: actor-capars01-buildable.description
+	Valued:
+		Cost: 5000
+	RenderSprites:
+		Image: capars01
+	Power:
+		Amount: -300
+	Armament:
+		Weapon: BuildableEiffelBolt
+		LocalOffset: 0,0,6144
+	AttackOmni:
+		PauseOnCondition: lowpower
+	AutoTarget:
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	WithRangeCircle:
+		Range: 30c0
+		Type: teslacoil

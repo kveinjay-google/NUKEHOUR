@@ -1,4 +1,9 @@
 sapc:
+	DeliversCash:
+		Payload: 900
+		Type: Recycling
+		CapToActorValue: true
+		Voice: Move
 	Inherits: ^Ship
 	Inherits@MC: ^MindControllable
 	Buildable:
@@ -26,6 +31,8 @@ sapc:
 	RevealsShroud:
 		Range: 6c0
 	Cargo:
+		LoadSounds: genter1a.wav
+		UnloadSounds: gexit1a.wav
 		Types: Infantry, Vehicle
 		MaxWeight: 12
 		PassengerFacing: 384
@@ -40,13 +47,28 @@ sapc:
 	HitShape:
 	WithCargoPipsDecoration:
 		Position: BottomLeft
-		RequiresSelection: true
+		PipCount: 12
+		RequiresSelection: false
 		Palette: pips
 		CustomPipSequences:
 			blue: pip-blue
 			yellow: pip-yellow
 			green: pip-green
 			red: pip-red
+	# Retail Trainable=no: no ranks, rank bonuses or veterancy crate eligibility.
+	-GainsExperience:
+	-FirepowerMultiplier@VETERAN:
+	-FirepowerMultiplier@ELITE:
+	-DamageMultiplier@VETERAN:
+	-DamageMultiplier@ELITE:
+	-SpeedMultiplier@VETERAN:
+	-SpeedMultiplier@ELITE:
+	-ReloadDelayMultiplier@VETERAN:
+	-ReloadDelayMultiplier@ELITE:
+	-ChangesHealth@ELITE:
+	-InaccuracyMultiplier@ELITE:
+	-WithDecoration@VETERAN:
+	-WithDecoration@ELITE:
 
 sub:
 	Inherits: ^Ship
@@ -104,7 +126,8 @@ sub:
 		Voice: Attack
 		FacingTolerance: 0
 	AutoTarget:
-		InitialStance: ReturnFire
+		InitialStance: Defend
+		InitialStanceAI: AttackAnything
 	DetectCloaked:
 		DetectionTypes: Underwater
 		Range: 4c0
@@ -138,7 +161,7 @@ hyd:
 	Selectable:
 		Bounds: 1206, 1448, 0, -289
 	Health:
-		HP: 300
+		HP: 400
 	Armor:
 		Type: Heavy
 	Mobile:
@@ -166,6 +189,7 @@ hyd:
 	HitShape:
 
 sqd:
+	Population:
 	Inherits@1: ^ExistsInWorld
 	Inherits@2: ^SpriteActor
 	Inherits@3: ^GainsExperience
@@ -245,9 +269,10 @@ sqd:
 		IdleSequences: idle
 		StandSequences: stand
 		DefaultAttackSequence: punch
-	Repairable:
+	RepairableNear:
 		Voice: Attack
-		RepairActors: gayard, nayard
+		CloseEnough: 3c0
+		RepairActors: gayard, nayard, yayard
 	HitShape:
 	OwnerLostAction:
 		Action: Kill
@@ -297,7 +322,6 @@ dred:
 		RequiresCondition: rank-elite
 	RenderSprites:
 	RenderVoxels:
-		NormalsPalette: ts-normals
 	WithVoxelBody@FULL:
 		RequiresCondition: loaded >= 1
 	WithVoxelBody@EMPTY:
@@ -359,5 +383,6 @@ dmisl:
 		Condition: rank-elite
 	RenderVoxels:
 		NormalsPalette: ts-normals
+	WithVoxelBody:
 	HiddenUnderFog:
 		Type: GroundPosition

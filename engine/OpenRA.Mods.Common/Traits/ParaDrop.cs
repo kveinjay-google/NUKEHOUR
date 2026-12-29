@@ -23,6 +23,12 @@ namespace OpenRA.Mods.Common.Traits
 		[Desc("Wait at least this many ticks between each drop.")]
 		public readonly int DropInterval = 5;
 
+		[Desc("Maximum random variation in drop interval, in ticks (0-60).")]
+		public readonly int DropIntervalJitter = 0;
+
+		[Desc("Random landing cell offset radius (0-4 cells).")]
+		public readonly int LandingScatter = 0;
+
 		[Desc("Sound to play when dropping.")]
 		public readonly string ChuteSound = null;
 
@@ -87,6 +93,19 @@ namespace OpenRA.Mods.Common.Traits
 			var dropActor = cargo.Peek();
 			var dropPositionable = dropActor.Trait<IPositionable>();
 			var dropCell = self.Location;
+			// Bounded synchronized randomness: never use local/render randomness in simulation.
+			var scatter = Math.Max(0, Math.Min(4, info.LandingScatter));
+			for (var attempt = 0; scatter > 0 && attempt < 12; attempt++)
+			{
+				var candidate = self.Location + new CVec(self.World.SharedRandom.Next(-scatter, scatter + 1),
+					self.World.SharedRandom.Next(-scatter, scatter + 1));
+				if (self.World.Map.Contains(candidate) && dropPositionable.GetAvailableSubCell(candidate) != SubCell.Invalid)
+				{
+					dropCell = candidate;
+					break;
+				}
+			}
+
 			var dropSubCell = dropPositionable.GetAvailableSubCell(dropCell);
 			if (dropSubCell == SubCell.Invalid)
 			{
@@ -110,7 +129,10 @@ namespace OpenRA.Mods.Common.Traits
 			});
 
 			Game.Sound.Play(SoundType.World, info.ChuteSound, self.CenterPosition);
-			dropDelay = info.DropInterval;
+			var jitter = Math.Max(0, Math.Min(60, info.DropIntervalJitter));
+			var interval = (long)info.DropInterval
+				+ (jitter == 0 ? 0 : self.World.SharedRandom.Next(-jitter, jitter + 1));
+			dropDelay = (int)Math.Max(0L, Math.Min(int.MaxValue, interval));
 		}
 
 		void INotifyRemovedFromWorld.RemovedFromWorld(Actor self)

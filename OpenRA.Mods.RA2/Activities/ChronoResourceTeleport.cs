@@ -18,17 +18,40 @@ namespace OpenRA.Mods.RA2.Activities
 {
 	public class ChronoResourceTeleport : Activity
 	{
-		readonly CPos destination;
+		readonly Actor hostActor;
+		readonly IDockHost host;
+		int ticksTillCheck;
 		readonly ChronoResourceDeliveryInfo info;
 
-		public ChronoResourceTeleport(CPos destination, ChronoResourceDeliveryInfo info)
+		public ChronoResourceTeleport(Actor hostActor, IDockHost host, ChronoResourceDeliveryInfo info)
 		{
-			this.destination = destination;
+			this.hostActor = hostActor;
+			this.host = host;
 			this.info = info;
 		}
 
 		public override bool Tick(Actor self)
 		{
+			var client = self.Trait<DockClientManager>();
+			if (IsCanceling || hostActor.IsDead || !hostActor.IsInWorld || !host.IsEnabledAndInWorld ||
+				client.ReservedHost != host || !client.CanDockAt(hostActor, host, forceEnter: true, ignoreOccupancy: true))
+				return true;
+
+			if (ticksTillCheck > 0)
+			{
+				ticksTillCheck--;
+				return false;
+			}
+
+			ticksTillCheck = System.Math.Max(1, info.CheckTeleportDelay);
+			var mobile = self.Trait<Mobile>();
+			var destination = self.World.Map.CellContaining(host.DockPosition);
+			if (mobile.IsTraitDisabled || mobile.IsTraitPaused || !mobile.CanEnterCell(destination))
+				return false;
+
+			if (self.Location == destination)
+				return true;
+
 			var image = info.Image ?? self.Info.Name;
 
 			var sourcepos = self.CenterPosition;

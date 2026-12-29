@@ -39,7 +39,7 @@ namespace OpenRA.Traits
 		public override object Create(ActorInitializer init) { return new ScreenMap(init.World, this); }
 	}
 
-	public class ScreenMap : IWorldLoaded
+	public class ScreenMap : IWorldLoaded, IGameSaveSnapshotPresentation
 	{
 		static readonly IEnumerable<FrozenActor> NoFrozenActors = Array.Empty<FrozenActor>();
 		readonly Func<FrozenActor, bool> frozenActorIsValid = fa => fa.IsValid;
@@ -82,6 +82,9 @@ namespace OpenRA.Traits
 		}
 
 		public void WorldLoaded(World w, WorldRenderer wr) { worldRenderer = wr; }
+
+		GameSaveSnapshotPresentationStage IGameSaveSnapshotPresentation.SnapshotPresentationStage => GameSaveSnapshotPresentationStage.RendererBindings;
+		void IGameSaveSnapshotPresentation.RestoreSnapshotPresentation(World world, WorldRenderer renderer) { worldRenderer = renderer; }
 
 		public void AddOrUpdate(Player viewer, FrozenActor fa)
 		{
@@ -174,6 +177,15 @@ namespace OpenRA.Traits
 			return ActorsAtMouse(worldRenderer.Viewport.ViewToWorldPx(mi.Location));
 		}
 
+		public IEnumerable<ActorBoundsPair> ActorsNearMouse(MouseInput mi, int viewRadius, out int worldRadius)
+		{
+			var center = worldRenderer.Viewport.ViewToWorldPx(mi.Location);
+			var edge = worldRenderer.Viewport.ViewToWorldPx(mi.Location + new int2(viewRadius, 0));
+			worldRadius = Math.Max(1, edge.X - center.X);
+			return ActorsInMouseBox(new Rectangle(center.X - worldRadius, center.Y - worldRadius,
+				2 * worldRadius + 1, 2 * worldRadius + 1));
+		}
+
 		static Rectangle RectWithCorners(int2 a, int2 b)
 		{
 			return Rectangle.FromLTRB(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Max(a.X, b.X), Math.Max(a.Y, b.Y));
@@ -227,7 +239,7 @@ namespace OpenRA.Traits
 				else
 					partitionedMouseActors.Remove(a);
 
-				var screenBounds = a.ScreenBounds(worldRenderer).Union();
+				var screenBounds = a.ScreenBoundsUnion(worldRenderer);
 				if (!screenBounds.Size.IsEmpty)
 				{
 					if (partitionedRenderableActors.Contains(a))

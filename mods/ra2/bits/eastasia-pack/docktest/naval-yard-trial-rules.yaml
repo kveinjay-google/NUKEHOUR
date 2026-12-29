@@ -1,0 +1,42 @@
+^BaseWorld:
+	PaletteFromFile@naval-yard-trial:
+		Name: naval-yard-trial
+		Filename: ra2|bits/eastasia-pack/docktest/dock2.pal
+		ShadowIndex: 1
+	PlayerColorPalette@naval-yard-trial:
+		BasePalette: naval-yard-trial
+		BaseName: naval-yard-player
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+
+cn-nayard:
+	RenderSprites:
+		Image: naval-yard-v4-operating
+		FactionImages:
+			china: naval-yard-v4-operating
+		PlayerPalette: naval-yard-player
+	-WithSpriteBody:
+	GrantConditionOnPowerState@dock:
+		Condition: dock-offline
+		ValidPowerStates: Low, Critical
+	AffectedByPowerOutage:
+		Condition: dock-offline
+	WithClearDockBody:
+		PauseOnCondition: dock-offline && !build-incomplete
+	WithSynchronizedSpriteBody@trial-shadow:
+		SequenceMap:
+			make: make-shadow
+			ship-assembly: ship-shadow
+		Name: trial-shadow
+		ForceToGround: True
+		Sequence: ground-shadow
+		Palette: naval-yard-trial
+	DockLayerTransition:
+	WithIdleOverlay@foam-port:
+		Sequence: foam-port
+		Palette: effect
+		RequiresCondition: !build-incomplete
+
+	WithIdleOverlay@foam-starboard:
+		Sequence: foam-starboard
+		Palette: effect
+		RequiresCondition: !build-incomplete

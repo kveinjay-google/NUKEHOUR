@@ -36,7 +36,7 @@ namespace OpenRA.Mods.Common.Traits
 	/// Requires basing *Info on PausableConditionalTraitInfo and using base(info) constructor.
 	/// TraitResumed will be called at creation if the trait starts not paused or does not have a pause condition.
 	/// </summary>
-	public abstract class PausableConditionalTrait<InfoType> : ConditionalTrait<InfoType> where InfoType : PausableConditionalTraitInfo
+	public abstract class PausableConditionalTrait<InfoType> : ConditionalTrait<InfoType>, IPausedTrait where InfoType : PausableConditionalTraitInfo
 	{
 		[Sync]
 		public bool IsTraitPaused { get; private set; }

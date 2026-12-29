@@ -28,27 +28,37 @@ namespace OpenRA.Server
 		// Cap ping history at 15 seconds as a balance between expiring stale state and having enough data for decent statistics
 		const int MaxPingSamples = 15;
 
-		public readonly int PlayerIndex;
+		public int PlayerIndex { get; internal set; }
+		public readonly int ConnectionId;
 		public readonly string AuthToken;
 		public readonly EndPoint EndPoint;
 		public readonly Stopwatch ConnectionTimer = Stopwatch.StartNew();
 
 		public long TimeSinceLastResponse => Game.RunTime - lastReceivedTime;
 
+		public readonly ConnectionHealth Health = new();
+
 		public bool TimeoutMessageShown;
 		public bool Validated;
+		internal bool OpensGuestAdmission;
 		public int LastOrdersFrame;
 
 		long lastReceivedTime = 0;
 
-		readonly BlockingCollection<byte[]> sendQueue = new();
+		const int MaximumQueuedBytes = 2 * 1024 * 1024;
+		readonly Server owner;
+		readonly BlockingCollection<byte[]> sendQueue = new(512);
+		int queuedBytes;
+		public int QueuedSendBytes => Volatile.Read(ref queuedBytes);
 		readonly Queue<int> pingHistory = new();
 
 		public Connection(Server server, Socket socket, string authToken)
 		{
+			owner = server;
 			PlayerIndex = server.ChooseFreePlayerIndex();
+			ConnectionId = PlayerIndex;
 			AuthToken = authToken;
-			EndPoint = socket.RemoteEndPoint;
+			EndPoint = server.UsesLocalSocketPair ? new IPEndPoint(IPAddress.Loopback, 0) : socket.RemoteEndPoint;
 
 			new Thread(SendReceiveLoop)
 			{
@@ -71,8 +81,6 @@ namespace OpenRA.Server
 		void SendReceiveLoop(object s)
 		{
 			var (server, socket) = ((Server, Socket))s;
-			socket.Blocking = false;
-			socket.NoDelay = true;
 
 			var receiveBuffer = new byte[1024];
 			var readBuffer = new List<byte>();
@@ -83,10 +91,65 @@ namespace OpenRA.Server
 
 			try
 			{
+				socket.Blocking = false;
+				// Only listener-backed connections use TCP. Darwin's adopted socketpair
+				// handles do not reliably report their family on the iOS runtime.
+				if (!server.UsesLocalSocketPair)
+					socket.NoDelay = true;
+
 				while (true)
 				{
-					// Wait up to 100ms for data to arrive before checking for data to send
-					if (socket.Poll(100000, SelectMode.SelectRead))
+					// Client has been dropped by the server
+					if (sendQueue.IsCompleted)
+						return;
+
+					// Regularly check player ping
+					// Owned local worlds stop ticking while iOS is inactive. Heartbeats
+					// are unnecessary there and otherwise accumulate until foregrounding.
+					if (server.IsMultiplayer && lastPingSent.ElapsedMilliseconds > 1000 && TrySendData(CreatePingFrame()))
+						lastPingSent.Restart();
+
+					// Send all data immediately, we will block again on read
+					while (sendQueue.TryTake(out var data, 0))
+					{
+						Interlocked.Add(ref queuedBytes, -data.Length);
+						using var socketTiming = MultiplayerTiming.Measure(MultiplayerMetric.ServerSocketWrite, PlayerIndex, value: data.Length);
+						var start = 0;
+						var length = data.Length;
+
+						// Non-blocking sends are free to send only part of the data
+						while (start < length)
+						{
+							var sent = socket.Send(data, start, length - start, SocketFlags.None, out var error);
+							if (error == SocketError.WouldBlock)
+							{
+								if (!server.IsMultiplayer)
+								{
+									// Map loading or suspension may temporarily stop the local reader.
+									if (sendQueue.IsAddingCompleted || server.State == ServerState.ShuttingDown)
+										return;
+									socket.Poll(50000, SelectMode.SelectWrite);
+									continue;
+								}
+
+								Log.Write("server", $"Non-blocking send of {length - start} bytes failed. Falling back to blocking send.");
+								socket.Blocking = true;
+								socket.SendTimeout = 5000;
+								sent = socket.Send(data, start, length - start, SocketFlags.None);
+								socket.Blocking = false;
+							}
+							else if (error != SocketError.Success)
+								throw new SocketException((int)error);
+
+							if (sent <= 0)
+								throw new SocketException((int)SocketError.ConnectionReset);
+
+							start += sent;
+						}
+					}
+
+					// Bound idle read waiting to 10ms so queued traffic is never held behind a long poll.
+					if (socket.Poll(10000, SelectMode.SelectRead))
 					{
 						var read = socket.Receive(receiveBuffer);
 						if (read == 0)
@@ -135,6 +198,8 @@ namespace OpenRA.Server
 											pingHistory.Dequeue();
 
 										pingHistory.Enqueue((int)(Game.RunTime - BitConverter.ToInt64(bytes, 1)));
+										if (MultiplayerTiming.Enabled) MultiplayerTiming.Record(MultiplayerMetric.ServerPing, client: PlayerIndex,
+											value: pingHistory.Last(), extra: pingHistory.Max() - pingHistory.Min());
 										server.OnConnectionPing(this, pingHistory.ToArray(), bytes[9]);
 									}
 									else
@@ -149,37 +214,7 @@ namespace OpenRA.Server
 						}
 					}
 
-					// Client has been dropped by the server
-					if (sendQueue.IsCompleted)
-						return;
 
-					// Regularly check player ping
-					if (lastPingSent.ElapsedMilliseconds > 1000 && TrySendData(CreatePingFrame()))
-						lastPingSent.Restart();
-
-					// Send all data immediately, we will block again on read
-					while (sendQueue.TryTake(out var data, 0))
-					{
-						var start = 0;
-						var length = data.Length;
-
-						// Non-blocking sends are free to send only part of the data
-						while (start < length)
-						{
-							var sent = socket.Send(data, start, length - start, SocketFlags.None, out var error);
-							if (error == SocketError.WouldBlock)
-							{
-								Log.Write("server", $"Non-blocking send of {length - start} bytes failed. Falling back to blocking send.");
-								socket.Blocking = true;
-								sent = socket.Send(data, start, length - start, SocketFlags.None);
-								socket.Blocking = false;
-							}
-							else if (error != SocketError.Success)
-								throw new SocketException((int)error);
-
-							start += sent;
-						}
-					}
 				}
 			}
 			catch (SocketException e)
@@ -195,6 +230,9 @@ namespace OpenRA.Server
 			}
 			finally
 			{
+				// Wake a restore producer even if the socket failed before the server
+				// event loop could process the disconnect.
+				sendQueue.CompleteAdding();
 				server.OnConnectionDisconnect(this);
 				socket.Dispose();
 			}
@@ -207,14 +245,46 @@ namespace OpenRA.Server
 
 			try
 			{
-				sendQueue.Add(data);
-				return true;
+				if (data == null || data.Length > MaximumQueuedBytes)
+                    return false;
+                var total = Interlocked.Add(ref queuedBytes, data.Length);
+                if (total > MaximumQueuedBytes || !sendQueue.TryAdd(data))
+                {
+                    Interlocked.Add(ref queuedBytes, -data.Length);
+                    return false;
+                }
+                if (MultiplayerTiming.Enabled) MultiplayerTiming.Record(MultiplayerMetric.ServerSendQueueBytes, client: PlayerIndex, value: total, extra: sendQueue.Count);
+                return true;
 			}
 			catch (InvalidOperationException)
 			{
 				// Occurs if the collection is marked completed for adding by another thread.
+				Interlocked.Add(ref queuedBytes, -data.Length);
 				return false;
 			}
+		}
+
+		// Save restoration can enqueue an entire match faster than the socket drains it.
+		// Apply backpressure only to historical packets, retaining the live-traffic limits.
+		internal bool TrySendSaveData(byte[] data, int timeoutMilliseconds)
+		{
+			if (data == null || data.Length > MaximumQueuedBytes || timeoutMilliseconds < 0 || timeoutMilliseconds > 5000)
+				return false;
+
+			var local = owner != null && !owner.IsMultiplayer;
+			var timer = local ? null : Stopwatch.StartNew();
+			do
+			{
+				if (local && owner.State == ServerState.ShuttingDown)
+					return false;
+				if (TrySendData(data))
+					return true;
+				if (sendQueue.IsAddingCompleted || (!local && timer.ElapsedMilliseconds >= timeoutMilliseconds))
+					return false;
+
+				Thread.Sleep(1);
+			}
+			while (true);
 		}
 
 		public void Dispose()

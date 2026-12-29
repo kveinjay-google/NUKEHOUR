@@ -55,6 +55,10 @@ namespace OpenRA.Mods.Common.Traits
 		[Desc("Tolerance for attack angle. Range [0, 512], 512 covers 360 degrees.")]
 		public readonly WAngle FacingTolerance = new(512);
 
+		[Desc("Wait one simulation tick after reaching the required facing before firing.",
+			"This lets the correctly aimed sprite be presented before the attack animation and projectile.")]
+		public readonly bool WaitForFacingBeforeAttack = false;
+
 		[Desc("When enabled, show the target cursor on terrain cells even without force-fire.")]
 		public readonly bool TargetTerrainWithoutForceFire = false;
 
@@ -74,7 +78,7 @@ namespace OpenRA.Mods.Common.Traits
 		readonly string attackOrderName = "Attack";
 		readonly string forceAttackOrderName = "ForceAttack";
 
-		[Sync]
+		[Sync(IosHashMethod = nameof(HashIsAiming), AllowInheritedIosReader = true)]
 		public bool IsAiming { get; set; }
 
 		public IEnumerable<Armament> Armaments => getArmaments();
@@ -163,13 +167,19 @@ namespace OpenRA.Mods.Common.Traits
 			return true;
 		}
 
+		public virtual bool IsForceAttacking => false;
+
+		bool SupportsAttackMode(Armament armament) =>
+			!armament.Info.ForceFireOnly.HasValue || armament.Info.ForceFireOnly.Value == IsForceAttacking;
+
 		public virtual void DoAttack(Actor self, in Target target)
 		{
 			if (!CanAttack(self, target))
 				return;
 
-			foreach (var a in Armaments)
-				a.CheckFire(self, facing, target);
+			foreach (var a in CurrentArmaments())
+				if (SupportsAttackMode(a))
+					a.CheckFire(self, facing, target);
 		}
 
 		IEnumerable<IOrderTargeter> IIssueOrder.Orders
@@ -207,7 +217,13 @@ namespace OpenRA.Mods.Common.Traits
 			}
 			else if (order.OrderString == "Stop")
 				OnStopOrder(self);
+			else if (!order.Queued && (order.OrderString == "Move" || order.OrderString == "Scatter"
+				|| order.OrderString == "AttackMove" || order.OrderString == "AssaultMove"
+				|| order.OrderString == "GrantConditionOnDeploy" || order.OrderString == "DeployTransform"))
+				OnReplaceAttackOrder(self);
 		}
+
+		public virtual void OnReplaceAttackOrder(Actor self) { }
 
 		// Some 3rd-party mods rely on this being public
 		public virtual void OnStopOrder(Actor self)
@@ -238,11 +254,11 @@ namespace OpenRA.Mods.Common.Traits
 				return false;
 
 			// PERF: Avoid LINQ.
-			foreach (var armament in Armaments)
+			foreach (var armament in CurrentArmaments())
 			{
 				var checkIsValid = checkForCenterTargetingWeapons ? armament.Weapon.TargetActorCenter : !armament.IsTraitPaused;
 				var reloadingStateIsValid = !reloadingIsInvalid || !armament.IsReloading;
-				if (checkIsValid && reloadingStateIsValid && !armament.IsTraitDisabled && armament.Weapon.IsValidAgainst(t, self.World, self))
+				if (checkIsValid && reloadingStateIsValid && SupportsAttackMode(armament) && !armament.IsTraitDisabled && armament.Weapon.IsValidAgainst(t, self.World, self))
 					return true;
 			}
 
@@ -261,9 +277,9 @@ namespace OpenRA.Mods.Common.Traits
 
 			// PERF: Avoid LINQ.
 			var min = WDist.MaxValue;
-			foreach (var armament in Armaments)
+			foreach (var armament in CurrentArmaments())
 			{
-				if (armament.IsTraitDisabled)
+				if (armament.IsTraitDisabled || !SupportsAttackMode(armament))
 					continue;
 
 				if (armament.IsTraitPaused)
@@ -284,9 +300,9 @@ namespace OpenRA.Mods.Common.Traits
 
 			// PERF: Avoid LINQ.
 			var max = WDist.Zero;
-			foreach (var armament in Armaments)
+			foreach (var armament in CurrentArmaments())
 			{
-				if (armament.IsTraitDisabled)
+				if (armament.IsTraitDisabled || !SupportsAttackMode(armament))
 					continue;
 
 				if (armament.IsTraitPaused)
@@ -307,9 +323,9 @@ namespace OpenRA.Mods.Common.Traits
 
 			// PERF: Avoid LINQ.
 			var min = WDist.MaxValue;
-			foreach (var armament in Armaments)
+			foreach (var armament in CurrentArmaments())
 			{
-				if (armament.IsTraitDisabled)
+				if (armament.IsTraitDisabled || !SupportsAttackMode(armament))
 					continue;
 
 				if (armament.IsTraitPaused)
@@ -338,9 +354,9 @@ namespace OpenRA.Mods.Common.Traits
 			var maxFallback = WDist.Zero;
 
 			// PERF: Avoid LINQ.
-			foreach (var armament in Armaments)
+			foreach (var armament in CurrentArmaments())
 			{
-				if (armament.IsTraitDisabled)
+				if (armament.IsTraitDisabled || !SupportsAttackMode(armament))
 					continue;
 
 				if (!armament.Weapon.IsValidAgainst(target, self.World, self))
@@ -363,24 +379,10 @@ namespace OpenRA.Mods.Common.Traits
 		// Enumerates all armaments, that this actor possesses, that can be used against Target t
 		public IEnumerable<Armament> ChooseArmamentsForTarget(Target t, bool forceAttack)
 		{
-			// If force-fire is not used, and the target requires force-firing or the target is
-			// terrain or invalid, no armaments can be used
-			if (!forceAttack && ((t.Type == TargetType.Terrain && !Info.TargetTerrainWithoutForceFire) || t.Type == TargetType.Invalid || t.RequiresForceFire))
+			if (!TryGetArmamentTargetOwner(t, forceAttack, out var owner))
 				return Enumerable.Empty<Armament>();
 
-			// Get target's owner; in case of terrain or invalid target there will be no problems
-			// with owner == null since forceFire will have to be true in this part of the method
-			// (short-circuiting in the logical expression below)
-			Player owner = null;
-			if (t.Type == TargetType.FrozenActor)
-				owner = t.FrozenActor.Owner;
-			else if (t.Type == TargetType.Actor)
-				owner = t.Actor.Owner;
-
-			return Armaments.Where(a =>
-				!a.IsTraitDisabled
-				&& (owner == null || (forceAttack ? a.Info.ForceTargetRelationships : a.Info.TargetRelationships).HasRelationship(self.Owner.RelationshipWith(owner)))
-				&& a.Weapon.IsValidAgainst(t, self.World, self));
+			return Armaments.Where(a => CanUseArmament(a, t, owner, forceAttack));
 		}
 
 		public void AttackTarget(in Target target, AttackSource source, bool queued, bool allowMove, bool forceAttack = false, Color? targetLineColor = null)
@@ -408,11 +410,66 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			// PERF: Avoid LINQ.
 			var stances = PlayerRelationship.None;
-			foreach (var armament in Armaments)
+			foreach (var armament in CurrentArmaments())
 				if (!armament.IsTraitDisabled)
 					stances |= armament.Info.TargetRelationships;
 
 			return stances;
+		}
+
+		internal bool TryGetArmamentTargetOwner(in Target t, bool forceAttack, out Player owner)
+		{
+			owner = null;
+			// If force-fire is not used, and the target requires force-firing or the target is
+			// terrain or invalid, no armaments can be used
+			if (!forceAttack && ((t.Type == TargetType.Terrain && !Info.TargetTerrainWithoutForceFire) || t.Type == TargetType.Invalid || t.RequiresForceFire))
+				return false;
+
+			// Get target's owner; in case of terrain or invalid target there will be no problems
+			// with owner == null since forceFire will have to be true in this part of the method
+			// (short-circuiting in the logical expression below)
+			if (t.Type == TargetType.FrozenActor)
+				owner = t.FrozenActor.Owner;
+			else if (t.Type == TargetType.Actor)
+				owner = t.Actor.Owner;
+
+			return true;
+		}
+
+		internal bool CanUseArmament(Armament a, in Target t, Player owner, bool forceAttack) =>
+			!a.IsTraitDisabled
+			&& (!a.Info.ForceFireOnly.HasValue || a.Info.ForceFireOnly.Value == forceAttack)
+			&& !FriendlyFirePolicy.BlocksWeapon(self, owner, a.Weapon) && !PeaceTime.BlocksWeapon(self, owner, a.Weapon)
+			&& (owner == null || (forceAttack ? a.Info.ForceTargetRelationships : a.Info.TargetRelationships).HasRelationship(self.Owner.RelationshipWith(owner)))
+			&& a.Weapon.IsValidAgainst(t, self.World, self);
+
+		bool CanAutoTargetWith(Armament arm, in Target target, Player owner, Actor attacker, bool allowMove) =>
+			CanUseArmament(arm, target, owner, false) &&
+			(allowMove || (target.IsInRange(attacker.CenterPosition, arm.MaxRange()) &&
+				!target.IsInRange(attacker.CenterPosition, arm.Weapon.MinRange)));
+
+		internal bool CanAutoTarget(Actor attacker, in Target target, bool allowMove)
+		{
+			if (!TryGetArmamentTargetOwner(target, false, out var owner))
+				return false;
+
+			// Default weapons are stored in an array. Garrison and transport weapons
+			// may be computed on demand, so enumerate them only to the first match.
+			var armaments = Armaments;
+			if (armaments is Armament[] array)
+			{
+				foreach (var arm in array)
+					if (CanAutoTargetWith(arm, target, owner, attacker, allowMove))
+						return true;
+			}
+			else
+			{
+				foreach (var arm in armaments)
+					if (CanAutoTargetWith(arm, target, owner, attacker, allowMove))
+						return true;
+			}
+
+			return false;
 		}
 
 		sealed class AttackOrderTargeter : IOrderTargeter
@@ -521,5 +578,40 @@ namespace OpenRA.Mods.Common.Traits
 
 			public bool IsQueued { get; private set; }
 		}
+
+		// Normal units store an array. Garrison and transport queries must stay lazy
+		// and their enumerators must be disposed even on early return or failure.
+		internal ArmamentSequence CurrentArmaments() => new ArmamentSequence(Armaments);
+
+		internal struct ArmamentSequence : IDisposable
+		{
+			readonly Armament[] array;
+			readonly IEnumerator<Armament> iterator;
+			int index;
+
+			public ArmamentSequence(IEnumerable<Armament> source)
+			{
+				array = source as Armament[];
+				iterator = array == null ? source.GetEnumerator() : null;
+				index = -1;
+			}
+
+			public ArmamentSequence GetEnumerator() => this;
+			public Armament Current => array != null ? array[index] : iterator.Current;
+			public bool MoveNext() => array != null ? ++index < array.Length : iterator.MoveNext();
+			public void Dispose() => iterator?.Dispose();
+		}
+
+		internal void CollectArmaments(Target target, bool forceAttack, List<Armament> selected)
+		{
+			if (!TryGetArmamentTargetOwner(target, forceAttack, out var owner))
+				return;
+
+			foreach (var arm in CurrentArmaments())
+				if (CanUseArmament(arm, target, owner, forceAttack))
+					selected.Add(arm);
+		}
+
+		static int HashIsAiming(object trait) => Sync.HashBool(((AttackBase)trait).IsAiming);
 	}
 }

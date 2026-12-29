@@ -1,0 +1,16 @@
+# Dedicated short-range air-defense missile.
+PLAHQ17Missile:
+	Inherits: RedEye2
+	ReloadDelay: 45
+	Range: 9c0
+	ValidTargets: Air
+	Projectile: Missile
+		VerticalRateOfTurn: 128
+		MinimumLaunchAngle: 255
+		MaximumLaunchAngle: 255
+	Warhead@1Dam: SpreadDamage
+		Damage: 65
+		ValidTargets: Air
+	Warhead@2Eff: CreateEffect
+		ValidTargets: Air
+	-Warhead@3EffWater:

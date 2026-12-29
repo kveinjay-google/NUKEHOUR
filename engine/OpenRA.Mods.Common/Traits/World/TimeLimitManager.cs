@@ -100,7 +100,7 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new TimeLimitManager(init.Self, this); }
 	}
 
-	public class TimeLimitManager : INotifyTimeLimit, ITick, IWorldLoaded
+	public class TimeLimitManager : INotifyTimeLimit, ITick, IWorldLoaded, IGameSaveSnapshotPresentation
 	{
 		[FluentReference]
 		const string TimeLimitExpired = "notification-time-limit-expired";
@@ -110,6 +110,7 @@ namespace OpenRA.Mods.Common.Traits
 		LabelWidget countdownLabel;
 		CachedTransform<int, string> countdown;
 		int ticksRemaining;
+		bool timerExpired;
 
 		public int TimeLimit;
 		public string Notification;
@@ -128,8 +129,15 @@ namespace OpenRA.Mods.Common.Traits
 			TimeLimit *= 60 * ticksPerSecond;
 		}
 
-		void IWorldLoaded.WorldLoaded(World w, OpenRA.Graphics.WorldRenderer wr)
+		void IWorldLoaded.WorldLoaded(World world, OpenRA.Graphics.WorldRenderer renderer) { BindCountdown(world); }
+
+		GameSaveSnapshotPresentationStage IGameSaveSnapshotPresentation.SnapshotPresentationStage => GameSaveSnapshotPresentationStage.UserInterfaceBindings;
+		void IGameSaveSnapshotPresentation.RestoreSnapshotPresentation(World world, OpenRA.Graphics.WorldRenderer renderer) { BindCountdown(world); }
+
+		void BindCountdown(World world)
 		{
+			countdownLabel = null;
+			countdown = null;
 			if (string.IsNullOrWhiteSpace(info.CountdownLabel) || string.IsNullOrWhiteSpace(info.CountdownText))
 				return;
 
@@ -137,8 +145,10 @@ namespace OpenRA.Mods.Common.Traits
 			if (countdownLabel != null)
 			{
 				countdown = new CachedTransform<int, string>(t =>
-					info.CountdownText.FormatCurrent(WidgetUtils.FormatTime(t, w.Timestep)));
+					info.CountdownText.FormatCurrent(WidgetUtils.FormatTime(t, world.Timestep)));
 				countdownLabel.GetText = () => TimeLimit > 0 ? countdown.Update(ticksRemaining) : "";
+				if (timerExpired)
+					countdownLabel.GetText = () => null;
 			}
 		}
 
@@ -178,6 +188,7 @@ namespace OpenRA.Mods.Common.Traits
 
 		void INotifyTimeLimit.NotifyTimerExpired(Actor self)
 		{
+			timerExpired = true;
 			if (countdownLabel != null)
 				countdownLabel.GetText = () => null;
 

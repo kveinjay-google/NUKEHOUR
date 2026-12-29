@@ -34,6 +34,9 @@ namespace OpenRA.Traits
 		[Desc("This is shown in the lobby as a tooltip.")]
 		public readonly string Description = null;
 
+		[Desc("Optional country flag image supplied by the active rules profile.")]
+		public readonly string Icon = null;
+
 		public readonly bool Selectable = true;
 	}
 

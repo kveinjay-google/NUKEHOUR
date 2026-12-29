@@ -51,6 +51,12 @@ namespace OpenRA.Mods.Common.Traits
 		[Desc("Search radius (in cells) from the last harvest order location to find more resources.")]
 		public readonly int SearchFromHarvesterRadius = 12;
 
+		[Desc("Search the complete map for the closest reachable resource if the local search fails.")]
+		public readonly bool SearchEntireMapOnFailure = false;
+
+		[Desc("Automatically resume resource gathering whenever the harvester becomes idle.")]
+		public readonly bool SearchOnIdle = false;
+
 		[Desc("Interval to wait between searches when there are no resources nearby.")]
 		public readonly int WaitDuration = 25;
 
@@ -88,7 +94,7 @@ namespace OpenRA.Mods.Common.Traits
 	}
 
 	public class Harvester : DockClientBase<HarvesterInfo>, IIssueOrder, IResolveOrder, IOrderVoice,
-		ISpeedModifier, ISync, INotifyCreated
+		ISpeedModifier, ISync, INotifyCreated, INotifyIdle
 	{
 		Mobile mobile;
 		readonly IResourceLayer resourceLayer;
@@ -120,6 +126,12 @@ namespace OpenRA.Mods.Common.Traits
 				self.QueueActivity(new FindAndDeliverResources(self));
 
 			base.Created(self);
+		}
+
+		void INotifyIdle.TickIdle(Actor self)
+		{
+			if (Info.SearchOnIdle && mobile != null && !IsTraitDisabled && !self.IsDead && self.IsInWorld)
+				self.QueueActivity(new FindAndDeliverResources(self));
 		}
 
 		public bool IsFull => storesResources.All(sr => sr.ContentsSum >= sr.Capacity);

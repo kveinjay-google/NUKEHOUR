@@ -1,0 +1,141 @@
+pla-miner:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-miner-body
+	unload: ra2|bits/eastasia-pack/eastasia/models/pla-miner-body
+	drum: ra2|bits/eastasia-pack/eastasia/models/pla-miner-drum
+	wheels: ra2|bits/eastasia-pack/eastasia/models/pla-miner-wheels
+	turret: ra2|bits/eastasia-pack/eastasia/models/pla-miner-turret
+
+pla-ztz96a:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-ztz96a-body
+	turret: ra2|bits/eastasia-pack/eastasia/models/pla-ztz96a-turret
+	barrel: ra2|bits/eastasia-pack/eastasia/models/pla-ztz96a-barrel
+pla-ztz99a:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-ztz99a-tripo-20261113-body
+	turret: ra2|bits/eastasia-pack/eastasia/models/pla-ztz99a-tripo-20261113-turret
+	barrel: ra2|bits/eastasia-pack/eastasia/models/pla-ztz99a-tripo-20261113-barrel
+pla-zbd04a:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-zbd04a-body
+pla-zbl08:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-zbl08-camo-body
+	turret: ra2|bits/eastasia-pack/eastasia/models/pla-zbl08-camo-turret
+	barrel: ra2|bits/eastasia-pack/eastasia/models/pla-zbl08-camo-barrel
+	wheels: ra2|bits/eastasia-pack/eastasia/models/pla-zbl08-camo-wheels
+pla-hq17a:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-hq17a-body
+	turret: ra2|bits/eastasia-pack/eastasia/models/pla-hq17a-turret
+
+pla-usv:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-usv-body
+
+pla-h6k:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-h6k-body
+pla-kj500:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-kj500-body
+
+pla-type055:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-type055-body
+
+pla-robot-dog:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-robot-dog-body
+
+pla-recon-drone:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-recon-drone-body
+
+pla-ztq15:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-ztq15-tripo-20261113-body
+	turret: ra2|bits/eastasia-pack/eastasia/models/pla-ztq15-tripo-20261113-turret
+	barrel: ra2|bits/eastasia-pack/eastasia/models/pla-ztq15-tripo-20261113-barrel
+
+pla-supply:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-supply-tripo-20261113-body
+	hatch48: ra2|bits/eastasia-pack/eastasia/models/pla-supply-tripo-20261113-hatch48
+	hatch56: ra2|bits/eastasia-pack/eastasia/models/pla-supply-tripo-20261113-hatch56
+	hatch61: ra2|bits/eastasia-pack/eastasia/models/pla-supply-tripo-20261113-hatch61
+	hatch62: ra2|bits/eastasia-pack/eastasia/models/pla-supply-tripo-20261113-hatch62
+
+pla-type056a:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-type056a-body
+	turret: ra2|bits/eastasia-pack/eastasia/models/pla-type056a-turret
+	radar: ra2|bits/eastasia-pack/eastasia/models/pla-type056a-radar
+
+pla-j20:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-j20-body
+
+pla-j16:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-j16-body
+
+pla-fujian:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-fujian-body
+
+pla-j15t:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-j15t-body
+
+pla-j35:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-j35-body
+
+pla-j10c:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-j10c-body
+
+pla-y20:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-y20-body
+
+pla-wz7:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-wz7-body
+
+pla-plz05:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-plz05-body
+	turret: ra2|bits/eastasia-pack/eastasia/models/pla-plz05-turret
+	barrel: ra2|bits/eastasia-pack/eastasia/models/pla-plz05-barrel
+
+pla-type054a:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-type054a-body
+	turret: ra2|bits/eastasia-pack/eastasia/models/pla-type054a-turret
+
+pla-recovery:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-recovery-body
+	turret: ra2|bits/eastasia-pack/eastasia/models/pla-recovery-crane
+
+pla-z20:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-z20-body
+	rotor: ra2|bits/eastasia-pack/eastasia/models/pla-z20-rotor
+	tail: ra2|bits/eastasia-pack/eastasia/models/pla-z20-tail
+
+pla-mcv:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-mcv-static
+	wheels: ra2|bits/eastasia-pack/eastasia/models/pla-mcv-wheels
+
+pla-ztd05:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-ztd05-body
+	turret: ra2|bits/eastasia-pack/eastasia/models/pla-ztd05-turret
+	barrel: ra2|bits/eastasia-pack/eastasia/models/pla-ztd05-barrel
+
+pla-type071:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-type071-body
+	ramp: ra2|bits/eastasia-pack/eastasia/models/pla-type071-ramp
+
+pla-type075:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-type075-body
+
+pla-j35a:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-j35a-body
+
+pla-type052d:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-type052d-body
+	turret: ra2|bits/eastasia-pack/eastasia/models/pla-type052d-turret
+
+pla-gj2:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-gj2-body
+
+pla-type039b:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-type039b-body
+
+pla-z10:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-z10-body
+	collar: ra2|bits/eastasia-pack/eastasia/models/pla-z10-collar
+	housing: ra2|bits/eastasia-pack/eastasia/models/pla-z10-housing
+
+pla-pgz09:
+	idle: ra2|bits/eastasia-pack/eastasia/models/pla-pgz09-body
+	turret: ra2|bits/eastasia-pack/eastasia/models/pla-pgz09-turret
+	radar: ra2|bits/eastasia-pack/eastasia/models/pla-pgz09-radar
+	barrel: ra2|bits/eastasia-pack/eastasia/models/pla-pgz09-barrels

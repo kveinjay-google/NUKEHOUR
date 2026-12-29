@@ -21,6 +21,7 @@ namespace OpenRA.GameRules
 		public readonly Dictionary<string, string[]> Prefixes = new();
 		public readonly Dictionary<string, string[]> Voices = new();
 		public readonly Dictionary<string, string[]> Notifications = new();
+		public readonly bool UseExplicitFilenames = false;
 		public readonly string DefaultVariant = ".aud";
 		public readonly string DefaultPrefix = "";
 		public readonly HashSet<string> DisableVariants = new();

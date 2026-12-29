@@ -1,0 +1,32 @@
+# Generated high-detail redraws; loaded after optional retail restorations.
+hd-production-schp:
+	icon:
+		Filename: ra2|uibits/production-cameos-soviet-hd-v2/schp-hd.png
+
+wide-production-schp:
+	icon:
+		Filename: ra2|uibits/production-cameos-soviet-hd-v2/schp-wide.png
+
+hd-production-naindp:
+	icon:
+		Filename: ra2|uibits/production-cameos-soviet-hd-v2/naindp-hd.png
+
+wide-production-naindp:
+	icon:
+		Filename: ra2|uibits/production-cameos-soviet-hd-v2/naindp-wide.png
+
+hd-production-schp-en:
+	icon:
+		Filename: ra2|uibits/production-cameos-soviet-hd-v2/schp-hd-en.png
+
+wide-production-schp-en:
+	icon:
+		Filename: ra2|uibits/production-cameos-soviet-hd-v2/schp-wide-en.png
+
+hd-production-naindp-en:
+	icon:
+		Filename: ra2|uibits/production-cameos-soviet-hd-v2/naindp-hd-en.png
+
+wide-production-naindp-en:
+	icon:
+		Filename: ra2|uibits/production-cameos-soviet-hd-v2/naindp-wide-en.png

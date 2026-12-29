@@ -29,6 +29,7 @@ namespace OpenRA.Mods.Cnc.Traits
 	{
 		readonly ChronoshiftPostProcessEffectInfo info;
 		int remainingFrames;
+		int totalFrames;
 
 		public ChronoshiftPostProcessEffect(ChronoshiftPostProcessEffectInfo info)
 			: base("chronoshift", PostProcessPassType.AfterWorld)
@@ -36,9 +37,11 @@ namespace OpenRA.Mods.Cnc.Traits
 			this.info = info;
 		}
 
-		public void Enable()
+		public void Enable() => Enable(info.ChronoEffectLength);
+
+		public void Enable(int duration)
 		{
-			remainingFrames = info.ChronoEffectLength;
+			totalFrames = remainingFrames = duration;
 		}
 
 		void ITick.Tick(Actor self)
@@ -50,7 +53,7 @@ namespace OpenRA.Mods.Cnc.Traits
 		protected override bool Enabled => remainingFrames > 0;
 		protected override void PrepareRender(WorldRenderer wr, IShader shader)
 		{
-			shader.SetVec("Blend", (float)remainingFrames / info.ChronoEffectLength);
+			shader.SetVec("Blend", (float)remainingFrames / totalFrames);
 		}
 	}
 }

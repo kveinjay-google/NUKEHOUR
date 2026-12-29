@@ -58,7 +58,7 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new ShroudRenderer(init.World, this); }
 	}
 
-	public sealed class ShroudRenderer : IRenderShroud, IWorldLoaded, INotifyActorDisposing
+	public sealed class ShroudRenderer : IRenderShroud, IWorldLoaded, INotifyActorDisposing, IGameSaveSnapshotPresentation, IGameSaveSnapshotHostResource
 	{
 		[Flags]
 		enum Edges : byte
@@ -212,12 +212,29 @@ namespace OpenRA.Mods.Common.Traits
 				tileInfos[uv] = new TileInfo(screen, variant);
 			}
 
-			// All tiles are visible in the editor
-			if (w.Type == WorldType.Editor)
-				cellVisibility = puv => map.Contains(puv) ? Shroud.CellVisibility.Visible | Shroud.CellVisibility.Explored : Shroud.CellVisibility.Explored;
-			else
-				cellVisibility = puv => map.Contains(puv) ? Shroud.CellVisibility.Visible | Shroud.CellVisibility.Explored : Shroud.CellVisibility.Hidden;
+			InitializeRenderLayers(w, wr);
+			WorldOnRenderPlayerChanged(world.RenderPlayer);
+		}
 
+		GameSaveSnapshotPresentationStage IGameSaveSnapshotPresentation.SnapshotPresentationStage => GameSaveSnapshotPresentationStage.RenderLayers;
+		void IGameSaveSnapshotPresentation.RestoreSnapshotPresentation(World world, WorldRenderer renderer)
+		{
+			disposed = false;
+			foreach (var uv in map.AllCells.MapCoords)
+			{
+				var pos = map.CenterOfCell(uv.ToCPos(map));
+				var screen = renderer.Screen3DPosition(pos - new WVec(0, 0, pos.Z));
+				tileInfos[uv] = new TileInfo(screen, tileInfos[uv].Variant);
+			}
+
+			InitializeRenderLayers(world, renderer);
+			world.RenderPlayerChanged -= WorldOnRenderPlayerChanged;
+			world.RenderPlayerChanged += WorldOnRenderPlayerChanged;
+			WorldOnRenderPlayerChanged(world.RenderPlayer);
+		}
+
+		void InitializeRenderLayers(World w, WorldRenderer wr)
+		{
 			var shroudBlend = shroudSprites[0].Sprite.BlendMode;
 			if (shroudSprites.Any(s => s.Sprite.BlendMode != shroudBlend))
 				throw new InvalidDataException("Shroud sprites must all use the same blend mode.");
@@ -231,22 +248,37 @@ namespace OpenRA.Mods.Common.Traits
 			fogPaletteReference = wr.Palette(info.FogPalette);
 			shroudLayer = new TerrainSpriteLayer(w, wr, emptySprite, shroudBlend, false);
 			fogLayer = new TerrainSpriteLayer(w, wr, emptySprite, fogBlend, false);
-
-			WorldOnRenderPlayerChanged(world.RenderPlayer);
 		}
+
+		// Missing cells do not form an unexplored strip inside the playable map.
+		// Actual in-map fog/shroud remains unchanged.
+		public static Shroud.CellVisibility ResolveMapEdgeNeighbor(bool insideMap,
+			Shroud.CellVisibility neighbor, Shroud.CellVisibility current) => insideMap ? neighbor : current;
+
+		// Outside sprites overlap the first playable row/column. Extend the edge's
+		// visual sample outwards instead of painting opaque full-shroud over it.
+		// This never changes Shroud.GetVisibility or playable map bounds.
+		public static PPos MapEdgeRenderSample(Rectangle bounds, PPos cell, bool gameplay) => gameplay
+			? new PPos(cell.U.Clamp(bounds.Left, bounds.Right - 1), cell.V.Clamp(bounds.Top, bounds.Bottom - 1)) : cell;
+
+		Shroud.CellVisibility RenderVisibility(PPos cell) =>
+			cellVisibility(MapEdgeRenderSample(map.Bounds, cell, world.Type == WorldType.Regular));
+
+		Shroud.CellVisibility EdgeNeighborVisibility(PPos neighbor, PPos current) =>
+			ResolveMapEdgeNeighbor(map.Contains(neighbor), RenderVisibility(neighbor), RenderVisibility(current));
 
 		Shroud.CellVisibility[] GetNeighborsVisbility(PPos puv)
 		{
 			var cell = ((MPos)puv).ToCPos(map);
-			neighbors[(int)Neighbor.Top] = cellVisibility((PPos)(cell + new CVec(0, -1)).ToMPos(map));
-			neighbors[(int)Neighbor.Right] = cellVisibility((PPos)(cell + new CVec(1, 0)).ToMPos(map));
-			neighbors[(int)Neighbor.Bottom] = cellVisibility((PPos)(cell + new CVec(0, 1)).ToMPos(map));
-			neighbors[(int)Neighbor.Left] = cellVisibility((PPos)(cell + new CVec(-1, 0)).ToMPos(map));
+			neighbors[(int)Neighbor.Top] = EdgeNeighborVisibility((PPos)(cell + new CVec(0, -1)).ToMPos(map), puv);
+			neighbors[(int)Neighbor.Right] = EdgeNeighborVisibility((PPos)(cell + new CVec(1, 0)).ToMPos(map), puv);
+			neighbors[(int)Neighbor.Bottom] = EdgeNeighborVisibility((PPos)(cell + new CVec(0, 1)).ToMPos(map), puv);
+			neighbors[(int)Neighbor.Left] = EdgeNeighborVisibility((PPos)(cell + new CVec(-1, 0)).ToMPos(map), puv);
 
-			neighbors[(int)Neighbor.TopLeft] = cellVisibility((PPos)(cell + new CVec(-1, -1)).ToMPos(map));
-			neighbors[(int)Neighbor.TopRight] = cellVisibility((PPos)(cell + new CVec(1, -1)).ToMPos(map));
-			neighbors[(int)Neighbor.BottomRight] = cellVisibility((PPos)(cell + new CVec(1, 1)).ToMPos(map));
-			neighbors[(int)Neighbor.BottomLeft] = cellVisibility((PPos)(cell + new CVec(-1, 1)).ToMPos(map));
+			neighbors[(int)Neighbor.TopLeft] = EdgeNeighborVisibility((PPos)(cell + new CVec(-1, -1)).ToMPos(map), puv);
+			neighbors[(int)Neighbor.TopRight] = EdgeNeighborVisibility((PPos)(cell + new CVec(1, -1)).ToMPos(map), puv);
+			neighbors[(int)Neighbor.BottomRight] = EdgeNeighborVisibility((PPos)(cell + new CVec(1, 1)).ToMPos(map), puv);
+			neighbors[(int)Neighbor.BottomLeft] = EdgeNeighborVisibility((PPos)(cell + new CVec(-1, 1)).ToMPos(map), puv);
 
 			return neighbors;
 		}
@@ -277,7 +309,7 @@ namespace OpenRA.Mods.Common.Traits
 
 		(Edges EdgesShroud, Edges EdgesFog) GetEdges(PPos puv)
 		{
-			var cv = cellVisibility(puv);
+			var cv = RenderVisibility(puv);
 
 			// If a cell is covered by shroud, then all neighbors are covered by shroud and fog.
 			if (!cv.HasFlag(Shroud.CellVisibility.Explored))
@@ -292,28 +324,25 @@ namespace OpenRA.Mods.Common.Traits
 			return (edgesShroud, edgesFog);
 		}
 
+		Rectangle lastMapBounds;
+
 		void WorldOnRenderPlayerChanged(Player player)
 		{
-			var newShroud = player?.Shroud;
+			lastMapBounds = map.Bounds;
+			if (shroud != null)
+				shroud.OnShroudChanged -= UpdateShroudCell;
 
-			if (shroud != newShroud)
+			shroud = player?.Shroud;
+			if (shroud != null)
 			{
-				if (shroud != null)
-					shroud.OnShroudChanged -= UpdateShroudCell;
-
-				if (newShroud != null)
-				{
-					cellVisibility = puv => newShroud.GetVisibility(puv);
-					newShroud.OnShroudChanged += UpdateShroudCell;
-				}
-				else
-				{
-					// Visible under shroud: Explored. Visible under fog: Visible.
-					cellVisibility = puv => map.Contains(puv) ? Shroud.CellVisibility.Visible | Shroud.CellVisibility.Explored : Shroud.CellVisibility.Hidden;
-				}
-
-				shroud = newShroud;
+				cellVisibility = shroud.GetVisibility;
+				shroud.OnShroudChanged -= UpdateShroudCell;
+				shroud.OnShroudChanged += UpdateShroudCell;
 			}
+			else if (world.Type == WorldType.Editor)
+				cellVisibility = puv => map.Contains(puv) ? Shroud.CellVisibility.Visible | Shroud.CellVisibility.Explored : Shroud.CellVisibility.Explored;
+			else
+				cellVisibility = puv => map.Contains(puv) ? Shroud.CellVisibility.Visible | Shroud.CellVisibility.Explored : Shroud.CellVisibility.Hidden;
 
 			// Dirty the full projected space so the cells outside
 			// the map bounds can be initialized as fully shrouded.
@@ -358,8 +387,14 @@ namespace OpenRA.Mods.Common.Traits
 
 		void IRenderShroud.RenderShroud(WorldRenderer wr)
 		{
-			UpdateShroud(map.ProjectedCells);
-			fogLayer.Draw(wr.Viewport);
+			if (lastMapBounds != map.Bounds)
+				WorldOnRenderPlayerChanged(wr.World.RenderPlayer);
+			UpdateShroud(world.Type == WorldType.Regular
+				? new ProjectedCellRegion(map, new PPos(0, 0), new PPos(map.MapSize.X - 1, map.MapSize.Y - 1))
+				: map.ProjectedCells);
+			if (Game.Settings.Graphics.ShowFogOverlay)
+				fogLayer.Draw(wr.Viewport);
+
 			shroudLayer.Draw(wr.Viewport);
 		}
 
@@ -368,6 +403,19 @@ namespace OpenRA.Mods.Common.Traits
 			var uv = (MPos)puv;
 			cellsDirty[uv] = true;
 			anyCellDirty = true;
+			if (world.Type == WorldType.Regular && map.Contains(puv) &&
+				(puv.U == map.Bounds.Left || puv.U == map.Bounds.Right - 1 || puv.V == map.Bounds.Top || puv.V == map.Bounds.Bottom - 1))
+			{
+				// Outside sprites cache the clamped edge sample too. Invalidate its
+				// entire extension, including corners, when that sample changes.
+				var u0 = puv.U == map.Bounds.Left ? 0 : puv.U;
+				var u1 = puv.U == map.Bounds.Right - 1 ? map.MapSize.X - 1 : puv.U;
+				var v0 = puv.V == map.Bounds.Top ? 0 : puv.V;
+				var v1 = puv.V == map.Bounds.Bottom - 1 ? map.MapSize.Y - 1 : puv.V;
+				for (var v = v0; v <= v1; v++)
+					for (var u = u0; u <= u1; u++)
+						cellsDirty[new MPos(u, v)] = true;
+			}
 			var cell = uv.ToCPos(map);
 			foreach (var direction in CVec.Directions)
 				if (map.Contains((PPos)(cell + direction).ToMPos(map)))
@@ -382,13 +430,33 @@ namespace OpenRA.Mods.Common.Traits
 			return sprites[variant * variantStride + edgesToSpriteIndexOffset[(byte)edges]];
 		}
 
-		void INotifyActorDisposing.Disposing(Actor self)
+		void IGameSaveSnapshotHostResource.ValidateSnapshotHostResource(object restoredTrait)
+		{
+			if (disposed || shroudLayer != null || fogLayer != null ||
+				restoredTrait is not ShroudRenderer restored || !ReferenceEquals(world, restored.world))
+				throw new InvalidDataException("Shroud handoff requires a fresh renderer for the same snapshot world.");
+		}
+
+		void IGameSaveSnapshotHostResource.TransferSnapshotHostResource(object restoredTrait)
+		{
+			// The constructor subscribes before WorldLoaded creates render layers. A snapshot
+			// replaces this fresh trait; it must not receive later visibility changes.
+			DisposeResources();
+		}
+
+		void INotifyActorDisposing.Disposing(Actor self) { DisposeResources(); }
+
+		void DisposeResources()
 		{
 			if (disposed)
 				return;
 
-			shroudLayer.Dispose();
-			fogLayer.Dispose();
+			world.RenderPlayerChanged -= WorldOnRenderPlayerChanged;
+			if (shroud != null)
+				shroud.OnShroudChanged -= UpdateShroudCell;
+
+			shroudLayer?.Dispose();
+			fogLayer?.Dispose();
 			disposed = true;
 		}
 	}

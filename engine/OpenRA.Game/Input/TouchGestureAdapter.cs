@@ -14,6 +14,70 @@ using OpenRA.Widgets;
 
 namespace OpenRA
 {
+	public interface IIndependentTouchInput
+	{
+		bool BeginIndependentTouch(int2 position);
+		void MoveIndependentTouch(int2 position);
+		void EndIndependentTouch(int2 position);
+		void CancelIndependentTouch();
+	}
+
+	public sealed class IndependentTouchInputCapture
+	{
+		IIndependentTouchInput target;
+		long fingerId;
+
+		public bool Active => target != null;
+
+		public bool Owns(long candidateFingerId) => Active && fingerId == candidateFingerId;
+
+		public bool TryBegin(long candidateFingerId, int2 position, IIndependentTouchInput candidate)
+		{
+			if (Active || candidate == null || !candidate.BeginIndependentTouch(position))
+				return false;
+
+			target = candidate;
+			fingerId = candidateFingerId;
+			return true;
+		}
+
+		public bool Move(long candidateFingerId, int2 position)
+		{
+			if (!Owns(candidateFingerId))
+				return false;
+
+			target.MoveIndependentTouch(position);
+			return true;
+		}
+
+		public bool End(long candidateFingerId, int2 position)
+		{
+			if (!Owns(candidateFingerId))
+				return false;
+
+			var capturedTarget = target;
+			Clear();
+			capturedTarget.EndIndependentTouch(position);
+			return true;
+		}
+
+		public void Cancel()
+		{
+			if (!Active)
+				return;
+
+			var capturedTarget = target;
+			Clear();
+			capturedTarget.CancelIndependentTouch();
+		}
+
+		void Clear()
+		{
+			target = null;
+			fingerId = 0;
+		}
+	}
+
 	public enum TouchPointerActionType
 	{
 		None,
@@ -21,6 +85,8 @@ namespace OpenRA
 		LeftMove,
 		LeftUp,
 		LeftCancel,
+		ForceAttackDown,
+		ForceAttackUp,
 		RightDown,
 		RightUp,
 		MiddleDown,
@@ -39,6 +105,8 @@ namespace OpenRA
 
 			if (type == TouchPointerActionType.RightDown || type == TouchPointerActionType.RightUp)
 				return MouseButton.Right;
+			if (type == TouchPointerActionType.ForceAttackDown || type == TouchPointerActionType.ForceAttackUp)
+				return useClassicMouseStyle ? MouseButton.Left : MouseButton.Right;
 
 			if (type == TouchPointerActionType.MiddleDown || type == TouchPointerActionType.MiddleMove ||
 				type == TouchPointerActionType.MiddleUp)
@@ -181,6 +249,11 @@ namespace OpenRA
 		{
 			return new TouchGestureResult(first, second, third, 3);
 		}
+	}
+
+	public static class TouchMotionDispatchPolicy
+	{
+		public static bool NeedsFallbackHover(TouchGestureResult result) => result.Count == 0;
 	}
 
 	public sealed class TouchGestureAdapter
@@ -578,8 +651,8 @@ namespace OpenRA
 			{
 				longPressReady = false;
 				return TouchGestureResult.Two(
-					Action(TouchPointerActionType.RightDown, position, int2.Zero),
-					Action(TouchPointerActionType.RightUp, position, int2.Zero));
+					Action(TouchPointerActionType.ForceAttackDown, position, int2.Zero),
+					Action(TouchPointerActionType.ForceAttackUp, position, int2.Zero));
 			}
 
 			if (!dragging)

@@ -48,6 +48,9 @@ namespace OpenRA.Mods.Common.Activities
 		// For dealing with blockers
 		bool hasWaited;
 		int waitTicksRemaining;
+		const int MaxBlockRetries = 4;
+		readonly bool formationMove;
+		int blockRetries;
 
 		// To work around queued activity issues while minimizing changes to legacy behaviour
 		readonly bool evaluateNearestMovableCell;
@@ -74,7 +77,7 @@ namespace OpenRA.Mods.Common.Activities
 		}
 
 		public Move(Actor self, CPos destination, WDist nearEnough, Actor ignoreActor = null, bool evaluateNearestMovableCell = false,
-			Color? targetLineColor = null)
+			Color? targetLineColor = null, bool formationMove = false)
 		{
 			// PERF: Because we can be sure that OccupiesSpace is Mobile here, we can save some performance by avoiding querying for the trait.
 			mobile = (Mobile)self.OccupiesSpace;
@@ -97,6 +100,7 @@ namespace OpenRA.Mods.Common.Activities
 			this.nearEnough = nearEnough;
 			this.ignoreActor = ignoreActor;
 			this.evaluateNearestMovableCell = evaluateNearestMovableCell;
+			this.formationMove = formationMove;
 			this.targetLineColor = targetLineColor;
 		}
 
@@ -115,7 +119,7 @@ namespace OpenRA.Mods.Common.Activities
 		(bool AlreadyAtDestination, List<CPos> Path) EvalPath(BlockedByActor check)
 		{
 			var (alreadyAtDestination, path) = getPath(check);
-			path = path.TakeWhile(a => a != mobile.ToCell).ToList();
+			path = CopyPrefix(path, a => a != mobile.ToCell);
 			return (alreadyAtDestination, path);
 		}
 
@@ -191,6 +195,8 @@ namespace OpenRA.Mods.Common.Activities
 				return false;
 			}
 
+			// A successful departure gives later bottlenecks a fresh wait budget.
+			blockRetries = 0;
 			var firstFacing = self.World.Map.FacingBetween(mobile.FromCell, nextCell.Value.Cell, mobile.Facing);
 
 			if (mobile.Info.CanMoveBackward
@@ -233,28 +239,37 @@ namespace OpenRA.Mods.Common.Activities
 			return false;
 		}
 
-		((CPos Cell, SubCell SubCell)? Next, bool ShouldTryAgain) PopPath(Actor self)
+		((CPos Cell, SubCell SubCell)? Next, bool ShouldTryAgain) PopPath(Actor unit)
 		{
 			if (path.Count == 0)
 				return (null, false);
 
-			var nextCell = path[^1];
+			var candidate = path[^1];
 
 			// Something else might have moved us, so the path is no longer valid.
-			if (!Util.AreAdjacentCells(mobile.ToCell, nextCell))
+			if (!Util.AreAdjacentCells(mobile.ToCell, candidate))
 			{
 				(alreadyAtDestination, path) = EvalPath(BlockedByActor.Immovable);
 				return (null, false);
 			}
 
-			var containsTemporaryBlocker = self.World.ContainsTemporaryBlocker(nextCell, self);
+			var containsTemporaryBlocker = unit.World.ContainsTemporaryBlocker(candidate, unit);
 
 			// Next cell in the move is blocked by another actor
-			if (containsTemporaryBlocker || !mobile.CanEnterCell(nextCell, ignoreActor))
+			if (containsTemporaryBlocker || !mobile.CanEnterCell(candidate, ignoreActor))
 			{
+				// Keep captured locals inside this branch. Advancing along a clear path
+				// should not allocate a closure for the blocker checks.
+				var self = unit;
+				var nextCell = candidate;
 				// Are we close enough?
 				var cellRange = nearEnough.Length / 1024;
-				if (!containsTemporaryBlocker && (mobile.ToCell - destination.Value).LengthSquared <= cellRange * cellRange && mobile.CanStayInCell(mobile.ToCell))
+				// A friendly foot unit can step aside even when it occupies the exact destination.
+				var waitForFootUnit = !containsTemporaryBlocker && self.World.ActorMap.GetActorsAt(nextCell).Any(actor =>
+					actor != self && actor != ignoreActor && actor.Owner.RelationshipWith(self.Owner) == PlayerRelationship.Ally &&
+					actor.OccupiesSpace is Mobile other && other.Info.LocomotorInfo.SharesCell &&
+					!other.IsTraitDisabled && !other.IsTraitPaused && !other.IsImmovable);
+				if (!waitForFootUnit && !containsTemporaryBlocker && (mobile.ToCell - destination.Value).LengthSquared <= cellRange * cellRange && mobile.CanStayInCell(mobile.ToCell))
 				{
 					// Apply some simple checks to avoid giving up in cases where we can be confident that
 					// nudging/waiting/repathing should produce better results.
@@ -319,7 +334,7 @@ namespace OpenRA.Mods.Common.Activities
 					var newCell = path[^1];
 					path.RemoveAt(path.Count - 1);
 
-					return ((newCell, mobile.GetAvailableSubCell(nextCell, mobile.FromSubCell, ignoreActor)), true);
+					return ((newCell, mobile.GetAvailableSubCell(newCell, mobile.FromSubCell, ignoreActor)), true);
 				}
 				else if (mobile.IsBlocking)
 				{
@@ -334,13 +349,14 @@ namespace OpenRA.Mods.Common.Activities
 					}
 				}
 
-				return (null, false);
+				// Allow time for a column or foot units to open a gap, with a bounded wait.
+				return (null, (formationMove || waitForFootUnit) && blockRetries++ < MaxBlockRetries);
 			}
 
 			hasWaited = false;
 			path.RemoveAt(path.Count - 1);
 
-			return ((nextCell, mobile.GetAvailableSubCell(nextCell, mobile.FromSubCell, ignoreActor)), true);
+			return ((candidate, mobile.GetAvailableSubCell(candidate, mobile.FromSubCell, ignoreActor)), true);
 		}
 
 		protected override void OnLastRun(Actor self)
@@ -635,6 +651,16 @@ namespace OpenRA.Mods.Common.Activities
 				Move.carryoverProgress = progress - Distance;
 				return null;
 			}
+		}
+		// The provider can return a shared path. Copy only the required cells into
+		// independent, exactly sized storage without a growing LINQ result buffer.
+		static List<CPos> CopyPrefix(List<CPos> source, Func<CPos, bool> include)
+		{
+			var count = 0;
+			while (count < source.Count && include(source[count]))
+				count++;
+
+			return source.GetRange(0, count);
 		}
 	}
 }

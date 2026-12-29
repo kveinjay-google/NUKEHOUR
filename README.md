@@ -1,91 +1,30 @@
-<div align="center">
+# NUKE HOUR · iOS 1.0（232）标准版源码
 
-# NUKE HOUR
+这份快照提供 iPhone 和 iPad 标准版的引擎、游戏规则、iOS 宿主、Metal 渲染、原生接口与构建工具。可用它检查存档兼容性、阅读实现或继续开发。部分非代码资源与原生依赖需另行准备。仅靠本目录不能生成完整的 TestFlight 安装包。
 
-### Classic real-time strategy. A new touch command.
+## 核对源码
 
-Red Alert 2 & Yuri’s Revenge gameplay, reimagined for iPhone and iPad with OpenRA.
+在未改动的检出目录中，用 Python 3.11 或更新版本运行以下命令。校验是离线的，请在恢复依赖前完成。
 
-**iPhone & iPad** · **Touch controls** · **Skirmish & multiplayer** · **Open source**
+~~~sh
+python3 -B check_source.py
+~~~
 
-[Official Website](https://nukehour.com) · [Get Started](docs/getting-started.md) · [Report an Issue](https://github.com/kveinjay-google/NUKEHOUR/issues) · [Developer Guide](BUILDING.md)
+校验器核对文件集合、SHA-256、iOS 版本、标准版配置、许可文本和 389 项运行时文本。SOURCE-SHA256.txt 包含除自身外的全部发布文件。清单可检测文件差异，发行身份应另行核对所使用的仓库提交。
 
-<img src="docs/images/ipad-command-center.png" alt="NUKE HOUR command center running on a physical iPad, showing the single-player, multiplayer and settings entry points" width="100%">
+SOURCE-ORIGIN.json 记录每个源文件的出处、变更前摘要和发行证据摘要。ios-build 表示按 232 构建输入核验。ios-runtime-manifest 表示按 232 应用资源清单及共享代码归档核验。mac-public-supplement 表示复用 macOS 1.0.25 已公开的许可、来源记录及可移植校验工具。两个平台共享的文件按相同路径和相同字节计数。iOS 版本由 packaging/ios-version.props 指定，桌面版的版本记录供共享工具读取。
 
-</div>
+## 实现与构建入口
 
-## Command the battlefield, wherever you play
+* ios/OpenRA.iOS/OpenRA.iOS.csproj 是应用入口，目标框架为 net10.0-ios27.2，默认部署目标为 iOS 15。需要 macOS、相应的 Xcode、Metal 工具链、.NET iOS 工作负载、.NET 8 SDK、Python、Pillow、CMake 和各项目声明的 NuGet 依赖。
+* ios/OpenRA.Platforms.iOS 与 ios/SDL2-CS 提供平台适配。engine 和 OpenRA.Mods.RA2 下有引擎与模组实现。build/OpenRA.AotRegistry.Generator 用于生成 AOT 注册表。存档结构和历史基线位于 engine/OpenRA.Mods.Common/Saves 与 packaging/save-snapshot-baselines。
+* 原生部分包含 UIKit 补丁、Metal 源码、MetricKit 和菜单视频实现。SDL 2.30.10 与 FreeType 2.13.3 的上游源码、静态库和设备工具链需自行准备。可参考 packaging/build_ios_sdl_metal.py、packaging/ios-native-metal.targets、ios/scripts/build-platform-stubs.sh 和 ios/scripts/build-ios14-native.sh。最后一个脚本用于旧部署目标，使用前应核对实际目标系统。
+* 项目保留 PublicClean 和标准版功能限制，应用标识与限制判断同步使用示例值，个人测试入口保持关闭。开发者需自行配置应用标识、签名和设备权限，保持版本策略一致。两个原生构建工具改为接受绝对输出目录。发布清单仅保留已批准的条目和必要的来源字段。
 
-Build your base. Manage your economy. Assemble your army. NUKE HOUR brings the familiar rhythm of classic real-time strategy to a native iOS/iPadOS application, with a touch interface built around the battlefield.
+## 未包含的材料
 
-Built on **OpenRA and OpenRA RA2**, this independent community project combines classic factions and battlefield systems with mobile controls, a dedicated game-data importer, and local and online multiplayer workflows.
+应用图标、字体、界面图片、模型、音视频、演示包等二进制数据未附带。资源清单中 2,342 项非文本文件和另一个 65 文件资源目录只提供核对信息。还需准备图标目录对应的图片、原生依赖及生成产物。未验证从这份纯文本快照完整重建或签名应用。项目中的资源校验会拒绝缺失或不匹配的输入，请保留这些检查。
 
-| Made for touch | Built for strategy | Ready to connect |
-| :--- | :--- | :--- |
-| Virtual joystick, on-screen commands and control groups keep key actions within reach. | Base construction, resource harvesting, production and faction-based combat preserve the core RTS loop. | Configure AI skirmishes, discover nearby games or use the online lobby with compatible clients. |
+## 许可与署名
 
-## The game in your hands
-
-### Build, produce, command
-
-A dedicated production sidebar keeps construction and recruitment beside the action. On-screen control groups and command buttons bring familiar RTS actions to the touchscreen.
-
-<img src="docs/images/ipad-base-building.png" alt="Physical iPad gameplay capture showing a developed base, production sidebar, virtual joystick and bottom command bar" width="100%">
-
-### Set up your next battle
-
-Choose a faction, set teams and starting positions, add AI opponents, and select a map before entering a skirmish. English and Simplified Chinese interface options are available.
-
-<img src="docs/images/ipad-skirmish-lobby.png" alt="NUKE HOUR skirmish setup on a physical iPad, with player colors, factions, teams, AI opponents and map preview" width="100%">
-
-<sub>Actual iPad captures from development Build 169, October 11, 2026, shown in Simplified Chinese. Interfaces vary by build and device. These images illustrate development progress beyond the public Build 18 source snapshot; diagnostic counters in the gameplay capture are not performance guarantees. See the [capture notes](docs/images/README.md).</sub>
-
-## Start playing
-
-1. **Check availability.** Visit [nukehour.com](https://nukehour.com) for the project’s current distribution information. This repository provides source code; it does not currently host a downloadable IPA in GitHub Releases.
-2. **Bring your game data.** Import files from your own lawful Red Alert 2 / Yuri’s Revenge installation using the app’s content manager. Original game data is not included.
-3. **Enter a skirmish or find a game.** Choose your map and opponents. For multiplayer, use clients and servers with matching compatibility versions.
-
-[Read the setup guide →](docs/getting-started.md)
-
-## Project at a glance
-
-| | |
-| :--- | :--- |
-| **Platforms** | iPhone and iPad; landscape orientation |
-| **Public source target** | iOS / iPadOS 15.0 or later; ARM64 |
-| **Languages** | English and Simplified Chinese |
-| **Engine** | Modified OpenRA / OpenRA RA2 |
-| **Game data** | Imported by the player; no retail game installation included |
-| **Status** | Actively developed community project; features and compatibility vary by build |
-| **Public source snapshot** | iOS / iPadOS 1.0, Build 18; separate from current development builds |
-| **License** | GNU GPL v3; third-party components retain their respective licenses |
-
-## For developers
-
-Explore the iOS host, engine changes and multiplayer documentation:
-
-- [Build from source](BUILDING.md) — toolchain and unsigned verification build.
-- [Public source release notes](docs/releases/IOS_BUILD_16.md) — source projection and game-data distribution boundary.
-- [Online lobby](docs/online-lobby.md) · [Network protocol](docs/network-protocol.md) · [Dedicated server](docs/dedicated-server.md).
-- [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md).
-
-The public repository is an audited source snapshot. Its version should not be used to infer the availability or validation status of a newer app build. Historical Build 4 source remains on the `archive/ios-build-4` branch and `ios-build-4` tag.
-
-## Support development
-
-Enjoy commanding on iPhone and iPad? Support NUKE HOUR’s continued development with an optional contribution on Ko-fi. Thank you for helping the project move forward.
-
-[![Support NUKE HOUR on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/G7T826L4A1)
-
-## Support & feedback
-
-Found a problem? [Open an issue](https://github.com/kveinjay-google/NUKEHOUR/issues/new) with your device model, iOS/iPadOS version, NUKE HOUR build, game mode and steps to reproduce it. For multiplayer issues, include the other clients’ versions. Remove personal information before attaching logs or screenshots.
-
-## Credits & legal
-
-NUKE HOUR builds on the work of the [OpenRA](https://github.com/OpenRA/OpenRA) and [OpenRA RA2](https://github.com/OpenRA/ra2) communities. Red Alert 2 and Yuri’s Revenge names, trademarks and original game content belong to their respective owners. Players must supply their own lawful game data.
-
-**EA has not endorsed and does not support this product.**
-
-[License](LICENSE) · [Source release notice](NOTICE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+请查阅 LICENSE、engine/COPYING、engine/AUTHORS、mods/ra2/AUTHORS、ios/OpenRA.iOS/licenses 和各源文件的版权声明。适用 GNU GPL 第 3 版的修改按相应许可提供。字体、SDL、表情、生成素材和其他第三方内容各有许可。清单中的路径与摘要不授予素材再分发权。项目独立开发，与 Electronic Arts 无隶属关系，未获其背书。所需原版游戏内容由用户从合法持有的副本导入。

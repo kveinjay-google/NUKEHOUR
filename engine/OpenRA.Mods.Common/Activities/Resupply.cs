@@ -24,6 +24,7 @@ namespace OpenRA.Mods.Common.Activities
 		readonly RepairsUnits[] allRepairsUnits;
 		readonly Target host;
 		readonly WDist closeEnough;
+		readonly WVec dockOffset;
 		readonly Repairable repairable;
 		readonly RepairableNear repairableNear;
 		readonly Rearmable rearmable;
@@ -61,6 +62,9 @@ namespace OpenRA.Mods.Common.Activities
 			transportCallers = self.TraitsImplementing<ICallForTransport>().ToArray();
 			move = self.Trait<IMove>();
 			aircraft = move as Aircraft;
+			dockOffset = aircraft == null && repairableNear == null
+				? allRepairsUnits.FirstOrDefault()?.Info.DockOffset ?? WVec.Zero
+				: WVec.Zero;
 			moveInfo = self.Info.TraitInfo<IMoveInfo>();
 			playerResources = self.Owner.PlayerActor.Trait<PlayerResources>();
 			moveCooldownHelper = new MoveCooldownHelper(self.World, move as Mobile) { RetryIfDestinationBlocked = true };
@@ -103,13 +107,13 @@ namespace OpenRA.Mods.Common.Activities
 				// Negative means there's no distance limit.
 				// If RepairableNear, use TargetablePositions instead of CenterPosition
 				// to ensure the actor moves close enough to the host.
-				// Otherwise check against host CenterPosition.
+				// Otherwise check against the configured dock position.
 				if (closeEnough < WDist.Zero)
 					isCloseEnough = true;
 				else if (repairableNear != null)
 					isCloseEnough = host.IsInRange(self.CenterPosition, closeEnough);
 				else
-					isCloseEnough = (host.CenterPosition - self.CenterPosition).HorizontalLengthSquared <= closeEnough.LengthSquared;
+					isCloseEnough = (host.CenterPosition + dockOffset - self.CenterPosition).HorizontalLengthSquared <= closeEnough.LengthSquared;
 			}
 
 			// This ensures transports are also cancelled when the host becomes invalid
@@ -138,17 +142,15 @@ namespace OpenRA.Mods.Common.Activities
 
 			if (activeResupplyTypes != 0 && aircraft == null && !isCloseEnough)
 			{
-				var targetCell = self.World.Map.CellContaining(host.Actor.CenterPosition);
+				var targetCell = self.World.Map.CellContaining(host.CenterPosition + dockOffset);
 
-				// HACK: Repairable needs the actor to move to host center.
-				// TODO: Get rid of this or at least replace it with something less hacky.
 				moveCooldownHelper.NotifyMoveQueued();
 				if (repairableNear == null)
-					QueueChild(move.MoveOntoTarget(self, host, WVec.Zero, null, moveInfo.GetTargetLineColor()));
+					QueueChild(move.MoveOntoTarget(self, host, dockOffset, null, moveInfo.GetTargetLineColor()));
 				else
 					QueueChild(move.MoveWithinRange(host, closeEnough, targetLineColor: moveInfo.GetTargetLineColor()));
 
-				var delta = (self.CenterPosition - host.CenterPosition).LengthSquared;
+				var delta = (self.CenterPosition - (host.CenterPosition + dockOffset)).LengthSquared;
 				transportCallers.FirstOrDefault(t => t.MinimumDistance.LengthSquared < delta)?.RequestTransport(self, targetCell);
 
 				return false;

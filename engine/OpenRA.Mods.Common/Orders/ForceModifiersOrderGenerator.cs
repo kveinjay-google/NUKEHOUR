@@ -48,11 +48,10 @@ namespace OpenRA.Mods.Common.Orders
 			if (!cancelOnFirstUse)
 				return false;
 
-			// Ctrl is the one-shot force-attack mode. Keep it armed for empty,
-			// selection-only, or fallback move results, and clear it only after
-			// a real world target accepted a force-attack order.
+			// Empty and selection-only results keep the mode armed. Movement or
+			// another accepted command replaces explicit force targeting.
 			if (modifiers == Modifiers.Ctrl)
-				return orders.Any(o => o != null && o.OrderString != "CreateGroup" && o.OrderString != "Move");
+				return orders.Any(o => o != null && o.OrderString != "CreateGroup");
 
 			// Preserve the existing one-shot behavior for forced move and any
 			// future modifier modes that use this generic generator.

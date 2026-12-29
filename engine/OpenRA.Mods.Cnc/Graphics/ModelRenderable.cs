@@ -29,15 +29,24 @@ namespace OpenRA.Mods.Cnc.Graphics
 		readonly PaletteReference normalsPalette;
 		readonly PaletteReference shadowPalette;
 		readonly float scale;
+		readonly int voxelDepthOffset;
 
 		public ModelRenderable(
 			ModelRenderer renderer, IEnumerable<ModelAnimation> models, WPos pos, int zOffset, in WRot camera, float scale,
 			in WRot lightSource, float[] lightAmbientColor, float[] lightDiffuseColor,
 			PaletteReference color, PaletteReference normals, PaletteReference shadow)
+			: this(renderer, models, pos, zOffset, camera, scale, lightSource, lightAmbientColor, lightDiffuseColor,
+				color, normals, shadow, 0)
+		{ }
+
+		public ModelRenderable(
+			ModelRenderer renderer, IEnumerable<ModelAnimation> models, WPos pos, int zOffset, in WRot camera, float scale,
+			in WRot lightSource, float[] lightAmbientColor, float[] lightDiffuseColor,
+			PaletteReference color, PaletteReference normals, PaletteReference shadow, int voxelDepthOffset)
 			: this(renderer, models, pos, zOffset, camera, scale,
 				lightSource, lightAmbientColor, lightDiffuseColor,
 				color, normals, shadow, 1f,
-				float3.Ones, TintModifiers.None)
+				float3.Ones, TintModifiers.None, voxelDepthOffset)
 		{ }
 
 		public ModelRenderable(
@@ -45,11 +54,21 @@ namespace OpenRA.Mods.Cnc.Graphics
 			in WRot lightSource, float[] lightAmbientColor, float[] lightDiffuseColor,
 			PaletteReference color, PaletteReference normals, PaletteReference shadow,
 			float alpha, in float3 tint, TintModifiers tintModifiers)
+			: this(renderer, models, pos, zOffset, camera, scale, lightSource, lightAmbientColor, lightDiffuseColor,
+				color, normals, shadow, alpha, tint, tintModifiers, 0)
+		{ }
+
+		public ModelRenderable(
+			ModelRenderer renderer, IEnumerable<ModelAnimation> models, WPos pos, int zOffset, in WRot camera, float scale,
+			in WRot lightSource, float[] lightAmbientColor, float[] lightDiffuseColor,
+			PaletteReference color, PaletteReference normals, PaletteReference shadow,
+			float alpha, in float3 tint, TintModifiers tintModifiers, int voxelDepthOffset)
 		{
 			this.renderer = renderer;
 			this.models = models;
 			Pos = pos;
 			ZOffset = zOffset;
+			this.voxelDepthOffset = voxelDepthOffset;
 			this.scale = scale;
 			this.camera = camera;
 			this.lightSource = lightSource;
@@ -77,7 +96,7 @@ namespace OpenRA.Mods.Cnc.Graphics
 			return new ModelRenderable(
 				renderer, models, Pos, ZOffset, camera, scale,
 				lightSource, lightAmbientColor, lightDiffuseColor,
-				newPalette, normalsPalette, shadowPalette, Alpha, Tint, TintModifiers);
+				newPalette, normalsPalette, shadowPalette, Alpha, Tint, TintModifiers, voxelDepthOffset);
 		}
 
 		public IRenderable WithZOffset(int newOffset)
@@ -85,7 +104,7 @@ namespace OpenRA.Mods.Cnc.Graphics
 			return new ModelRenderable(
 				renderer, models, Pos, newOffset, camera, scale,
 				lightSource, lightAmbientColor, lightDiffuseColor,
-				Palette, normalsPalette, shadowPalette, Alpha, Tint, TintModifiers);
+				Palette, normalsPalette, shadowPalette, Alpha, Tint, TintModifiers, voxelDepthOffset);
 		}
 
 		public IRenderable OffsetBy(in WVec vec)
@@ -93,7 +112,20 @@ namespace OpenRA.Mods.Cnc.Graphics
 			return new ModelRenderable(
 				renderer, models, Pos + vec, ZOffset, camera, scale,
 				lightSource, lightAmbientColor, lightDiffuseColor,
-				Palette, normalsPalette, shadowPalette, Alpha, Tint, TintModifiers);
+				Palette, normalsPalette, shadowPalette, Alpha, Tint, TintModifiers, voxelDepthOffset);
+		}
+
+		// Rotate all voxel components around the actor origin together, preserving
+		// body/turret/barrel alignment without changing their simulation facings.
+		public ModelRenderable WithRotation(WRot rotation)
+		{
+			var rotated = models.Select(m => new ModelAnimation(m.Model,
+				() => (m.OffsetFunc?.Invoke() ?? WVec.Zero).Rotate(rotation),
+				() => m.RotationFunc().Rotate(rotation), m.DisableFunc, m.FrameFunc, m.ShowShadow));
+			return new ModelRenderable(
+				renderer, rotated, Pos, ZOffset, camera, scale,
+				lightSource, lightAmbientColor, lightDiffuseColor,
+				Palette, normalsPalette, shadowPalette, Alpha, Tint, TintModifiers, voxelDepthOffset);
 		}
 
 		public IRenderable AsDecoration() { return this; }
@@ -103,7 +135,7 @@ namespace OpenRA.Mods.Cnc.Graphics
 			return new ModelRenderable(
 				renderer, models, Pos, ZOffset, camera, scale,
 				lightSource, lightAmbientColor, lightDiffuseColor,
-				Palette, normalsPalette, shadowPalette, newAlpha, Tint, TintModifiers);
+				Palette, normalsPalette, shadowPalette, newAlpha, Tint, TintModifiers, voxelDepthOffset);
 		}
 
 		public IModifyableRenderable WithTint(in float3 newTint, TintModifiers newTintModifiers)
@@ -111,7 +143,7 @@ namespace OpenRA.Mods.Cnc.Graphics
 			return new ModelRenderable(
 				renderer, models, Pos, ZOffset, camera, scale,
 				lightSource, lightAmbientColor, lightDiffuseColor,
-				Palette, normalsPalette, shadowPalette, Alpha, newTint, newTintModifiers);
+				Palette, normalsPalette, shadowPalette, Alpha, newTint, newTintModifiers, voxelDepthOffset);
 		}
 
 		public IFinalizedRenderable PrepareRender(WorldRenderer wr)
@@ -127,14 +159,13 @@ namespace OpenRA.Mods.Cnc.Graphics
 			public FinalizedModelRenderable(WorldRenderer wr, ModelRenderable model)
 			{
 				this.model = model;
-				var draw = model.models.Where(v => v.IsVisible);
 
 				var map = wr.World.Map;
 				var groundOrientation = map.TerrainOrientation(map.CellContaining(model.Pos));
-				renderProxy = model.renderer.RenderAsync(
-					wr, draw, model.camera, model.scale, groundOrientation, model.lightSource,
+				renderProxy = model.renderer.RenderPose(
+					wr, model.models, model.camera, model.scale, groundOrientation, model.lightSource,
 					model.lightAmbientColor, model.lightDiffuseColor,
-					model.Palette, model.normalsPalette, model.shadowPalette);
+					model.Palette, model.normalsPalette, model.shadowPalette, visibleOnly: true);
 			}
 
 			public void Render(WorldRenderer wr)
@@ -146,7 +177,7 @@ namespace OpenRA.Mods.Cnc.Graphics
 
 				// HACK: We don't have enough texture channels to pass the depth data to the shader
 				// so for now just offset everything forward so that the back corner is rendered at pos.
-				pxOrigin -= new float3(0, 0, Screen3DBounds(wr).Z.X);
+				pxOrigin -= new float3(0, 0, renderProxy.MinimumScreenZ);
 
 				// HACK: The previous hack isn't sufficient for the ramp type that is half flat and half
 				// sloped towards the camera. Offset it by another half cell to avoid clipping.
@@ -173,7 +204,8 @@ namespace OpenRA.Mods.Cnc.Graphics
 					a *= -1;
 
 				wrsr.DrawSprite(renderProxy.ShadowSprite, sa, sb, sc, sd, t, a);
-				wrsr.DrawSprite(renderProxy.Sprite, pxOrigin - 0.5f * renderProxy.Sprite.Size, 1f, t, a);
+				var bodyDepth = (float)map.Grid.TileSize.Height * model.voxelDepthOffset / map.Grid.TileScale;
+				wrsr.DrawSprite(renderProxy.Sprite, pxOrigin + new float3(0, 0, bodyDepth) - 0.5f * renderProxy.Sprite.Size, 1f, t, a);
 			}
 
 			public void RenderDebugGeometry(WorldRenderer wr)
@@ -288,6 +320,34 @@ namespace OpenRA.Mods.Cnc.Graphics
 
 				return (Rectangle.FromLTRB((int)minX, (int)minY, (int)maxX, (int)maxY), new float2(minZ, maxZ));
 			}
+		}
+
+		// Screen3DBounds projects all axes, but normal drawing only consumes Z.Min.
+		// Evaluate just row 2 of camera * scaledRotation. Keep the original zero-start
+		// sums and corner order for exactly the same depth on ramps and at model seams.
+		internal static float MinimumScreenZ(float minZ, float offsetZ, float[] camera, ReadOnlySpan<float> scaledRotation, float[] bounds)
+		{
+			Span<float> depth = stackalloc float[4];
+			for (var col = 0; col < 4; col++)
+			{
+				depth[col] = 0;
+				for (var k = 0; k < 4; k++)
+					depth[col] += camera[4 * k + 2] * scaledRotation[4 * col + k];
+			}
+
+			// ScreenPosition returns float2. Widening it to float3 contributes +0 to Z.
+			var originZ = 0f + offsetZ;
+			for (var i = 0; i < 8; i++)
+			{
+				var z = 0f;
+				z += depth[0] * bounds[(i & 4) == 0 ? 0 : 3];
+				z += depth[1] * bounds[(i & 2) == 0 ? 1 : 4];
+				z += depth[2] * bounds[(i & 1) == 0 ? 2 : 5];
+				z += depth[3] * 1f;
+				minZ = Math.Min(minZ, originZ + z);
+			}
+
+			return minZ;
 		}
 	}
 }

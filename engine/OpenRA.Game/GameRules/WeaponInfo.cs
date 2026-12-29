@@ -108,6 +108,10 @@ namespace OpenRA.GameRules
 		[Desc("What types of targets are unaffected.", "Overrules ValidTargets.")]
 		public readonly BitSet<TargetableType> InvalidTargets;
 
+		[Desc("Extra target types accepted only for terrain positions; does not enable targeting actors.",
+			"Terrain orders still require force attack unless the attack trait explicitly permits them.")]
+		public readonly BitSet<TargetableType> AdditionalTerrainTargets;
+
 		static readonly BitSet<TargetableType> TargetTypeAir = new("Air");
 
 		[Desc("If weapon is not directly targeting an actor and targeted position is above this altitude,",
@@ -178,6 +182,12 @@ namespace OpenRA.GameRules
 			return ValidTargets.Overlaps(targetTypes) && !InvalidTargets.Overlaps(targetTypes);
 		}
 
+		public bool IsValidTerrainTarget(BitSet<TargetableType> targetTypes)
+		{
+			return (ValidTargets.Overlaps(targetTypes) || AdditionalTerrainTargets.Overlaps(targetTypes))
+				&& !InvalidTargets.Overlaps(targetTypes);
+		}
+
 		/// <summary>Checks if the weapon is valid against (can target) the target.</summary>
 		public bool IsValidAgainst(in Target target, World world, Actor firedBy)
 		{
@@ -198,7 +208,7 @@ namespace OpenRA.GameRules
 					return false;
 
 				var cellInfo = world.Map.GetTerrainInfo(cell);
-				if (!IsValidTarget(cellInfo.TargetTypes))
+				if (!IsValidTerrainTarget(cellInfo.TargetTypes))
 					return false;
 
 				return true;

@@ -1,0 +1,101 @@
+pla-radar-v6:
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-team185-pla-radar-v6.shp
+		Offset: 0,-42,42
+		DepthSprite: isodepth.shp
+	idle:
+		Start: 0
+		Length: 32
+		Tick: 150
+	damaged-idle:
+		Start: 94
+		Length: 32
+		Tick: 150
+	return-home:
+		Start: 0
+		Length: 32
+		Tick: 40
+	build:
+		Start: 0
+	damaged-build:
+		Start: 94
+	make:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-team185-radar-v6-ground102b.shp
+		Start: 0
+		Length: 47
+		Tick: 40
+	make-shadow:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-team185-radar-v6-ground102b.shp
+		Start: 47
+		Length: 47
+		Tick: 40
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-42,1
+		ZOffset: -512
+	offline:
+		Frames: 32, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93
+		Length: 32
+	damaged-offline:
+		Frames: 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157
+		Length: 32
+	ground-shadow:
+		Start: 188
+		Length: 32
+		Tick: 150
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-42,1
+		ZOffset: -512
+	damaged-ground-shadow:
+		Start: 188
+		Length: 32
+		Tick: 150
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-42,1
+		ZOffset: -512
+	offline-shadow:
+		Frames: 220, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281
+		Length: 32
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-42,1
+		ZOffset: -512
+	damaged-offline-shadow:
+		Frames: 220, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281
+		Length: 32
+		ZRamp: 1
+		DepthSprite:
+		Offset: 0,-42,1
+		ZOffset: -512
+	icon:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/radar-v6-redesign-cameo.png
+		Offset: 0,0
+
+	damaged-return-home:
+		Start: 94
+		Length: 32
+		Tick: 40
+	damaged-make:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-team185-radar-v6-ground102b.shp
+		Start: 0
+		Length: 47
+		Tick: 40
+	critical-idle:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-team185-radar-critical158.shp
+		Start: 0
+		Length: 32
+		Tick: 150
+	critical-offline:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-team185-radar-critical158.shp
+		Start: 32
+		Length: 32
+	critical-return-home:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-team185-radar-critical158.shp
+		Start: 0
+		Length: 32
+		Tick: 40
+	critical-build:
+		Filename: ra2|bits/eastasia-pack/jointdeploy/surface216-team185-radar-critical158.shp
+		Start: 0

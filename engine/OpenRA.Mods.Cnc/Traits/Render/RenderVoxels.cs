@@ -18,6 +18,7 @@ using OpenRA.Mods.Common;
 using OpenRA.Mods.Common.Graphics;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Primitives;
+using OpenRA.Support;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cnc.Traits.Render
@@ -50,6 +51,13 @@ namespace OpenRA.Mods.Cnc.Traits.Render
 		[Desc("Change the image size.")]
 		public readonly float Scale = 12;
 
+		[Desc("Adjust voxel body sort and depth in world units without moving the sprite or its shadow.")]
+		public readonly int DepthOffset = 0;
+
+		[ConsumedConditionReference]
+		[Desc("Optional condition that enables the voxel body depth offset.")]
+		public readonly BooleanExpression DepthOffsetCondition = null;
+
 		public readonly WAngle LightPitch = WAngle.FromDegrees(50);
 		public readonly WAngle LightYaw = WAngle.FromDegrees(240);
 		public readonly float[] LightAmbientColor = { 0.6f, 0.6f, 0.6f };
@@ -81,7 +89,7 @@ namespace OpenRA.Mods.Cnc.Traits.Render
 		}
 	}
 
-	public class RenderVoxels : IRender, ITick, INotifyOwnerChanged
+	public class RenderVoxels : IRender, ITick, INotifyOwnerChanged, IObservesVariables, IScreenBoundsContributor
 	{
 		sealed class AnimationWrapper
 		{
@@ -129,6 +137,19 @@ namespace OpenRA.Mods.Cnc.Traits.Render
 			lightSource = new WRot(WAngle.Zero, new WAngle(256) - info.LightPitch, info.LightYaw);
 		}
 
+		bool depthOffsetEnabled;
+
+		IEnumerable<VariableObserver> IObservesVariables.GetVariableObservers()
+		{
+			if (Info.DepthOffsetCondition != null)
+				yield return new VariableObserver(DepthOffsetConditionChanged, Info.DepthOffsetCondition.Variables);
+		}
+
+		void DepthOffsetConditionChanged(Actor actor, IReadOnlyDictionary<string, int> conditions)
+		{
+			depthOffsetEnabled = Info.DepthOffsetCondition.Evaluate(conditions);
+		}
+
 		bool initializePalettes = true;
 		public void OnOwnerChanged(Actor self, Player oldOwner, Player newOwner) { initializePalettes = true; }
 
@@ -154,12 +175,13 @@ namespace OpenRA.Mods.Cnc.Traits.Render
 				initializePalettes = false;
 			}
 
+			var depthOffset = Info.DepthOffsetCondition == null || depthOffsetEnabled ? Info.DepthOffset : 0;
 			return new IRenderable[]
 			{
 				new ModelRenderable(
-					Renderer, components, self.CenterPosition, 0, camera, Info.Scale,
+					Renderer, components, self.CenterPosition, depthOffset, camera, Info.Scale,
 					lightSource, Info.LightAmbientColor, Info.LightDiffuseColor,
-					colorPalette, normalsPalette, shadowPalette)
+					colorPalette, normalsPalette, shadowPalette, depthOffset)
 			};
 		}
 
@@ -183,6 +205,19 @@ namespace OpenRA.Mods.Cnc.Traits.Render
 		{
 			components.Remove(m);
 			wrappers.Remove(m);
+		}
+
+		bool IScreenBoundsContributor.TryAddBounds(Actor self, WorldRenderer wr, ref ScreenBoundsAccumulator bounds)
+		{
+			if (GetType() != typeof(RenderVoxels))
+				return false;
+
+			var pos = self.CenterPosition;
+			foreach (var c in components)
+				if (c.IsVisible)
+					bounds.Add(c.ScreenBounds(pos, wr, Info.Scale));
+
+			return true;
 		}
 	}
 }

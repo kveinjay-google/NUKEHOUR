@@ -43,6 +43,7 @@ namespace OpenRA.Mods.RA2.Traits
 		public readonly WeatherPaletteEffectInfo Info;
 
 		int remainingFrames;
+		bool scenarioStorm;
 
 		public WeatherPaletteEffect(WeatherPaletteEffectInfo info)
 		{
@@ -57,6 +58,8 @@ namespace OpenRA.Mods.RA2.Traits
 				remainingFrames = ticks;
 		}
 
+		internal void SetScenarioStorm(bool active) => scenarioStorm = active;
+
 		void ITick.Tick(Actor self)
 		{
 			if (remainingFrames > 0)
@@ -65,7 +68,7 @@ namespace OpenRA.Mods.RA2.Traits
 
 		void IPaletteModifier.AdjustPalette(IReadOnlyDictionary<string, MutablePalette> palettes)
 		{
-			if (remainingFrames == 0)
+			if (remainingFrames == 0 && !scenarioStorm)
 				return;
 
 			foreach (var palette in palettes)

@@ -18,7 +18,7 @@ using OpenRA.Widgets;
 
 namespace OpenRA.Network
 {
-	public sealed class OrderManager : IDisposable
+	public sealed partial class OrderManager : IDisposable
 	{
 		const OrderPacket ClientDisconnected = null;
 
@@ -32,6 +32,9 @@ namespace OpenRA.Network
 		readonly Dictionary<int, (int SyncHash, ulong DefeatState)> syncForFrame = new();
 
 		public Session LobbyInfo = new();
+		public LatencyTelemetry NetworkLatency { get; } = new();
+		public RoomMapTransferClient RoomMapTransfer { get; }
+		public RoomModClient RoomMods { get; }
 
 		/// <summary>Null when watching a replay.</summary>
 		public Session.Client LocalClient => LobbyInfo.ClientWithIndex(Connection.LocalClientId);
@@ -51,6 +54,8 @@ namespace OpenRA.Network
 		public string DiagnosticTickStatus { get; private set; } = "inactive";
 		public int DiagnosticMissingOrderCount { get; private set; }
 		public int DiagnosticFirstMissingClient { get; private set; } = -1;
+		long timingWaitStarted;
+		int timingWaitFrame;
 
 		public TickTime LastTickTime;
 
@@ -59,6 +64,12 @@ namespace OpenRA.Network
 
 		internal int GameSaveLastFrame = -1;
 		internal int GameSaveLastSyncFrame = -1;
+		internal string GameSaveDisplayName { get; set; }
+		internal string GameSavePreviewPath { get; set; }
+		readonly GameSaveCheckpoint gameSaveCheckpoint = new();
+		public bool GameSaveRestorationFailed { get; private set; }
+		internal bool IsRestoringGameSave => GameSaveLastFrame >= 0 &&
+			(NetFrameNumber <= GameSaveLastFrame || !gameSaveCheckpoint.IsVerified || GameSaveRestorationFailed);
 
 		readonly List<Order> localOrders = new();
 		readonly List<Order> localImmediateOrders = new();
@@ -106,13 +117,16 @@ namespace OpenRA.Network
 			if (GameStarted)
 				return;
 
+			if (LobbyInfo.GlobalSettings.ReconnectionEnabled)
+				pendingOrders.Add(0, new Queue<(int, OrderPacket)>());
+
 			foreach (var client in LobbyInfo.Clients)
 				if (!client.IsBot)
 					pendingOrders.Add(client.Index, new Queue<(int, OrderPacket)>());
 
 			// Generating sync reports is expensive, so only do it if we have
 			// other players to compare against if a desync did occur
-			generateSyncReport = Connection is not ReplayConnection && LobbyInfo.GlobalSettings.EnableSyncReports;
+			generateSyncReport = Connection is not ReplayConnection && Connection is not LiveReplayConnection && LobbyInfo.GlobalSettings.EnableSyncReports;
 
 			NetFrameNumber = 1;
 			LocalFrameNumber = 0;
@@ -130,6 +144,8 @@ namespace OpenRA.Network
 		public OrderManager(IConnection conn, Func<long> elapsedMilliseconds, Func<string, MapPreview> mapPreviewResolver)
 		{
 			Connection = conn ?? throw new ArgumentNullException(nameof(conn));
+			RoomMapTransfer = new RoomMapTransferClient(this);
+			RoomMods = new RoomModClient(this);
 			this.mapPreviewResolver = mapPreviewResolver ?? throw new ArgumentNullException(nameof(mapPreviewResolver));
 			mapReadinessPublisher = new ClientMapReadinessPublisher(elapsedMilliseconds);
 			syncReport = new SyncReport(this);
@@ -151,6 +167,10 @@ namespace OpenRA.Network
 
 		public void IssueOrder(Order order)
 		{
+			if (order.IsImmediate && order.OrderString == "Command" && !GameStarted &&
+				LocalClient?.IsAdmin == true && Game.ModData?.Manifest.Id == "ra2")
+				LobbyPreferenceSettings.Remember(order.TargetString);
+
 			if (order.IsImmediate)
 				localImmediateOrders.Add(order);
 			else
@@ -169,14 +189,16 @@ namespace OpenRA.Network
 
 		void SendImmediateOrders()
 		{
-			if (localImmediateOrders.Count != 0 && GameSaveLastFrame < NetFrameNumber)
+			if (localImmediateOrders.Count != 0 && !IsRestoringGameSave)
 				Connection.SendImmediate(localImmediateOrders);
 			localImmediateOrders.Clear();
 		}
 
+		internal void ResetMapReadinessPublication() => mapReadinessPublisher.Reset();
+
 		void PublishCurrentMapReadiness()
 		{
-			if (GameStarted || LocalClient == null)
+			if (GameStarted || LocalClient == null || RoomMods.Busy)
 				return;
 
 			var uid = LobbyInfo.GlobalSettings?.Map;
@@ -206,6 +228,14 @@ namespace OpenRA.Network
 
 		public void ReceiveSync((int Frame, int SyncHash, ulong DefeatState) sync)
 		{
+			if (GameSaveLastFrame >= 0 && sync.Frame == GameSaveLastSyncFrame)
+			{
+				gameSaveCheckpoint.SetExpected(sync.SyncHash, sync.DefeatState);
+				if (gameSaveCheckpoint.IsFailed)
+					FailGameSaveRestore($"The saved simulation checkpoint differs at frame {sync.Frame}.");
+				return;
+			}
+
 			if (syncForFrame.TryGetValue(sync.Frame, out var s))
 			{
 				if (s.SyncHash != sync.SyncHash || s.DefeatState != sync.DefeatState)
@@ -215,15 +245,31 @@ namespace OpenRA.Network
 				syncForFrame.Add(sync.Frame, (sync.SyncHash, sync.DefeatState));
 		}
 
+		public void FailGameSaveRestore(string reason)
+		{
+			if (GameSaveRestorationFailed)
+				return;
+
+			GameSaveRestorationFailed = true;
+			ServerError = "notification-save-restore-failed";
+			Log.Write("client", "Save restoration failed: " + reason);
+			Connection.Dispose();
+		}
+
 		public void ReceiveTickScale(float scale)
 		{
 			tickScale = scale;
+			if (MultiplayerTiming.Enabled) MultiplayerTiming.Record(MultiplayerMetric.ClientTickScale, client: Connection.LocalClientId, frame: NetFrameNumber, value: (long)(scale * 1000000));
 		}
 
 		public void ReceiveImmediateOrders(int clientId, OrderPacket orders)
 		{
 			foreach (var o in orders.GetOrders(World))
 			{
+				if (o.OrderString == "SyncConnectionQuality")
+					NetworkLatency.Receive(o.TargetString, clientId, Connection.LocalClientId,
+						Connection is ReplayConnection or LiveReplayConnection, Game.RunTime);
+
 				UnitOrders.ProcessOrder(this, World, clientId, o);
 
 				// A mod switch or other event has pulled the ground from beneath us
@@ -235,7 +281,11 @@ namespace OpenRA.Network
 		public void ReceiveOrders(int clientId, (int Frame, OrderPacket Orders) orders)
 		{
 			if (pendingOrders.TryGetValue(clientId, out var queue))
+			{
 				queue.Enqueue((orders.Frame, orders.Orders));
+				if (MultiplayerTiming.Enabled) MultiplayerTiming.Record(MultiplayerMetric.ClientOrderArrival,
+					client: clientId, frame: orders.Frame, value: queue.Count, extra: orders.Frame - NetFrameNumber);
+			}
 			else
 				throw new InvalidDataException($"Received packet from disconnected client '{clientId}'");
 		}
@@ -257,6 +307,12 @@ namespace OpenRA.Network
 				if (World.IsLoadingGameSave)
 					return 1;
 
+				if (Connection is NetworkConnection reconnecting && reconnecting.IsCatchingUp)
+					return 1;
+
+				if (Connection is LiveReplayConnection live)
+					return live.SuggestedTimestep(NetFrameNumber, World.Timestep);
+
 				if (World.IsReplay)
 					return World.ReplayTimestep;
 
@@ -269,7 +325,7 @@ namespace OpenRA.Network
 
 		void SendOrders()
 		{
-			if (GameStarted && GameSaveLastFrame < NetFrameNumber && sentOrdersFrame < NetFrameNumber)
+			if (GameStarted && !IsRestoringGameSave && sentOrdersFrame < NetFrameNumber)
 			{
 				Connection.Send(NetFrameNumber, localOrders);
 				localOrders.Clear();
@@ -279,6 +335,7 @@ namespace OpenRA.Network
 
 		void ProcessOrders()
 		{
+			using var networkTiming = MultiplayerTiming.Measure(MultiplayerMetric.ClientProcessOrders, client: Connection.LocalClientId, frame: NetFrameNumber);
 			foreach (var (clientId, frameOrders) in pendingOrders)
 			{
 				// The IsReadyForNextFrame check above guarantees that all clients have sent a packet
@@ -315,7 +372,17 @@ namespace OpenRA.Network
 					if (World.Players[i].WinState == WinState.Lost)
 						defeatState |= 1UL << i;
 
-				Connection.SendSync(NetFrameNumber, World.SyncHash(), defeatState);
+				HangDiagnostics.Record("logic.sync-hash.enter");
+				var hash = World.SyncHash();
+				HangDiagnostics.Record("logic.sync-hash.exit");
+				if (GameSaveLastFrame >= 0 && NetFrameNumber == GameSaveLastSyncFrame)
+				{
+					gameSaveCheckpoint.SetActual(hash, defeatState);
+					if (gameSaveCheckpoint.IsFailed)
+						FailGameSaveRestore($"The saved simulation checkpoint differs at frame {NetFrameNumber}.");
+				}
+				else
+					Connection.SendSync(NetFrameNumber, hash, defeatState);
 			}
 			else
 				Connection.SendSync(NetFrameNumber, 0, 0);
@@ -332,12 +399,19 @@ namespace OpenRA.Network
 
 		public void Dispose()
 		{
+			if (timingWaitStarted != 0)
+				MultiplayerTiming.Since(MultiplayerMetric.ClientLockstepWait, timingWaitStarted, Connection.LocalClientId, timingWaitFrame, extra: 1);
 			disposed = true;
+			RoomMapTransfer.Cancel();
+			RoomMods.Dispose();
 			Connection?.Dispose();
 		}
 
 		public void TickImmediate()
 		{
+			using var networkTiming = MultiplayerTiming.Measure(MultiplayerMetric.ClientTickImmediate, client: Connection.LocalClientId, frame: NetFrameNumber);
+			RoomMods.Tick();
+			if (!RoomMods.Busy) RoomMapTransfer.Tick();
 			PublishCurrentMapReadiness();
 
 			using (DiagnosticTrace.Scope(DiagnosticSubsystem.Network, "SendImmediateOrders"))
@@ -349,6 +423,18 @@ namespace OpenRA.Network
 
 		public bool TryTick()
 		{
+			if (TickSnapshotSave())
+				return false;
+			using var networkTiming = MultiplayerTiming.Measure(MultiplayerMetric.ClientTryTick, client: Connection.LocalClientId, frame: NetFrameNumber);
+			if (GameSaveRestorationFailed)
+				return false;
+
+			if (GameSaveLastFrame >= 0 && NetFrameNumber > GameSaveLastFrame && !gameSaveCheckpoint.IsVerified)
+			{
+				DiagnosticTickStatus = "waiting-save-checkpoint";
+				return false;
+			}
+
 			var shouldTick = true;
 
 			if (IsNetFrame)
@@ -375,12 +461,30 @@ namespace OpenRA.Network
 					SetDiagnosticTickStatus("waiting-next-frame-orders");
 			}
 
+			willTick &= !GameSaveRestorationFailed;
+
 			if (willTick)
 			{
 				LocalFrameNumber++;
 				DiagnosticTickStatus = "advanced";
 				DiagnosticMissingOrderCount = 0;
 				DiagnosticFirstMissingClient = -1;
+			}
+
+			if (MultiplayerTiming.Enabled)
+			{
+				MultiplayerTiming.Record(MultiplayerMetric.ClientOrderQueueDepth, client: Connection.LocalClientId, frame: NetFrameNumber, value: OrderQueueLength);
+				if (!willTick)
+				{
+					if (timingWaitStarted == 0) { timingWaitStarted = MultiplayerTiming.Timestamp; timingWaitFrame = NetFrameNumber; }
+					MultiplayerTiming.Record(MultiplayerMetric.ClientWaitPoll, client: DiagnosticFirstMissingClient,
+						frame: NetFrameNumber, value: DiagnosticMissingOrderCount);
+				}
+				else if (timingWaitStarted != 0)
+				{
+					MultiplayerTiming.Since(MultiplayerMetric.ClientLockstepWait, timingWaitStarted, Connection.LocalClientId, timingWaitFrame);
+					timingWaitStarted = 0;
+				}
 			}
 
 			return willTick;
@@ -395,6 +499,7 @@ namespace OpenRA.Network
 				if (pair.Value.Count == 0 && (!excludeLocalClient || pair.Key != Connection.LocalClientId))
 				{
 					DiagnosticMissingOrderCount++;
+					MultiplayerTiming.Record(MultiplayerMetric.ClientMissingOrder, client: pair.Key, frame: NetFrameNumber);
 					if (DiagnosticFirstMissingClient < 0)
 						DiagnosticFirstMissingClient = pair.Key;
 				}

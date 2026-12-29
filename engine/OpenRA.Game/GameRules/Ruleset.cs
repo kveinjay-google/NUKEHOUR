@@ -28,6 +28,7 @@ namespace OpenRA
 		public readonly IReadOnlyDictionary<string, MusicInfo> Music;
 		public readonly ITerrainInfo TerrainInfo;
 		public readonly IReadOnlyDictionary<string, MiniYamlNode> ModelSequences;
+		internal readonly IReadOnlyDictionary<string, string> SourceDefinitions;
 
 		public Ruleset(
 			IReadOnlyDictionary<string, ActorInfo> actors,
@@ -36,7 +37,8 @@ namespace OpenRA
 			IReadOnlyDictionary<string, SoundInfo> notifications,
 			IReadOnlyDictionary<string, MusicInfo> music,
 			ITerrainInfo terrainInfo,
-			IReadOnlyDictionary<string, MiniYamlNode> modelSequences)
+			IReadOnlyDictionary<string, MiniYamlNode> modelSequences,
+			IReadOnlyDictionary<string, string> sourceDefinitions = null)
 		{
 			Actors = new ActorInfoDictionary(actors);
 			Weapons = weapons;
@@ -45,6 +47,7 @@ namespace OpenRA
 			Music = music;
 			TerrainInfo = terrainInfo;
 			ModelSequences = modelSequences;
+			SourceDefinitions = sourceDefinitions;
 
 			foreach (var a in Actors.Values)
 			{
@@ -99,11 +102,16 @@ namespace OpenRA
 			IEnumerable<string> files,
 			MiniYaml additional,
 			IReadOnlyDictionary<string, T> defaults,
+			IDictionary<string, string> sourceDefinitions,
+			IReadOnlyDictionary<string, string> defaultDefinitions,
 			Func<MiniYamlNode, T> makeObject,
 			Func<MiniYamlNode, bool> filterNode = null)
 		{
 			if (additional == null && defaults != null)
+			{
+				sourceDefinitions.Add(name, defaultDefinitions[name]);
 				return defaults;
+			}
 
 			IEnumerable<MiniYamlNode> yamlNodes = MiniYaml.Load(fileSystem, files, additional);
 
@@ -111,7 +119,9 @@ namespace OpenRA
 			if (filterNode != null)
 				yamlNodes = yamlNodes.Where(k => !filterNode(k));
 
-			return yamlNodes.ToDictionaryWithConflictLog(k => k.Key.ToLowerInvariant(), makeObject, "LoadFromManifest<" + name + ">");
+			var resolved = yamlNodes.ToArray();
+			sourceDefinitions.Add(name, resolved.WriteToString());
+			return resolved.ToDictionaryWithConflictLog(k => k.Key.ToLowerInvariant(), makeObject, "LoadFromManifest<" + name + ">");
 		}
 
 		public static Ruleset LoadDefaults(ModData modData)
@@ -122,27 +132,28 @@ namespace OpenRA
 			Ruleset ruleset = null;
 			void LoadRuleset()
 			{
-				var actors = MergeOrDefault("Manifest,Rules", fs, m.Rules, null, null,
+				var definitions = new Dictionary<string, string>(StringComparer.Ordinal);
+				var actors = MergeOrDefault("Rules", fs, m.Rules, null, null, definitions, null,
 					k => new ActorInfo(modData.ObjectCreator, k.Key.ToLowerInvariant(), k.Value),
 					filterNode: n => n.Key.StartsWith(ActorInfo.AbstractActorPrefix));
 
-				var weapons = MergeOrDefault("Manifest,Weapons", fs, m.Weapons, null, null,
+				var weapons = MergeOrDefault("Weapons", fs, m.Weapons, null, null, definitions, null,
 					k => new WeaponInfo(k.Value));
 
-				var voices = MergeOrDefault("Manifest,Voices", fs, m.Voices, null, null,
+				var voices = MergeOrDefault("Voices", fs, m.Voices, null, null, definitions, null,
 					k => new SoundInfo(k.Value));
 
-				var notifications = MergeOrDefault("Manifest,Notifications", fs, m.Notifications, null, null,
+				var notifications = MergeOrDefault("Notifications", fs, m.Notifications, null, null, definitions, null,
 					k => new SoundInfo(k.Value));
 
-				var music = MergeOrDefault("Manifest,Music", fs, m.Music, null, null,
+				var music = MergeOrDefault("Music", fs, m.Music, null, null, definitions, null,
 					k => new MusicInfo(k.Key, k.Value));
 
-				var modelSequences = MergeOrDefault("Manifest,ModelSequences", fs, m.ModelSequences, null, null,
+				var modelSequences = MergeOrDefault("ModelSequences", fs, m.ModelSequences, null, null, definitions, null,
 					k => k);
 
 				// The default ruleset does not include a preferred tileset
-				ruleset = new Ruleset(actors, weapons, voices, notifications, music, null, modelSequences);
+				ruleset = new Ruleset(actors, weapons, voices, notifications, music, null, modelSequences, definitions);
 			}
 
 			if (modData.IsOnMainThread)
@@ -167,7 +178,7 @@ namespace OpenRA
 			var dr = modData.DefaultRules;
 			var terrainInfo = modData.DefaultTerrainInfo[tileSet];
 
-			return new Ruleset(dr.Actors, dr.Weapons, dr.Voices, dr.Notifications, dr.Music, terrainInfo, dr.ModelSequences);
+			return new Ruleset(dr.Actors, dr.Weapons, dr.Voices, dr.Notifications, dr.Music, terrainInfo, dr.ModelSequences, dr.SourceDefinitions);
 		}
 
 		public static Ruleset Load(ModData modData, IReadOnlyFileSystem fileSystem, string tileSet,
@@ -180,31 +191,30 @@ namespace OpenRA
 			Ruleset ruleset = null;
 			void LoadRuleset()
 			{
-				var actors = MergeOrDefault("Rules", fileSystem, m.Rules, mapRules, dr.Actors,
+				var definitions = new Dictionary<string, string>(StringComparer.Ordinal);
+				var actors = MergeOrDefault("Rules", fileSystem, m.Rules, mapRules, dr.Actors, definitions, dr.SourceDefinitions,
 					k => new ActorInfo(modData.ObjectCreator, k.Key.ToLowerInvariant(), k.Value),
 					filterNode: n => n.Key.StartsWith(ActorInfo.AbstractActorPrefix));
 
-				var weapons = MergeOrDefault("Weapons", fileSystem, m.Weapons, mapWeapons, dr.Weapons,
+				var weapons = MergeOrDefault("Weapons", fileSystem, m.Weapons, mapWeapons, dr.Weapons, definitions, dr.SourceDefinitions,
 					k => new WeaponInfo(k.Value));
 
-				var voices = MergeOrDefault("Voices", fileSystem, m.Voices, mapVoices, dr.Voices,
+				var voices = MergeOrDefault("Voices", fileSystem, m.Voices, mapVoices, dr.Voices, definitions, dr.SourceDefinitions,
 					k => new SoundInfo(k.Value));
 
-				var notifications = MergeOrDefault("Notifications", fileSystem, m.Notifications, mapNotifications, dr.Notifications,
+				var notifications = MergeOrDefault("Notifications", fileSystem, m.Notifications, mapNotifications, dr.Notifications, definitions, dr.SourceDefinitions,
 					k => new SoundInfo(k.Value));
 
-				var music = MergeOrDefault("Music", fileSystem, m.Music, mapMusic, dr.Music,
+				var music = MergeOrDefault("Music", fileSystem, m.Music, mapMusic, dr.Music, definitions, dr.SourceDefinitions,
 					k => new MusicInfo(k.Key, k.Value));
 
 				// TODO: Add support for merging custom terrain modifications
 				var terrainInfo = modData.DefaultTerrainInfo[tileSet];
 
-				var modelSequences = dr.ModelSequences;
-				if (mapModelSequences != null)
-					modelSequences = MergeOrDefault("ModelSequences", fileSystem, m.ModelSequences, mapModelSequences, dr.ModelSequences,
-						k => k);
+				var modelSequences = MergeOrDefault("ModelSequences", fileSystem, m.ModelSequences, mapModelSequences, dr.ModelSequences,
+					definitions, dr.SourceDefinitions, k => k);
 
-				ruleset = new Ruleset(actors, weapons, voices, notifications, music, terrainInfo, modelSequences);
+				ruleset = new Ruleset(actors, weapons, voices, notifications, music, terrainInfo, modelSequences, definitions);
 			}
 
 			if (modData.IsOnMainThread)

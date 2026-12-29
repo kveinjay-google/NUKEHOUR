@@ -278,11 +278,10 @@ namespace OpenRA.Platforms.Default
 
 		public void PauseSound(ISound sound, bool paused)
 		{
-			if (sound == null || sound.Complete)
+			if (sound is not OpenAlSound handle || handle.Complete)
 				return;
 
-			var source = ((OpenAlSound)sound).Source;
-			PauseSound(source, paused);
+			PauseSound(handle.Source, paused);
 		}
 
 		public void SetAllSoundsPaused(bool paused)
@@ -312,12 +311,13 @@ namespace OpenRA.Platforms.Default
 
 		public void SetSoundVolume(float volume, ISound music, ISound video)
 		{
+			var musicSource = (music as OpenAlSound)?.Source;
+			var videoSource = (video as OpenAlSound)?.Source;
 			var sounds = sourcePool.Keys.Where(key =>
 			{
 				AL10.alGetSourcei(key, AL10.AL_SOURCE_STATE, out var state);
 				return (state == AL10.AL_PLAYING || state == AL10.AL_PAUSED) &&
-					   (music == null || key != ((OpenAlSound)music).Source) &&
-					   (video == null || key != ((OpenAlSound)video).Source);
+					   key != musicSource && key != videoSource;
 			});
 
 			foreach (var s in sounds)
@@ -326,7 +326,8 @@ namespace OpenRA.Platforms.Default
 
 		public void StopSound(ISound sound)
 		{
-			((OpenAlSound)sound)?.Stop();
+			// Restored snapshots can hold a completed cue without a native source.
+			(sound as OpenAlSound)?.Stop();
 		}
 
 		public void StopAllSounds()
@@ -347,12 +348,12 @@ namespace OpenRA.Platforms.Default
 
 		public void SetSoundLooping(bool looping, ISound sound)
 		{
-			((OpenAlSound)sound)?.SetLooping(looping);
+			(sound as OpenAlSound)?.SetLooping(looping);
 		}
 
 		public void SetSoundPosition(ISound sound, WPos position)
 		{
-			((OpenAlSound)sound)?.SetPosition(position);
+			(sound as OpenAlSound)?.SetPosition(position);
 		}
 
 		~OpenAlSoundEngine()
@@ -545,7 +546,20 @@ namespace OpenRA.Platforms.Default
 
 	sealed class OpenAlAsyncLoadSound : OpenAlSound
 	{
-		static readonly byte[] SilentData = new byte[2];
+		// OpenAL needs a complete PCM frame. Eight-bit PCM is unsigned.
+		static readonly byte[] Mono8Silence = { 128 };
+		static readonly byte[] Stereo8Silence = { 128, 128 };
+		static readonly byte[] Mono16Silence = new byte[2];
+		static readonly byte[] Stereo16Silence = new byte[4];
+
+		static byte[] SilentFrame(int channels, int sampleBits)
+		{
+			if (channels == 1)
+				return sampleBits == 16 ? Mono16Silence : Mono8Silence;
+
+			return sampleBits == 16 ? Stereo16Silence : Stereo8Silence;
+		}
+
 		readonly CancellationTokenSource cts = new();
 		readonly Task playTask;
 
@@ -554,7 +568,8 @@ namespace OpenRA.Platforms.Default
 		{
 			// Load a silent buffer into the source. Without this,
 			// attempting to change the state (i.e. play/pause) the source fails on some systems.
-			var silentSource = new OpenAlSoundSource(SilentData, SilentData.Length, channels, sampleBits, sampleRate);
+			var silentData = SilentFrame(channels, sampleBits);
+			var silentSource = new OpenAlSoundSource(silentData, silentData.Length, channels, sampleBits, sampleRate);
 			AL10.alSourcei(source, AL10.AL_BUFFER, (int)silentSource.Buffer);
 
 			playTask = Task.Run(async () =>

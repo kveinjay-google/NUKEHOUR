@@ -1,4 +1,4 @@
-mod-windowtitle = NUKE HOUR
+mod-windowtitle = Nuke Hour
 
 label-content-panel-title = 管理游戏内容
 label-package-template-required = 必需

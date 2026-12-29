@@ -148,7 +148,8 @@ namespace OpenRA.Mods.Common.Traits
 				using var trace = DiagnosticTrace.Scope(DiagnosticSubsystem.Simulation,
 					"Death.SpawnActor." + Info.Actor + "." + actorToSpawn);
 				trace.Progress(self.ActorID, 0);
-				w.CreateActor(actorToSpawn, td);
+				if (PopulationLimits.CanSpawn(w, td.Get<OwnerInit>().Value(w), actorToSpawn))
+					w.CreateActor(actorToSpawn, td);
 			});
 		}
 	}

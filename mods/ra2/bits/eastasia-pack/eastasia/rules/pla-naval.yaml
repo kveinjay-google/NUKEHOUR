@@ -1,0 +1,448 @@
+# Generic public-exterior-inspired unmanned attack boat.
+pla-usv:
+	Inherits: hyd
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	Tooltip:
+		Name: eastasia-pla-usv-name
+	Buildable:
+		BuildPaletteOrder: 34
+		Prerequisites: ~cn-nayard, cn-naradr
+		Icon: eas-pla-usv-icon
+		Description: eastasia-pla-usv-desc
+	Valued:
+		Cost: 650
+	Health:
+		HP: 160
+	Armor:
+		Type: Light
+	Mobile:
+		Speed: 180
+		TurnSpeed: 32
+	RenderSprites:
+		Image: hyd
+	RenderVoxels:
+		Image: pla-usv
+		Scale: 17.55
+		PlayerPalette: pla-navy
+		NormalsPalette: normals
+	AttackFrontal:
+		FacingTolerance: 512
+	Armament@primary:
+		Weapon: PLAUSVTargeting
+		LocalOffset: 0,0,0
+		-MuzzleSequence:
+	-Armament@secondary:
+	-WithMuzzleOverlay:
+	GrantConditionOnAttack:
+		Condition: triggered
+	KillsSelf:
+		RequiresCondition: triggered
+	FireWarheadsOnDeath:
+		Weapon: PLAUSVExplosion
+		EmptyWeapon: PLAUSVExplosion
+
+pla-type055:
+	Inherits: aegis
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	Tooltip:
+		Name: eastasia-pla-type055-name
+	Buildable:
+		BuildPaletteOrder: 35
+		Prerequisites: ~cn-nayard, cn-natech
+		Icon: eas-pla-type055-icon
+		Description: eastasia-pla-type055-desc
+	Valued:
+		Cost: 2600
+	Health:
+		HP: 1600
+	Armor:
+		Type: Heavy
+	Mobile:
+		Speed: 80
+		TurnSpeed: 8
+	RevealsShroud:
+		Range: 11c0
+	Armament:
+		Weapon: PLA055SAM
+		LocalOffset: 1260,-200,300, -1050,200,300
+	Armament@surface:
+		Name: surface
+		Weapon: PLA055SurfaceMissile
+		LocalOffset: 1260,200,300, -1050,-200,300
+	Armament@gun:
+		Name: gun
+		Weapon: PLA055Gun
+		LocalOffset: 2256,0,336
+	AttackFrontal:
+		Armaments: primary, surface, gun
+		FacingTolerance: 512
+	RenderSprites:
+		Image: aegis
+	RenderVoxels:
+		Image: pla-type055
+		Scale: 23.4
+		PlayerPalette: pla-navy
+		NormalsPalette: normals
+
+^BaseWorld:
+	PaletteFromFile@pla-type075:
+		Name: pla-type075
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-type075.pal
+		ShadowIndex: 1
+	PaletteFromFile@pla-type071:
+		Name: pla-type071
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-type071.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-type071:
+		BasePalette: pla-type071
+		BaseName: pla-type071
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@pla-type056a:
+		Name: pla-type056a
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-type056a.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-type056a:
+		BasePalette: pla-type056a
+		BaseName: pla-type056a
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@pla-fujian:
+		Name: pla-fujian
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-fujian.pal
+		ShadowIndex: 1
+	PaletteFromFile@pla-type054a:
+		Name: pla-type054a
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-type054a.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-type054a:
+		BasePalette: pla-type054a
+		BaseName: pla-type054a
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@pla-type039b:
+		Name: pla-type039b
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-type039b.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-type039b:
+		BasePalette: pla-type039b
+		BaseName: pla-type039b
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+	PaletteFromFile@pla-type052d:
+		Name: pla-type052d
+		Filename: ra2|bits/eastasia-pack/eastasia/models/pla-type052d.pal
+		ShadowIndex: 1
+	PlayerColorPalette@pla-type052d:
+		BasePalette: pla-type052d
+		BaseName: pla-type052d
+		RemapIndex: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+
+pla-type056a:
+	Inherits: ^Ship
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@MC: ^MindControllable
+	Tooltip:
+		Name: eastasia-pla-type056a-name
+	Buildable:
+		Queue: Ship
+		BuildPaletteOrder: 32
+		Prerequisites: ~cn-nayard
+		Icon: eas-pla-type056a-icon
+		Description: eastasia-pla-type056a-desc
+	Valued:
+		Cost: 900
+	Health:
+		HP: 650
+	Armor:
+		Type: Heavy
+	Mobile:
+		Speed: 90
+		TurnSpeed: 12
+	RevealsShroud:
+		Range: 8c0
+	DetectCloaked:
+		DetectionTypes: Underwater
+		Range: 6c0
+	RenderDetectionCircle:
+	Selectable:
+		Bounds: 1544, 2896, 0, -193
+	RenderSprites:
+		Image: dest
+	RenderVoxels:
+		Image: pla-type056a
+		Scale: 10
+		PlayerPalette: pla-type056a
+		NormalsPalette: normals
+		LightAmbientColor: 0.08,0.08,0.08
+		LightDiffuseColor: 0.72,0.72,0.72
+	WithVoxelBody:
+	WithVoxelTurret:
+	Turreted:
+		TurnSpeed: 20
+		Offset: 827,46,385
+	Turreted@radar:
+		Turret: radar
+		Offset: 358,21,982
+	SpinsTurret@radar:
+		Turret: radar
+		Speed: 8
+	WithVoxelTurret@radar:
+		Turret: radar
+		Sequence: radar
+	Armament@gun:
+		Name: primary
+		Weapon: PLA056Gun
+		LocalOffset: 169,0,136
+		MuzzleSequence: muzzle
+	Armament@asw:
+		Name: asw
+		Turret:
+		Weapon: PLA056Torpedo
+		LocalOffset: -150,200,0, -150,-200,0
+	AttackTurreted:
+		Voice: Attack
+		Armaments: primary, asw
+		PauseOnCondition: chronodisable
+	WithMuzzleOverlay:
+	HitShape:
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+
+pla-fujian:
+	Inherits: carrier
+	Tooltip:
+		Name: eastasia-pla-fujian-name
+	Buildable:
+		Queue: Ship
+		BuildPaletteOrder: 60
+		Prerequisites: ~cn-nayard, cn-naradr
+		Icon: eas-pla-fujian-icon
+		Description: eastasia-pla-fujian-desc
+	Valued:
+		Cost: 3500
+	Health:
+		HP: 2200
+	RenderSprites:
+		Image: carrier
+	RenderVoxels:
+		Image: pla-fujian
+		Palette: pla-fujian
+		PlayerPalette:
+		Scale: 19.9
+		LightAmbientColor: 0.02,0.02,0.02
+		LightDiffuseColor: 0.56,0.56,0.56
+	-CarrierParent:
+	UpgradableCarrierParent:
+		Actors: pla-j15t
+		UpgradeFromActor: pla-j15t
+		UpgradeActor: pla-j35
+		UpgradePrerequisites: cn-natech
+		RespawnTicks: 300
+		SpawnAllAtOnce: true
+		DeckSlots: 0,-1280,1250
+
+pla-type054a:
+	Inherits: ^Ship
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@MC: ^MindControllable
+	Tooltip:
+		Name: eastasia-pla-type054a-name
+	Buildable:
+		Queue: Ship
+		BuildPaletteOrder: 33
+		Prerequisites: ~cn-nayard, cn-natech
+		Icon: eas-pla-type054a-icon
+		Description: eastasia-pla-type054a-desc
+	Valued:
+		Cost: 1400
+	Health:
+		HP: 850
+	Armor:
+		Type: Heavy
+	Mobile:
+		Speed: 90
+		TurnSpeed: 12
+	RevealsShroud:
+		Range: 8c0
+	DetectCloaked:
+		DetectionTypes: Underwater
+		Range: 6c0
+	RenderDetectionCircle:
+	Selectable:
+		Bounds: 1544, 2896, 0, -193
+	RenderSprites:
+		Image: dest
+	RenderVoxels:
+		Image: pla-type054a
+		Scale: 10
+		PlayerPalette: pla-type054a
+		NormalsPalette: normals
+		LightAmbientColor: 0.05,0.05,0.05
+		LightDiffuseColor: 0.65,0.65,0.65
+	WithVoxelBody:
+	WithVoxelTurret:
+	Turreted:
+		TurnSpeed: 20
+		Offset: 849,0,411
+	Armament@gun:
+		Name: primary
+		Weapon: PLA054Gun
+		LocalOffset: 122,0,118
+		MuzzleSequence: muzzle
+	Armament@asw:
+		Name: asw
+		Turret:
+		Weapon: PLA054Torpedo
+		LocalOffset: -150,200,0, -150,-200,0
+	Armament@sam:
+		Name: sam
+		Turret:
+		Weapon: PLA054SAM
+		LocalOffset: 636,1,404
+	AttackTurreted:
+		Voice: Attack
+		Armaments: primary, asw, sam
+		PauseOnCondition: chronodisable
+	WithMuzzleOverlay:
+	HitShape:
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+
+pla-type071:
+	Inherits: lcrf
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	Tooltip:
+		Name: eastasia-pla-type071-name
+	Buildable:
+		BuildPaletteOrder: 33
+		Prerequisites: ~cn-nayard, cn-naradr
+		Icon: eas-pla-type071-icon
+		Description: eastasia-pla-type071-desc
+	Valued:
+		Cost: 1700
+	Health:
+		HP: 650
+	Mobile:
+		Speed: 72
+		TurnSpeed: 12
+	RenderSprites:
+		Image: lcrf
+	RenderVoxels:
+		Image: pla-type071
+		Scale: 23.4
+		PlayerPalette: pla-type071
+		NormalsPalette: normals
+	Cargo:
+		RequiresCondition: ramp-open
+		MaxWeight: 16
+		UnloadOffset: -768,0,32
+		PassengerFacing: 512
+	WithCargoPipsDecoration:
+		PipCount: 16
+	GrantConditionOnDeploy:
+		DeployedCondition: ramp-open
+		Voice: Move
+		UndeployOnMove: True
+	DeployableVoxelMotion:
+		OpenTicks: 25
+		CloseTicks: 25
+	WithDeployableVoxelPart:
+		Sequence: ramp
+
+pla-type075:
+	Inherits: ^Ship
+	Inherits@PLA_LIGHTING: ^PLAVoxelLighting
+	Tooltip:
+		Name: eastasia-pla-type075-name
+	Buildable:
+		Queue: Ship
+		BuildPaletteOrder: 61
+		Prerequisites: ~cn-nayard, cn-natech
+		Icon: eas-pla-type075-icon
+		Description: eastasia-pla-type075-desc
+	Valued:
+		Cost: 2800
+	Health:
+		HP: 1000
+	Mobile:
+		Speed: 72
+		TurnSpeed: 12
+	RenderSprites:
+		Image: lcrf
+	RenderVoxels:
+		Image: pla-type075
+		Scale: 19.9
+		Palette: pla-type075
+		PlayerPalette:
+	WithVoxelBody:
+	HitShape:
+	CarrierParent:
+		Actors: pla-z20-deck, pla-z20-deck
+		DeckSlots: -62,-900,359, -56,1170,320
+		SpawnAllAtOnce: true
+		RecallOnIdle: false
+
+pla-type052d:
+	Inherits: ^Ship
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@MC: ^MindControllable
+	Tooltip:
+		Name: eastasia-pla-type052d-name
+	Buildable:
+		Queue: Ship
+		BuildPaletteOrder: 34
+		Prerequisites: ~cn-nayard, cn-naradr
+		Icon: eas-pla-type052d-icon
+		Description: eastasia-pla-type052d-desc
+	Valued:
+		Cost: 1900
+	Health:
+		HP: 1000
+	Armor:
+		Type: Heavy
+	Mobile:
+		Speed: 85
+		TurnSpeed: 12
+	RevealsShroud:
+		Range: 8c0
+	RenderSprites:
+		Image: dest
+	RenderVoxels:
+		Image: pla-type052d
+		Scale: 11
+		PlayerPalette: pla-type052d
+		NormalsPalette: normals
+		LightAmbientColor: 0.05,0.05,0.05
+		LightDiffuseColor: 0.65,0.65,0.65
+	WithVoxelBody:
+	WithVoxelTurret:
+	Turreted:
+		TurnSpeed: 20
+		Offset: 879,0,509
+	Armament@gun:
+		Name: primary
+		Weapon: PLA054Gun
+		LocalOffset: 122,0,118
+	Armament@sam:
+		Name: sam
+		Turret:
+		Weapon: PLA052DSAM
+		LocalOffset: 604,0,443
+	AttackTurreted:
+		Voice: Attack
+		Armaments: primary, sam
+		PauseOnCondition: chronodisable
+	HitShape:
+
+pla-type039b:
+	Inherits: cn-sub
+	Tooltip:
+		Name: eastasia-pla-type039b-name
+	Buildable:
+		Prerequisites: ~cn-nayard, radar
+		Icon: eas-pla-type039b-icon
+		Description: eastasia-pla-type039b-desc
+	Valued:
+		Cost: 1300
+	RenderVoxels:
+		Image: pla-type039b
+		PlayerPalette: pla-type039b

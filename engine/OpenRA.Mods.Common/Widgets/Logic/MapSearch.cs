@@ -1,0 +1,256 @@
+// Initials data copyright (c) 2013 mozillazg. See thirdparty/pypinyin-LICENSE.txt.
+using System;
+using System.Text;
+
+namespace OpenRA.Mods.Common.Widgets.Logic
+{
+	public static class MapSearch
+	{
+		// Unicode CJK initials generated from pypinyin 0.55.0 (MIT).
+		// Kept in source so phone builds do not depend on OS transliteration services.
+		const string Initials =
+			"qt##kwy#####y#########x#####c####n##d###xx#xllxyxzdwpr#mqyyncf###zfawz#zdsyqklnzs###x##sjdnsylyb###lmyljylc###hxhr#z#hxtyhjmltyz" +
+			"zyzerqcwhtssqls##kptsyot#mydymjnxy##cfll#l#j####q#clgm#gs##mmqsl#wkdzt##bhdgc#qjlx#nx#bjs#g#yxqpdflqqtbgcxl##sdlhtpdreqyzrj#ccx#" +
+			"ldljsxz##zzjzcxl#cxj#j#fcbj#blk#xbjlxbylbel##cnxhy#gyxgltls#syxz#qyxzjhlykfqa#kcxcw##hsy#jzxs#skshgyqshxfpdfgafnxyh#cgnhlfxp#s##" +
+			"llyh#xqe##x####nwxthtnnyz#####wsnyqthjdhljhl#tl######gysxpcndzexyeswkhgxmljhz##w#bazqgdbbclxx#####htcklzxx#qzx##cjhtyxps###gyxxh" +
+			"zyc#lxtryzxxjjh#pl#lshyq#yhkcnh#bxwxwyqxnbhjaa##ztj#zbjazcf####nlmdbbb#cxtc##dwfdyykwk#wylxbcxnlyzmzxgx#jlyjy#dyxhykcttzbmkcl#x#" +
+			"xqny#lfz#gkdhk#gt#slnfgqbjkxyzscxjnxyyyysrhsjy#xpqc#bdse#myj#qxpcpnjyed###d##qlqscdxfysqpxtxybl####yltlmqzyxlxsf#wfynctjspakc#xz" +
+			"##flxxmhmyzyntxysfyd#lccjlsnaaq#cc#rnmxynasm##lxyzwhmnwmnqzlzzhxhxzmcg#clzsljxdjrm#kynylyyys#lymmzyygmjw#kdl#xcqmmq#wda#bnljyczb" +
+			"hytjaljwbzxny#bzjwxqyxcqdnqjt#sdlz##ycjhzlnjqd#jxcydc#mhskzhcxnclamsxyhcqlfdmlthmbqqh#lbtzqzmpzxg#q#l#yedmwqsmt#myjlkgyd#llqabym" +
+			"d#a#xfdjrtqeqjjhjzbmbwyayhdwnc#llnhl#lfmy#j##zpy#jb#rhfgkjs#styzbklhxn#zwxqym##s#qzkwyctlbgmxflzzcml#ypzjlny#jjzyjhzllzbzjdlyzxc" +
+			"ccyldlc#tcac#yzt#tcyz#pqlqlyksycjj#j#d#jhd##h#cdb#xl#xb#b#xrbej#zbeyqzmys###stmjbrccd####dttxsdxt#tsjzwy##hzqz#xxzw##tzn##xyrscz" +
+			"#mjfpafaqqxfgqgtcygbfcz#z#hnjccklly#yhlhgkydh#gjzfqbccmhxqh##csyzdtmlstcdcpyjjlty#cqylc###yjwmsxxcqh#yqssdl#ptzysfcyyhsymfh#ycna" +
+			"flccmdhl#yhzhehsnxlxylmjj#byhmcm#ljwyxxclyxzllqhjw##gzdyjyrxsyyqjqtsqmjmygpxmfygshygglezzbw#l##k#hyzcxx#qpgegqhllcszwpktpttzbgh#" +
+			"bzddznlpjmwcgbrtbzklhyzjxxxsqxshmhp#hnsbcjhl#hdhgycgjjdjmhmclpyjjq#qs#jhydxxfcy#d#qht#qxnsmtlhczalm#f#xbhqx##bqpjjksjenqdd#qzqzk" +
+			"yqkhfgdxghqhtbsblyncsdltlkszclm#qksxbzyxsssrcllc#h##jbhd#ljjkslzddzypc####y##yhyyzgqg##hmfhgtd#y##q#cmtba##x###mlnbc#fzjjs#kdl##" +
+			"##ytcmmhwnhhjbxlj#mphy#xswcxjchfsl#dqpyb#hdyjjnlyttwhxh#tz#hf##t#rj#x##yjh#bm#gw#msblq##gzlprqlgxxx#n###xlfczbzzzhj#j###txyttdja" +
+			"hxjwbzntn##ym##nscygcrjqmelczhjn#ghg#bswjxqhwxjhpscz#zsjszb###lbxpdqzpcbshhjcjngf##tcxdxkzthcljlqpz#lcq##tlqllsgzpjq##zpjbjg#bzl" +
+			"llsmjdb#l#xpqlz#jsx#x#lqynly#ycjhxkzhxqhxhgcxxskxsyypzyzlxxysyjxcskyhyxsjyyqylkz####x#cxaxccz#ypksltxlqwldmlwdkazhymzfp#blllhzgq" +
+			"zkcjjjl#sqrcnzlp##brxlxfq#sztrsymnb#sthsr#dpjt#rnlddz#ldxgjnynywgzycxjtfp#yqybbszyb#dlyccxxyx###tg###lxcjtpzxxn#####mjnhhwyzbmqx" +
+			"fytly#jsyj#s##nwmsysyjlymzszbl#######qgxzynjxyxzn#slcmqds###sxbdz#sshtg###nmxmjcjhfscsnpm####yc#kblksmsgpyxnyzcfxpwlczzbyhpx#lqx" +
+			"jg##yxzhyx##lxhy#lscbjsfd#by##nlyd#ccgjn###lmy#lh#yjcrn##ht#agbbq#schcfhewft#lhyh#yzyqzjt######tljzxh#x###cqm#zbc##ygmbjdz#wy#jx" +
+			"th#djjkz#xlfhxnmrcym#jqtwzlskxzztsbypchkjacqbbfkttzl#gyshlss#brdblqfjzhhlyyxcdljcspyjhhtrwyrysyjtxjzqzd#y##ysym##qxwgytsngtwjcpz" +
+			"hnygyh#schywxprllsxzhfhcz#tznhyzylhxxcl#sjpqgzy##rnmbj#xpbm####yy#pqbh###bmltwll#jjzdjdb#####lbstx#####d##sbtsctmjl##zbjzxl##sys" +
+			"##e###yqlztgylbnpltlwdltwzgxafpbtsybqtgthcjhxdcdprlsodycrktcpcltzlsps#dhyxxll#tg#t###yn#gjcgwlllxbayjrxzcczyfr#xsjjxz##scfjz#gw#" +
+			"qshtdzrmfljxxnyjldrylsllgxxqqcybkqaqqcpkygsp#zhhhb##zjgxgcmztzxl###zaxgx#tcsxjfq#ydjlyltypllb#mbh#yhchnclthbbcydax#zdrbcwtbgyxzy" +
+			"fyatmsjgjqjyxkmxswqhrztjxqamg#tfjcsbmsghhlhjqghbgfmaysljcjcpcydd#lxbxmymqqwxyqcyyyjzxmlkyysghyscl#xccnqmhyzhcbqxjkmmzbjjnbssmlmm" +
+			"xcqjhxxnthy#cbzdzjq#xhsk#dyybjzjsddcfmzz#yqhgqlglrfcygjggswzndltcyg##d#mjmjyzzzx#bhghlwbklclyqs#xjqhscdl#ntdwgdlcxplznhyxlmb#gbf" +
+			"hylyyjhcde#yzzqyqhnhjs##pmcllc#csdq#lllryydqynfjyfrx##bspnztttrylahqlgzsyycwjtyhjrmjzjaslhqcdknctxjhqjmy#zt#apctehqcszntslblmxch" +
+			"mgldzz##zbcq#lxfgcjecyhyyytzyxykhlyc##s#nmhcyxjzytkq#cjxzcpq#qlyrsqs#f#mh##hqcqdlbjxl#yzhy#zq#gjzzknrzazgycjzlrrznc##yjbcjdwyzy#" +
+			"slpzhydzfsltqmybggng#skscztkqxdchcszqjzw##xnpsjzstbtqwrlhszpmjsmslljlzd#sgfmsjtxkwflcclycymyzydhwtsxssqly#llfllxxomxrzsyblhqlbbh" +
+			"h#cpqmjbmsw##lq#hx#sy#nhjy#stxzmxm#htxyblflccddkcxcmqqz###hgcgmbhgymw###rxzmj#zzyl#zbry#ceymq#wjb#bfylfqfeeztyjqjlcbnyxmxf#ntbzw" +
+			"kyoxgtght#ydqjlmmjlfomjfbhsynjlbjtlzsydccmylcjsqnl#slz#cjjeyrcrflsyydlztpzjcbkc#hhmhgdfxmmlgztyzllwljll#pywtp#zg#xnqwzdwb#hxzlyh" +
+			"xhbrxplzyxlkc#nhclztfhzqspg#hc#eerqsj#ybyzncbcthzbzwgbezwwzzlwgqlzsmdqcplslsqyfxjdpgnrzgptcchzmbqsbjs#gnhxexm#xzrjdzsmbhyxpncb#q" +
+			"jzljxxcwzzkctcdcqzzrbjxzjgjdcsrxhqzscwkkggfcczclxzzyggzdhstgxmdapwampmyzbywrlycqzp#tfs#dcttctjshl##cjegfd#ebtd#dbwzlqmq#zs#yzt#s" +
+			"bxjcftcffwxympmsmctkbxxq##shnxcdfyarrmfqshbdmd##k#cdyh#gxljqqwyl##yyyqzxyywzzhcfcpkc#tqcgkqqzmlztzglhldcy##qzcmdycrhrflxjym#mjsh" +
+			"#lzzyglqglbs##scjxbxjplxzdcqnzlysyhlp##l##s#ynskfydrc#tqbswdsaqzkf#y#sdhxzttzyfe#jjcxm#bljkj#clxflzhjnyxtlzk#qjpftlmzxhmjzclrzyh" +
+			"#ylyrlnyn#ynyqxcymxnkzxyttwsyczmynmzwlqnsbzb#jxkpkxzykhxeytyjl#lcjhzfcgjmctmxlyssybchwdjghbxlccyxyzhyz#kyqzm##sjgpl#tjlyycyjxwxn" +
+			"fg#mznxwlcmjncwxnmzkkh##ywz##y#dfbzzsxn#jxcnrzs#sy#j#lhbyzzywngjbc#dqykrhxx#k#xbkcxboz#tccngfxdwjkzsdlm#gml#y#gcld#bqx#ddxl#sxsw" +
+			"##hyllysjqjy#q#ljmcnbllgcxxhbzddhsct#nzlfjgxlxrtpxszwttyxpyynhryfnywyxzysmxjtfxncmb#nyezrxlhxnhjdhtpcxsmxwqztxjjhtmyjslwccjyhzsg" +
+			"nx#dcwzgcczhlllthwassmtxjatcwtjccyxx###n#yqjsjlj#ml#ccxqmsccgyy#llszsh##e#szjjtlwczl#zz#ycnbsyhyhmmqlhzmxzszzgxyzxjc#blzjwgjjafg" +
+			"hyrzbysdgsxcsq##chdcwrscjzqyfyfpztzcqyhhgejytctfzh#bzjtjfhcycscqcxmcqjbjzzqzjb#llyqcfctshqqbntccyzccbmbtmlfcqtfkj###zqzcklbdw#zl" +
+			"t#cltkcjthfb#xwjqkhqsc#qppwyrxcdccmxdbzccgdzdltyqzlczfstka#qshswzljl#cryjkfqhflhtmtjqzqgtlmylyjp#xbhzrswckspmx#ckzcscsbk#zwmlznl" +
+			"qy#yxc#rcnyjbf##cdjyhxyq#bgj#ysysycysyslcybs#ylltdyj#y##jjccgxxagyl#tcxqh#dcdyz#yc#lsmm#tplqctecjyjdjblyccplztpcjxf#xehzrfjhlzmy" +
+			"#cmymtk##mryqmjpjwjmjxbgcllqdyyczr#lkgyhpcdcsssxyscyhfyyzsjdxgtqchmycqjsmy#pzzcymmjqsptkcs#jjajy#ylzbl#hlwxtbzzbmxoy#xlzm#y##px#" +
+			"##sz#sjjj#nacwgxtxdztpxxxskzwhrcdhkfcxqql#yyqhcz#wyxynzc#sdzjxy##xdtgyhy#lkxsxx##dlzncjbzlhbtcmxsyq#phwyy#chb#xch#hczqkr#yx#hc#q" +
+			"dwq#ylb#b#ynbyhcqtylb#jfxchsbqywahdgdhp#zlmmlxxzpfnxddyxysdbhffzbfxsmzzzhfwmql#mhhyqda#bdxdbzpty#jztxdtxcyglb#ljxsdshycbrewbfyzf" +
+			"gbgdhdtbqllwzlsnbtzdbjpxwpdfchz#####fxhcby#jbrcyygkyzyjhmbgbzhzsgbdccscrcmpwpfzqlymwqdcxhsghafqhpysxmkg#asslzhc#lnhdjmfechhyxpbc" +
+			"yyxsxllydhslphgbrwsayxhyxy#b#htl#z#xzydyj#bty#ynsbgbmges#zyjystwxzyrshnyjsybhhy#ylxedzzyyjcd#kyyjencqxbmsmlqqsfbbbywhfqmfaafqqty" +
+			"bpb#x##yclyl#nxw#lpzzzcaeylfzhcsbbz#hl#hzgclmmmazzhfdt#dwwjclbljnls#gnykwwqbklgghkhkztlbhpywtskdajmkkamqq#khdxnsjppscnmscxk#dptz" +
+			"wfcps#rqcpbmzckjl#mmplzjlywllzzhscxwdhphmcmcjn#yrly#qz#bgzjyqbbtyqyzjmssqsmgyggtfxyttmlclslhcpljzjzzxz##l##lxgemztyzgwlyszhhzclc" +
+			"zwxzmgs##sdcktnllyxyqpcxgjlmy#lycqty##ddh#x#q#yjyfghzq##jpgxssqcdbdwczbwbdbt#gjgcyyljfneexkytpbmsyqyb#xhhyjkejmcbwzxtcxcmkyc#hdr" +
+			"tyxnsfplahyhmylybdlsjljjtpgxwcdhylmhsjyw#pllycshstmhtbphfgblcpcmsqzkbamxkttwx#tlcnnldjqbsztqnyjgdjmdjyxzmlgxtzytsxqwycqw#zthscft" +
+			"ttzhphzzblnxpdhtwtqjcbjkljqlgqqxjsjahzzyzjcyj#y#jtny#c#jyz######################################################################" +
+			"ydkqsxhwzssxjbymgcczqpssqbycdscdqldylybsgjgyqzjjfgcclzzbwdwzjljpfyynwjjtmyyzwzhflyppqhgccyyymjqyxxgjxhsdsjnjjsmhmlzrxyfsngsyczqz" +
+			"ggllyjlmyzssecykyyhqwjssggyxyqyjtwkdjhychmyxjtlxjyqbyxdldwrrjjwysrldzjpcbzjjbrcfslbczstzfxxthtrqggbdlyccscymmrfcyqzpwwjjyfcrwfdf" +
+			"zqpyddwyxkyjawjffxjpdftzyhhycyswccyqsclcxxwzzxnbgnnxbxlzsqcbsgpysyzdhmdzbqbzcwdzzyytzhbtsyyfzgntnxqywqskbphhlxgybfmjebjhhgqtjcys" +
+			"xstkzglyckglysmzxyalmeldccxgzyrcxsdltjzcqkcnnjwhjczzcqljststbnxbtyxceqxgkwjyflzqlyhjqspsfxlfpbyqxxxydcczylllsjxfhjxpjbcffyabyxbh" +
+			"czbjyclwlczggbtssmdtjcxpthyqtgjjscjfzkjzjqnlzwlslhdzbwjncjzyzsqnycqyrzcjjwybrtwpyftwexcskdzctbxhyzcyyjxzcfbzzmjyxxcdczottbzljwfc" +
+			"gszsxfyrlnyjmbdthjxsqjccsbxyytsyfbjdztgbcnclcyzzbsacyzzscjcshzqydxlbpjllmqxtydzxsqjtzpxlcglqccwjbhctdjjsfxjejjtlbgxsxjmyjjqpfzas" +
+			"yjncydjxkjcdjszcbartcclnjqmwnqnclllkbybzzsyhqcltwlccrshllzntylnewyzyxczxxgdkdmtcedejtsyys#dqdfmsd#jlhrwnqlybglxhlgtgxbqjdzfyjsjy" +
+			"jcjmrnymgrcjczgjmzmgxmmryxkjnymsgmzjymklfxmbdtgfbhcjhkylpfmdxlqjjsmtqgzsjlqdldgjycalcmzcsdjllnxdjffffjczfmzffpfkhkgdpqxktacjdhhz" +
+			"dddrrcfqyjkqccwjdxhwjlyllzgcfcqdsmlzpbjjplsbcjggdckkdezsqsckjgcgkdjtjllzycxklqscgjcltfpcqczgwbjdqsdjjbyjhsjddwgfsjgdkccctllpspkj" +
+			"gqjhzzljplgjgjjthjjyjzcjmlzlyqbgjwmljkxzdznjqsyzmljlljkywxmkjlhskjgbmclyymkxjqlbmclkmdxxkwyxwslmlpsjqjcqxyjfjtjdxmxxllcrqbsyjbgw" +
+			"ywxggbcyxpjtgpepfgdjgbhbnsfjyzjkjkhxqfgqzkfhygkhdgllsdjjxpqykybnqsxqnszswhbsxwhxwbzzxdmndjbsbkbbzklylxgwxjjwaqzmywsjqlcjxxjqwjeq" +
+			"xscwetlzhlyyysdzpyqyzcptlshtzcfycyxyljsdcjjagyslcllyyysglrqqeldxzsccccadycjysfsgbfrsszqsbxjpsjwsdrckgjlgdkzjzbdktcsyqpyhstcldjlh" +
+			"mxmcgxyzhjdctmhltxzxylymohyjcltyfbqqjbfbdfehtksqhzywwcnxxcdwhhwgyjlegmdqcwgfjhcsntwydolbygwqwesjpwnmlrydzsztxyqpzgcwxhngpyxshmdq" +
+			"jgztdppbfyhzhhjyfdzwkgkzbldntsxhqeegzxylzmmzyjzgszxkhkhtxexxgylyapsthxdwhzydpxagkydxbhnhxkdfjnmyhylpmgocslnzhkxxlbzzlbmlsfbhhgsg" +
+			"yyggbhscyajtxwlxtzqcwzydqdqmmgdqllszhlsjzwfjhqswscelqazynytlsxthaznkzzsdhlacxtwwcsgqqtddyzbcchyqzflxpslzygpzsznglydqcbdlxjtctajd" +
+			"kywnsyzljhhdzcwnyyzyomhychhhxhjkzwsxhdnxlyscqydpclyzwmypbkxyjlkzhtyhaxqsyshxasmchkdscrswjpwqsgzjlwwschs#hsqnhzsngndaqtbaalzzmsst" +
+			"dqjcjktscjaxplggxhhgoxzcxpdmmhldgtybysjmxhmrcplxjzckzxshflqxccdhxezfchzccdytcjyxqhlxdhypjqxnlsyydzozjnyxqezysjyayjkypdghddxsppyz" +
+			"ndlthrhxydpcjjhtcxmctlhbynyhmhzllhnxmylllmdcppxhmxdkycyrdltxjchhznxclcclylnzsxzjzzlnnllwhyqsnjhxynttdkyjpychhyegkcttwlgqrlggtgty" +
+			"gyhpyhylqyqgcwyqkpyyyttttlhyhlltyttsplkyzwgywgpydqqzzdqxskcqnmjjzzbxyqmjrtfbbtkhzkbjdjjkdjjtlbwfzpbtkqtztgpdgntpjyfalqmkgxbcclzf" +
+			"hzclllladpmxdjhlcclgyhdzfgyddgcyyfgydxkssebdhykdkdkhnaxxybfbyyhxcqgabfqyjjdmljcsjzllpchbsxgjyndybyqspqwjlzkcddtaccbkzdyzypjzqsjn" +
+			"kktknjdjgyepgtlfyqkasdntcyhblgdzhbbydmjrygkzyheyybcmcdtyfzjjhgcjplxhldwxjjkytcyksssmtwcttqzlzbszdtwzxgzagyktywxlhlcpbclloqmmzssl" +
+			"cmbjcszzkydczxgqjdsmcytzqqlwzqzxssbpkdfqmddzdsddtdmfhtdyzjaqjqkypbdjyyxtljhdrqxxxhaydhrjlklytwhllrllrcxylbwsrszzsymkzzhhkyhxksmz" +
+			"syzgcjfbzbsqlfcxxxnxkxwymsddyqwggqmmyhcdzttfgyyhgstttybykjdhkyjbelhdypjqnfxfdqkzhqkzbyjtzbxhfdxbdaswhawajldyjsfhbldnndnqjtjnchxf" +
+			"jsrfwhzfmdrfjyhwzpdjkzyjymfcyznynxfbytfwfwygdbnzzzdnytxzemmqbsqehxfzmbmflzzsrsymjgsxwzjsprydjsjgxhjjgljjynzjjxhgjkymlpeyycsysgqz" +
+			"swhwlyrjlpxslcxmfsmwkcctnxnynpnjszhdzeptxmwywayysywlxjqzqxzdclaeelmcpjpclwbxsqhfwrtffjtnqjhjqdxhwlbyccfjlalkyyjldxhhycstdywncjtx" +
+			"ywdrmdrqhwqcmfjdyzmhmayxjwmyzqsxtlmrspwwchajbxtgcypxyyrrclmpamgkqjszyjrmyjsnxtplnbappypylxmyzkynldgyjzczhnlmzhhanqmpgwqtzmxxmllh" +
+			"gdzxyhxkrxycjmffxyhjfsbssqlhxndycannmtcjcyprrnytyqnyymbmsxndlylysljnlqyshqmllyzlzjjjkymzcsfbzxxmstbjgnxyzhlsnmcqscyznfzlxbrnnnyl" +
+			"mnrtgzqysatswryhyjzmzdhzgzdwybsscskxsyhytsxgcqgxzzbhyxjscrhmkkbsczjyjymkqhzjfnbhmqhysnjnzybknqmcjgqhwlsnzswxkhljhyybqcbfcdsxdlds" +
+			"pfzfskjjzwzxsddxjseeegjscssmgclxxkywyllymwwwgydkzjgggtggsycknjwnjpcxbjjtqtjwdsspjxzxnzxwmelptfsxtllxcljxjjljsxctnswxlehhlyqrwhsy" +
+			"csqrybyaywjejqfwqcqqcjqgxaldbzzyjgkgxpltqyfxjltpadkyqhpmatlcpdhkxmtxybhblefxdleegqdymsawhzmljtwyqxlyjzljeeyxbqqffnlyxrdsctgjgxyy" +
+			"lkllxqkcctlhjlqmkkzgcyygllljdzgydhzwxpysjbzkdzgyzzhywyfqytyzszyezklymhjjhtsmqwyzlkyywzcsrkqyqltdxwcdrjklwsqzwbdcqyncjsrszjlkcdcd" +
+			"tlzzzacqqczddxyplxcbqjylzllljddzjgyjyjzyxnyyynxjxkxdazwyrdljyyyrjlglldrxjcykywnqcclddnyyykyckczhjxcclgzqjgjwppcqqjysbzzxyjxjbxjf" +
+			"zbsbdsfnsfpzxhdwztdmpptblzzbzdmyypqjrsdzsqzsqxbdgcpzswdwcsqzgmdhzxmwwfybpdgphtmjthzsmmbgzmbzjcfzhfcbbzmqcfmbcmcjxlgpnjbbxgyhyyjg" +
+			"ptzgzmqbqdcgybjxlwzkydpdymgcftpfxyztzxdzxtgkmtybbclbjaskytssqyymscxfjeglsllszbqjjjaklyldlycctsxmcwfgkkbqxlllljyxtyltyxytdpjhnhgn" +
+			"kbyqnfjyyzbyyessessgdyhfhwtcjbsdzjtfdmxhcnjzymqwsrxjdzjqpdqbbsdjggfbkjbxdgjhmgwjjjgdllthzhhyyyyyysxwtyyyccbdbpypzyccztjpzywcbdlf" +
+			"wzcwjdxxhyhlhwczxjtczlcdpxdjczczlyxjjsjbhfxwpywxzptdzzbdccjhjhmlxbqxxbylrddgjrrctttgqsczwmxfytmwzcwjwxjywcskybzqccttqnhxnkxxkhkf" +
+			"htswoccjybcmpzzyjbnnzpbthhjdlscddytyfjpxyngfxbyqxcbhxcbsxtyzdmzysnxsxlhkmzxlthdhkghxjsshqyhhcjyxglhzxcsnhekdtgqxqypkdhextykcnymy" +
+			"yypkqyytjxzlthhqtbyqhxbmyhsqckwwyllhcyylnneqxqwmcfbdccmljggxdqktlxkgnqcdgzjwyjjlyhhqtttnwchhxcxwheszjydjccdbqcdgdnyxzdhcqrxcbmzt" +
+			"qcbxwgqwyybxhmbymykdyecmqkyaqyngyzslfykkqgyssqyshjgjcnxkzycxsbkyxhyylstycxqthysmgscpmmgcccccmtztasmgqzjhklosqylswtmqsyqkdzljqqyp" +
+			"lcycztcqqpbbqjzclpkhqcyyxxdtdddsjcxffllchqxmjlwcjcxtspycxndtjshjwxdqqjckxyamylsjhmlalykxcyydmamdqmlmcznnyybzkkyflmchcmlhxrcjjhsy" +
+			"lnmtjggzgywjxsrxcwjgjqhqzdqjdzjjzkjkgdzqgjjyjylhzxxcdqhhhestmhlfsbdjsyyshfyssczqlpbdrfrztzdkykgsctgkwdqzrkmsynbcrxqbjyfaxpzzedzc" +
+			"jykbcjwhyjbqdzywnyszptdkzpfpbaztklqyhbbzpnbptyzzybhnydcpjmmcycqmcjfzzdcmnlfpbplngqjtbttajzpzbbdnjkljqylnbzqhksjznggqsczkyxchpzsn" +
+			"bcgzkddzqanzgjkdntlzldwjljzlywtxndjzjhxyatncbgtzcsskmnjpjytsrwxcfjwjjtkhtzplbhsnjzsyjbwbzyzlstlsbjhdwwqpslmmfbjdwajyzccjtbnnrzwq" +
+			"xcdslqgdsdpdzhjtqqpsqlyyjzlgyhszlctcbjtktyczjtqkbpjlgmjzdmcsgpynjzjjyyknhrpwszxmtncszzyxybyhyzaxywkcjtllckjjtjhgcxdxyqyczbywblwq" +
+			"cglzgjgqrqcczssbcrbcskydznljsqgxssjmecnstztpbdlthzwhqwqtzexnqczgweskssbybstscsjccgbfsdqszlccglllzghzcthcnmjgyzaznmckcstjmmzckbjy" +
+			"gqljyjppldxrgzyxccsnhshgdznlzhzjjcddcbcjflbfqbczzwpqdnhxljcthqwjgylnlszzpcjdscqqhjqkdxkpbajyemsmjtzdxlcjyryynwjbngzzkmjxltbsllrt" +
+			"pylcsznxjhllhyllqqzqlxymrcwcxsljmczltzldwdjjllnzggqxppskygyggbfzpdkmwghcxmcgdxjmcjsdycabxjdlnbcddygskydjtxdjjyxmsaqazdzfslqxyjsj" +
+			"zylblxxwxqqzbjzlfbblylwdsljhxjyzjwtdjcyfqzqzzdcsxzzqlzcdzfchyspympqzmlpplffxjjnzzylsjyyqzfpfzksywjjjhrdjzzxtxxglghtdxcskyswmmtcw" +
+			"ybazbjkshfhgcxmhfqhyxxyzftsjyzbxyxpzlchmzmbxhzzssyfdmncwdabazlxktcshhxkxjjzjsthygxsxyyhhhjwxkzxcsbzzwwhhcwtzzzpjxsnxqqjgzyzawllc" +
+			"wxzfxgyxyhxmkyyswsqmnjnaycyspmjkgwcqhylajjmzxhmmcnzhbhxclxtjpltxyjhdyylttxfszhyxxsjbjyayrsmxyplckdlyhlxrlnllstyzyyqygyhhsccsmcct" +
+			"zcxhyqfpyyrpfflfqtntszllzmhwtcjqyzwtllmlmdwmbzssmzrbpdddlgjjbxccsrzqqygwcsxfwzlxccrbtdzmcyggdlqsgtjmwljmymmsyhfbjdgyxccpshxczcsb" +
+			"sjwjgjmpbwaffyfnxhydxzylremzgzcyhsszdlljcsqfzxxkptxzgxjjgbmyyysnbdylbnlhbfzdcyfbmgqrrmsszxysgtznnydzzcdgbjafjbdknzblcsscpsgzycjs" +
+			"zlmlrzzbzzldlsllysxsqzqlyxzlsgkbrxbrbzcycxzjzeeyfgklzlyyhgysgzlfjhgtgwkraajyzkzqtsshjjxdzyz#yjlzyrzdqqhgjzxsszbtkjpbfrtjxllfqwjg" +
+			"slqtymblpzdxtzagbdhzzrbgjhwnjtjxlhscfsmwlldqysjtxkzscfwjlbxftzlljzllqblcqmqqcgcdfpbbhzczjlpyygjdtgwdcfczqyyyqysrclqzfklzzzgffsqn" +
+			"wglhjycjjczlqzcyjbjzzbpdccmhjgxdqdgdlzqmfgpsytsdyfwwdjzjysxyycjcyhzwpbyhxrylybhkjksfxtzjmmchhlltnyymsxxyzpyjjycdyzwmtjjkqyrhllqx" +
+			"psgtlwycljscbxjyzfnmlrgjjtyzbsyzmsjyjhgfzqmsyxrszcwtlrtqzsstkxgqggsptgcdnjsgcqcqhmxggztqydjkzdlbzsxjlhyqgggthqscpyhjhhgnygkggcmj" +
+			"dzllcclxqsftgzslllmlcskctbljzzszmmnytpzsxqhjcjyqxyexzqzcpshkzzysxcdfgmwqrllqxrfztlysdctmjcsjjdhjnxtnrztzfqrhqgllgcxszsjdjljcytsj" +
+			"tlnyxhszxcgjzyqpylfhdjsbpcczgjjjqzjqdybssllcmyttmqtbhjqnnygkynqyqmzgcjkpdcgmyzhqllsllclmholzgdylfzsljcqzlylzcjeshnylljxgjxlyjyyy" +
+			"xnbcljsswcqqcjyllcldjyllzllbnylgqchxyyqoxccqkyjxxhyklksxayqccqkkkkcsgyxxyqxygwtjohthxpxxcsshcyeychzzcbwqbbwjqcscszsslzylgdesjzmm" +
+			"ymcytsdsxxscjpqqsqylyfzychdjdzywcbtjsydjhcyddjlbdjjsodzyqysqkxxdhhgqjyohdyxwgmmmajdybbbppbcmhcpljzsmtxerxjmhqdstpjdcbssmsssthjts" +
+			"lmmtrcplzszmlqdsdmjmqpnqdxcfynbfsdqqyxhyaykqyddlqyyysszbydslntfgtzqbzmchdhczcwfdxtmqqsphqwwxsrgjcwtjtzzqmgwjjrjhtqjbbgwzfxjhnqfx" +
+			"xqywyyhyscdydhhqmnmdmmcpbszppzzglmzfollcfwhmmsjzttthlmyffytzzgzyskjjxqyjzqphmbzzlyghgfmshpcfzsnclpbqsnjszslxjfpmtyjygbxlldlxpzjy" +
+			"pjyhhzcywhjylsjexfsszywxkzjlladtmlymqjpwxxhxsktqjezrpxxzghmhwqpwqlyjjqjjzszcfhjlchhnxjlqwzjhbmzyxbdhhypylhlhlgfwlcfyytlhjjcjmscp" +
+			"xstkpnhjxsntyxxtestjctlsslstdlllwwyhdhrjzsfgxssyczykwhtdhwjslhtzdqdjzxxqggyltzphcsqfzlnjtclzpfstpdynylgmjllycqhynsbchylhqyqtmzyb" +
+			"bywrfqykjsyslzdyjmpxyyssrhzjnyqtqdfzbwwdwwrxcwhgyhxmkmyyyhmsmzhngcepmlqqmtcwctmhmxjpjjhfxyyzsjzhtybmstsyjdtjjqytlhynbyqzlcxcnzws" +
+			"mylkfjxlwgbypjytysylymzckttwlgsmzsylmpwlzwxwqzssaqsyxyrhssntsrapccpwcmgdhhxzdzxfjhgzttsbjhgyglzysmyclllybtyxhbbzjkssdmalhhycfygm" +
+			"qypjycqxjllljgclzgqlycjcctotyxmtmshllwcgfxymzmklpszzzxhhjyslctyjcyhxsgyxzkxlzwpyjpdhjwpjpwsqqxlxxdhmrslzcyzwstcxkystzshbsccstplw" +
+			"sscjchjlcgchssphylhfhhxjsxyllnylmzdhzxylsxlwzyhcldyahzcmddyspjtqjzlngjfsjshctsdszlblmssmnyymjqbjhrcwtyydchqljapzwbgqybkfcmjwlzll" +
+			"yylszydwhxpsbcmljpscgbhxlqhyrljxyswxhxzlldfhlslymjljyflyjycdrjlfsyzfsllcqyqfgjyhyszlylmstdjcyhbzllnwlxxygyyhbmgdhxxhhlzzjzxczzzc" +
+			"yqzfnjwpylcpkpykpmclgkdgxzggwqbdxzzkzfbxxlzxjtpjpttbytszzdwslchzhsltjxhqlhyxxxywzyswtmzkhlxzxzpyhgchkjfsyh#tjrlxfjxptztwhplyxfcr" +
+			"hxshxkjxxyhzjdxjwylhyhmjdbflkhtxcwhcfwjcfpqrxqxcyyyjygrpxgscsxngwchkzdxhflxxhjjbyzwtsxnncyjjymswzjqrmhxzwfqsylzjzgbhynslbgttcseb" +
+			"hxxwxyhhxyxnsqyxmlywrgyqlxbbcljsylpsytjzyhyzawlhorjmksczjxxxyxchcytryxqjddsjfslyltsffyxlmtyjmjjyyyxltzcsxqzlhzxlwyxzhdnlrxhxjcdy" +
+			"hlbrlmbrllaxksllljlyxxlycrylcjcgjcmtlzllcyzzpzpcyawhjjfybdyyzsepckzdqyqpbpcjpdcyzbdbbcyydycnnpjmtmlrmfmmgwygbsjgygsmdqqqztxmkqwg" +
+			"xllpjgzbqcdjjjfpkjkcxbljmswmdtqjxldlppbxcwkcqqbfqjczagzgmykbhyyhzykndkzmbpjyspxthlfpnyygxjdbkxnhhjhzjxstrstldxskzysybmxjlxyslbzy" +
+			"slhxjpfxbqnbylljqkygzmcyzzymccsldlhzgwfwyxzmwcxtynxjhbyymcysbmhysmydyshqyzchmjjmzcaahcbjbbhplxtylsxsdjgjdhkxxtxxnbhnmlngsltxmrhn" +
+			"lxqjxmzllyswqgdlbjhdcgjyqycmhwfwjybbbyjmjwjmdpwhxqldyapdfxxbcgjspckrssyzjmslbzzjfljjjlgxzgyxyxlszqyxbexyxhgcxbpldyhwecdwwcjmbtxc" +
+			"hxyqxllxflyxlljlssfwdpzsmyjclmswtczbchqekcqbwlcgydblqppqzqfjqdjhymmcxtxdrmjwrhxcjzclqxdyynhyyhrslsrsywwzjymtltllgzqcjzyabsckzcjy" +
+			"ccqljsqxalmzyyywlwdxzxqdllqshgpjfjljhjabcqzdjgthhsstcyjlbswzlxzxrwgldlzrlzqtgsllllzlymxqgdzhgbdbhzpbrlw#xqbpfdwo##whlypcbjcc#dmb" +
+			"zpbzz#cyqxldomzblzwpdwyygdstthcsqsccrsssyslfybfntyjszdfndpthtzzmbblxlcmyffgtjjqwftmdpjwdnlbzcmmctgbdzlqlpyfhsymjylsdchdzjwjcctlj" +
+			"cldtljjcpddpjdsszynndbjlggjzxsxnlycybjjqxcbylzcfzppgkcxzdzfztjjfjsjxzbnzyjqttyjwhtyczhymdjxttmpxsflzcdwslshxybzgtfmlcjtacbbmgdew" +
+			"ycyzcdszcyhflyctygwhkjyylsjcxgywjcbhlcsnddbtzbsclyzczzssqdllmqyyhfllqllxfdyhabxggnywyypllsdldllbjcyxjzmlhljdxyyqytdlllbbgbfdfbbq" +
+			"jzzmdpjhgclgmjjpgaehhbwcqxaxhhhzchxyphjaxhlphjpgpzjqcqzgjjzzgzdmqyybzzphyhybwhazyjhykfgdpfqsdlzmljxjpgalxzdaglmdgxmwzqytxdxxpfdm" +
+			"mssympfmdmmkxksyzyshdzkjsysmmzzzmsydnzzczxbmlstmddnmxckjmztyymzmzzmsshhdccjemxxkljstgwlsqlyjzllsjssdbpmhnlyjczyhmxxhgzcjmdhxtkgr" +
+			"mxfwmckmwkdcksxqmmmfzzydkmsclcmpcgmwrpxqpzdsslcxkyxtmlgjyahzjgzqmcsnxyhmmpmlkjxmhlmlgmxctkzmjjyszjsyszhsyjzjcdajzybsdqjzgwzkgxfk" +
+			"dmsdjlfmehkzqkjbeypzyszcdwyjffmzjykttdzzefmzlbnpplplpbpszalltylkckqzkgenqlwagxxydpxlhsxqqwqykxqclhyxxmlyccwlymqyskychlcjnszkpyzk" +
+			"cqzqljbdmdjhlasqlbydwqlwdnbqcrydddtjybkbwszdxdtnpjdtctqdfxqqmgnseclstbhpwslctxxlpwydzklzygzcqapllkccylbqmqczqcljslqzdjxldthpzqdl" +
+			"jjxzqdjyzhkzljcyqdyjppypeakjyrmpcbymcxkllzllfqpylllmbsglcysslrsysqtmxyxqqzbdzrysyztffmzzsmzqhzssccmlyxwtpzgxzjgzgsjsgkddhtqggzll" +
+			"bjdzlcbzhyxyzhzfywxyzymsdbzzyjgtsmtfxqyxjscdgslnmdlrytzlryylxqhtxsrtzcgyxbnqqzfhykmzjbzymkbpnlyzpblmcnqyzzzsjzhjctzhhyzzjrdyzhnf" +
+			"xglfxslkgjtctssyllgzrzbbjzzklpkbczyslxyxbjfpnjzzxcdwxzyjxzzdjjgggrsrjkmcmzjlsjywqshyhqjsxpjzzzlsnshrnypjtwchklbsrzlcxwjqxqkysjyc" +
+			"ztlqzybbybwzjqdwgyzcytjcjxckcwdkkzxsgkdzxwwyyjqyytcytdjlxwkczkklcclzcqqdzlqlcsfqchqhsfsmqzzllbjjzbsjhtsjdysjqjpdlzcdcwjkjzzlpycg" +
+			"mzwdjjbsjqzsyzyhhxcbbjydssddzncglqmbtsfcbfdzdlznfgfjgfsmptjqlmblgqcyyxbqkdxjqsrfkztjdhczklbsdzcfytplljgjhtxzcsszzxstcygkgckgyoqx" +
+			"jplzbbbgtgyjdgczqszlbjlsjfzgkqqjcgyczbzqtldxrjxbsxxpzxhyzyclwdsjjhxmfczpfzhqhqmqgkslyhtycgfrzgnqxclpdlbzcsczqlljblhbdcypczppdymt" +
+			"zsgyhckcpzjgslclnscdsldzxbmsdlddfjmkdjdhslzxlszqpqpgjllybdszgqlbzlslkyyhzttncjyqtzzfszqztlljtyyllqllqyzqlbdzlslyyzymdfszsnhlxznc" +
+			"zqzbbwskrfbcyzmthblgjpmczzcstlxshtzcyzlzblfeqhlxflcjlyljqcbzlzjghsstbrmhxzhjzclxfnbgxgtqjcztmsfzkjmssnxljkbhszxntnlzdntlmsjxgzjy" +
+			"jczxyhyhwrwwqnztnfjscpzshzjfyrdjsfscjzbjfzqzchzlxfxsbzqlzsgyftzdcszxzjbqmszkjrhxjzcgbjkhchgtjkjqglxbxfgdrtylxjxgdtsjxhjzjjcmzlcq" +
+			"sbtxhqgxttxhxftsdkfjhzyjfjxrzcdlllcqsqqzqwqxswqtwgwbzcgcllqzbclmqqtzgzxzxljfrmyzflxysqxxjkxrmjdcdmmyxbsqbhgcmwfwtgmxlzbyytgzyccd" +
+			"xyzxswgxyjyznbgpzjcqsyxcxrtfycgrhztxszzthcbfclsyxzljqmzlmplmxzjssflbysmyqhxjsxrxsqzzzsslyflczjrcrxhhzxqydshxsjjhzcxjbdynsysxjbql" +
+			"pxzqpymlxzkyxlxcjlcycrxzzlldlllsjyhzxgyjwkjrwyhcpsgnrzlfzwfzznsxgxflzsxzzzbfcsyjdbrjkrdhhgxjljjtgxjxxstjtjxlyxqfcsgswmsbctlqzzwl" +
+			"zzkxjmltmjyhsddbxgzhdlbmyjfrzfcgclyjbpmlysmsxlszjqqhjzfxgfqfqbpxzgyyqxgztcqwyltlgwwgwhllfsfgzjmgmgbgtjfsyzzgzyzaflsspmlbflcwbjzc" +
+			"ljjmzlpjjlymqdmyyyfbgygqzglyzdxqyxrqqqhsxyyqqygjtyxfsfsllgnqcygycwfhcccfxbylypllzqxxxxxkqhhxshjdcfdsczjxcpzwhhhhhapylhalpqafyhxd" +
+			"yllkmzqgggddesrnndltzgchybpysqjjhclljtolnjpzljlhymheydydsqycddhgzpndzclzywllznteytgxlhslpjjbdgwxpcdntjcklkclwkllcasstknzdnqnttly" +
+			"yzssysszzryljqkcgbhhcrxrzydgrgcwcgzhfffppjfzynakrgywyqpqxxfkjtszzxswzddfbbqtbgtzfznpzfpzxzpjszbmqhkcyxyldkljnypkyghgdcjxxeahpnzg" +
+			"ctzcmxcxmmjxnkszqnmnlwbwwxjjyhclstmcsqdjcxxtpcnpdtnnpglllzcjlspblplkcdtnjnlyyrscffjfqwdpgzdwmnzcclodaxnssnyzrestyjwjyjdbcfxnmwtt" +
+			"bqlwstszgybljpxglboclgpcbjftmxzljylzxcltpnclcgxtfzjshcrxsfyszdkntlbyjcyjllstgqcbxnwzxbxklylhzlqzlnzcqwgzlgzjncjgcmnzzgjdzxtzjxyc" +
+			"yycxxjyyxjjxsssjstssttppghtcsxwzdcsyfptfbchfbblzjclzzdbxgcxlqpxkfzflsyltywbmnjhskbmddbcysccldxycddqlyjjhmqllcsgljjsyfpyyccyltjan" +
+			"tjjpwycmmgqyysqdhqmzhszxpftwwzqswqrfkjlxjqqyfbrxjhhfwjgzyqacmyfrhcyybyqwlpexcczstyrltsdmqlykmbbgmyyjprknnbbsxyxbhyzdjdnghpmfsgbw" +
+			"fzmfjmmbcmzzcjjlcnyxyqgmlrygqccyhzlwjgcjcggmcjjfyzzjhycfrrcmtzqzxhfqgdjxccjeaqcrjthpljlszdjrbcqhjdzrhxlyxjsymhzydwldfryhbbydtssc" +
+			"cwbxglpzmlzztqsscpjmmxjcsjytycghycjwsnsxlfemwjnmkllswtxhyyygcmmcwjdqdjzglljwjnkhpzggflccsczmcbltbhbqjxqdjpdjqtghglfqawbzyjjltstd" +
+			"hqhctcbchflqmpwdshyytqwcnztjtlbypbpdyyyxsqkxwyyflxxncwcxybmaelykkjmzzzbrxyaqjfljpfhhhytzzxrgqqmhspgdzjwbwpjhzjdyscqwzkthxsqlzyym" +
+			"ysdzgrxckkhjlwpysyscsyzlrmlqsyljxbcxtlhdqzpcycykpppnsxfyzjjrcemhszmsxlxglrwgcstlrsxbygbzgztcpldjlslylymdtmtcpalcxpqjcjwtcyyzlblx" +
+			"bzlqmyljbghdslssdmxmbdczsxwhamlczcpjmcnhjyjnsygchskqmzzqdllkablwjqsfmocdxjrrlyqchjmybyqlrhetfjzfrfksryxfjdwdsxxlwsqjyslyxwjhsnlx" +
+			"yyxhbhawhhjcxwmyljcsqlkydttxbzsxfdxgxsjhhsxxybssxdpwncmrptjzczenygcxqfjxkjbdmljcmqqxloxslyxxlylljdzbtymhbfsttqqwlhogyblscalzxqlh" +
+			"twrrqhlstmypyxjjxmqsjpnbryxyjllyqylthylqyfmhkljdmllhfzwkzhljmlhljkljstlqxylmbhhlnlsxqchxcfxxlhyhjjgbyzzkbxscqdjqdsxjzsyhzhhmgsxc" +
+			"symxfebcqwwrbpyyjqtyqcyjhqqzyhmwffhgzfrjfcdbxndqyzpcyhhjlfrzgppxzdbbgzqstlgdgylcqmgchhmfywlzyxkjlypqhsywmqqgqzmlzjnsqxjqsyjtcbeh" +
+			"sxfssfxzwfllbcyyjdytdthwzsfjmqqyjlmqsxlldttkhhybfpwdyysqqrnqwlgwdebdwcyygcdlkjxtmxmyjsxhybrwfymwfrxyqmxysctzztfykmldhqdlwyqnlcry" +
+			"jblpsxcxywlsbrrjwxhqybhtydnhhgmmywytzcsqmtssccdalwztcpqpyjllqzyjswxwzzmmglmxclmxczmxmzsqtzppjqblpgxjzhfljjhycjsnxwcxsccdlxsyjdcq" +
+			"cxslqyclzxlzzxmxqrjmhrhzjphmfljlmlclqnldxzlllfypngjysxcqqdcmqjzzxhnpnxzmekmxxykyqlxsxtxjxyhwdcwdzhqyybgybcyscfgfsjnzdyzzjzxrzrqj" +
+			"jymcanhrjtldbpyzbstjhxxzypbdwfgzzrpymtngxzqbyxmbbfcckrjjjbjegrzgyclkxzdxkknsjkcljspgyyzlqqjybzssqlllkjfcbktylcccdblsppfylgydtzjy" +
+			"qggkqttfcxbdkdxxhybbfytyhbclpdytgdhryrnjsbtcsnyjqhklllzslydxxwbcjqsbxbfjzjcjdzfbxxbrmlazgcsnclbjdstblfrzdswsbxbcllxxlzdjzsjpylyx" +
+			"xyftfffbhjjjgbygjpmmmmsscljmtlyzjxswxtyledqpjmygqzjgdjlqjwjqllsdgjgygmscljjxdtygjqjqjcjzcjgdzdshqgsjggcjhqxsnjlzzbxhsgzxcxyljxyx" +
+			"yydfqqjhjfxdhctxjyrxysqtjxyefyyssyxjxncyzxfxcsyszxyyschshxzzzgzzzgfjdldylnpzgyjyzyyqzpbxqbdztzczyxxyhhscxshcggqhjhgxwsztmzmehyxg" +
+			"ebtylzkkwytjzrclekestdbcykqqsayxcjxwwgsbhjszsdhcsjkqcxswxfctynydpzcczjqtzwjqdzzzqzljchlsbhpydxpsxshhezdxfptjqyzzxhyaxncfzyyhxgnq" +
+			"mywxtzsjpkhhgymxmxqcxtsbcqsjyxhtyylybcqlmmszmjzjllcogxzaajzyhjmchhcxzsxzdznleyjjzjbhzwzzsqtzpsxztdsxjjjznyazphhyysrnqdthzhayjyjh" +
+			"dzxzlswclybzyecwcycrylcxnhzydzydyjdfrjjhtrsqtxyxjrjhojynxelxsfsfjzghpzsxzszdzcqzbyyklsgsjhczshdgqgxyzgxchxzjwyqwgyhksseqzzndzfkw" +
+			"yssdclzstsymcdhjxxyweyxczaydmpxmdsxybsqmjmzjmtzqlpjyqzcgqhxjhhhxxhlhdldjqsldwbsxfzzyyschtytyjbhecxhjkgjfxbhyzjfxbwhbdzfyzbcapnpg" +
+			"nydmsxhkhhmamlnbyjtmpxyjmcthjbzyfcgtyhwphftgzzezsbzegpbmdskftycmhbllhgpzjxzjgzjyxzsbbqsczzlzccstpgxmjsftcczjzdjxcybzlfcjsyzfgszl" +
+			"ybcwzzbyzdzypswyjgxzbdsysxlgzbzfygczxbzhzftpbgzgejbstgkdmfhyzzjhzllzzgjqzlsfdjsscbzgpdlfzfzszyzyzsygcxsntxchczxtzzljfzgqsqyxzjqc" +
+			"cccdjcdxzjyqjccgxztdlgscxzsyjjqtcclqdqztqchqqjztezzzpbkkdjfcjfztybqyqttynlmbdktjcpqzjdzfpjsbnjlgyjdxjdzqkzgqkxclpzjtcjdqbxdjjjst" +
+			"cjnxbxcmslyjcqmtjqwwcjjnjnlllhjcwqtbzqyczczpzzdzyddcyzdzccjgtjfzdprntctjdcqtqndtjnplzbcllctdsxkjzqdpzlbznbtjdcxfczdbccjjltqjpldc" +
+			"gzdbbzjcqdcjwynllzlzccdwllxwzlxrsntqjccxkjlsgdfqtddglrlajjtklymkqlldzytdyycygjwyxdxfrskstcdenqmrkqzhhqkdldazfkypbggpzrebzzykyzsp" +
+			"egjjglkqzzzslysywyzwfqznlzzlzhwcgkypqgnpgblplrrjyxcccgyhsfzfwbzywtgzxyljczwhxzjzblfflgskhyjzeyjhlpllllcygxdrzelrhgklzzyhzlyqszzj" +
+			"zqljzflnbhgwlczcfjwspyxnlzlxgccpzbllcxbbbbxbbcbbcrnncccyrbbsyldcgqyyqxygmqzwtzydyjhyfwdehzdjywlccntzyjjcdedpzdztstqjhdymbjnyjzlx" +
+			"tsstphndjxxbyxqtzqddtjtdyztgwscszqflshlglbcjbhdlyzjyckwtydylbnydsdsycctyszyyebgexhqddwnygyclxtdcystqmygzasccszzddlcclzrqxyyeljsb" +
+			"ymxshztembbllyyllytdqyshymrqxkfkbfxnxsbychxbwjyhtqbpbsbwdzylkgzskyghqzjhhxjxgnljkzlyycdxlfwfghljgjybxblybxqpqgztzplncybxdjyqydym" +
+			"rbesjyyhkxxstmxrczzywxyhybmcflyzhqyzmqxdbxbzwzmslpdmyckfmzklzcyjycclhxfzlydqzpzygyjyzmzxdzfyfyttqtchgspczmlccytzxjcytjmkslpzhysn" +
+			"wllytpzctzzcktxdhxxtqcypksmqccyyazhtjpcylzlyjbjxtfnyljyynrxcylmmnxjsmybcsysslzylljjgyldzdpqbfzzblfndsqkczfhhhgqmrdsxycstxnqqjpyj" +
+			"bfcxdyqfbnxejdgyqbsrcnfyyqpghyjdyzxgrhtkyleqdzntsmgklbsgbpyszbytjzsszjcssxzbhbscsbzczptqfzmqflypybbjgszmxxdjmthyskkbjtxhjcegbsmj" +
+			"yjzcxtmljyxrzzqscxxqptzxmkyxxxjcljprmyygadyskqlsadhrskqxzxztcghztlmlwxybwsycdbhjhcfcwzsxhytkzlxqshlyczjxemplprcgltbzztlzjcyjgdtc" +
+			"lglpllqpjmzpapxyzlaktkdnczzbnzctdqqzjyjgmctxltgcszlmlhbglkfwnwzhdxphlfmkydlgxdtwzfrjejctzhydxykshwfzcqshktmqqhtchymjdjskhxzjzbzz" +
+			"xympajqmsdbxlsklyynwrtsqlscbpdbsgzwyhtlkssswhzzlyytnxjgmjszsxfwnlsoztxgxlsammlbwldszylakqcqctmycfjbslxclzjclxxksbzqclhjphqplsxsc" +
+			"kslnhpsfqqytxjjzlqldxzjjzdyydjnzptfcdskjfsljhylzqjzlbthydgdjfdbyazxdzhzjnhhqbyknxjjqczmlljzkspldsclbblxklelxjlbjycxjxgcnlcqplzlz" +
+			"njtzljgyzdzpltqcssfdmnycxgbtjdcznbgbqyqjwgkfhtnbyqzqgbkpbbyzmtjdytblsqmbsxtbnpdxklemyycjynzdtldykzzxddxhqshdgmzsjycctayrzlpwltlk" +
+			"xslzcggexclfxlkjrtlqjaqzncmbqdkkcxglczjzxjhptdjjmzqykqsecqzdshhadmlzfmmzbgntjnnlgbyjbrbtmlbyjdzxlcjlpldlpcqdhlhzlycblcxzcjadqlmz" +
+			"mmsshmybhbskkbhrsxxjmxsdznzpxlbbragggfchgmsklltsjyycqlcskywyehywhbhqywbawykqldqftntkhqcgdqktgpkxhcpdhtwtmssyhbwcrwxhjmkmzngwtmlk" +
+			"fghkjyldyycxwhyeclqhkqhtdqhhffldxqwgzyydesbpkyrzpjfyyzjceqdzzdlattbbfjllcxdlmjsdxegygsjqxcfbxsszpdyzcxdnyxpfzydlyjccpltxlsxyzyrx" +
+			"cyysdylwwndsahjsygyhgywkaxtjzdaxysrltdjssaxfnejdxyzhlxlllzhzsjnyqyqqxyjghzgjcyjchzlycdshwsgczyjxcllnxzjjyyxnfsmwfpylcyllabwddhwd" +
+			"xjmcxztzpmlqzhsfhzynztlldywlslxhymmylmbwwkyxyadtxylldjpybpwfxjmmmllhafdllaflbhhhbqqjtzjcqjjdjtffkmmmbythygdcqrddwrqjxnbysnmzdbyy" +
+			"tbjhpybygtjxaahgqdqtmystqxkbtsbkjlxrbeqqhqmjjbdjwtgtbxpgbktlgqxjjjcdhxqdwjlwrfmqgwqhckryswgbtgygbwsdwdwrfhwytjjxxxjyzyslphyypayx" +
+			"hydqkxshxyxeskqhywbdddpplcjlhqeewxksyyhdyplfjthkjltcyyhhjttpltzzcdlthqkcxqysteeywkyzyxxyysddjkllpwmcyhqgxyhcrmbxpllnqydqhxsxxwgd" +
+			"qbshyllpjjjthyjkyphthyyktyezyenmdshlcrpqfbgfxzbsbtlgxsjbswyysksflxlpplbbblbsfxfyzbsjssylpbbffffsscjdstzsxtryjcyffsytyzbjtbctsbsd" +
+			"hrtjjbytcxyjeylxcbnebjdsysyhgsjzbxbytfzwgenyhhthjhatfwgcstbgxklstywmtmbyxjskzscdyjrcytwxzfhmymcxlznsdjtttxrycfyjsbsdyerxhljxbbde" +
+			"ynjghxgckgscymblxjmsznskgxfbnbbthfjaafxyxfpxmyfhdtzcxzzpxrsywzdlybbjtyqwqjpzypzjznjpzjlztfysbttslmptzrtdxqsjehbzylzdhljsqmlhtxtj" +
+			"ecxalzzspktlzkqqyfsygywpcpqfhqhytqxzkrsgtgsqczlptxcdyyzssqzslxlzmacbcqbzyxhbsxlzdltcdjtylzjyytpzylltxjsjxhlbmytxcqrblzssfjzztnjy" +
+			"dxmyjhlhpblcyxqjqqkzzscpzkswalqsblcczjsxgwwwygyatjbbctdkhqhkgtgpbkqyslbxbbckbmllxdzstbklggqkqlsbkkdfxrmdkbftpzfrtbbmferqgxkjpzss" +
+			"tlbzdpszqzsjthljqlzbpmsmmsxlqqnhknblrddnhxdhddjcyygyfqgzlgsygmjqgkhbpmxyxlytqwlwgcpbmjxcyzydrjbhtdjxeeshtmjsbyplwhlzffnypmhxqhpl" +
+			"tbqpfbcwjdbygpnxtbfzjgsddtjshxeawzzyllttybwjkgxghlfkxdjtmszsqynzggswqsphtlsskmclzxyszqzxncjdqgzdlfnykljcjllzlmzznhydsshthxzlzzbb" +
+			"hqzwwycrdhlyqqjbeyfsgxthsrxwqhwfslmssgzttyeyqqwrslalhmjtqjsmxqbjjzjxzyzkxbyqxbjxshzssfglxmxzxfghkzszggylclsarjxhslllmzxelglxydjy" +
+			"tlfbhbpnlyzfbbhptgjkwetzhkjjxzxxglljlstgshjjyqlqzfkcgnndjsszfdbctwwseqfhqjbsaqtgypjlbxbmmywxgslzhglzgnyfljbyfdjfrgsfmbyzhqfbwjsy" +
+			"fyjjphzbyyzffwodgrlmftmlbzgycqxcdjygzyyyytytydwegazyhxjlzythlrmgrjxzclhneljjthtbwjybjjbxjjtjteekhwsljplpsfazpqqbdlqjjtyyqlyzkdks" +
+			"qjyyjzldqcgjjyzjsycmraqthtejmfctyhypkmhycwjdcfhyyxwshctxrljgjshccyyyjltkttytmxgtcjtzayyoczlylbszywjytsjyhbyshfjlygjxxtmzyyltxxyp" +
+			"clxyjzyzyypnhmymdyylblhlsyygqllnjjymsoycbzgdlyxylcqyxtszegxhzglhwbljgeyxtwqmakbpqcgyshhegqcmwyywljyjhyyzlljjylhzyhmgsljljxcjjycl" +
+			"ycjpcpzjzjmmylcjlnqljjjlxxjmlszljqlycmmhcfmmfpqqmfxlqmcffqmmmmhmznfhhjgtthhkhslnchhyqdxtmmqdcydyxyqmyqylddcyyydazdcymzydlzfffmmy" +
+			"cqcwzzmabtbyctdmndzggdftypcgqyttssffwbdtzqssystwjjhjytsxxylbyqhwwhxezxwznnqzjzjjqjccchyyxbzxccyjtllcqxknjycyycynzzqyyoewyczdcjyc" +
+			"chyjlbtzkycqwlpgpyllgkdldlgkgqbgychjxy####z#w###z####s#####l#######sl##z####lgtm####gd#####################atn##hbltdzlatmmbj#lx";
+
+		public static string SearchKey(string value)
+		{
+			var key = new StringBuilder();
+			foreach (var character in value ?? string.Empty)
+			{
+				if (character >= 0x3400 && character < 0xa000)
+					key.Append(Initials[character - 0x3400]);
+				else if (char.IsLetterOrDigit(character))
+					key.Append(char.ToLowerInvariant(character));
+			}
+			return key.ToString();
+		}
+
+		public static bool Matches(string title, string query)
+		{
+			if (string.IsNullOrWhiteSpace(query)) return true;
+			query = query.Trim();
+			if (title == "拯救行动")
+				title = "拯救行动 全民拯救行动";
+			if ((title ?? string.Empty).Contains(query, StringComparison.OrdinalIgnoreCase)) return true;
+			// Chinese queries retain their literal meaning. Initials are an additional Latin shortcut.
+			foreach (var character in query)
+				if (character > 127) return false;
+			var key = SearchKey(query);
+			return key.Length > 0 && SearchKey(title).Contains(key, StringComparison.Ordinal);
+		}
+	}
+}

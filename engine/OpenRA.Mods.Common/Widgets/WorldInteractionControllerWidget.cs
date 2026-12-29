@@ -22,6 +22,8 @@ namespace OpenRA.Mods.Common.Widgets
 {
 	public class WorldInteractionControllerWidget : Widget
 	{
+		public readonly bool RetailMouseModifiers = false;
+		public readonly bool DoubleClickPrimaryProduction = false;
 		protected readonly World World;
 		readonly WorldRenderer worldRenderer;
 		readonly Color normalSelectionColor;
@@ -33,6 +35,7 @@ namespace OpenRA.Mods.Common.Widgets
 
 		int2 dragStart, mousePos;
 		bool isDragging = false;
+		bool lastInputWasTouch;
 
 		bool IsValidDragbox => isDragging && (dragStart - mousePos).Length > Game.Settings.Game.SelectionDeadzone;
 
@@ -82,6 +85,8 @@ namespace OpenRA.Mods.Common.Widgets
 
 		public override bool HandleMouseInput(MouseInput mi)
 		{
+			lastInputWasTouch = mi.IsTouch;
+			mi.Modifiers = TouchModifierOverride.Apply(mi.Modifiers, Platform.IsIOS);
 			mousePos = worldRenderer.Viewport.ViewToWorldPx(mi.Location);
 
 			var useClassicMouseStyle = Game.Settings.Game.UseClassicMouseStyle;
@@ -121,13 +126,30 @@ namespace OpenRA.Mods.Common.Widgets
 
 				if (useClassicMouseStyle && HasMouseFocus &&
 					!IsValidDragbox && World.Selection.Actors.Count != 0 &&
-					(!multiClick || forceAttackTargeting) && uog.InputOverridesSelection(World, mousePos, mi))
+					(!multiClick || forceAttackTargeting) && (RetailGenerator(mi) ?? uog).InputOverridesSelection(World, mousePos, mi))
 				{
 					// Order units instead of selecting
 					ApplyOrders(World, mi);
 					isDragging = false;
 					YieldMouseFocus(mi);
 					return true;
+				}
+
+				// A beacon belongs to its placing player; cancellation travels through the
+				// same synchronized order path as placement, including allied clients.
+				if (HasMouseFocus && !IsValidDragbox && !multiClick &&
+					World.Selection.Actors.Count == 0 && World.LocalPlayer != null)
+				{
+					var playerActor = World.LocalPlayer.PlayerActor;
+					var beacon = playerActor.TraitOrDefault<PlaceBeacon>();
+					var cell = World.Map.CellContaining(worldRenderer.ProjectedPosition(mousePos));
+					if (beacon != null && beacon.CanCancelAt(playerActor, cell))
+					{
+						World.IssueOrder(new Order("RemoveBeacon", playerActor, false) { SuppressVisualFeedback = true });
+						isDragging = false;
+						YieldMouseFocus(mi);
+						return true;
+					}
 				}
 
 				if (multiClick)
@@ -137,7 +159,10 @@ namespace OpenRA.Mods.Common.Widgets
 
 					var eligiblePlayers = SelectionUtils.GetPlayersToIncludeInSelection(World);
 
-					if (unit != null && eligiblePlayers.Contains(unit.Owner))
+					if (DoubleClickPrimaryProduction && HasMouseFocus && !IsValidDragbox &&
+						!forceAttackTargeting && mi.Modifiers == Modifiers.None && TrySetPrimaryProduction(unit))
+						World.Selection.Combine(World, new[] { unit }, false, false);
+					else if (unit != null && eligiblePlayers.Contains(unit.Owner))
 					{
 						var s = unit.TraitOrDefault<ISelectable>();
 						if (s != null)
@@ -167,7 +192,7 @@ namespace OpenRA.Mods.Common.Widgets
 					}
 				}
 
-				if (!forceAttackTargeting)
+				if (!forceAttackTargeting && !uog.PreserveOnSelection)
 					World.CancelInputMode();
 
 				isDragging = false;
@@ -189,10 +214,56 @@ namespace OpenRA.Mods.Common.Widgets
 			return true;
 		}
 
+		bool TrySetPrimaryProduction(Actor actor)
+		{
+			var localPlayer = World.LocalPlayer;
+			if (actor == null || localPlayer == null || localPlayer.Spectating || actor.Owner != localPlayer ||
+				actor.IsDead || !actor.IsInWorld ||
+				actor.TraitOrDefault<PrimaryBuilding>() is not { IsTraitDisabled: false } primary)
+				return false;
+
+			var queues = actor.TraitsImplementing<Production>().Where(p => !p.IsTraitDisabled)
+				.SelectMany(p => p.Info.Produces).Where(q => q is "Infantry" or "Vehicle").ToArray();
+			if (queues.Length == 0 || !World.ActorsWithTrait<PrimaryBuilding>().Any(other =>
+				other.Actor != actor && other.Actor.Owner == localPlayer && other.Actor.IsInWorld && !other.Actor.IsDead &&
+				!other.Trait.IsTraitDisabled && other.Actor.TraitsImplementing<Production>()
+					.Any(p => !p.IsTraitDisabled && p.Info.Produces.Any(queues.Contains))))
+				return false;
+
+			if (!primary.IsPrimary)
+				World.IssueOrder(new Order(PrimaryBuilding.SetPrimaryOrder, actor, false));
+
+			return true;
+		}
+
 		public override bool YieldMouseFocus(MouseInput mi)
 		{
 			isDragging = false;
 			return base.YieldMouseFocus(mi);
+		}
+
+		CPos OrderCell(int2 screenPosition)
+		{
+			if (World.OrderGenerator is UnitOrderGenerator)
+			{
+				var bridge = World.WorldActor.TraitOrDefault<ElevatedBridgeLayer>();
+				if (bridge != null && bridge.TryPickDeck(worldRenderer.Viewport.ViewToWorldPx(screenPosition),
+					worldRenderer.ScreenPxPosition, out var deck))
+					return deck;
+			}
+
+			return worldRenderer.Viewport.ViewToWorld(screenPosition);
+		}
+
+		UnitOrderGenerator RetailGenerator(MouseInput mi)
+		{
+			if (mi.IsTouch || World.LocalPlayer == null || mi.Button != Game.Settings.Game.MouseButtonPreference.Action ||
+				World.OrderGenerator is not UnitOrderGenerator || World.Selection.Actors.Count == 0 ||
+				(World.OrderGenerator.GetType() != typeof(UnitOrderGenerator) && World.OrderGenerator is not ForceModifiersOrderGenerator))
+				return null;
+			var command = RetailMouseOrderPolicy.Resolve(RetailMouseModifiers, mi.Modifiers);
+			var queued = World.OrderGenerator is ForceModifiersOrderGenerator force && force.Modifiers.HasModifier(Modifiers.Shift);
+			return command == RetailMouseCommand.Normal ? null : new RetailMouseOrderGenerator(command, queued);
 		}
 
 		void ApplyOrders(World world, MouseInput mi)
@@ -200,9 +271,9 @@ namespace OpenRA.Mods.Common.Widgets
 			if (world.OrderGenerator == null)
 				return;
 
-			var cell = worldRenderer.Viewport.ViewToWorld(mi.Location);
+			var cell = OrderCell(mi.Location);
 			var worldPixel = worldRenderer.Viewport.ViewToWorldPx(mi.Location);
-			var orders = world.OrderGenerator.Order(world, cell, worldPixel, mi).ToArray();
+			var orders = (RetailGenerator(mi) ?? world.OrderGenerator).Order(world, cell, worldPixel, mi).ToArray();
 			orders.PlayVoiceForOrders();
 
 			var flashed = false;
@@ -231,17 +302,18 @@ namespace OpenRA.Mods.Common.Widgets
 				if (IsValidDragbox)
 					return null;
 
-				var cell = worldRenderer.Viewport.ViewToWorld(screenPos);
+				var cell = OrderCell(screenPos);
 				var worldPixel = worldRenderer.Viewport.ViewToWorldPx(screenPos);
 
 				var mi = new MouseInput
 				{
 					Location = screenPos,
+					IsTouch = lastInputWasTouch,
 					Button = Game.Settings.Game.MouseButtonPreference.Action,
-					Modifiers = Game.GetModifierKeys()
+					Modifiers = TouchModifierOverride.Apply(Game.GetModifierKeys(), Platform.IsIOS)
 				};
 
-				return World.OrderGenerator.GetCursor(World, cell, worldPixel, mi);
+				return (RetailGenerator(mi) ?? World.OrderGenerator).GetCursor(World, cell, worldPixel, mi);
 			});
 		}
 	}

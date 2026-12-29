@@ -1,0 +1,58 @@
+arch-hound:
+	Inherits: dog
+	Defaults:
+		Filename: ra2|bits/eastasia-pack/arch/hound.shp
+		Offset: 0, -15, 15
+	stand:
+		Start: 0
+		Length: 1
+		Facings: 8
+		Tick: 100
+	run:
+		Start: 8
+		Length: 8
+		Facings: 8
+		Tick: 66
+	idle1:
+		Start: 72
+		Length: 14
+		Facings: 8
+		Tick: 110
+	idle2:
+		Start: 184
+		Length: 16
+		Facings: 8
+		Tick: 104
+	cheer:
+		Start: 312
+		Length: 8
+		Facings: 8
+		Tick: 105
+	die1:
+		Start: 376
+		Length: 8
+		Facings: 8
+		Tick: 95
+	die2:
+		Start: 440
+		Length: 8
+		Facings: 8
+		Tick: 95
+	standup:
+		Start: 504
+		Length: 6
+		Facings: 8
+		Tick: 100
+	paradrop:
+		Start: 552
+		Length: 1
+		Facings: 8
+		Tick: 100
+	jump:
+		Start: 560
+		Length: 1
+		Facings: 64
+		Tick: 100
+		Filename: ra2|bits/eastasia-pack/arch/hound.shp
+	eas-jp-dog-icon:
+		Filename: ra2|bits/eastasia-pack/eastasia/art/jp-dog-cameo.png

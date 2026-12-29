@@ -1,0 +1,30 @@
+--- SDL_uikitmodes.m.orig
++++ SDL_uikitmodes.m
+@@ -337,13 +337,24 @@
+ 
+ void UIKit_DelDisplay(UIScreen *uiscreen)
+ {
+-    int i;
++    SDL_VideoDevice *device = SDL_GetVideoDevice();
++    int i, j;
+ 
+     for (i = 0; i < SDL_GetNumVideoDisplays(); ++i) {
+-        SDL_DisplayData *data = (__bridge SDL_DisplayData *)SDL_GetDisplayDriverData(i);
++        SDL_VideoDisplay *display = &device->displays[i];
++        SDL_DisplayData *data = (__bridge SDL_DisplayData *)display->driverdata;
+ 
+         if (data && data.uiscreen == uiscreen) {
+-            CFRelease(SDL_GetDisplayDriverData(i));
++            /* SDL's generic removal frees driverdata with SDL_free. Release
++             * UIKit's retained objects here and clear their opaque pointers. */
++            UIKit_FreeDisplayModeData(&display->desktop_mode);
++            for (j = 0; j < display->num_display_modes; ++j) {
++                UIKit_FreeDisplayModeData(&display->display_modes[j]);
++            }
++            display->current_mode.driverdata = NULL;
++            SDL_ResetDisplayModes(i);
++            CFRelease(display->driverdata);
++            display->driverdata = NULL;
+             SDL_DelVideoDisplay(i);
+             return;
+         }

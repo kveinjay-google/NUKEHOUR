@@ -1,0 +1,468 @@
+ColorBlock@REPLAYBROWSER_PANEL:
+	Logic: ReplayBrowserLogic, ReplayArchiveLayoutLogic
+	Color: 10151A
+	Width: WINDOW_WIDTH
+	Height: WINDOW_HEIGHT
+	Children:
+		StretchBackground@ARCHIVE_THEME:
+			Width: PARENT_WIDTH
+			Height: PARENT_HEIGHT
+			Background: cc-gamesave-shell
+			PreserveAspectRatio: false
+		Container@ARCHIVE_HEADER:
+		Label@TITLE:
+			Text: replay-archive-title
+			Font: SettingsTitle
+		Checkbox@RECORD_REPLAYS:
+			Background: settings-v2-checkbox
+			Text: replay-auto-record
+			Font: Bold
+		Label@ARCHIVE_SUBTITLE:
+			Text: replay-archive-subtitle
+			Font: Small
+		Background@SEARCH_PLATE:
+			Background: cc-mp-field
+			ClickThrough: true
+		TextField@REPLAY_SEARCH:
+			Background:
+			Font: Regular
+		Label@SEARCH_HINT:
+			Text: replay-search-hint
+			Font: Small
+		StretchBackground@REPLAY_LIST_CONTAINER:
+			PreserveAspectRatio: false
+			PosterSurface: true
+			Background: cc-replay-panel
+			X: 311
+			Y: 37
+			Width: 384
+			Height: PARENT_HEIGHT - 37 - 55
+			Children:
+				ColorBlock@CONTENT_SCRIM:
+					X: 2
+					Y: 2
+					Width: PARENT_WIDTH - 4
+					Height: PARENT_HEIGHT - 4
+					Color: 080D13E8
+				Label@REPLAYBROWSER_LABEL_TITLE:
+					Y: 6
+					Width: PARENT_WIDTH
+					Height: 40
+					Text: label-replay-list-container-replaybrowser-title
+					Align: Center
+					Font: Bold
+				ScrollPanel@REPLAY_LIST:
+					ScrollBarBackground: cc-mp-scrollpanel
+					Button: cc-mp-control
+					EnableContentDragging: true
+					Background: cc-mp-scrollpanel
+					X: 0
+					Y: 30
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT - 30
+					CollapseHiddenChildren: True
+					Children:
+						ScrollItem@REPLAY_TEMPLATE:
+							Background: cc-replay-control
+							Width: PARENT_WIDTH - 27
+							Height: 40
+							X: 2
+							Visible: false
+							EnableChildMouseOver: True
+							Children:
+								ReplayMap@COVER:
+									Width: 100
+									Height: 70
+									IgnoreMouseInput: true
+									ShowSpawnPoints: false
+								Label@MODE:
+									Font: Small
+								Label@RESULT:
+									Font: Small
+								Label@META:
+									Font: Small
+									Width: 200
+									Height: 30
+								LabelWithTooltip@TITLE:
+									X: 10
+									Width: PARENT_WIDTH - 20
+									Height: 40
+									Font: SettingsBold
+									TooltipContainer: TOOLTIP_CONTAINER
+									TooltipTemplate: SIMPLE_TOOLTIP
+				Label@EMPTY_LIST:
+					Width: PARENT_WIDTH
+					Height: 54
+					Align: Center
+					Text: replay-archive-empty
+		StretchBackground@DETAILS_WELL:
+			PreserveAspectRatio: false
+			PosterSurface: true
+			Background: cc-replay-panel
+			Children:
+				ColorBlock@CONTENT_SCRIM:
+					X: 2
+					Y: 2
+					Width: PARENT_WIDTH - 4
+					Height: PARENT_HEIGHT - 4
+					Color: 080D13E8
+		Label@EMPTY_DETAILS:
+			Align: Center
+			Text: replay-archive-select
+		Button@FILTER_TOGGLE:
+			Text: replay-archive-filters
+			Background: cc-replay-control
+		Button@MANAGE_TOGGLE:
+			Text: replay-archive-manage
+			Background: cc-replay-control
+		ReplayMap@RECORD_COVER:
+			IgnoreMouseInput: true
+			ShowSpawnPoints: false
+		Label@RECORD_TITLE:
+			Font: SettingsTitle
+		Label@RECORD_META:
+			Font: Small
+		Label@COVER_CAPTION:
+			Font: Tiny
+			Text: replay-real-map-caption
+		Container@MAP_PREVIEW_ROOT:
+			X: PARENT_WIDTH - WIDTH - 20
+			Y: 67
+			Width: 174
+			Height: 400
+		Container@REPLAY_INFO:
+			X: PARENT_WIDTH - WIDTH - 20
+			Y: 267
+			Width: 174
+			Height: PARENT_HEIGHT - 267 - 45
+			Children:
+				Label@DURATION:
+					Y: 19
+					Width: PARENT_WIDTH
+					Height: 15
+					Font: Tiny
+					Align: Center
+				ScrollPanel@PLAYER_LIST:
+					Background: cc-mp-scrollpanel
+					ScrollBarBackground: cc-mp-scrollpanel
+					Button: cc-mp-control
+					EnableContentDragging: true
+					Y: 40
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT - 50
+					IgnoreChildMouseOver: true
+					Children:
+						ScrollItem@HEADER:
+							Background:
+							Width: PARENT_WIDTH - 27
+							Height: 28
+							X: 2
+							Y: 0
+							Visible: false
+							Children:
+								Label@LABEL:
+									Font: Small
+									Width: PARENT_WIDTH
+									Height: 28
+									Align: Left
+						ScrollItem@TEMPLATE:
+							Background: cc-replay-control
+							Width: PARENT_WIDTH - 27
+							Height: 40
+							X: 2
+							Y: 0
+							Visible: false
+							Children:
+								ColorBlock@PLAYER_COLOR:
+									X: 2
+									Y: 4
+									Width: 4
+									Height: PARENT_HEIGHT - 8
+								Image@FLAG:
+									X: 10
+									Y: 6
+									Width: 32
+									Height: 16
+								Label@LABEL:
+									X: 48
+									Width: PARENT_WIDTH - 50
+									Height: 40
+									Shadow: True
+								Label@NOFLAG_LABEL:
+									X: 5
+									Width: PARENT_WIDTH
+									Height: 40
+		Button@ARCHIVE_RENAME:
+			Background: cc-replay-control
+			Text: button-management-mng-rensel
+			Font: Bold
+		Button@ARCHIVE_DELETE:
+			Background: cc-replay-control
+			Text: button-management-mng-delsel
+			Font: Bold
+		Button@WATCH_BUTTON:
+			Highlighted: true
+			Background: cc-replay-control
+			X: PARENT_WIDTH - 140 - 130
+			Y: PARENT_HEIGHT - 45
+			Width: 120
+			Height: 40
+			Text: replay-archive-watch
+			Font: Bold
+			Key: return
+			Children:
+				ReplayIcon@ACTION_ICON:
+					X: 14
+					Y: (PARENT_HEIGHT - 18) / 2
+					Width: 18
+					Height: 18
+					ImageName: play
+		Button@CANCEL_BUTTON:
+			Background: cc-replay-control
+			X: PARENT_WIDTH - 140
+			Y: PARENT_HEIGHT - 45
+			Width: 120
+			Height: 40
+			Text: button-back
+			Font: Bold
+			Key: escape
+			Children:
+				ReplayIcon@ACTION_ICON:
+					X: 14
+					Y: (PARENT_HEIGHT - 18) / 2
+					Width: 18
+					Height: 18
+					ImageName: back
+		ReplayArchiveModal@TOOLS_OVERLAY:
+			Visible: false
+			Children:
+				StretchBackground@TOOLS_PANEL:
+					Background: cc-replay-panel
+					PreserveAspectRatio: false
+					PosterSurface: true
+					Children:
+						ColorBlock@READABILITY_SCRIM:
+							X: 2
+							Y: 2
+							Width: PARENT_WIDTH - 4
+							Height: PARENT_HEIGHT - 4
+							Color: 03090DD0
+						Label@TOOLS_TITLE:
+							Font: SettingsTitle
+						Button@TOOLS_CLOSE:
+							Text: replay-archive-done
+							Background: cc-replay-control
+							Key: escape
+						ScrollPanel@FILTER_AND_MANAGE_CONTAINER:
+							TopBottomSpacing: 0
+							ScrollBarBackground: cc-mp-scrollpanel
+							Button: cc-mp-control
+							EnableContentDragging: true
+							Background: cc-mp-scrollpanel
+							X: 20
+							Y: 37
+							Width: 280
+							Height: PARENT_HEIGHT - 75
+							Children:
+								Container@FILTERS:
+									Width: 280
+									Height: 320
+									Children:
+										Label@FILTERS_TITLE:
+											X: 85
+											Y: 6
+											Width: PARENT_WIDTH - 85
+											Height: 40
+											Font: Bold
+											Align: Center
+											Text: label-filters-title
+										Label@FLT_GAMETYPE_DESC:
+											X: 0
+											Y: 30
+											Width: 80
+											Height: 40
+											Text: label-filters-flt-gametype-desc
+											Align: Right
+										DropDownButton@FLT_GAMETYPE_DROPDOWNBUTTON:
+											Background: cc-replay-control
+											X: 85
+											Y: 30
+											Width: PARENT_WIDTH - 85
+											Height: 40
+											Text: dropdownbutton-filters-any
+										Label@FLT_DATE_DESC:
+											X: 0
+											Y: 60
+											Width: 80
+											Height: 40
+											Text: label-filters-flt-date-desc
+											Align: Right
+										DropDownButton@FLT_DATE_DROPDOWNBUTTON:
+											Background: cc-replay-control
+											X: 85
+											Y: 60
+											Width: PARENT_WIDTH - 85
+											Height: 40
+											Text: dropdownbutton-filters-any
+										Label@FLT_DURATION_DESC:
+											X: 0
+											Y: 90
+											Width: 80
+											Height: 40
+											Text: label-filters-flt-duration-desc
+											Align: Right
+										DropDownButton@FLT_DURATION_DROPDOWNBUTTON:
+											Background: cc-replay-control
+											X: 85
+											Y: 90
+											Width: PARENT_WIDTH - 85
+											Height: 40
+											Text: dropdownbutton-filters-any
+										Label@FLT_MAPNAME_DESC:
+											X: 0
+											Y: 120
+											Width: 80
+											Height: 40
+											Text: label-filters-flt-mapname-desc
+											Align: Right
+										DropDownButton@FLT_MAPNAME_DROPDOWNBUTTON:
+											Background: cc-replay-control
+											X: 85
+											Y: 120
+											Width: PARENT_WIDTH - 85
+											Height: 40
+											Text: dropdownbutton-filters-any
+										Label@FLT_PLAYER_DESC:
+											X: 0
+											Y: 150
+											Width: 80
+											Height: 40
+											Text: label-filters-flt-player-desc
+											Align: Right
+										DropDownButton@FLT_PLAYER_DROPDOWNBUTTON:
+											Background: cc-replay-control
+											X: 85
+											Y: 150
+											Width: PARENT_WIDTH - 85
+											Height: 40
+											Text: dropdownbutton-filters-flt-player
+										Label@FLT_OUTCOME_DESC:
+											X: 0
+											Y: 180
+											Width: 80
+											Height: 40
+											Text: label-filters-flt-outcome-desc
+											Align: Right
+										DropDownButton@FLT_OUTCOME_DROPDOWNBUTTON:
+											Background: cc-replay-control
+											X: 85
+											Y: 180
+											Width: PARENT_WIDTH - 85
+											Height: 40
+											Text: dropdownbutton-filters-any
+										Label@FLT_FACTION_DESC:
+											X: 0
+											Y: 210
+											Width: 80
+											Height: 40
+											Text: label-filters-flt-faction-desc
+											Align: Right
+										DropDownButton@FLT_FACTION_DROPDOWNBUTTON:
+											Background: cc-replay-control
+											X: 85
+											Y: 210
+											Width: PARENT_WIDTH - 85
+											Height: 40
+											Text: dropdownbutton-filters-any
+										Button@FLT_RESET_BUTTON:
+											Background: cc-replay-control
+											X: 85
+											Y: 250
+											Width: PARENT_WIDTH - 85
+											Height: 40
+											Text: button-filters-flt-reset
+											Font: Bold
+						Container@MANAGEMENT:
+							X: 85
+							Y: 395
+							Width: PARENT_WIDTH - 85
+							Children:
+								Label@MANAGE_TITLE:
+									Y: 1
+									Width: PARENT_WIDTH
+									Height: 40
+									Font: Bold
+									Align: Center
+									Text: label-management-manage-title
+								Button@MNG_RENSEL_BUTTON:
+									Background: cc-replay-control
+									Y: 30
+									Width: PARENT_WIDTH
+									Height: 40
+									Text: button-management-mng-rensel
+									Font: Bold
+									Key: F2
+									Children:
+										ReplayIcon@ACTION_ICON:
+											X: 14
+											Y: (PARENT_HEIGHT - 18) / 2
+											Width: 18
+											Height: 18
+											ImageName: edit
+								Button@MNG_DELSEL_BUTTON:
+									Background: cc-replay-control
+									Y: 60
+									Width: PARENT_WIDTH
+									Height: 40
+									Text: button-management-mng-delsel
+									Font: Bold
+									Key: Delete
+									Children:
+										ReplayIcon@ACTION_ICON:
+											X: 14
+											Y: (PARENT_HEIGHT - 18) / 2
+											Width: 18
+											Height: 18
+											ImageName: delete
+								Button@MNG_DELALL_BUTTON:
+									Background: cc-replay-control
+									Y: 90
+									Width: PARENT_WIDTH
+									Height: 40
+									Text: button-management-mng-delall
+									Font: Bold
+									Children:
+										ReplayIcon@ACTION_ICON:
+											X: 14
+											Y: (PARENT_HEIGHT - 18) / 2
+											Width: 18
+											Height: 18
+											ImageName: delete
+		ReplayArchiveModal@REPLAY_ALERT:
+			Visible: false
+			Children:
+				StretchBackground@ALERT_PANEL:
+					Background: cc-replay-panel
+					PreserveAspectRatio: false
+					PosterSurface: true
+					Children:
+						ColorBlock@READABILITY_SCRIM:
+							X: 2
+							Y: 2
+							Width: PARENT_WIDTH - 4
+							Height: PARENT_HEIGHT - 4
+							Color: 03090DD0
+						Label@ALERT_TITLE:
+							Text: replay-archive-incompatible
+							Font: SettingsTitle
+							Align: Center
+						Label@ALERT_MESSAGE:
+							Font: SettingsRegular
+							WordWrap: true
+							Align: Center
+						Button@ALERT_CLOSE:
+							Text: replay-archive-return
+							Font: SettingsBold
+							Background: cc-replay-control
+							Key: return
+		TooltipContainer@TOOLTIP_CONTAINER:
