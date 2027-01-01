@@ -46,54 +46,60 @@ namespace OpenRA.Mods.RA2.LoadScreens
 		Size lastResolution;
 		Rectangle bounds;
 		string importStage;
-		bool startupComplete;
 		int completed, total;
 		string[] messages = Array.Empty<string>();
 
+		const string PosterHistory = "nukehour-startup-wallpaper.txt";
+
+		// UIKit and the external game loop run on the main thread. Only share
+		// the virtual filename, never a decoded UIImage or an engine texture.
+		internal static string NativeLaunchPoster { get; set; }
+
+		internal static string SelectStartupPoster(string[] images, string supportPath, Func<int, int> draw)
+		{
+			var statePath = Path.Combine(supportPath, PosterHistory);
+			var previous = -1;
+			try
+			{
+				var history = new FileInfo(statePath);
+				if (history.Exists && history.Length <= 256)
+					previous = Array.IndexOf(images, File.ReadAllText(statePath).Trim());
+			}
+			catch (IOException) { }
+			catch (UnauthorizedAccessException) { }
+
+			return images[SplashWallpaperSelection.SelectIndex(images.Length, previous, draw)];
+		}
+
 		public override void Init(ModData modData, Dictionary<string, string> info)
 		{
-			startupComplete = false;
 			var selectedInfo = new Dictionary<string, string>(info);
 			if (info.TryGetValue("Images", out var pool))
 			{
 				var images = pool.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0 && modData.DefaultFileSystem.Exists(x)).ToArray();
 				if (images.Length > 0)
 				{
-					var statePath = Path.Combine(Platform.SupportDir, "nukehour-startup-wallpaper.txt");
-					var previous = -1;
-					try
-					{
-						if (File.Exists(statePath)) previous = Array.IndexOf(images, File.ReadAllText(statePath).Trim());
-					}
-					catch (IOException) { }
-					catch (UnauthorizedAccessException) { }
-					var selected = SplashWallpaperSelection.SelectIndex(images.Length, previous, Game.CosmeticRandom.Next);
-					selectedInfo["Image"] = images[selected];
+					var selected = NativeLaunchPoster;
+					if (selected == null || !images.Contains(selected))
+						selected = SelectStartupPoster(images, Platform.SupportDir, Game.CosmeticRandom.Next);
+					selectedInfo["Image"] = selected;
 					selectedInfo.Remove("Image2x");
 					selectedInfo.Remove("Image3x");
 					if (info.TryGetValue("ImageSizes", out var sizeList))
 					{
 						var allImages = pool.Split(',').Select(x => x.Trim()).ToArray();
 						var sizes = sizeList.Split(',');
-						var dimensions = sizes[Array.IndexOf(allImages, images[selected])].Trim().Split('x');
+						var dimensions = sizes[Array.IndexOf(allImages, selected)].Trim().Split('x');
 						wallpaperSize = new Size(int.Parse(dimensions[0], CultureInfo.InvariantCulture), int.Parse(dimensions[1], CultureInfo.InvariantCulture));
 					}
 					try
 					{
 						Directory.CreateDirectory(Platform.SupportDir);
-						File.WriteAllText(statePath, images[selected]);
+						File.WriteAllText(Path.Combine(Platform.SupportDir, PosterHistory), selected);
 					}
 					catch (IOException) { }
 					catch (UnauthorizedAccessException) { }
 				}
-			}
-
-			if (Game.Settings.Game.MenuTheme == MenuThemeMode.TacticalRounded)
-			{
-				selectedInfo["Image"] = "uibits/lobby-posters/tactical-harbor.png";
-				selectedInfo.Remove("Image2x");
-				selectedInfo.Remove("Image3x");
-				wallpaperSize = new Size(1672, 941);
 			}
 
 			base.Init(modData, selectedInfo);
@@ -105,16 +111,10 @@ namespace OpenRA.Mods.RA2.LoadScreens
 			// UIKit already presents the native launch cover until the first engine
 			// frame. Do not decode/upload a hidden wallpaper or synchronously present
 			// intermediate SDL frames underneath it. Later match loads keep their UI.
-			if (Platform.IsIOS && !startupComplete)
+			if (Platform.IsIOS && NativeLaunchPoster != null)
 				return;
 
 			base.Display();
-		}
-
-		public override void StartGame(Arguments args)
-		{
-			try { base.StartGame(args); }
-			finally { startupComplete = true; }
 		}
 
 		public override bool BeforeLoad()

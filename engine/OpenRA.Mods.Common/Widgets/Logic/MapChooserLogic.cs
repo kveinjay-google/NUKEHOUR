@@ -115,7 +115,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		Size lastResolution;
 		Size lastNativePointSize;
 		Rectangle lastSafeBounds;
-		bool SovietList => CommandCenter && LobbyPosterArt.SovietConsole;
+		bool SovietList => CommandCenter && LobbyPosterArt.SovietRooms;
 		bool CommandCenter => widget.GetOrNull("MAPCHOOSER_CONTENT") != null;
 
 		[ObjectCreator.UseCtor]

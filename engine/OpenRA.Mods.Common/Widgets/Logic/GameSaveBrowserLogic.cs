@@ -80,17 +80,23 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		readonly ModData modData;
 		readonly bool isSavePanel;
 		readonly bool usesArchiveLayout;
+		readonly bool sovietArchive;
 		readonly string baseSavePath;
 
-		readonly string defaultSaveFilename;
+		string defaultSaveFilename;
+		string emptyMessage = "label-gamesave-browser-empty";
 		string selectedSave;
 		MapPreview selectedMap;
 		Sprite currentBattlefield;
 		readonly World saveWorld;
 		bool saving;
 		bool savedSuccessfully;
+		bool leaving;
 		Action refreshGames;
 		bool loading;
+		OrderManager loadManager;
+		long loadDeadline;
+		const int LocalLobbyTimeoutMs = 30000;
 		bool Busy => saving || loading;
 		byte[] capturedBattlefield;
 		string savingPath;
@@ -136,6 +142,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			this.onExit = onExit;
 			this.isSavePanel = isSavePanel;
 			usesArchiveLayout = UsesArchiveLayout(panel);
+			sovietArchive = usesArchiveLayout && panel is BackgroundWidget && LobbyPosterArt.SovietConsole;
 			Game.BeforeGameStart += OnGameStart;
 			Game.ConnectionStateChanged += OnConnectionStateChanged;
 
@@ -151,9 +158,9 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var emptySaves = panel.GetOrNull<LabelWidget>("EMPTY_SAVES");
 			if (emptySaves != null)
 			{
-				emptySaves.IsVisible = () => !isSavePanel && !games.Any(MatchesSaveSearch);
+				emptySaves.IsVisible = () => !isSavePanel && !Busy && !searching && !games.Any(MatchesSaveSearch);
 				emptySaves.GetText = () => FluentProvider.GetMessage(string.IsNullOrWhiteSpace(search?.Text)
-					? "label-gamesave-browser-empty" : "label-gamesave-browser-no-matches");
+					? emptyMessage : "label-gamesave-browser-no-matches");
 			}
 
 			if (usesArchiveLayout)
@@ -273,21 +280,12 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			{
 				panel.Get("SAVE_TITLE").IsVisible = () => true;
 
-				defaultSaveFilename = world.Map.Title;
-				var filenameAttempt = 0;
-				while (File.Exists(Path.Combine(baseSavePath, defaultSaveFilename + ".orasav")))
-					defaultSaveFilename = world.Map.Title + $" ({++filenameAttempt})";
+				defaultSaveFilename = SaveDirectory.NewName(baseSavePath, world.Map.Title);
 
 				var saveButton = panel.Get<ButtonWidget>("SAVE_BUTTON");
-				saveButton.IsDisabled = () => Busy || searching || string.IsNullOrWhiteSpace(saveTextField.Text);
+				saveButton.IsDisabled = () => Busy || leaving || sharing || searching || string.IsNullOrWhiteSpace(saveTextField.Text);
 				saveButton.GetText = () => FluentProvider.GetMessage(savedSuccessfully ? "button-gamesave-leave-game" : "button-gamesave-browser-panel-save");
-				saveButton.OnClick = () =>
-				{
-					if (savedSuccessfully)
-						IngameMenuLogic.OnQuit(world);
-					else
-						Save(world);
-				};
+				BindSaveAction(saveButton, () => savedSuccessfully, () => Save(world), cancelButton.OnClick, ConfirmLeave);
 				saveButton.IsVisible = () => !managing;
 
 				var saveWidgets = panel.Get("SAVE_WIDGETS");
@@ -308,11 +306,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				loadButton.OnClick = Load;
 			}
 
+			if (sovietArchive)
+				CreateConsoleArchive();
 			refreshGames = () => LoadGames(gameTemplate, newTemplate, world);
-			if (isSavePanel || Directory.Exists(baseSavePath))
-				refreshGames();
-			else if (usesArchiveLayout)
-				gameList.RemoveChildren();
+			refreshGames();
 			if (usesArchiveLayout)
 				LayoutArchive();
 
@@ -321,7 +318,6 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			renameButton.OnClick = () =>
 			{
 				var initialName = Path.GetFileNameWithoutExtension(selectedSave);
-				var invalidChars = Path.GetInvalidFileNameChars();
 
 				ConfirmationDialogs.TextInputPrompt(modData,
 					RenameSaveTitle,
@@ -338,10 +334,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 						if (newName == initialName)
 							return false;
 
-						if (string.IsNullOrWhiteSpace(newName))
-							return false;
-
-						if (newName.IndexOfAny(invalidChars) >= 0)
+						if (!SaveDirectory.ValidName(newName))
 							return false;
 
 						if (File.Exists(Path.Combine(Path.GetDirectoryName(selectedSave), newName + ".orasav")))
@@ -358,7 +351,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				ConfirmationDialogs.ButtonPrompt(modData,
 					title: DeleteSaveTitle,
 					text: DeleteSavePrompt,
-					textArguments: new object[] { "save", Path.GetFileNameWithoutExtension(selectedSave) },
+					textArguments: new object[] { "save", SaveDirectory.DisplayName(baseSavePath, selectedSave) },
 					onConfirm: () =>
 					{
 						Delete(selectedSave);
@@ -403,10 +396,13 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		public override void Tick()
 		{
+			if (loading && loadManager != null && Game.RunTime >= loadDeadline)
+				AbortLocalLoad(loadManager);
+
 			if (!usesArchiveLayout)
 				return;
 			var size = Game.Renderer.Resolution;
-			var snapshot = IosScreenMetrics.SnapshotFor(size);
+			var snapshot = IosScreenMetrics.SnapshotFor(size, forTouchControls: sovietArchive && Platform.IsTouchFirst);
 			if (size != archiveSize || snapshot.SafeBounds != archiveSafe || snapshot.NativePointSize != archivePoints)
 				LayoutArchive();
 		}
@@ -414,9 +410,16 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		void LayoutArchive()
 		{
 			archiveSize = Game.Renderer.Resolution;
-			var snapshot = IosScreenMetrics.SnapshotFor(archiveSize);
+			var snapshot = IosScreenMetrics.SnapshotFor(archiveSize, forTouchControls: sovietArchive && Platform.IsTouchFirst);
 			archiveSafe = snapshot.SafeBounds;
 			archivePoints = snapshot.NativePointSize;
+			if (sovietArchive)
+			{
+				LayoutConsoleArchive(snapshot);
+				LayoutArchiveRows();
+				return;
+			}
+
 			var policy = IosMenuLayoutPolicy.Create(Platform.IsTouchFirst, snapshot);
 			var gap = Math.Clamp(archiveSafe.Width / 78, 5, 14);
 			var pad = Math.Max(8, archiveSafe.Width * 16 / 627);
@@ -548,6 +551,176 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			LayoutArchiveRows();
 		}
 
+		// Keep four real rows per page. On short landscape displays move the page
+		// controls beside the title instead of taking a touch target from every row.
+		internal readonly struct ConsoleArchiveLayout
+		{
+			public readonly WidgetBounds Logo, Title, Search, Paging, LeftPanel, RightPanel, List, Preview, Field, Footer;
+			public readonly bool Compact;
+			public readonly int Gap, Padding;
+
+			public ConsoleArchiveLayout(IosScreenSnapshot screen)
+			{
+				var safe = screen.SafeBounds;
+				Compact = safe.Height < screen.LogicalPoints(560);
+				Gap = screen.LogicalPoints(Compact ? 5 : 12);
+				Padding = screen.LogicalPoints(Compact ? 5 : 16);
+				var edge = Compact ? 2 * Gap : Math.Max(Padding, safe.Width / 24);
+				var left = safe.X + edge;
+				var width = Math.Max(1, safe.Width - 2 * edge);
+				var control = screen.LogicalPoints(Compact ? 48 : 58);
+				var top = safe.Top + Gap;
+				var right = left + width;
+				Footer = new WidgetBounds(left, safe.Bottom - Gap - control, width, control);
+				Logo = new WidgetBounds(left, top, Math.Min(width / 5, screen.LogicalPoints(Compact ? 124 : 218)), control);
+				Search = new WidgetBounds(right - control, top, control, control);
+				var titleTop = Compact ? top : Logo.Bottom + Gap;
+				var bodyY = titleTop + control + Gap;
+				var height = Math.Max(1, Footer.Y - Gap - bodyY);
+				var listWidth = Math.Max(1, (width - Gap) / 2);
+				LeftPanel = new WidgetBounds(left, bodyY, listWidth, height);
+				RightPanel = new WidgetBounds(left + listWidth + Gap, bodyY, Math.Max(1, width - listWidth - Gap), height);
+				var pageWidth = Math.Min(listWidth - 2 * Padding, 3 * control + Gap * 2);
+				var pageRight = Compact ? Search.X - Gap : LeftPanel.Right - Padding;
+				Paging = new WidgetBounds(pageRight - pageWidth, Compact ? top : bodyY + Gap / 2, pageWidth, control);
+				var titleX = Compact ? Logo.Right + 2 * Gap : left;
+				Title = new WidgetBounds(titleX, titleTop, Math.Max(1, (Compact ? Paging.X - Gap : right) - titleX), control);
+				var contentY = Compact ? bodyY + Padding : Paging.Bottom + Gap / 2;
+				var bottom = LeftPanel.Bottom - Padding;
+				List = new WidgetBounds(left + Padding, contentY, Math.Max(1, listWidth - 2 * Padding), Math.Max(1, bottom - contentY));
+				Field = new WidgetBounds(RightPanel.X + Padding, bottom - control, Math.Max(1, RightPanel.Width - 2 * Padding), control);
+				Preview = new WidgetBounds(Field.X, contentY, Field.Width, Math.Max(1, Field.Y - Gap - contentY));
+			}
+		}
+
+		void CreateConsoleArchive()
+		{
+			var art = new ContainerWidget { Id = "ARCHIVE_CONSOLE" };
+			panel.AddChild(art);
+			panel.Children.Remove(art);
+			panel.Children.Insert(0, art);
+			art.AddChild(new SovietMenuRail { Id = "SAVE_RAIL" });
+			art.AddChild(new BackgroundWidget { Id = "LIST_PANEL", Background = "soviet-console-panel" });
+			art.AddChild(new BackgroundWidget { Id = "DETAIL_PANEL", Background = "soviet-console-panel" });
+			var chinese = FluentProvider.CurrentLanguage.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+			art.AddChild(new LabelWidget(modData) { Id = "ARCHIVE_ACCENT", GetText = () => isSavePanel ? "S A V E   G A M E" : "L O A D   G A M E" });
+			art.AddChild(new LabelWidget(modData) { Id = "LIST_CAPTION", GetText = () => chinese ? "本地存档" : "Local saves" });
+			art.AddChild(new LabelWidget(modData) { Id = "DETAIL_CAPTION", GetText = () => chinese ? "战场信息" : "Battlefield" });
+
+			((BackgroundWidget)panel).Background = "nh-front-inner";
+			foreach (var id in new[] { "ARCHIVE_SURFACE", "ARCHIVE_BODY", "FOOTER_FRAME", "SEARCH_FRAME", "NAME_CAPTION", "MAP_SURFACE", "CAPTION_SURFACE" })
+				panel.Get(id).IsVisible = () => false;
+			panel.Get<BackgroundWidget>("SAVE_SEARCH_PAGE").Background = "nh-front-inner";
+			panel.Get<ButtonWidget>("CANCEL_BUTTON").IsVisible = () => !Busy;
+			panel.Get<ButtonWidget>("CANCEL_BUTTON").GetText = () => FluentProvider.GetMessage(savedSuccessfully ? "button-gamesave-return-game" : "button-back");
+			panel.Get<ButtonWidget>("DELETE_BUTTON").GetColor = () => Color.FromArgb(255, 255, 168, 145);
+			panel.Get("SAVE_WIDGETS").IsVisible = () => isSavePanel && !Busy && !savedSuccessfully && !managing;
+			panel.Get<LabelWidget>("EMPTY_SAVES").WordWrap = true;
+			panel.Get<LabelWidget>("EMPTY_SAVES").AlignIndividualLines = true;
+			panel.Get("DETAIL_TITLE").IsVisible = () => !isSavePanel && selectedSave != null;
+			panel.Get<ImageWidget>("DETAIL_BATTLEFIELD").CornerRadius = 0;
+			panel.Get<MapPreviewWidget>("DETAIL_MAP").CornerRadius = 0;
+			search.Background = "soviet-console-card";
+			if (isSavePanel)
+				saveTextField.Background = "soviet-console-card";
+			gameList.Background = null;
+			gameList.BorderWidth = gameList.TopBottomSpacing = 0;
+		}
+
+		void LayoutConsoleArchive(IosScreenSnapshot screen)
+		{
+			var layout = new ConsoleArchiveLayout(screen);
+			var gap = layout.Gap;
+			var footer = layout.Footer;
+			var control = footer.Height;
+			panel.Bounds = new WidgetBounds(0, 0, archiveSize.Width, archiveSize.Height);
+			var art = panel.Get("ARCHIVE_CONSOLE");
+			art.Bounds = panel.Bounds;
+			art.Get("SAVE_RAIL").Bounds = new WidgetBounds(0, 0, archiveSize.Width, layout.Logo.Bottom + gap / 2);
+			art.Get("LIST_PANEL").Bounds = layout.LeftPanel;
+			art.Get("DETAIL_PANEL").Bounds = layout.RightPanel;
+			SovietMenuRail.PlaceBrand(panel.Get<ImageWidget>("TITLE_ACCENT"), layout.Logo);
+			var title = panel.Get<LabelWidget>(isSavePanel ? "SAVE_TITLE" : "LOAD_TITLE");
+			SovietMenuRail.PlaceTitle(title, art.Get<LabelWidget>("ARCHIVE_ACCENT"), layout.Title, gap);
+
+			void Heading(string id, int left, int right)
+			{
+				var label = art.Get<LabelWidget>(id);
+				label.Bounds = new WidgetBounds(left, layout.Paging.Y, Math.Max(1, right - left), control);
+				label.CenterVerticallyOnGlyphs = true;
+				label.Font = SaveCaptionFits(label.GetText(), "BigBold", label.Bounds) ? "BigBold" : "SettingsBold";
+				label.TextColor = Color.FromArgb(255, 249, 242, 227);
+				label.Visible = !layout.Compact && SaveCaptionFits(label.GetText(), label.Font, label.Bounds);
+			}
+
+			Heading("LIST_CAPTION", layout.List.X, layout.Paging.X - gap);
+			Heading("DETAIL_CAPTION", layout.Field.X, layout.Field.Right);
+			var page = layout.Paging;
+			var arrowWidth = Math.Min(control, page.Width / 3);
+			panel.Get("PREVIOUS_PAGE").Bounds = new WidgetBounds(page.X, page.Y, arrowWidth, control);
+			panel.Get("NEXT_PAGE").Bounds = new WidgetBounds(page.Right - arrowWidth, page.Y, arrowWidth, control);
+			var count = panel.Get<LabelWidget>("PAGE_NUMBER");
+			count.Bounds = new WidgetBounds(page.X + arrowWidth, page.Y, page.Width - 2 * arrowWidth, control);
+			count.Font = count.Bounds.Width >= 80 ? "SettingsBold" : "Bold";
+			gameList.ItemSpacing = gap;
+			archiveListArea = layout.List;
+			panel.Get("EMPTY_SAVES").Bounds = layout.List;
+
+			var details = panel.Get("SAVE_DETAILS");
+			var preview = layout.Preview;
+			details.Bounds = new WidgetBounds(preview.X, preview.Y, preview.Width, layout.Field.Bottom - preview.Y);
+			details.Get("DETAIL_MAP").Bounds = new WidgetBounds(0, 0, preview.Width, preview.Height);
+			details.Get("DETAIL_BATTLEFIELD").Bounds = details.Get("DETAIL_MAP").Bounds;
+			var caption = details.Get<LabelWidget>("DETAIL_TITLE");
+			caption.Bounds = new WidgetBounds(0, layout.Field.Y - preview.Y, preview.Width, control);
+			caption.Font = layout.Compact ? "SettingsBold" : "IosTouchLabel";
+			if (isSavePanel)
+			{
+				panel.Get("SAVE_WIDGETS").Bounds = layout.Field;
+				saveTextField.Bounds = new WidgetBounds(0, 0, layout.Field.Width, control);
+			}
+
+			var primary = isSavePanel ? "SAVE_BUTTON" : "LOAD_BUTTON";
+			var actions = PresentSaveShare == null
+				? new[] { "CANCEL_BUTTON", "RENAME_BUTTON", "DELETE_BUTTON", primary }
+				: new[] { "CANCEL_BUTTON", "SHARE_BUTTON", "RENAME_BUTTON", "DELETE_BUTTON", primary };
+			LayoutFooterButtons(actions, footer.X, footer.Y, footer.Width, control, gap);
+			LayoutSearch(footer.X, layout.Search.Y, footer.Width, control, gap, footer.Y);
+			var icon = control * 2 / 3;
+			panel.Get("SEARCH_ICON").Bounds = new WidgetBounds((control - icon) / 2, (control - icon) / 2, icon, icon);
+			foreach (var id in actions.Concat(new[] { "PREVIOUS_PAGE", "NEXT_PAGE", "SEARCH_BUTTON", "SEARCH_BACK", "SEARCH_APPLY" }))
+			{
+				var button = panel.Get<ButtonWidget>(id);
+				var highlighted = id == (savedSuccessfully ? "CANCEL_BUTTON" : primary) || id == "SEARCH_APPLY";
+				button.Background = highlighted ? "soviet-console-primary" : "soviet-console-control";
+				button.Font = SaveCaptionFits(button.GetText(), "BigBold", button.Bounds) ? "BigBold" :
+					SaveCaptionFits(button.GetText(), "SettingsBold", button.Bounds) ? "SettingsBold" : "Bold";
+				button.TruncateLabel = true;
+				button.Shadow = false;
+			}
+
+			var progressHeight = Math.Clamp(control / 6, 4, 16);
+			var busyWidth = panel.Get(primary).Bounds.X - gap - footer.X;
+			panel.Get("SAVE_BUSY").Bounds = savedSuccessfully ? layout.Field : new WidgetBounds(footer.X, footer.Y, busyWidth, control - progressHeight - 4);
+			panel.Get("SAVE_PROGRESS").Bounds = new WidgetBounds(footer.X, footer.Bottom - progressHeight, busyWidth, progressHeight);
+		}
+
+		void LayoutSearch(int left, int top, int width, int control, int gap, int footerY)
+		{
+			var searchButton = panel.Get("SEARCH_BUTTON");
+			searchButton.Bounds = new WidgetBounds(left + width - control, top, control, control);
+			searchButton.Get("SEARCH_ICON").Bounds = new WidgetBounds(0, 0, control, control);
+			var searchPage = panel.Get("SAVE_SEARCH_PAGE");
+			searchPage.Bounds = panel.Bounds;
+			searchPage.Get("SEARCH_FRAME").Bounds = new WidgetBounds(0, 0, panel.Bounds.Width, panel.Bounds.Height);
+			var fieldWidth = Math.Min(640, width);
+			panel.Get("SAVE_SEARCH_CONTAINER").Bounds = new WidgetBounds(left + (width - fieldWidth) / 2, top + gap, fieldWidth, control);
+			search.Bounds = new WidgetBounds(0, 0, fieldWidth, control);
+			panel.Get("SAVE_SEARCH_HINT").Bounds = new WidgetBounds(14, 0, Math.Max(1, fieldWidth - 28), control);
+			searchPage.Get("SEARCH_BACK").Bounds = new WidgetBounds(left, footerY, (width - gap) / 2, control);
+			searchPage.Get("SEARCH_APPLY").Bounds = new WidgetBounds(left + (width + gap) / 2, footerY, (width - gap) / 2, control);
+		}
+
 		void LayoutSaveArchive(int gap, int control)
 		{
 			var chassis = panel.Get<SaveGalleryFrameWidget>("ARCHIVE_BODY");
@@ -575,6 +748,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var bodyHeight = Math.Max(1, footerY - gap - bodyTop);
 			var listWidth = Math.Max(1, (width - gap) * 43 / 100);
 			archiveListArea = new WidgetBounds(left, bodyTop, listWidth, Math.Max(1, bodyHeight - control - gap));
+			panel.Get("EMPTY_SAVES").Bounds = new WidgetBounds(left, bodyTop, width, archiveListArea.Height);
 			var details = panel.Get("SAVE_DETAILS");
 			var right = left + listWidth + gap;
 			var rightWidth = Math.Max(1, width - listWidth - gap);
@@ -594,21 +768,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			}
 			var caption = details.Get<LabelWidget>("DETAIL_TITLE");
 			caption.IsVisible = () => false;
-			var searchButton = panel.Get("SEARCH_BUTTON");
-			searchButton.Bounds = new WidgetBounds(left + width - control, top, control, control);
-			searchButton.Get("SEARCH_ICON").Bounds = new WidgetBounds(0, 0, control, control);
-			var searchPage = panel.Get("SAVE_SEARCH_PAGE");
-			searchPage.Bounds = panel.Bounds;
-			searchPage.Get("SEARCH_FRAME").Bounds = new WidgetBounds(0, 0, panel.Bounds.Width, panel.Bounds.Height);
-			var fieldWidth = Math.Min(640, width);
-			panel.Get("SAVE_SEARCH_CONTAINER").Bounds = new WidgetBounds(left + (width - fieldWidth) / 2, top + gap, fieldWidth, control);
-			search.Bounds = new WidgetBounds(0, 0, fieldWidth, control);
-			panel.Get("SAVE_SEARCH_HINT").Bounds = new WidgetBounds(14, 0, Math.Max(1, fieldWidth - 28), control);
-			searchPage.Get("SEARCH_BACK").Bounds = new WidgetBounds(left, footerY, (width - gap) / 2, control);
-			searchPage.Get("SEARCH_APPLY").Bounds = new WidgetBounds(left + (width + gap) / 2, footerY, (width - gap) / 2, control);
+			LayoutSearch(left, top, width, control, gap, footerY);
 
 			var back = panel.Get<ButtonWidget>("CANCEL_BUTTON");
-			back.Background = "lobby-metal-control";
+			back.Background = savedSuccessfully ? "lobby-metal-primary" : "lobby-metal-control";
 			back.GetText = () => FluentProvider.GetMessage(savedSuccessfully ? "button-gamesave-return-game" : "button-back");
 			var footerActions = new List<string>();
 			if (PresentSaveShare != null)
@@ -616,7 +779,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			footerActions.AddRange(new[] { "RENAME_BUTTON", "DELETE_BUTTON", "CANCEL_BUTTON", isSavePanel ? "SAVE_BUTTON" : "LOAD_BUTTON" });
 			LayoutFooterButtons(footerActions.ToArray(), left, footerY, width, control, gap);
 			var primary = panel.Get<ButtonWidget>(isSavePanel ? "SAVE_BUTTON" : "LOAD_BUTTON");
-			primary.Background = "lobby-metal-primary";
+			primary.Background = savedSuccessfully ? "lobby-metal-control" : "lobby-metal-primary";
 			panel.Get("MANAGE_BUTTON").Bounds = new WidgetBounds(right + rightWidth - control, bodyTop + previewHeight + gap, control, control);
 			var pageWidth = Math.Min(60, listWidth / 3);
 			var pageX = left + (listWidth - 3 * pageWidth) / 2;
@@ -739,6 +902,15 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var title = row.Get<LabelWidget>("TITLE");
 			title.Font = "SettingsBold";
 			var date = row.GetOrNull<LabelWidget>("DATE");
+			if (sovietArchive)
+			{
+				row.CornerRadius = 0;
+				if (row.Background != "soviet-console-card")
+					row.SetBackground("soviet-console-card");
+				title.GetColor = () => Color.FromArgb(255, 250, 244, 230);
+				title.Font = rowHeight >= 64 ? "BigBold" : "SettingsBold";
+			}
+
 			if (date == null)
 			{
 				row.Get("ADD_MARK").IsVisible = () => false;
@@ -752,6 +924,36 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				row.Get(id).IsVisible = () => false;
 			var padding = Math.Max(8, gap);
 			var innerWidth = Math.Max(1, width - 2 * padding);
+			if (sovietArchive)
+			{
+				date.GetColor = () => row.IsSelected() ? Color.FromArgb(255, 255, 221, 188) : Color.FromArgb(255, 193, 189, 182);
+				var number = row.GetOrNull<LabelWidget>("SLOT_NUMBER");
+				if (number == null)
+				{
+					number = new LabelWidget(modData) { Id = "SLOT_NUMBER", Align = TextAlign.Center, CenterVerticallyOnGlyphs = true };
+					row.AddChild(number);
+				}
+
+				var slot = (archivePage * pageSize + index + (isSavePanel ? 0 : 1)).ToString("D2", CultureInfo.InvariantCulture);
+				number.GetText = () => slot;
+				number.TextColor = Color.FromArgb(255, 247, 190, 110);
+				number.Font = rowHeight >= 72 ? "SettingsTitle" : "SettingsBold";
+				var marker = Math.Max(2 * padding, Game.Renderer.Fonts[number.Font].Measure(slot).X + padding);
+				number.Visible = width >= 320 && rowHeight >= 56;
+				if (number.Visible)
+				{
+					number.Bounds = new WidgetBounds(padding, 0, marker, rowHeight);
+					var x = number.Bounds.Right + padding;
+					var h = rowHeight * 56 / 100;
+					title.Bounds = new WidgetBounds(x, 0, Math.Max(1, width - x - padding), h);
+					title.Align = TextAlign.Left;
+					date.Bounds = new WidgetBounds(x, h, title.Bounds.Width, rowHeight - h);
+					date.Align = TextAlign.Left;
+					date.Font = SaveCaptionFits(date.GetText(), "SettingsRegular", date.Bounds) ? "SettingsRegular" : "Regular";
+					return;
+				}
+			}
+
 			var dateWidth = Math.Min(innerWidth / 2, Game.Renderer.Fonts["Regular"].Measure(date.GetText()).X + padding);
 			title.Bounds = new WidgetBounds(padding, 0, Math.Max(1, innerWidth - dateWidth - padding), rowHeight);
 			title.Align = TextAlign.Left;
@@ -818,12 +1020,13 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				gameList.AddChild(item);
 			}
 
-			var savePaths = (Directory.Exists(baseSavePath) ? Directory.GetFiles(baseSavePath, "*.orasav", SearchOption.AllDirectories) : Array.Empty<string>())
-				.OrderByDescending(p => File.GetLastWriteTime(p))
-				.ToList();
+			var saves = SaveDirectory.List(baseSavePath, out var failed);
+			if (!isSavePanel && saves.Count == 0)
+				emptyMessage = SaveDirectory.EmptyMessage(baseSavePath, failed);
 
-			foreach (var savePath in savePaths)
+			foreach (var file in saves)
 			{
+				var savePath = file.FullName;
 				games.Add(savePath);
 
 				// Create the item manually so the click handlers can refer to itself
@@ -841,9 +1044,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 					item.OnDoubleClick = Load;
 
 				var label = item.Get<LabelWithTooltipWidget>("TITLE");
-				BindSaveTitle(label, () => Path.GetFileNameWithoutExtension(item.ItemKey));
+				var title = SaveDirectory.DisplayName(baseSavePath, savePath);
+				BindSaveTitle(label, () => title);
 
-				var date = File.GetLastWriteTime(savePath).ToString("MM-dd HH:mm", CultureInfo.CurrentCulture);
+				var date = file.LastWriteTime.ToString("MM-dd HH:mm", CultureInfo.CurrentCulture);
 				item.Get<LabelWidget>("DATE").GetText = () => date;
 
 				if (usesArchiveLayout)
@@ -903,7 +1107,8 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 						continue;
 
 					item.ItemKey = newPath;
-					BindSaveTitle(item.Get<LabelWithTooltipWidget>("TITLE"), () => Path.GetFileNameWithoutExtension(item.ItemKey));
+					var title = SaveDirectory.DisplayName(baseSavePath, newPath);
+					BindSaveTitle(item.Get<LabelWithTooltipWidget>("TITLE"), () => title);
 				}
 
 				if (selectedSave == oldPath)
@@ -959,7 +1164,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		void Select(string savePath)
 		{
+			var reset = savedSuccessfully && selectedSave != savePath;
 			selectedSave = savePath;
+			if (reset)
+				SetSaveResult(false);
 			selectedMap = savePath != null && usesArchiveLayout
 				? ResolveArchivePreview(gameList.Children.OfType<ScrollItemWidget>().FirstOrDefault(item => item.ItemKey == savePath))
 				: null;
@@ -1031,14 +1239,19 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		void Load()
 		{
-			if (Busy || selectedSave == null)
+			if (Busy || searching || selectedSave == null)
 				return;
 
-			// Parse the save to find the map UID
+			// Check the selected slot again, including its profile and any parent folders.
+			var key = SaveDirectory.Key(baseSavePath, selectedSave);
+			MapPreview map;
 			Session.Global settings;
 			try
 			{
-				settings = GameSave.ReadPreviewSettings(selectedSave);
+				settings = GameSave.ReadPreviewSettings(SaveDirectory.Resolve(baseSavePath, key, true));
+				if (string.IsNullOrEmpty(settings.Map))
+					throw new InvalidDataException("Missing saved map.");
+				map = modData.MapCache[settings.Map];
 			}
 			catch (Exception ex)
 			{
@@ -1046,25 +1259,24 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				ShowLoadError("notification-save-load-failed");
 				return;
 			}
-			var map = modData.MapCache[settings.Map];
-			if (map.Status != MapStatus.Available)
+			if (map?.Status != MapStatus.Available)
 			{
 				ShowLoadError("notification-save-map-unavailable");
 				return;
 			}
 
 			loading = true;
-			SaveProgressPresentation.Begin(true, Path.GetFileNameWithoutExtension(selectedSave), selectedSave);
-
-			var orders = new List<Order>()
-			{
-				Order.FromTargetString("LoadGameSave", Path.GetFileName(selectedSave), true),
-				Order.Command($"state {Session.ClientState.Ready}")
-			};
-
 			try
 			{
+				SaveProgressPresentation.Begin(true, Path.GetFileNameWithoutExtension(selectedSave), selectedSave);
+				var orders = new[]
+				{
+					Order.FromTargetString("LoadGameSave", key, true),
+					Order.Command($"state {Session.ClientState.Ready}")
+				};
 				Game.CreateAndStartLocalServer(map.Uid, orders, settings.Skirmish, Path.GetFileNameWithoutExtension(selectedSave), selectedSave);
+				loadManager = Game.ActiveOrderManager;
+				loadDeadline = Game.RunTime + LocalLobbyTimeoutMs;
 			}
 			catch (Exception ex)
 			{
@@ -1076,12 +1288,31 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		void OnConnectionStateChanged(OrderManager manager, string password, NetworkConnection connection)
 		{
-			if (!loading || connection.ConnectionState != ConnectionState.NotConnected)
+			if (loading && connection.ConnectionState == ConnectionState.NotConnected && ReferenceEquals(manager, loadManager))
+				AbortLocalLoad(manager);
+		}
+
+		void AbortLocalLoad(OrderManager manager)
+		{
+			if (!ReferenceEquals(Game.ActiveOrderManager, manager) || loadManager == null)
 				return;
 
-			loading = false;
-			Game.Disconnect();
-			ShowLoadError("notification-save-load-failed");
+			loadManager = null;
+
+			GameSaveProgress.Cancel();
+			Game.RunAfterTick(() =>
+			{
+				if (disposed || !loading || !ReferenceEquals(Game.ActiveOrderManager, manager))
+					return;
+
+				loading = false;
+				Game.Disconnect();
+				Ui.ResetAll();
+				Game.HideCursor = false;
+				Game.LoadShellMap();
+				ConfirmationDialogs.ButtonPrompt(Game.ModData, "dialog-save-error-title", "notification-save-restore-failed",
+					onConfirm: () => { }, confirmText: "button-back");
+			});
 		}
 
 		void ShowLoadError(string message)
@@ -1091,9 +1322,40 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				onConfirm: () => { }, confirmText: "button-back");
 		}
 
+		// The right-hand button changes meaning after the write. A second tap must
+		// ask before leaving. Return follows the primary action, never Leave.
+		internal static void BindSaveAction(ButtonWidget button, Func<bool> completed, Action save, Action back, Action confirmLeave)
+		{
+			button.DisableKeyRepeat = true;
+			button.OnKeyPress = _ => { if (completed()) back(); else save(); };
+			button.OnClick = () => { if (completed()) confirmLeave(); else save(); };
+		}
+
+		void ConfirmLeave()
+		{
+			if (disposed || leaving || !savedSuccessfully || !Game.IsCurrentWorld(saveWorld))
+				return;
+
+			ConfirmationDialogs.ButtonPrompt(modData,
+				title: "dialog-leave-mission.title",
+				text: "dialog-leave-mission.prompt",
+				onConfirm: () =>
+				{
+					if (disposed || leaving || !savedSuccessfully || !Game.IsCurrentWorld(saveWorld))
+						return;
+
+					leaving = true;
+					IngameMenuLogic.OnQuit(saveWorld);
+				},
+				confirmText: "dialog-leave-mission.confirm",
+				onCancel: () => { },
+				cancelText: "dialog-leave-mission.cancel",
+				hideTitle: true);
+		}
+
 		void Save(World world)
 		{
-			if (saving)
+			if (Busy || searching)
 				return;
 			if (world.WorldActor.TraitOrDefault<GameSaveSnapshotProvider>() != null &&
 				!GameSaveSnapshotProvider.SupportsRuntimeState(world))
@@ -1101,24 +1363,32 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				ShowLoadError(ScriptedMapSaveUnsupported);
 				return;
 			}
-			var filename = saveTextField.Text + ".orasav";
-			var testPath = Path.Combine(
-				Platform.SupportDir,
-				"Saves",
-				modData.Manifest.Id,
-				modData.UserContentStorageVersion,
-				filename);
+			var name = saveTextField.Text;
+			if (!SaveDirectory.ValidName(name))
+			{
+				ShowLoadError("notification-save-invalid-name");
+				return;
+			}
+
+			var testPath = selectedSave != null && Path.GetFileNameWithoutExtension(selectedSave) == name
+				? selectedSave : Path.Combine(baseSavePath, name + ".orasav");
+			var filename = SaveDirectory.Key(baseSavePath, testPath);
+			if (world.WorldActor.TraitOrDefault<IGameSaveSnapshotProvider>() == null && !SaveDirectory.ValidLeaf(filename))
+			{
+				ShowLoadError("notification-save-invalid-name");
+				return;
+			}
 
 			void Inner()
 			{
 				saving = true;
-				savedSuccessfully = false;
+				SetSaveResult(false);
 				savingPath = testPath;
 				try { capturedBattlefield = Game.Renderer.CaptureBattlefieldThumbnail(SaveGalleryPreview.Width, SaveGalleryPreview.Height); }
 				catch (Exception ex) { Log.Write("debug", $"Battlefield capture unavailable: {ex.Message}"); }
-				SaveProgressPresentation.Begin(false, saveTextField.Text, selectedSave, capturedBattlefield);
 				try
 				{
+					SaveProgressPresentation.Begin(false, name, selectedSave, capturedBattlefield);
 					world.RequestGameSave(filename);
 				}
 				catch (Exception ex)
@@ -1133,7 +1403,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				ConfirmationDialogs.ButtonPrompt(modData,
 					title: OverwriteSaveTitle,
 					text: OverwriteSavePrompt,
-					textArguments: new object[] { "file", saveTextField.Text },
+					textArguments: new object[] { "file", SaveDirectory.DisplayName(baseSavePath, testPath) },
 					onConfirm: Inner,
 					confirmText: OverwriteSaveAccept,
 					onCancel: () => { });
@@ -1148,7 +1418,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				return;
 			saving = false;
 			if (success)
+			{
+				GameSaveProgress.Cancel(); // The legacy order-based writer has no progress callback.
 				SaveGalleryPreview.Write(savingPath, capturedBattlefield);
+			}
 			capturedBattlefield = null;
 			if (!success)
 			{
@@ -1156,10 +1429,22 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				ShowLoadError(GameSaveProgress.StorageFailure ? "notification-save-storage-failed" : "notification-save-write-failed");
 				return;
 			}
-			savedSuccessfully = true;
+			if (search != null)
+				search.Text = "";
+			defaultSaveFilename = SaveDirectory.NewName(baseSavePath, saveWorld.Map.Title);
 			refreshGames();
-			if (usesArchiveLayout) LayoutArchive();
 			Select(savingPath);
+			SetSaveResult(true);
+		}
+
+		void SetSaveResult(bool success)
+		{
+			if (savedSuccessfully == success)
+				return;
+
+			savedSuccessfully = success;
+			if (usesArchiveLayout)
+				LayoutArchive();
 		}
 
 		void OnGameStart()
@@ -1188,13 +1473,5 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			base.Dispose(disposing);
 		}
 
-		public static bool IsLoadPanelEnabled(Manifest mod)
-		{
-			var baseSavePath = Path.Combine(Platform.SupportDir, "Saves", mod.Id, Game.ModData != null && Game.ModData.Manifest.Id == mod.Id ? Game.ModData.UserContentStorageVersion : mod.Metadata.Version);
-			if (!Directory.Exists(baseSavePath))
-				return false;
-
-			return Directory.GetFiles(baseSavePath, "*.orasav", SearchOption.AllDirectories).Length > 0;
-		}
 	}
 }

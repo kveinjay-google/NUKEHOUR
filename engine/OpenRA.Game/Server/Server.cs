@@ -113,6 +113,9 @@ namespace OpenRA.Server
 		public readonly bool RestoringSave;
 		public bool IsMultiplayer => Type == ServerType.Dedicated || Type == ServerType.Multiplayer;
 
+		internal static bool CanEnableGameSaves(ServerType type, int humanPlayers) =>
+			(type is ServerType.Local or ServerType.Skirmish) && humanPlayers == 1;
+
 		public readonly List<Connection> Conns = new();
 
 		public Session LobbyInfo;
@@ -124,6 +127,7 @@ namespace OpenRA.Server
 		public MapPreview Map;
 		public MapStatusCache MapStatusCache;
 		public GameSave GameSave;
+		internal (string Key, GameSave Save, MapPreview Map)? PreparedLocalSave;
 		public HashSet<string> MapPool;
 
 		// Default to the next frame for ServerType.Local - MP servers take the value from the selected GameSpeed.
@@ -1362,13 +1366,8 @@ namespace OpenRA.Server
 					{
 						if (GameSave != null)
 						{
-							// Sanitize potentially malicious input
-							var filename = o.TargetString;
-							var invalidIndex = -1;
-							var invalidChars = Path.GetInvalidFileNameChars();
-							while ((invalidIndex = filename.IndexOfAny(invalidChars)) != -1)
-								filename = filename.Remove(invalidIndex, 1);
-
+							// Never turn a path into a different (possibly occupied) root slot.
+							var filename = o.TargetString ?? string.Empty;
 							var baseSavePath = Path.Combine(
 								Platform.SupportDir,
 								"Saves",
@@ -1377,7 +1376,11 @@ namespace OpenRA.Server
 
 							try
 							{
+								if (!SaveDirectory.ValidLeaf(filename))
+									throw new InvalidDataException("Invalid save filename.");
 								Directory.CreateDirectory(baseSavePath);
+								if ((File.GetAttributes(baseSavePath) & FileAttributes.ReparsePoint) != 0)
+									throw new IOException("Linked save directory.");
 								GameSave.Save(Path.Combine(baseSavePath, filename));
 								DispatchServerOrdersToClients(Order.FromTargetString("GameSaved", filename, true));
 							}
@@ -1397,28 +1400,26 @@ namespace OpenRA.Server
 						if (Type == ServerType.Dedicated || State >= ServerState.GameStarted)
 							break;
 
-						// Sanitize potentially malicious input
-						var filename = o.TargetString;
-						var invalidIndex = -1;
-						var invalidChars = Path.GetInvalidFileNameChars();
-						while ((invalidIndex = filename.IndexOfAny(invalidChars)) != -1)
-							filename = filename.Remove(invalidIndex, 1);
-
-						var savePath = Path.Combine(
-							Platform.SupportDir,
-							"Saves",
-							ModData.Manifest.Id,
-							ModData.UserContentStorageVersion,
-							filename);
-
 						GameSave loadedSave;
 						MapPreview savedMap;
 						try
 						{
-							loadedSave = new GameSave(savePath);
-							// Validate archived timing before mutating the active lobby.
-							loadedSave.Snapshot?.Rules?.CreateGameSpeed();
-							savedMap = loadedSave.Snapshot?.Rules is { } savedRules ? Map.WithSavedRules(savedRules) : Map;
+							if (!IsMultiplayer && RestoringSave && PreparedLocalSave is { } local)
+							{
+								if (local.Key != o.TargetString)
+									throw new InvalidDataException("The selected save changed.");
+								loadedSave = local.Save;
+								savedMap = local.Map;
+								PreparedLocalSave = null;
+							}
+							else
+							{
+								var root = Path.Combine(Platform.SupportDir, "Saves", ModData.Manifest.Id, ModData.UserContentStorageVersion);
+								loadedSave = new GameSave(SaveDirectory.Resolve(root, o.TargetString, false));
+								// Validate archived timing before mutating the active lobby.
+								loadedSave.Snapshot?.Rules?.CreateGameSpeed();
+								savedMap = loadedSave.Snapshot?.Rules is { } savedRules ? Map.WithSavedRules(savedRules) : Map;
+							}
 							if (loadedSave.Snapshot != null && (IsMultiplayer || LobbyInfo.NonBotClients.Count() != 1 ||
 								loadedSave.GlobalSettings.ReconnectionEnabled))
 								throw new InvalidDataException("Direct saves require a local single-player server.");
@@ -1738,9 +1739,8 @@ namespace OpenRA.Server
 				if (repairedBotControllers > 0)
 					Log.Write("server", $"Repaired {repairedBotControllers} stale bot controller assignment(s) before game start.");
 
-				// Enable game saves for singleplayer missions only
-				// TODO: Enable for multiplayer (non-dedicated servers only) once the lobby UI has been created
-				LobbyInfo.GlobalSettings.GameSavesEnabled = Type != ServerType.Dedicated && LobbyInfo.NonBotClients.Count() == 1;
+				// A LAN host with only bots still uses a multiplayer connection and cannot take a local snapshot.
+				LobbyInfo.GlobalSettings.GameSavesEnabled = CanEnableGameSaves(Type, LobbyInfo.NonBotClients.Count());
 
 				// Player list for win/loss tracking
 				// HACK: NonCombatant and non-Playable players are set to null to simplify replay tracking

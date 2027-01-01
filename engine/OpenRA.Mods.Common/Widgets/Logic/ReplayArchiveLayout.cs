@@ -9,6 +9,12 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		public static ReplayArchiveLayout ForScreen(bool mobile, IosScreenSnapshot screen) =>
 			mobile ? Build(screen.SafeBounds, screen.IsCompactPhone, !screen.IsCompactPhone, screen.LogicalPerPoint) :
 			Create(new Rectangle(0, 0, screen.EffectiveSize.Width, screen.EffectiveSize.Height), false, 1);
+		internal static ReplayArchiveLayout ForConsole(bool mobile, IosScreenSnapshot screen) =>
+			Build(screen.SafeBounds, mobile && screen.IsCompactPhone, mobile && !screen.IsCompactPhone,
+				mobile ? screen.LogicalPerPoint : 1, true);
+
+		internal Rectangle Search => new Rectangle(List.Left, Header.Bottom - RowHeight, List.Width, RowHeight);
+		internal Rectangle Recording => new Rectangle(Details.Left, Search.Y, Details.Width, RowHeight);
 		public Rectangle Header { get; private set; }
 		public Rectangle Filters { get; private set; }
 		public Rectangle List { get; private set; }
@@ -18,15 +24,15 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		public int RowHeight { get; private set; }
 		public static ReplayArchiveLayout Create(Rectangle safe, bool phone, double scale) => Build(safe, phone, false, scale);
 		public static ReplayArchiveLayout CreateTablet(Rectangle safe, double scale) => Build(safe, false, true, scale);
-		static ReplayArchiveLayout Build(Rectangle safe, bool phone, bool tablet, double scale)
+		static ReplayArchiveLayout Build(Rectangle safe, bool phone, bool tablet, double scale, bool console = false)
 		{
 			var gap = Math.Max(8, (int)(8 * scale));
 			var inset = phone ? Math.Max(2, (int)(2 * scale)) : Math.Max(16, (int)(16 * scale));
-			var x = safe.X + inset;
-			var width = Math.Max(1, safe.Width - inset * 2);
+			var x = safe.X + (console ? Math.Max(inset, safe.Width / (phone ? 64 : 24)) : inset);
+			var width = Math.Max(1, safe.Width - (x - safe.X) * 2);
 			var row = Math.Max(36, (int)((phone ? 48 : tablet ? 56 : 40) * scale));
 			var top = safe.Y + inset;
-			var header = new Rectangle(x, top, width, row + 48);
+			var header = new Rectangle(x, top, width, console ? 2 * row + gap : row + 48);
 			var footer = safe.Bottom - inset - row;
 			var y = header.Bottom + gap;
 			var height = Math.Max(1, footer - gap - y);

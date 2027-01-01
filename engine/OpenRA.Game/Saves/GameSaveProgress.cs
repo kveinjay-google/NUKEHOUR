@@ -31,8 +31,9 @@ namespace OpenRA.Saves
 		{
 			if (!Active)
 				return;
+			// The file is committed or the world has started. Drawing a final frame here
+			// can turn an unrelated rendering error into a failed save or restore.
 			Percentage = 100;
-			Game.ModData?.LoadScreen?.Display();
 			Active = false;
 		}
 

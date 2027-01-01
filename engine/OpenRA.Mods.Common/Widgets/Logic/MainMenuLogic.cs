@@ -226,6 +226,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		readonly World world;
 		readonly ContentInstallerFileSystemLoader contentInstaller;
 		readonly Widget mainMenu;
+		readonly Widget sovietFront;
 		readonly Widget singleplayerMenu;
 		readonly Widget[] singleplayerControls;
 		readonly Widget[] mainMenuControls;
@@ -247,7 +248,8 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		static Session skirmishRoomToRestore;
 		static string pendingRankedResultMatchId;
 		static string pendingRankedResultOpponent;
-		MenuType SingleplayerOrMain => hasSingleplayerMenu ? MenuType.Singleplayer : MenuType.Main;
+		bool UsesSovietFront => sovietFront != null && Game.Settings.Game.MenuTheme == MenuThemeMode.SovietMetal;
+		MenuType SingleplayerOrMain => hasSingleplayerMenu || UsesSovietFront ? MenuType.Singleplayer : MenuType.Main;
 
 		bool newsOpen;
 
@@ -273,14 +275,17 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			this.modData = modData;
 
 			rootMenu = widget;
+			sovietFront = widget.GetOrNull("SOVIET_FRONT");
 			ConfigureSchemeCBackgrounds(widget);
 			var versionLabel = widget.GetOrNull("VERSION_LABEL");
 			if (versionLabel != null && Platform.IsIOS)
 				versionLabel.Visible = false;
+			else if (versionLabel != null && sovietFront != null)
+				versionLabel.IsVisible = () => versionLabel.Visible && !UsesSovietFront;
 
 			// Menu buttons
 			mainMenu = widget.Get("MAIN_MENU");
-			mainMenu.IsVisible = () => menuType == MenuType.Main;
+			mainMenu.IsVisible = () => menuType == MenuType.Main && !UsesSovietFront;
 
 			var singleplayerButton = mainMenu.Get<ButtonWidget>("SINGLEPLAYER_BUTTON");
 			singleplayerButton.OnClick = () =>
@@ -415,12 +420,14 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 			// Singleplayer menu
 			var hasMaps = modData.MapCache.Any(p => p.Visibility.HasFlag(MapVisibility.Lobby));
+			if (sovietFront != null)
+				ConfigureSovietFront(hasMaps, hasMissions, resourceButton);
 			singleplayerMenu = widget.GetOrNull("SINGLEPLAYER_MENU");
 			hasSingleplayerMenu = singleplayerMenu != null;
 			singleplayerButton.Disabled = !hasSingleplayerMenu && !hasMaps;
 			if (singleplayerMenu != null)
 			{
-				singleplayerMenu.IsVisible = () => menuType == MenuType.Singleplayer;
+				singleplayerMenu.IsVisible = () => menuType == MenuType.Singleplayer && !UsesSovietFront;
 				ConfigureRasterWordmarkImage(
 					singleplayerMenu.GetOrNull<ImageWidget>("SINGLEPLAYER_MENU_TITLE"), "singleplayer");
 
@@ -437,7 +444,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 				var loadButton = singleplayerMenu.Get<ButtonWidget>("LOAD_BUTTON");
 				ConfigureRasterWordmark(loadButton, "load");
-				loadButton.IsDisabled = () => !GameSaveBrowserLogic.IsLoadPanelEnabled(modData.Manifest);
+				loadButton.Disabled = false;
 				loadButton.OnClick = OpenGameSaveBrowserPanel;
 
 				var encyclopediaButton = singleplayerMenu.GetOrNull<ButtonWidget>("ENCYCLOPEDIA_BUTTON");
@@ -562,6 +569,65 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			Game.OnShellmapLoaded += OpenMenuBasedOnLastGame;
 
 			DiscordService.UpdateStatus(DiscordState.InMenu);
+		}
+
+		void ConfigureSovietFront(bool hasMaps, bool hasMissions, ButtonWidget resourceButton)
+		{
+			sovietFront.IsVisible = () => UsesSovietFront && (menuType == MenuType.Main || menuType == MenuType.Singleplayer);
+			foreach (var id in new[] { "FRONT_SINGLEPLAYER", "FRONT_MULTIPLAYER", "FRONT_REPLAYS", "FRONT_SETTINGS" })
+				sovietFront.Get(id).IsVisible = () => menuType == MenuType.Main;
+			foreach (var id in new[] { "FRONT_SKIRMISH", "FRONT_CAMPAIGN", "FRONT_LOAD", "FRONT_BACK" })
+				sovietFront.Get(id).IsVisible = () => menuType == MenuType.Singleplayer;
+
+			sovietFront.Get<ButtonWidget>("FRONT_SINGLEPLAYER").OnClick = () => SwitchMenu(MenuType.Singleplayer);
+			sovietFront.Get<ButtonWidget>("FRONT_BACK").OnClick = () => SwitchMenu(MenuType.Main);
+			var campaign = sovietFront.Get<ButtonWidget>("FRONT_CAMPAIGN");
+			campaign.Disabled = !hasMissions && !ReleaseEditionPolicy.RestrictedModes;
+			campaign.OnClick = () => OpenMissionBrowserPanel(
+				modData.MapCache.PickLastModifiedMap(MapVisibility.MissionSelector));
+			var skirmish = sovietFront.Get<ButtonWidget>("FRONT_SKIRMISH");
+			skirmish.Disabled = !hasMaps;
+			skirmish.OnClick = StartSkirmishGame;
+			sovietFront.Get<ButtonWidget>("FRONT_MULTIPLAYER").OnClick = OpenMultiplayerPanel;
+			sovietFront.Get<ButtonWidget>("FRONT_LOAD").OnClick = OpenGameSaveBrowserPanel;
+			sovietFront.Get<ButtonWidget>("FRONT_REPLAYS").OnClick = OpenReplayBrowserPanel;
+			sovietFront.Get<ButtonWidget>("FRONT_SETTINGS").OnClick = OpenSettingsPanel;
+
+			var resources = sovietFront.Get<ButtonWidget>("FRONT_CONTENT");
+			resources.Disabled = resourceButton == null || resourceButton.IsDisabled();
+			resources.OnClick = OpenResourceManagement;
+			sovietFront.Get<ButtonWidget>("FRONT_THANKS").OnClick = OpenSpecialThanksPanel;
+			sovietFront.Get<ButtonWidget>("FRONT_ABOUT").OnClick = OpenAboutPanel;
+			sovietFront.Get<ButtonWidget>("FRONT_RECOMMENDATIONS").OnClick = OpenGameRecommendationsPanel;
+
+			var exit = sovietFront.Get<ButtonWidget>("FRONT_EXIT");
+			exit.IsVisible = () => exit.Visible && menuType == MenuType.Main;
+			exit.Visible = !Platform.IsTouchFirst;
+			exit.OnClick = () => ConfirmationDialogs.ButtonPrompt(modData,
+				title: "dialog-quit-title",
+				text: "dialog-quit-prompt",
+				onConfirm: Game.Exit,
+				confirmText: "button-quit",
+				onCancel: () => { });
+
+			sovietFront.Get<ButtonWidget>("FRONT_AUDIO").OnClick = () =>
+			{
+				Game.Settings.Sound.Mute ^= true;
+				if (Game.Settings.Sound.Mute)
+					Game.Sound.MuteAudio();
+				else
+					Game.Sound.UnmuteAudio();
+				Game.Settings.Save();
+			};
+
+			sovietFront.Get<ButtonWidget>("FRONT_LANGUAGE").OnClick = () =>
+			{
+				var currentMod = modData.Manifest.Id;
+				var target = FluentProvider.CurrentLanguage.StartsWith("zh", StringComparison.OrdinalIgnoreCase)
+					? LanguageSelectionPolicy.English : LanguageSelectionPolicy.SimplifiedChinese;
+				ApplyLanguageSelection(Game.Settings.Game, Game.Settings.SystemLanguageTag, FluentProvider.CurrentLanguage,
+					target, Game.Settings.Save, () => Game.RunAfterTick(() => Game.InitializeMod(currentMod, new Arguments())));
+			};
 		}
 
 		public static bool ApplyLanguageSelection(
@@ -876,6 +942,11 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 				background.IsVisible = () =>
 				{
+					// The new home owns its full-bleed backdrop. Hiding the old shell
+					// also makes MenuVideoBackground release its decoder and texture.
+					if (UsesSovietFront)
+						return false;
+
 					var resolution = Game.Renderer.Resolution;
 					var settingsLayout = Platform.IsIOS ?
 						IosSettingsLayout.ForSnapshot(true, IosScreenMetrics.SnapshotFor(resolution)) :
@@ -1509,37 +1580,33 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		// can deep-link into a specific saved game ("loadsave <filename>").
 		void LoadSavedGame(string saveFilename)
 		{
-			var savePath = Path.Combine(
-				Platform.SupportDir,
-				"Saves",
-				modData.Manifest.Id,
-				modData.UserContentStorageVersion,
-				saveFilename);
-
-			if (!File.Exists(savePath))
-				return;
-
-			Session.Global settings;
 			try
 			{
-				settings = GameSave.ReadPreviewSettings(savePath);
+				var root = Path.Combine(Platform.SupportDir, "Saves", modData.Manifest.Id, modData.UserContentStorageVersion);
+				var path = SaveDirectory.Resolve(root, saveFilename, true);
+				var settings = GameSave.ReadPreviewSettings(path);
+				var map = string.IsNullOrEmpty(settings.Map) ? null : modData.MapCache[settings.Map];
+				if (map?.Status != MapStatus.Available)
+				{
+					ConfirmationDialogs.ButtonPrompt(modData, "dialog-save-error-title", "notification-save-map-unavailable",
+						onConfirm: () => { }, confirmText: "button-back");
+					return;
+				}
+
+				var orders = new[]
+				{
+					Order.FromTargetString("LoadGameSave", saveFilename, true),
+					Order.Command($"state {Session.ClientState.Ready}")
+				};
+
+				Game.CreateAndStartLocalServer(map.Uid, orders, settings.Skirmish);
 			}
-			catch (Exception)
+			catch (Exception ex)
 			{
-				return;
+				Log.Write("debug", ex.ToString());
+				ConfirmationDialogs.ButtonPrompt(modData, "dialog-save-error-title", "notification-save-load-failed",
+					onConfirm: () => { }, confirmText: "button-back");
 			}
-
-			var map = modData.MapCache[settings.Map];
-			if (map.Status != MapStatus.Available)
-				return;
-
-			var orders = new List<Order>()
-			{
-				Order.FromTargetString("LoadGameSave", saveFilename, true),
-				Order.Command($"state {Session.ClientState.Ready}")
-			};
-
-			Game.CreateAndStartLocalServer(map.Uid, orders, settings.Skirmish);
 		}
 
 		// Local patch: deep-link straight into a running skirmish, bypassing the lobby UI.

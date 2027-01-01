@@ -345,7 +345,7 @@ namespace OpenRA
 		public Color[] CustomColors = Array.Empty<Color>();
 	}
 
-	public enum MenuThemeMode { SovietMetal, TacticalRounded }
+	public enum MenuThemeMode { SovietMetal, TacticalRounded, ClassicSoviet }
 
 	public enum InterfaceStyleMode { Legacy, Classic, ClassicHD, ModernHD }
 
@@ -523,12 +523,9 @@ namespace OpenRA
 								Keys[node.Key] = FieldLoader.GetValue<Hotkey>(node.Key, node.Value.Value);
 				}
 
-				// Restore the established default once; later explicit theme selections persist.
-				if (Game.MenuThemeDefaultRevision < 1)
-				{
-					Game.MenuTheme = MenuThemeMode.SovietMetal;
-					Game.MenuThemeDefaultRevision = 1;
-				}
+				// The field initializer supplies the default. An explicit selection
+				// from before the revision marker is still a user preference.
+				Game.MenuThemeDefaultRevision = Math.Max(1, Game.MenuThemeDefaultRevision);
 
 				// Override with commandline args
 				foreach (var kv in Sections)
@@ -541,6 +538,9 @@ namespace OpenRA
 				FieldLoader.UnknownFieldAction = err1;
 				FieldLoader.InvalidValueAction = err2;
 			}
+
+			if (!Enum.IsDefined(typeof(MenuThemeMode), Game.MenuTheme))
+				Game.MenuTheme = MenuThemeMode.SovietMetal;
 
 			Player.Name = MigrateLegacyPlayerName(Player.Name);
 			Game.Language = LanguageSelectionPolicy.NormalizePreference(Game.Language);

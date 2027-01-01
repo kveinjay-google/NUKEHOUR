@@ -47,7 +47,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			panel.EnableContentDragging = true;
 			panel.ContentDragThreshold = screen.LogicalPoints(8);
 			panel.Layout = new GridLayout(panel);
-			if (LobbyPosterArt.SovietConsole)
+			if (LobbyPosterArt.SovietRooms)
 			{
 				panel.Background = LobbyPosterArt.RoomPanel;
 				panel.ScrollBarBackground = LobbyPosterArt.RoomPanel;
@@ -65,7 +65,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			panel.ContentHeight = layout.ContentHeight;
 			foreach (var item in items)
 			{
-				if (LobbyPosterArt.SovietConsole)
+				if (LobbyPosterArt.SovietRooms)
 					item.SetBackground(LobbyPosterArt.RoomControl);
 				else
 					item.SetBackground("match-options-control");

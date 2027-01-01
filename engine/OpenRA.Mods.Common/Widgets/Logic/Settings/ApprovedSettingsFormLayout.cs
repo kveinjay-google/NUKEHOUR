@@ -30,11 +30,14 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		static bool IsControl(Widget widget) => widget is ButtonWidget || widget is SliderWidget || widget is TextFieldWidget;
 
-		List<Widget> Cells(Widget parent)
+		List<Widget> Cells(Widget parent, List<Widget> groups)
 		{
 			var result = new List<Widget>();
 			foreach (var child in parent.Children)
 			{
+				if (panel == "INPUT_PANEL" && child.Id is "MOUSE_CONTROL_DESC_CLASSIC" or "MOUSE_CONTROL_DESC_MODERN")
+					continue;
+
 				if (child.Id?.EndsWith("SECTION_HEADER", StringComparison.Ordinal) == true ||
 					child.Id?.Contains("SPACER", StringComparison.Ordinal) == true)
 				{
@@ -46,8 +49,8 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				if (child.Children.Any(IsControl)) result.Add(child);
 				else if (child.Children.Any(c => c is ContainerWidget))
 				{
-					child.Bounds = new WidgetBounds(0, 0, scroll.Bounds.Width, scroll.Bounds.Height);
-					result.AddRange(Cells(child));
+					groups.Add(child);
+					result.AddRange(Cells(child, groups));
 				}
 				else if (child.Children.Any(c => c.IsVisible())) result.Add(child);
 			}
@@ -56,7 +59,8 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		public void AdjustChildren()
 		{
-			var cells = Cells(scroll);
+			var groups = new List<Widget>();
+			var cells = Cells(scroll, groups);
 			var order = panel switch
 			{
 				"DISPLAY_PANEL" => new[] { "PLAYER_CONTAINER", "PLAYERCOLOR_CONTAINER", "IOS_MEMORY_MODE_CONTAINER", "BATTLEFIELD_CAMERA_DROPDOWN_CONTAINER", "UI_SCALE_DROPDOWN_CONTAINER", "STATUS_BAR_DROPDOWN_CONTAINER", "TARGET_LINES_DROPDOWN_CONTAINER", "UI_FEEDBACK_CHECKBOX_CONTAINER", "FOG_OVERLAY_CHECKBOX_CONTAINER", "QUICKBAR_ICONS_ONLY_CONTAINER" },
@@ -89,6 +93,65 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				y += rowHeight + rowGap;
 			}
 			scroll.ContentHeight = cells.Count == 0 ? 0 : y - rowGap + gap;
+			if (panel == "INPUT_PANEL")
+				LayoutMouseHelp();
+
+			// Nested cells use scroll-relative coordinates. A viewport-sized parent
+			// would be culled by ScrollPanelWidget when scrolling past the first page.
+			foreach (var group in groups)
+				group.Bounds = new WidgetBounds(0, 0, scroll.Bounds.Width, Math.Max(scroll.Bounds.Height, scroll.ContentHeight));
+		}
+
+		// The two help blocks share a slot below the controls. The mouse mode,
+		// scroll button and zoom modifier can all change without a layout pass.
+		void LayoutMouseHelp()
+		{
+			var blocks = new[] { scroll.GetOrNull("MOUSE_CONTROL_DESC_CLASSIC"), scroll.GetOrNull("MOUSE_CONTROL_DESC_MODERN") };
+			if (!blocks.Any(b => b?.IsVisible() == true))
+				return;
+
+			var top = scroll.ContentHeight + gap;
+			var width = Math.Max(1, scroll.Bounds.Width - 2 * gap - scroll.ScrollbarWidth);
+			var columns = width >= 20 * target ? 2 : 1;
+			var columnWidth = (width - (columns - 1) * gap) / columns;
+			foreach (var block in blocks.Where(b => b != null))
+			{
+				var lines = block.Children.OfType<LabelWidget>().GroupBy(label => label.Id switch
+				{
+					"DESC_ZOOM_MODIFIER" => "DESC_ZOOM",
+					"DESC_SCROLL_MIDDLE" => "DESC_SCROLL_RIGHT",
+					_ => label.Id
+				}).ToArray();
+				var rows = (lines.Length + columns - 1) / columns;
+				var y = 0;
+				for (var row = 0; row < rows; row++)
+				{
+					var height = target / 2;
+					for (var i = row; i < lines.Length; i += rows)
+					{
+						var x = i / rows * (columnWidth + gap);
+						foreach (var label in lines[i])
+						{
+							label.Font = "Regular";
+							label.Align = TextAlign.Left;
+							label.AlignIndividualLines = true;
+							label.Bounds = new WidgetBounds(x, y, columnWidth, target / 2);
+							if (Game.Renderer != null)
+							{
+								SettingsLogic.BindWrappedSettingsLabel(label);
+								label.Bounds.Height = Math.Max(label.Bounds.Height, Game.Renderer.Fonts[label.Font].Measure(label.GetText()).Y);
+							}
+
+							height = Math.Max(height, label.Bounds.Height);
+						}
+					}
+
+					y += height + gap / 2;
+				}
+
+				block.Bounds = new WidgetBounds(gap, top, width, y);
+				scroll.ContentHeight = Math.Max(scroll.ContentHeight, block.Bounds.Bottom + gap);
+			}
 		}
 
 		int LayoutDisplayCell(Widget cell, int width)
@@ -231,12 +294,6 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			}
 			if (Game.Renderer != null)
 			{
-				foreach (var label in labels)
-				{
-					var measuredHeight = Game.Renderer.Fonts[label.Font].Measure(label.GetText()).Y;
-					label.Bounds.Height = Math.Max(label.Bounds.Height, measuredHeight);
-					height = Math.Max(height, label.Bounds.Y + label.Bounds.Height);
-				}
 				var checkboxY = 0;
 				foreach (var check in controls.OfType<CheckboxWidget>())
 				{
@@ -246,6 +303,14 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 					check.Bounds.Height = Math.Max(check.Bounds.Height, rendererFont.Measure(text).Y);
 					checkboxY += check.Bounds.Height + gap;
 					height = Math.Max(height, check.Bounds.Y + check.Bounds.Height);
+				}
+				foreach (var label in labels)
+				{
+					if (checkboxY > 0 && label.Bounds.Y > 0)
+						label.Bounds.Y = Math.Max(label.Bounds.Y, checkboxY - gap / 2);
+					var measuredHeight = Game.Renderer.Fonts[label.Font].Measure(label.GetText()).Y;
+					label.Bounds.Height = Math.Max(label.Bounds.Height, measuredHeight);
+					height = Math.Max(height, label.Bounds.Bottom);
 				}
 			}
 			var colors = cell.GetOrNull<ContainerWidget>("APPROVED_COLOR_SWATCHES");

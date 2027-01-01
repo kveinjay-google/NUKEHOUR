@@ -253,7 +253,12 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var themeButton = panel.GetOrNull<DropDownButtonWidget>("MENU_THEME_BUTTON");
 			if (themeButton != null)
 			{
-				string ThemeLabel(MenuThemeMode theme) => FluentProvider.GetMessage(theme == MenuThemeMode.TacticalRounded ? "label-menu-theme-tactical" : "label-menu-theme-soviet");
+				string ThemeLabel(MenuThemeMode theme) => FluentProvider.GetMessage(theme switch
+				{
+					MenuThemeMode.ClassicSoviet => "label-menu-theme-classic",
+					MenuThemeMode.TacticalRounded => "label-menu-theme-tactical",
+					_ => "label-menu-theme-soviet"
+				});
 				themeButton.GetText = () => ThemeLabel(gs.MenuTheme);
 				themeButton.OnMouseDown = _ =>
 				{
@@ -263,7 +268,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 						item.Get<LabelWidget>("LABEL").GetText = () => ThemeLabel(theme);
 						return item;
 					}
-					themeButton.ShowDropDown("LABEL_DROPDOWN_TEMPLATE", 240, new[] { MenuThemeMode.SovietMetal, MenuThemeMode.TacticalRounded }, Setup);
+					themeButton.ShowDropDown("LABEL_DROPDOWN_TEMPLATE", 240, new[] { MenuThemeMode.SovietMetal, MenuThemeMode.ClassicSoviet, MenuThemeMode.TacticalRounded }, Setup);
 				};
 			}
 

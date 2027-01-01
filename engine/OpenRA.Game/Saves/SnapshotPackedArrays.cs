@@ -21,6 +21,27 @@ namespace OpenRA.Saves
 		readonly Dictionary<Type, Shape> shapes = new Dictionary<Type, Shape>();
 		int remainingLayoutChars = 64 * 1024;
 
+		// Full-map visibility and shroud counters are packed scalars, not a graph of
+		// individual objects. Allow up to 8 million extra cells (at most 16 MB)
+		// across one graph, still charged to MaxValues and the packed byte budget.
+		// Do not extend custom item limits, collection columns or fallback arrays.
+		int remainingCells = 8_000_000;
+
+		public void CountArrayItems(SnapshotBudget budget, int count, Shape packed)
+		{
+			if (count < 0 || count > limits.MaxCollectionItems)
+				throw new InvalidDataException("Snapshot array element limit exceeded.");
+			if (limits.MaxTotalItems == 16_000_000 && count >= 32 * 1024 &&
+				packed?.Scalar is "bool" or "u8" or "i8" or "u16" or "i16")
+			{
+				var cells = Math.Min(count, remainingCells);
+				remainingCells -= cells;
+				count -= cells;
+			}
+
+			budget.Items(count);
+		}
+
 		internal sealed class Shape
 		{
 			public Type Type;

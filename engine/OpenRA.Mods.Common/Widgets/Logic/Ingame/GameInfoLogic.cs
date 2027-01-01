@@ -147,8 +147,6 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 					{
 						var key = "ingame-nav-" + type.ToString().ToLowerInvariant();
 						tabButton.GetText = () => FluentProvider.GetMessage(key);
-						if (LobbyPosterArt.SovietConsole)
-							AddTabIcon(tabButton, type);
 						tabButton.IsDisabled = () => !availablePanels.Contains(type);
 					}
 					tabButton.OnClick = () =>
@@ -188,8 +186,6 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 					};
 					settingsTab.IsHighlighted = () => activePanel == IngameInfoPanel.LiveSettings;
 					settingsTab.GetText = () => FluentProvider.GetMessage("ingame-nav-settings");
-					if (LobbyPosterArt.SovietConsole)
-						AddTabIcon(settingsTab, IngameInfoPanel.LiveSettings);
 					tabContainer.AddChild(settingsTab);
 					tabContainer.Children.Remove(settingsTab);
 					tabContainer.Children.Insert(0, settingsTab);
@@ -207,17 +203,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			titleText.GetText = () => mapTitle;
 		}
 
-		static void AddTabIcon(ButtonWidget button, IngameInfoPanel type)
+		sealed class LiveSettingDivider : Widget
 		{
-			var (collection, image) = type switch
-			{
-				IngameInfoPanel.LiveSettings => ("cc-ingame-tab-options", "icon"),
-				IngameInfoPanel.Debug => ("cc-ingame-tab-debug", "icon"),
-				IngameInfoPanel.Chat => ("cc-ingame-tab-chat", "icon"),
-				IngameInfoPanel.Map => ("cc-soviet-menu-icons", "campaign"),
-				_ => ("cc-ingame-tab-objectives", "icon")
-			};
-			button.AddChild(new ImageWidget { Id = "TAB_ICON", ImageCollection = collection, ImageName = image, StretchToFit = true });
+			public override void Draw() =>
+				WidgetUtils.FillRectWithColor(RenderBounds, Color.FromArgb(57, 210, 199, 183));
 		}
 
 		// Preview while dragging, then persist once when the pointer is released.
@@ -278,13 +267,14 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				slider.ShowMultiplier = max > 1;
 				if (slider is LiveSlider live)
 				{
+					row.AddChild(new LiveSettingDivider { Id = "ROW_RULE", IgnoreMouseOver = true });
 					slider.OnChange += set;
 					void StepButton(string name, string text, TouchStepperSegment direction)
 					{
 						row.AddChild(new ButtonWidget(modData)
 						{
 							Id = name, GetText = () => text, VisualHeight = 0,
-							ConsumeDisabledInput = true, Shadow = false, TextColor = Color.FromArgb(255, 255, 222, 158),
+							ConsumeDisabledInput = true, Shadow = false, TextColor = Color.FromArgb(255, 249, 244, 232),
 							IsDisabled = () => direction == TouchStepperSegment.Decrement ? get() <= min + .0001f : get() >= max - .0001f,
 							OnClick = () => live.Step(direction)
 						});
@@ -294,7 +284,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 					StepButton("PLUS", "+", TouchStepperSegment.Increment);
 					row.AddChild(new LabelWidget(modData)
 					{
-						Id = "READOUT", Align = TextAlign.Right, TextColor = Color.FromArgb(255, 243, 206, 131),
+						Id = "READOUT", Align = TextAlign.Right, TextColor = Color.FromArgb(255, 243, 186, 102),
 						GetText = () => slider.ShowMultiplier ? get().ToString("0.0", CultureInfo.InvariantCulture) + "×" :
 							MathF.Round(get() * 100).ToString(CultureInfo.InvariantCulture) + "%"
 					});

@@ -518,7 +518,9 @@ namespace OpenRA.Mods.Common.Widgets
 				ChromeProvider.ResolveMenuCollection(Background, Game.Settings.Game.MenuTheme) == Background)
 			{
 				var name = highlighted ? Background + "-highlighted" : Background;
-				var images = ChromeProvider.TryGetPanelImages(WidgetUtils.GetStatefulImageName(name, disabled, pressed, hover));
+				var collection = WidgetUtils.GetStatefulImageName(name, disabled, pressed, hover);
+				if (SovietFrontEnd.Draw(collection, rect)) return;
+				var images = ChromeProvider.TryGetPanelImages(collection);
 				if (images != null && images.Length > 4 && images[4] != null)
 				{
 					var bounds = PreserveBackgroundAspectRatio ? AspectFitBounds(rect, images[4].Bounds.Size) : rect;

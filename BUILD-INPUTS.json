@@ -1,0 +1,348 @@
+{
+  "allBinaryAssetsOmitted": true,
+  "build": "235",
+  "compiled": false,
+  "deploymentDefault": "15.0",
+  "directPackages": [
+    {
+      "conditions": [],
+      "package": "StyleCop.Analyzers",
+      "source": "engine/Directory.Build.props",
+      "version": "1.2.0-beta.435"
+    },
+    {
+      "conditions": [
+        "'$(MSBuildRuntimeType)'!='Mono'"
+      ],
+      "package": "Roslynator.Analyzers",
+      "source": "engine/Directory.Build.props",
+      "version": "4.2.0"
+    },
+    {
+      "conditions": [
+        "'$(MSBuildRuntimeType)'!='Mono'"
+      ],
+      "package": "Roslynator.Formatting.Analyzers",
+      "source": "engine/Directory.Build.props",
+      "version": "4.2.0"
+    },
+    {
+      "conditions": [
+        "'$(MSBuildRuntimeType)'!='Mono'"
+      ],
+      "package": "Microsoft.Extensions.DependencyModel",
+      "source": "engine/OpenRA.Game/OpenRA.Game.csproj",
+      "version": "6.0.2"
+    },
+    {
+      "conditions": [
+        "'$(MSBuildRuntimeType)'!='Mono'"
+      ],
+      "package": "System.Runtime.Loader",
+      "source": "engine/OpenRA.Game/OpenRA.Game.csproj",
+      "version": "4.3.0"
+    },
+    {
+      "conditions": [
+        "'$(MSBuildRuntimeType)'=='Mono'"
+      ],
+      "package": "System.Collections.Immutable",
+      "source": "engine/OpenRA.Game/OpenRA.Game.csproj",
+      "version": "6.0.0"
+    },
+    {
+      "conditions": [],
+      "package": "Linguini.Bundle",
+      "source": "engine/OpenRA.Game/OpenRA.Game.csproj",
+      "version": "0.8.1"
+    },
+    {
+      "conditions": [],
+      "package": "OpenRA-Eluant",
+      "source": "engine/OpenRA.Game/OpenRA.Game.csproj",
+      "version": "1.0.22"
+    },
+    {
+      "conditions": [],
+      "package": "Mono.NAT",
+      "source": "engine/OpenRA.Game/OpenRA.Game.csproj",
+      "version": "3.0.4"
+    },
+    {
+      "conditions": [],
+      "package": "SharpZipLib",
+      "source": "engine/OpenRA.Game/OpenRA.Game.csproj",
+      "version": "1.4.2"
+    },
+    {
+      "conditions": [],
+      "package": "System.Threading.Channels",
+      "source": "engine/OpenRA.Game/OpenRA.Game.csproj",
+      "version": "6.0.0"
+    },
+    {
+      "conditions": [],
+      "package": "NuGet.CommandLine",
+      "source": "engine/OpenRA.Mods.Common/OpenRA.Mods.Common.csproj",
+      "version": "6.12.1"
+    },
+    {
+      "conditions": [],
+      "package": "Microsoft.Win32.Registry",
+      "source": "engine/OpenRA.Mods.Common/OpenRA.Mods.Common.csproj",
+      "version": "5.0.0"
+    },
+    {
+      "conditions": [],
+      "package": "OpenRA-FuzzyLogicLibrary",
+      "source": "engine/OpenRA.Mods.Common/OpenRA.Mods.Common.csproj",
+      "version": "1.0.1"
+    },
+    {
+      "conditions": [],
+      "package": "DiscordRichPresence",
+      "source": "engine/OpenRA.Mods.Common/OpenRA.Mods.Common.csproj",
+      "version": "1.2.1.24"
+    },
+    {
+      "conditions": [],
+      "package": "MP3Sharp",
+      "source": "engine/OpenRA.Mods.Common/OpenRA.Mods.Common.csproj",
+      "version": "1.0.5"
+    },
+    {
+      "conditions": [],
+      "package": "NVorbis",
+      "source": "engine/OpenRA.Mods.Common/OpenRA.Mods.Common.csproj",
+      "version": "0.10.5"
+    },
+    {
+      "conditions": [],
+      "package": "TagLibSharp",
+      "source": "engine/OpenRA.Mods.Common/OpenRA.Mods.Common.csproj",
+      "version": "2.3.0"
+    },
+    {
+      "conditions": [],
+      "package": "rix0rrr.BeaconLib",
+      "source": "engine/OpenRA.Mods.Common/OpenRA.Mods.Common.csproj",
+      "version": "1.0.2"
+    },
+    {
+      "conditions": [],
+      "package": "Pfim",
+      "source": "engine/OpenRA.Mods.Common/OpenRA.Mods.Common.csproj",
+      "version": "0.11.3"
+    },
+    {
+      "conditions": [],
+      "package": "OpenRA-Freetype6",
+      "source": "engine/OpenRA.Platforms.Default/OpenRA.Platforms.Default.csproj",
+      "version": "1.0.11"
+    },
+    {
+      "conditions": [],
+      "package": "OpenRA-OpenAL-CS",
+      "source": "engine/OpenRA.Platforms.Default/OpenRA.Platforms.Default.csproj",
+      "version": "1.0.22"
+    },
+    {
+      "conditions": [],
+      "package": "OpenRA-SDL2-CS",
+      "source": "engine/OpenRA.Platforms.Default/OpenRA.Platforms.Default.csproj",
+      "version": "1.0.42"
+    },
+    {
+      "conditions": [],
+      "package": "OpenRA-Freetype6",
+      "source": "ios/OpenRA.Platforms.iOS/OpenRA.Platforms.iOS.csproj",
+      "version": "1.0.11"
+    }
+  ],
+  "editionMetadataKeys": [
+    "CFBundleDisplayName",
+    "CFBundleIdentifier",
+    "CFBundleName",
+    "NukeHourRestrictedModes"
+  ],
+  "fullDependencyClosureVerified": false,
+  "includesProductionConfiguration": false,
+  "manifestSha256": "99e08ece94e2dca422936c374187c75da062b8694cb1d8933642c6bb6ea8aef6",
+  "nativeLibraries": [
+    {
+      "archive": "$(MenuVideoNativeLibrary)",
+      "frameworks": [
+        "AVFoundation",
+        "CoreMedia",
+        "CoreVideo",
+        "Foundation"
+      ]
+    },
+    {
+      "archive": "$(NukeHourIosNativeRoot)/$(RuntimeIdentifier)/libOpenRAMetricKit.a",
+      "frameworks": [
+        "MetricKit",
+        "Foundation"
+      ]
+    },
+    {
+      "archive": "$(NukeHourIosNativeRoot)/$(RuntimeIdentifier)/libSDL2.a",
+      "frameworks": [
+        "AVFoundation",
+        "AudioToolbox",
+        "CoreAudio",
+        "CoreBluetooth",
+        "CoreGraphics",
+        "CoreHaptics",
+        "CoreMotion",
+        "Foundation",
+        "GameController",
+        "Metal",
+        "OpenGLES",
+        "QuartzCore",
+        "UIKit"
+      ]
+    },
+    {
+      "archive": "$(PlatformStubsNativeLibrary)",
+      "frameworks": [
+        "CoreVideo",
+        "Metal",
+        "OpenGLES",
+        "QuartzCore",
+        "UIKit"
+      ]
+    },
+    {
+      "archive": "$(NukeHourIosNativeRoot)/$(RuntimeIdentifier)/libfreetype.a",
+      "frameworks": []
+    }
+  ],
+  "omittedInputs": [
+    "ios/scripts/build-public-clean.sh",
+    "packaging/isolated_ios_build.py",
+    "packaging/ios_release_continuity.py",
+    "packaging/macos_signing_session.py",
+    "packaging/prepare_ios_public_release.py",
+    "packaging/ios_release_edition.py",
+    "engine/OpenRA.Test/OpenRA.Test.csproj",
+    "engine/global mix database.dat",
+    "demo/NukeHourDemo.zip"
+  ],
+  "projectEdges": [
+    [
+      "OpenRA.Mods.RA2/OpenRA.Mods.RA2.csproj",
+      "engine/Directory.Build.props"
+    ],
+    [
+      "OpenRA.Mods.RA2/OpenRA.Mods.RA2.csproj",
+      "engine/OpenRA.Game/OpenRA.Game.csproj"
+    ],
+    [
+      "OpenRA.Mods.RA2/OpenRA.Mods.RA2.csproj",
+      "engine/OpenRA.Mods.Cnc/OpenRA.Mods.Cnc.csproj"
+    ],
+    [
+      "OpenRA.Mods.RA2/OpenRA.Mods.RA2.csproj",
+      "engine/OpenRA.Mods.Common/OpenRA.Mods.Common.csproj"
+    ],
+    [
+      "engine/OpenRA.Mods.Cnc/OpenRA.Mods.Cnc.csproj",
+      "engine/OpenRA.Game/OpenRA.Game.csproj"
+    ],
+    [
+      "engine/OpenRA.Mods.Cnc/OpenRA.Mods.Cnc.csproj",
+      "engine/OpenRA.Mods.Common/OpenRA.Mods.Common.csproj"
+    ],
+    [
+      "engine/OpenRA.Mods.Common/OpenRA.Mods.Common.csproj",
+      "engine/OpenRA.Game/OpenRA.Game.csproj"
+    ],
+    [
+      "engine/OpenRA.Platforms.Default/OpenRA.Platforms.Default.csproj",
+      "engine/OpenRA.Game/OpenRA.Game.csproj"
+    ],
+    [
+      "ios/OpenRA.Platforms.iOS/OpenRA.Platforms.iOS.csproj",
+      "engine/OpenRA.Game/OpenRA.Game.csproj"
+    ],
+    [
+      "ios/OpenRA.Platforms.iOS/OpenRA.Platforms.iOS.csproj",
+      "ios/SDL2-CS/SDL2-CS.csproj"
+    ],
+    [
+      "ios/OpenRA.iOS/OpenRA.iOS.csproj",
+      "OpenRA.Mods.RA2/OpenRA.Mods.RA2.csproj"
+    ],
+    [
+      "ios/OpenRA.iOS/OpenRA.iOS.csproj",
+      "engine/OpenRA.Game/OpenRA.Game.csproj"
+    ],
+    [
+      "ios/OpenRA.iOS/OpenRA.iOS.csproj",
+      "ios/OpenRA.Platforms.iOS/OpenRA.Platforms.iOS.csproj"
+    ],
+    [
+      "ios/OpenRA.iOS/OpenRA.iOS.csproj",
+      "packaging/ios-native-metal.targets"
+    ],
+    [
+      "ios/OpenRA.iOS/OpenRA.iOS.csproj",
+      "packaging/ios-version.props"
+    ]
+  ],
+  "projectFiles": [
+    "OpenRA.Mods.RA2/OpenRA.Mods.RA2.csproj",
+    "build/OpenRA.AotRegistry.Generator/OpenRA.AotRegistry.Generator.csproj",
+    "engine/OpenRA.Game/OpenRA.Game.csproj",
+    "engine/OpenRA.Mods.Cnc/OpenRA.Mods.Cnc.csproj",
+    "engine/OpenRA.Mods.Common/OpenRA.Mods.Common.csproj",
+    "engine/OpenRA.Platforms.Default/OpenRA.Platforms.Default.csproj",
+    "ios/OpenRA.Platforms.iOS/OpenRA.Platforms.iOS.csproj",
+    "ios/OpenRA.iOS/OpenRA.iOS.csproj",
+    "ios/SDL2-CS/SDL2-CS.csproj",
+    "packaging/tools/save_schema/SaveSchemaAudit.csproj"
+  ],
+  "saveBaselines": [
+    "packaging/save-snapshot-baselines/v1-initial-205.json",
+    "packaging/save-snapshot-baselines/v1-mac22-ios231.json",
+    "packaging/save-snapshot-baselines/v1-mac24.json",
+    "packaging/save-snapshot-baselines/v1-mac25-ios232.json"
+  ],
+  "saveImplementationSha256": {
+    "engine/OpenRA.Game/Network/LocalSavePreflight.cs": "d43c5447cbd2578c16bbe3533af8d4f347f3b3a088e90bd275a3ca7ea0d827ef",
+    "engine/OpenRA.Game/Network/SaveDirectory.cs": "99616ceaf93f45ad0b441e06fcdadc28a144e06c8c81ca396bedbef7e873d26c"
+  },
+  "sdlPatches": [
+    "ios/OpenRA.iOS/native/patches/SDL_uikitevents-displaylink-reentrancy.patch",
+    "ios/OpenRA.iOS/native/patches/SDL_uikitmodes-display-disconnect.patch",
+    "ios/OpenRA.iOS/native/patches/SDL_uikitopengles-openra-drawable.patch",
+    "ios/OpenRA.iOS/native/patches/SDL_uikitopenglview-promotion-present.patch",
+    "ios/OpenRA.iOS/native/patches/SDL_uikitview-indirect-mouse-buttons.patch",
+    "ios/OpenRA.iOS/native/patches/SDL_uikitviewcontroller-promotion.patch",
+    "ios/OpenRA.iOS/native/patches/SDL_uikitwindow-ipad-scene.patch"
+  ],
+  "sharedCompiler": {
+    "sdk": "8.0.423",
+    "sha256": "36f1105f63242faceb873c7668b37cdeb0395010cc41ee9473d68fa287215ef2"
+  },
+  "sourcePreparation": "prepare_source.py",
+  "staticToolReferences": [
+    "packaging/audit_ios_high_refresh.py",
+    "packaging/audit_ios_sdl_metal.py",
+    "packaging/audit_ios_touch_runtime_bundle.py",
+    "packaging/audit_native_metal.py",
+    "packaging/audit_release_regression.py",
+    "packaging/audit_resource_dependencies.py",
+    "packaging/build_native_metal.py",
+    "packaging/check_unit_inventory.py",
+    "packaging/ios-native-metal.targets",
+    "packaging/ios-version.props",
+    "packaging/ios_app_brand_audit.py",
+    "packaging/ios_loading_brand_audit.py",
+    "packaging/macos/native/menu_video.m",
+    "packaging/nukehour_version.py",
+    "packaging/public_bundle_audit.py"
+  ],
+  "targetFramework": "net10.0-ios27.2"
+}

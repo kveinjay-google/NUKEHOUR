@@ -8,6 +8,8 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 	public sealed class ReplayArchiveLayoutLogic : ChromeLogic
 	{
 		readonly Widget panel;
+		readonly bool console;
+		Size lastPoints;
 		bool toolsOpen, manageOpen;
 		Size lastSize;
 		Rectangle lastSafe;
@@ -17,6 +19,23 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		public ReplayArchiveLayoutLogic(Widget widget)
 		{
 			panel = widget;
+			console = LobbyPosterArt.SovietConsole;
+			if (console)
+			{
+				panel.Get("ARCHIVE_HEADER").AddChild(new SovietMenuRail { Id = "REPLAY_RAIL" });
+				panel.Get("SEARCH_PLATE").IsVisible = () => false;
+				panel.Get<TextFieldWidget>("REPLAY_SEARCH").Background = "soviet-console-card";
+				foreach (var id in new[] { "REPLAY_LIST_CONTAINER", "DETAILS_WELL" })
+					panel.Get(id).Get("CONTENT_SCRIM").IsVisible = () => false;
+				foreach (var id in new[] { "TOOLS_PANEL", "ALERT_PANEL" })
+					panel.Get(id).Get("READABILITY_SCRIM").IsVisible = () => false;
+				foreach (var dropdown in panel.Get("FILTERS").Children.OfType<DropDownButtonWidget>())
+				{
+					dropdown.ShowSeparator = false;
+					dropdown.PreparePanel += StyleFilterPopup;
+				}
+			}
+
 			panel.Get<ButtonWidget>("FILTER_TOGGLE").OnClick = () => OpenTools(false);
 			panel.Get<ButtonWidget>("MANAGE_TOGGLE").OnClick = () => OpenTools(true);
 			panel.Get<ButtonWidget>("TOOLS_CLOSE").OnClick = CloseTools;
@@ -30,16 +49,19 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		public override void Tick()
 		{
 			var size = Game.Renderer.Resolution;
-			var safe = IosScreenMetrics.SnapshotFor(size).SafeBounds;
-			if (lastSize != size || lastSafe != safe || lastRows != panel.Get("REPLAY_LIST").Children.Count ||
+			var snapshot = IosScreenMetrics.SnapshotFor(size, forTouchControls: console && Platform.IsTouchFirst);
+			if (lastSize != size || lastSafe != snapshot.SafeBounds || lastPoints != snapshot.NativePointSize ||
+				lastRows != panel.Get("REPLAY_LIST").Children.Count ||
 				lastPlayerRow != panel.Get("PLAYER_LIST").Children.LastOrDefault()) Apply();
 		}
 		void Apply()
 		{
 			lastSize = Game.Renderer.Resolution;
-			var snapshot = IosScreenMetrics.SnapshotFor(lastSize);
+			var snapshot = IosScreenMetrics.SnapshotFor(lastSize, forTouchControls: console && Platform.IsTouchFirst);
 			lastSafe = snapshot.SafeBounds;
-			var layout = ReplayArchiveLayout.ForScreen(Platform.IsIOS, snapshot);
+			lastPoints = snapshot.NativePointSize;
+			var layout = console ? ReplayArchiveLayout.ForConsole(Platform.IsTouchFirst, snapshot)
+				: ReplayArchiveLayout.ForScreen(Platform.IsIOS, snapshot);
 			var phone = layout.IsPhone;
 			if (Platform.IsIOS) IosTouchMenuLogic.ApplyIosFonts(panel);
 			if (phone)
@@ -138,12 +160,104 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			players.ScrollBar = players.ContentHeight <= players.Bounds.Height ? ScrollBar.Hidden : ScrollBar.Right;
 			Bounds("EMPTY_LIST", 12, 48, layout.List.Width - 24, 80);
 			LayoutOverlays(row, phone);
+			if (console)
+				LayoutConsole(layout);
 		}
+
+		static void StyleList(ScrollPanelWidget list)
+		{
+			list.Button = "soviet-console-control";
+			list.ScrollBarBackground = "soviet-console-panel";
+			foreach (var item in list.Children.OfType<ScrollItemWidget>())
+				if (!string.IsNullOrEmpty(item.Background) && item.Background != "soviet-console-card")
+					item.SetBackground("soviet-console-card");
+		}
+
+		static void StyleFilterPopup(Widget popup)
+		{
+			if (popup is ScrollPanelWidget list)
+			{
+				list.Background = "soviet-console-panel";
+				StyleList(list);
+			}
+		}
+
+		void LayoutConsole(ReplayArchiveLayout layout)
+		{
+			var row = layout.RowHeight;
+			var header = layout.Header;
+			Bounds("REPLAY_RAIL", -header.X, -header.Y, lastSize.Width, header.Y + row);
+			Bounds("FILTER_TOGGLE", header.Right - 2 * row, header.Top, 2 * row, row);
+			var title = panel.Get<LabelWidget>("TITLE");
+			var accent = panel.Get<LabelWidget>("ARCHIVE_SUBTITLE");
+			accent.GetText = () => "R E P L A Y S";
+			accent.IsVisible = () => accent.Visible;
+			SovietMenuRail.PlaceTitle(title, accent, title.Bounds, 10);
+			var search = panel.Get<TextFieldWidget>("REPLAY_SEARCH");
+			Set(search, layout.Search);
+			search.LeftMargin = search.RightMargin = 14;
+			search.Font = "SettingsRegular";
+			Bounds("SEARCH_HINT", layout.Search.X + 14, layout.Search.Y, layout.Search.Width - 28, row);
+			var hint = panel.Get<LabelWidget>("SEARCH_HINT");
+			hint.Font = search.Font;
+			hint.TextColor = Color.FromArgb(255, 182, 174, 160);
+
+			var recording = panel.Get<CheckboxWidget>("RECORD_REPLAYS");
+			Set(recording, layout.Recording);
+			recording.ConfigureConsoleSwitch(Math.Min(layout.Recording.Width / 3, 2 * row), row);
+			recording.Font = Game.Renderer.Fonts["SettingsBold"].Measure(recording.GetText()).X + 8 <= recording.LabelWidth ? "SettingsBold" : "Bold";
+			panel.Get<LabelWidget>("REPLAYBROWSER_LABEL_TITLE").Font = "SettingsBold";
+			panel.Get<LabelWidget>("RECORD_TITLE").Font = layout.IsPhone ? "SettingsBold" : "BigBold";
+			panel.Get<LabelWidget>("DURATION").Font = "Regular";
+
+			foreach (var id in new[] { "REPLAY_LIST", "PLAYER_LIST", "FILTER_AND_MANAGE_CONTAINER" })
+				StyleList(panel.Get<ScrollPanelWidget>(id));
+			foreach (var id in new[] { "WATCH_BUTTON", "CANCEL_BUTTON", "FILTER_TOGGLE", "MANAGE_TOGGLE", "ARCHIVE_DELETE",
+				"ARCHIVE_RENAME", "MNG_RENSEL_BUTTON", "MNG_DELSEL_BUTTON", "MNG_DELALL_BUTTON", "TOOLS_CLOSE", "ALERT_CLOSE" })
+			{
+				var button = panel.Get<ButtonWidget>(id);
+				button.Background = id is "WATCH_BUTTON" or "TOOLS_CLOSE" or "ALERT_CLOSE" ? "soviet-console-primary" : "soviet-console-control";
+				button.Font = Game.Renderer.Fonts["IosTouchLabel"].Measure(button.GetText()).X + 16 <= button.Bounds.Width ? "IosTouchLabel" : "Bold";
+				button.TruncateLabel = true;
+				button.Shadow = false;
+				if (id is "ARCHIVE_DELETE" or "MNG_DELSEL_BUTTON" or "MNG_DELALL_BUTTON")
+					button.GetColor = () => Color.FromArgb(255, 255, 168, 145);
+				var icon = button.GetOrNull("ACTION_ICON");
+				if (icon != null)
+					icon.IsVisible = () => false;
+			}
+
+			foreach (var button in panel.Get("FILTERS").Children.OfType<ButtonWidget>())
+			{
+				button.Background = "soviet-console-control";
+				button.TruncateLabel = true;
+				button.Font = "SettingsBold";
+			}
+
+			// On small phones put the minimap beside the title and duration.
+			// The roster then retains a complete touchable row below it.
+			if (layout.IsPhone && layout.Details.Height < 216)
+			{
+				var details = layout.Details;
+				var size = Math.Min(60, details.Width / 3);
+				var left = details.X + size + 16;
+				var width = details.Right - left - 8;
+				Bounds("RECORD_COVER", details.X + 8, details.Y + 8, size, size);
+				Bounds("RECORD_TITLE", left, details.Y + 8, width, 28);
+				Bounds("REPLAY_INFO", details.X + 8, details.Y + 36, details.Width - 16, details.Height - 44);
+				Bounds("DURATION", left - details.X - 8, 0, width, 24);
+				var rosterY = Math.Max(28, size - 20);
+				Bounds("PLAYER_LIST", 0, rosterY, details.Width - 16, details.Height - 44 - rosterY);
+				var players = panel.Get<ScrollPanelWidget>("PLAYER_LIST");
+				players.ScrollBar = players.ContentHeight <= players.Bounds.Height ? ScrollBar.Hidden : ScrollBar.Right;
+			}
+		}
+
 		void LayoutOverlays(int row, bool phone)
 		{
 			Bounds("TOOLS_OVERLAY", 0, 0, lastSize.Width, lastSize.Height);
 			panel.Get("TOOLS_OVERLAY").IsVisible = () => toolsOpen;
-			var safe = Platform.IsIOS ? lastSafe : new Rectangle(0, 0, lastSize.Width, lastSize.Height);
+			var safe = Platform.IsIOS || console ? lastSafe : new Rectangle(0, 0, lastSize.Width, lastSize.Height);
 			var width = Math.Min(safe.Width - 16, 720);
 			var height = Math.Min(safe.Height - 16, manageOpen ? 350 : 90 + (Math.Max(40, Math.Min(row, 56)) + 30) * 4);
 			Bounds("TOOLS_PANEL", safe.X + (safe.Width - width) / 2, safe.Y + (safe.Height - height) / 2, width, height);

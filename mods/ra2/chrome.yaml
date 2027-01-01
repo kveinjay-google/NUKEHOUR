@@ -11046,3 +11046,40 @@ soviet-matte:
 		on: 156, 63, 942, 307
 		off: 156, 445, 942, 307
 		badge: 365, 788, 524, 436
+
+# Soviet front end. Art contains no language or interaction state.
+nh-front-steel:
+	Image: nh-front-steel.png
+	Regions:
+		background: 0, 0, 1672, 941
+
+nh-front-fleet:
+	Image: nh-front-fleet.png
+	Regions:
+		background: 0, 0, 1672, 941
+
+nh-front-storm:
+	Image: nh-front-storm.png
+	Regions:
+		background: 0, 0, 1672, 941
+
+nh-front-logo:
+	Image: nh-front-logo.png
+	Regions:
+		brand: 36, 173, 2108, 376
+
+nh-front-icons:
+	Image: nh-front-icons.png
+	Regions:
+		campaign: 102, 111, 207, 206
+		skirmish: 423, 130, 251, 161
+		multiplayer: 777, 121, 253, 181
+		load: 1141, 120, 237, 183
+		replay: 73, 456, 234, 187
+		options: 442, 441, 210, 210
+		content: 790, 452, 229, 192
+		thanks: 1155, 453, 223, 198
+		about: 73, 789, 226, 226
+		recommendations: 439, 801, 209, 201
+		mute: 790, 807, 226, 193
+		sound: 1150, 808, 228, 192

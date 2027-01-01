@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -13,10 +14,70 @@ namespace OpenRA.Mods.RA2.Content
 	{
 		const long MaxBytes = 16L * 1024 * 1024 * 1024;
 		const int MaxEntries = 20000;
+		const long Reserve = 64L * 1024 * 1024;
 		readonly string staging;
+		readonly Dictionary<string, (long Bytes, string Hash)> owned = new(StringComparer.Ordinal);
 		long extracted;
-		public RetailZipImport(string contentRoot) => staging = Path.Combine(contentRoot, ".zip-import-" + Guid.NewGuid().ToString("N"));
+		public RetailZipImport(string contentRoot) => staging = Path.Combine(Path.GetFullPath(contentRoot), ".zip-import-" + Guid.NewGuid().ToString("N"));
 		public long ExtractedBytes => extracted;
+		public long ReserveBytes => owned.Count == 0 ? 0 : Reserve;
+
+		// Only paths produced by this expansion qualify. Never infer ownership from a directory prefix.
+		public bool Owns(string path) => owned.ContainsKey(path);
+
+		public static void CheckDirectory(string path)
+		{
+			if ((File.GetAttributes(path) & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != FileAttributes.Directory)
+				throw new IOException("Invalid import staging directory.");
+		}
+
+		static void CheckFile(string path, long length)
+		{
+			var file = new FileInfo(path);
+			if (!file.Exists || (file.Attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint | FileAttributes.Device)) != 0 ||
+				file.Length != length)
+				throw new IOException("ZIP staging file changed.");
+		}
+
+		void CheckSource(string path)
+		{
+			CheckDirectory(Path.GetDirectoryName(staging));
+			CheckDirectory(staging);
+			CheckDirectory(Path.GetDirectoryName(path));
+			CheckFile(path, owned[path].Bytes);
+		}
+
+		public void CheckSources(CancellationToken token)
+		{
+			foreach (var path in owned.Keys)
+			{
+				token.ThrowIfCancellationRequested();
+				CheckSource(path);
+			}
+		}
+
+		// Both private directories live under the same content root. No caller-supplied file is moved.
+		public bool TryStage(string source, string temporary)
+		{
+			if (!owned.TryGetValue(source, out var entry))
+				return false;
+
+			CheckSource(source);
+			var directory = Path.GetDirectoryName(temporary);
+			CheckDirectory(Path.GetDirectoryName(directory));
+			CheckDirectory(directory);
+			File.Move(source, temporary);
+			CheckFile(temporary, entry.Bytes);
+			return true;
+		}
+
+		public void VerifyStaged(string source, string temporary, string hash)
+		{
+			var entry = owned[source];
+			CheckFile(temporary, entry.Bytes);
+			if (hash != entry.Hash)
+				throw new IOException("ZIP staging file content changed.");
+		}
 
 		public async Task<IReadOnlyList<string>> ExpandAsync(RetailImportRequest request, CancellationToken token,
 			Action<long, long> progress, Action<string> phase)
@@ -65,10 +126,13 @@ namespace OpenRA.Mods.RA2.Content
 							throw new InvalidDataException("ZIP 解压数据超过 16 GiB / ZIP expands beyond 16 GiB.");
 						total += entry.Length;
 					}
+					Directory.CreateDirectory(Path.GetDirectoryName(staging));
+					CheckDirectory(Path.GetDirectoryName(staging));
 					Directory.CreateDirectory(staging);
-					var available = request.AvailableBytes.HasValue ? request.AvailableBytes.Value - extracted
-						: new DriveInfo(Path.GetFullPath(staging)).AvailableFreeSpace;
-					if (available < total * 2 + 64L * 1024 * 1024)
+					CheckDirectory(staging);
+					// Injected budgets are pre-extraction. The live disk already reflects earlier ZIPs.
+					var available = request.AvailableBytes ?? new DriveInfo(staging).AvailableFreeSpace;
+					if (available < total + Reserve + (request.AvailableBytes.HasValue ? extracted : 0))
 						throw new RetailZipSpaceException();
 					phase?.Invoke("正在解压游戏 ZIP / Extracting game ZIP: " + Path.GetFileName(source));
 					long done = 0;
@@ -77,10 +141,13 @@ namespace OpenRA.Mods.RA2.Content
 					foreach (var entry in entries)
 					{
 						token.ThrowIfCancellationRequested();
+						CheckDirectory(staging);
 						var directory = Path.Combine(staging, Guid.NewGuid().ToString("N"));
 						Directory.CreateDirectory(directory);
+						CheckDirectory(directory);
 						var name = entry.FullName.Replace('\\', '/').Split('/').Last();
 						var path = Path.Combine(directory, name);
+						using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
 						using var input = entry.Open();
 						using var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
 						long length = 0;
@@ -89,12 +156,14 @@ namespace OpenRA.Mods.RA2.Content
 						{
 							length += read;
 							if (length > entry.Length) throw new InvalidDataException("ZIP entry size mismatch.");
+							digest.AppendData(buffer, 0, read);
 							await output.WriteAsync(buffer.AsMemory(0, read), token).ConfigureAwait(false);
 							done += read; extracted += read;
 							var percent = total == 0 ? 100 : (int)(done * 100 / total);
 							if (percent != lastPercent) { progress?.Invoke(done, total); lastPercent = percent; }
 						}
 						if (length != entry.Length) throw new InvalidDataException("ZIP entry is truncated.");
+						owned.Add(path, (length, Convert.ToHexString(digest.GetHashAndReset()).ToLowerInvariant()));
 						files.Add(path);
 					}
 				}

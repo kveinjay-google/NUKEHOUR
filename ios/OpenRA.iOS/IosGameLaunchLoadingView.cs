@@ -9,6 +9,7 @@ namespace OpenRA.iOS;
 // the UIKit thread. No percentage is implied before the engine reports a frame.
 sealed class IosGameLaunchLoadingView : UIView
 {
+	readonly UIImageView poster;
 	readonly UILabel brand;
 	readonly UILabel status;
 	readonly UILabel initializationNotice;
@@ -16,13 +17,20 @@ sealed class IosGameLaunchLoadingView : UIView
 	readonly UIView sweep;
 	nfloat previousWidth;
 
-	public IosGameLaunchLoadingView(string loadingText, bool tactical)
+	public IosGameLaunchLoadingView(string loadingText, bool tactical, UIImage image)
 	{
 		BackgroundColor = tactical ? UIColor.FromRGB(15, 30, 42) : UIColor.FromRGB(31, 20, 23);
+		poster = new UIImageView
+		{
+			Image = image,
+			ContentMode = UIViewContentMode.ScaleAspectFill,
+			ClipsToBounds = true,
+			UserInteractionEnabled = false,
+		};
 		brand = new UILabel
 		{
 			Text = "NUKE HOUR",
-			TextColor = UIColor.FromRGB(228, 232, 236),
+			TextColor = UIColor.FromRGB(246, 214, 121),
 			TextAlignment = UITextAlignment.Center,
 			Font = UIFont.BoldSystemFontOfSize(38),
 			AdjustsFontSizeToFitWidth = true,
@@ -31,7 +39,7 @@ sealed class IosGameLaunchLoadingView : UIView
 		status = new UILabel
 		{
 			Text = loadingText,
-			TextColor = UIColor.FromRGB(196, 202, 208),
+			TextColor = UIColor.White,
 			TextAlignment = UITextAlignment.Center,
 			Font = UIFont.SystemFontOfSize(18),
 			AdjustsFontSizeToFitWidth = true,
@@ -40,7 +48,7 @@ sealed class IosGameLaunchLoadingView : UIView
 		{
 			TextColor = UIColor.White,
 			TextAlignment = UITextAlignment.Center,
-			Font = UIFont.BoldSystemFontOfSize(24),
+			Font = UIFont.BoldSystemFontOfSize(18),
 			Lines = 0,
 			Hidden = true,
 		};
@@ -49,7 +57,12 @@ sealed class IosGameLaunchLoadingView : UIView
 		track.Layer.CornerRadius = 3;
 		sweep.Layer.CornerRadius = 3;
 		track.AddSubview(sweep);
-		AddSubviews(brand, status, track, initializationNotice);
+		foreach (var label in new[] { brand, status, initializationNotice })
+		{
+			label.ShadowColor = UIColor.Black;
+			label.ShadowOffset = new CGSize(0, 1);
+		}
+		AddSubviews(poster, brand, status, track, initializationNotice);
 		IsAccessibilityElement = true;
 		AccessibilityLabel = loadingText;
 		AccessibilityTraits = UIAccessibilityTrait.UpdatesFrequently;
@@ -70,16 +83,19 @@ sealed class IosGameLaunchLoadingView : UIView
 		var safe = SafeAreaInsets;
 		var usableWidth = Math.Max(1, Bounds.Width - safe.Left - safe.Right);
 		var usableHeight = Math.Max(1, Bounds.Height - safe.Top - safe.Bottom);
-		var width = Math.Min(520, usableWidth * .68);
+		var width = usableWidth * .6;
 		var x = safe.Left + (usableWidth - width) / 2;
-		var center = safe.Top + usableHeight / 2;
+		var trackY = safe.Top + usableHeight * .8;
+		var titleY = safe.Top + usableHeight / 12;
 		CATransaction.Begin();
 		CATransaction.DisableActions = true;
-		brand.Frame = new CGRect(x, center - 68, width, 52);
-		track.Frame = new CGRect(x, center + 6, width, 6);
-		status.Frame = new CGRect(x, center + 36, width, 30);
-		initializationNotice.Frame = new CGRect(safe.Left + usableWidth * .05, center + 82, usableWidth * .9,
-			Math.Max(64, Math.Min(100, safe.Top + usableHeight - center - 88)));
+		poster.Frame = Bounds;
+		brand.Frame = new CGRect(x, titleY, width, 52);
+		track.Frame = new CGRect(x, trackY, width, 6);
+		status.Frame = new CGRect(x, trackY - 40, width, 30);
+		var noticeHeight = Math.Max(0, Math.Min(90, trackY - titleY - 104));
+		initializationNotice.Frame = new CGRect(safe.Left + usableWidth * .05, trackY - 46 - noticeHeight,
+			usableWidth * .9, noticeHeight);
 		sweep.Frame = new CGRect(0, 0, width * .24, 6);
 		CATransaction.Commit();
 		if (previousWidth == track.Bounds.Width) return;
@@ -96,7 +112,13 @@ sealed class IosGameLaunchLoadingView : UIView
 
 	protected override void Dispose(bool disposing)
 	{
-		if (disposing) sweep.Layer.RemoveAllAnimations();
+		if (disposing)
+		{
+			sweep.Layer.RemoveAllAnimations();
+			poster.Image = null;
+			poster.RemoveFromSuperview();
+			poster.Dispose();
+		}
 		base.Dispose(disposing);
 	}
 }

@@ -161,7 +161,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			{
 				SovietOnlineLayout.Skin(root);
 				root.Get("CAMPAIGN_SHELL").IsVisible = () => false;
-				SovietOnlineLayout.Title(root, root.Get<LabelWidget>("MISSIONBROWSER_TITLE"));
+				SovietOnlineLayout.Title(root, root.Get<LabelWidget>("MISSIONBROWSER_TITLE"), "C A M P A I G N");
 				var heading = root.Get<ButtonWidget>("CAMPAIGN_INTEL_HEADING");
 				heading.Font = HeadingFont(heading, heading.Bounds.Width - 20);
 				IosResponsiveText.Configure(heading);

@@ -124,7 +124,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
       var slots=orderManager.LobbyInfo.Slots.ToArray();
       var boundSeat=Array.FindIndex(slots,s=>s.Key==posterSeatKeys[seat]);
       if(boundSeat<0 || orderManager.LobbyInfo.ClientInSlot(posterSeatKeys[seat])?.Index!=Client()?.Index) return;
-      if(Game.Settings.Game.MenuTheme==MenuThemeMode.SovietMetal || Game.IsHost) { OpenPosterSeat(boundSeat); return; }
+      if(LobbyPosterArt.UsesSovietRooms(Game.Settings.Game.MenuTheme) || Game.IsHost) { OpenPosterSeat(boundSeat); return; }
       if(Client()==null && !slots[boundSeat].Value.Closed && orderManager.LocalClient!=null && !orderManager.LocalClient.IsReady)
        orderManager.IssueOrder(Order.Command("slot "+slots[boundSeat].Key));
       else if(Client()?.Index==orderManager.LocalClient?.Index || (Game.IsHost && Client()?.IsBot==true)) OpenPosterSeat(boundSeat);
@@ -162,23 +162,23 @@ namespace OpenRA.Mods.Common.Widgets.Logic
     var choice=i;
     var button=PosterButton(posterRoot,()=>PosterSelectedValue(choice)+"  ›",()=>OpenPosterChoice(choice));
     button.IsDisabled=()=>!CanEditPoster(choice); button.IsVisible=()=>PosterScene;
-    button.Background=LobbyPosterArt.SovietConsole ? LobbyPosterArt.RoomControl : "lobby-metal-setting";posterSettings.Add(button);
+    button.Background=LobbyPosterArt.SovietRooms ? LobbyPosterArt.RoomControl : "lobby-metal-setting";posterSettings.Add(button);
    }
-   posterAiControl=new LobbyPosterPanelWidget { Background=LobbyPosterArt.SovietConsole ? SovietOnlineLayout.Card : LobbyPosterArt.RoomControl,IsVisible=()=>PosterScene && skirmishMode };
+   posterAiControl=new LobbyPosterPanelWidget { Background=LobbyPosterArt.SovietRooms ? SovietOnlineLayout.Card : LobbyPosterArt.RoomControl,IsVisible=()=>PosterScene && skirmishMode };
    posterRoot.AddChild(posterAiControl);
    posterAiMinus=(LobbyPosterButtonWidget)PosterButton(posterAiControl,()=>"−",()=>ChangePosterBotCount(false));
    posterAiPlus=(LobbyPosterButtonWidget)PosterButton(posterAiControl,()=>"+",()=>ChangePosterBotCount(true));
    foreach(var step in new[]{posterAiMinus,posterAiPlus})
    {
-    step.ConfigurationChrome=!LobbyPosterArt.SovietConsole;
-    if(!LobbyPosterArt.SovietConsole) continue;
+    step.ConfigurationChrome=!LobbyPosterArt.SovietRooms;
+    if(!LobbyPosterArt.SovietRooms) continue;
     step.LeftMargin=step.RightMargin=0;
     step.TextColor=Color.FromArgb(255,255,222,158);
     step.TextColorDisabled=Color.FromArgb(255,151,150,146);
    }
    posterAiMinus.IsDisabled=()=>PosterBotCommand(false)==null;
    posterAiPlus.IsDisabled=()=>PosterBotCommand(true)==null;
-   posterAiCount=new LabelWidget(modData) { Align=TextAlign.Center,CenterVerticallyOnGlyphs=LobbyPosterArt.SovietConsole,TextColor=Color.White,GetText=()=>FluentProvider.GetMessage("lobby-poster-ai-count","count",PosterBotCount) };
+   posterAiCount=new LabelWidget(modData) { Align=TextAlign.Center,CenterVerticallyOnGlyphs=LobbyPosterArt.SovietRooms,TextColor=Color.White,GetText=()=>FluentProvider.GetMessage("lobby-poster-ai-count","count",PosterBotCount) };
    posterAiControl.AddChild(posterAiCount);
    posterSelectedFlag=new LobbyPosterFlagWidget { ResolveFlag=posterCountryFlags.Resolve,Flag=()=>PosterFlag(orderManager.LocalClient),IsVisible=()=>orderManager.LocalClient!=null };
    posterSettings[0].AddChild(posterSelectedFlag);
@@ -215,7 +215,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
   }
   static void AddPosterHeading(Widget surface, LabelWidget label)
   {
-   if (LobbyPosterArt.SovietConsole)
+   if (LobbyPosterArt.SovietRooms)
    {
     SovietOnlineLayout.Plate(surface, "CONSOLE_TITLE_PLATE", label.Bounds, SovietOnlineLayout.Header);
     label.CenterVerticallyOnGlyphs = true;
@@ -342,7 +342,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
    posterVisibleSeatMask=visibleMask;posterSeatOrder=seatOrder;
    ClosePosterChoice();posterSize=size;posterLayoutWasScene=PosterScene;
    posterRoot.Bounds=new WidgetBounds(0,0,size.X,size.Y);
-   var console = LobbyPosterArt.SovietConsole;
+   var console = LobbyPosterArt.SovietRooms;
    posterLayout=new LobbyPosterLayout(size.X,size.Y,Math.Max(1,iosLayoutPolicy?.MinimumTarget/44f??1),true,
     posterSeatClients.Count(c=>c!=null),orderManager.LobbyInfo.Slots.Count,console);
    var l=posterLayout;var h=l.Header;var gap=l.Gap;
@@ -697,7 +697,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
     posterRoot.Bounds, posterRoot.RenderOrigin);
    Session.Client Current() => orderManager.LobbyInfo.ClientWithIndex(clientId);
    var canManageSlot = Game.IsHost && (Current() == null || Current().IsBot);
-   var console = LobbyPosterArt.SovietConsole;
+   var console = LobbyPosterArt.SovietRooms;
    var layout = new LobbyConfigurationLayout(root.Width, root.Height, iosLayoutPolicy.IsPhone, expanded,
     LobbyConfigurationLayout.HeaderClearance(screen, Platform.IsTouchFirst), console, canManageSlot,
     Platform.IsTouchFirst ? screen.LogicalPoints(44) : 44);

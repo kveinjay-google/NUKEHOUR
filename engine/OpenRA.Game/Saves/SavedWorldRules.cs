@@ -1,4 +1,5 @@
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
@@ -142,16 +143,20 @@ namespace OpenRA.Saves
 
 		public byte[] ToBytes()
 		{
-			using var stream = new MemoryStream(ByteLength);
-			using var writer = new BinaryWriter(stream, Utf8, true);
-			writer.Write(Version);
+			// The constructor measured the immutable declarations with the same strict encoder.
+			var bytes = new byte[ByteLength];
+			BinaryPrimitives.WriteInt32LittleEndian(bytes, Version);
+			var offset = sizeof(int);
 			foreach (var name in SectionNames)
 			{
-				var bytes = Utf8.GetBytes(sections[name]);
-				writer.Write(bytes.Length);
-				writer.Write(bytes);
+				var length = Utf8.GetBytes(sections[name].AsSpan(), bytes.AsSpan(offset + sizeof(int)));
+				BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(offset), length);
+				offset += sizeof(int) + length;
 			}
-			return stream.ToArray();
+
+			if (offset != bytes.Length)
+				throw new InvalidDataException("Unexpected saved rules size.");
+			return bytes;
 		}
 
 		public static SavedWorldRules FromBytes(byte[] bytes)
@@ -170,7 +175,8 @@ namespace OpenRA.Saves
 					var length = reader.ReadInt32();
 					if (length < 0 || length > stream.Length - stream.Position)
 						throw new InvalidDataException("Truncated saved rules section.");
-					source.Add(name, Utf8.GetString(reader.ReadBytes(length)));
+					source.Add(name, Utf8.GetString(bytes, (int)stream.Position, length));
+					stream.Position += length;
 				}
 				if (stream.Position != stream.Length)
 					throw new InvalidDataException("Unexpected data after saved rules.");

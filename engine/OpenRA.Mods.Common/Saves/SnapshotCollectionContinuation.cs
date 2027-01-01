@@ -138,6 +138,11 @@ namespace OpenRA.Mods.Common.Saves
 			readonly MethodInfo ensureCapacity;
 			readonly PropertyInfo publicCount;
 
+			// This private descriptor is read only. Share neither the collections nor
+			// their backing storage. A preallocated or previously used table needs
+			// its own continuation even if it currently has no live entries.
+			readonly SnapshotHashTableState pristine = new SnapshotHashTableState { Slots = new int[0], FreeHead = -1 };
+
 			public Storage(Type collection, string hashName, string nextName)
 			{
 				entries = Field(collection, "_entries");
@@ -169,12 +174,18 @@ namespace OpenRA.Mods.Common.Saves
 			public object Capture(object collection)
 			{
 				var source = (Array)entries.GetValue(collection);
+				var used = (int)count.GetValue(collection);
+				var free = (int)freeCount.GetValue(collection);
+				var revision = (int)version.GetValue(collection);
+				if (source == null && used == 0 && free == 0 && revision == 0 && (int)publicCount.GetValue(collection) == 0)
+					return pristine;
+
 				var state = new SnapshotHashTableState
 				{
 					Slots = new int[source?.Length ?? 0],
-					UsedCount = (int)count.GetValue(collection),
-					FreeHead = (int)freeCount.GetValue(collection) == 0 ? -1 : (int)freeList.GetValue(collection),
-					Version = (int)version.GetValue(collection)
+					UsedCount = used,
+					FreeHead = free == 0 ? -1 : (int)freeList.GetValue(collection),
+					Version = revision
 				};
 				var row = 0;
 				for (var index = 0; index < state.UsedCount; index++)

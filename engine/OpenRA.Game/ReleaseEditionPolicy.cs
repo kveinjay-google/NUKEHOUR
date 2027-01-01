@@ -8,7 +8,7 @@ namespace OpenRA
 
 		public static bool ShouldRestrict(string bundleIdentifier, bool signedOptIn) =>
 			signedOptIn && (bundleIdentifier == "org.example.nukehour.standard"
-				|| bundleIdentifier == "com.openra.android.personal");
+				|| bundleIdentifier == "org.example.nukehour.android.standard");
 
 		public static void Configure(string bundleIdentifier, bool signedOptIn, string build = null)
 		{

@@ -1213,7 +1213,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		internal static void ApplySovietLobbyStyle(Widget root, bool touch)
 		{
 			// Dynamically built room controls own their font sizes, selection and primary states.
-			if (LobbyPosterArt.SovietConsole && (root?.Id is "POSTER_LOBBY" or "ROOM_MAP_DOWNLOAD_PAGE"))
+			if (LobbyPosterArt.SovietRooms && (root?.Id is "POSTER_LOBBY" or "ROOM_MAP_DOWNLOAD_PAGE"))
 				return;
 			if (root == null)
 				return;

@@ -84,6 +84,17 @@ namespace OpenRA.Network
 			Validate();
 		}
 
+		// Only the synchronous capture path can transfer the graph. Callers
+		// supplying arbitrary arrays always use the copying public constructor.
+		internal static GameSaveSnapshot FromCapture(IGameSaveSnapshotProvider provider,
+			int worldTick, int syncHash, ulong defeatState,
+			int localFrame, int netFrame, int sentFrame, int serverFrame, int orderLatency, int localClientId,
+			int viewCenterX, int viewCenterY, float viewZoom, IReadOnlyDictionary<string, int> clientSlots,
+			IEnumerable<byte[]> pendingPackets, byte[] unsentOrders, byte[] graph, SavedWorldRules rules) =>
+			new GameSaveSnapshot(worldTick, syncHash, defeatState, localFrame, netFrame, sentFrame, serverFrame, orderLatency,
+				localClientId, viewCenterX, viewCenterY, viewZoom, clientSlots, pendingPackets, unsentOrders, graph, rules,
+				ownsGraph: provider is ITransfersSnapshotGraph && provider.GetType().IsSealed);
+
 		static IReadOnlyList<byte[]> MaterializePackets(IEnumerable<byte[]> source, long bytes)
 		{
 			if (source == null)
@@ -223,12 +234,28 @@ namespace OpenRA.Network
 			StrictUtf8.GetCharCount(reader.ReadBytes(count));
 		}
 
-		public void Write(Stream destination, byte[] contextDigest)
+		const int HeaderSize = 3 * sizeof(int) + 32;
+
+		public void Write(Stream destination, byte[] contextDigest) => WriteEnvelope(destination, contextDigest, false);
+
+		// Only GameSave's disposable, empty file may receive a partial envelope.
+		// Replay and general callers can write at arbitrary offsets or to a pipe.
+		internal void Write(FileStream file, byte[] contextDigest)
+		{
+			if (!file.CanWrite || !file.CanSeek || file.Position != 0 || file.Length != 0)
+				throw new ArgumentException("Expected an empty temporary save file.", nameof(file));
+			WriteEnvelope(file, contextDigest, true);
+		}
+
+		void WriteEnvelope(Stream destination, byte[] contextDigest, bool temporary)
 		{
 			Validate();
 			if (contextDigest == null || contextDigest.Length != 32)
 				throw new ArgumentException("A direct save requires a metadata digest.", nameof(contextDigest));
-			using var compressed = new MemoryStream();
+			using var buffer = temporary ? null : new MemoryStream();
+			if (temporary)
+				destination.Position = HeaderSize;
+			using var compressed = new SectionWriter(buffer ?? destination, MaximumEnvelopeBytes);
 			using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
 			long rawLength;
 			using (var compressor = new DeflateStream(compressed, CompressionLevel.Fastest, true))
@@ -265,14 +292,51 @@ namespace OpenRA.Network
 				rawLength = raw.Length;
 			}
 
-			if (compressed.Length > MaximumEnvelopeBytes)
-				throw new InvalidDataException("Compressed direct save exceeds its size limit.");
+			// DeflateStream has now emitted its final block. The metadata follows
+			// immediately after it, regardless of how the header was written.
+			if (temporary)
+				destination.Position = 0;
 			destination.Write(Marker);
 			destination.Write(checked((int)rawLength));
 			destination.Write(checked((int)compressed.Length));
 			destination.Write(digest.GetHashAndReset());
-			compressed.WriteTo(destination);
+			if (temporary)
+				destination.Position = HeaderSize + compressed.Length;
+			else
+				buffer.WriteTo(destination);
 			OpenRA.Saves.GameSaveProgress.Report(98);
+		}
+
+		// Fail before extending either the temporary file or a caller's staging buffer.
+		sealed class SectionWriter : Stream
+		{
+			readonly Stream destination;
+			readonly int limit;
+			int written;
+
+			public SectionWriter(Stream destination, int limit)
+			{
+				this.destination = destination;
+				this.limit = limit;
+			}
+
+			public override bool CanRead => false;
+			public override bool CanSeek => false;
+			public override bool CanWrite => true;
+			public override long Length => written;
+			public override long Position { get => written; set => throw new NotSupportedException(); }
+			public override void Flush() => destination.Flush();
+			public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+			public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+			public override void SetLength(long value) => throw new NotSupportedException();
+			public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
+			public override void Write(ReadOnlySpan<byte> buffer)
+			{
+				if (buffer.Length > limit - written)
+					throw new InvalidDataException("Compressed direct save exceeds its size limit.");
+				destination.Write(buffer);
+				written += buffer.Length;
+			}
 		}
 
 		// Keep the released envelope unchanged while hashing/compressing incrementally.
@@ -355,7 +419,7 @@ namespace OpenRA.Network
 			try
 			{
 				if (sectionEnd < source.Position || sectionEnd > source.Length ||
-					sectionEnd - source.Position < 44 || source.ReadInt32() != Marker)
+					sectionEnd - source.Position < HeaderSize || source.ReadInt32() != Marker)
 					throw new InvalidDataException("Invalid direct-save header.");
 				var rawLength = source.ReadInt32();
 				var compressedLength = source.ReadInt32();

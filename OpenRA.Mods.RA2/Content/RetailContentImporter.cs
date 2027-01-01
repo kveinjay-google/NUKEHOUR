@@ -91,6 +91,55 @@ namespace OpenRA.Mods.RA2.Content
 				Directory.Move(previous, current);
 		}
 
+		static string SaveStorageVersion(string supportPath)
+		{
+			const string standard = "nukehour-storage-v1";
+			const string unavailable = "无法确认当前 MOD，请重新选择后再导入 / Select a valid mod before importing saves.";
+			// Never access Platform.SupportDir before engine startup. Doing so would
+			// prevent the native launcher from overriding the default location.
+			var live = Game.ModData;
+			if (live?.Manifest?.Id == "ra2" && Path.TrimEndingDirectorySeparator(Path.GetFullPath(Platform.SupportDir)) == supportPath)
+			{
+				// The running rules are frozen until ModData is recreated.
+				if (live.Manifest.IsClassicYuri != Game.UseClassicYuri ||
+					live.RuntimeMapOverlay is LegacyModRuntimeOverlay { Fingerprint: not null, SelectedModId: null })
+					throw new InvalidDataException(unavailable);
+
+				return live.UserContentStorageVersion;
+			}
+
+			if (Game.UseClassicYuri)
+				return Manifest.ClassicYuriStorageVersion;
+
+			var directory = Path.Combine(supportPath, "Mods");
+			var selection = Path.Combine(directory, "active.txt");
+			try
+			{
+				if ((File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0 ||
+					(File.GetAttributes(selection) & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
+					throw new InvalidDataException(unavailable);
+			}
+			catch (FileNotFoundException) { return standard; }
+			catch (DirectoryNotFoundException) { return standard; }
+
+			if (new FileInfo(selection).Length == 0)
+				return standard;
+
+			// Use the same bounded rules snapshot as ModData. ManagedMod.Id alone
+			// does not include adapter version or changes to installed rule bytes.
+			var overlay = new LegacyModRuntimeOverlay();
+			try { overlay.Initialize(null, directory); }
+			catch (Exception e) when (ThirdPartyMapImporter.Recoverable(e))
+			{
+				throw new InvalidDataException(unavailable, e);
+			}
+
+			if (overlay.SelectedModId == null || string.IsNullOrEmpty(overlay.Fingerprint))
+				throw new InvalidDataException(unavailable);
+
+			return RuntimeMapOverlayIdentity.StorageVersion(standard, overlay.Fingerprint);
+		}
+
 		public async Task<RetailImportResult> ImportAsync(
 			RetailImportRequest request, CancellationToken cancellationToken, Action<long, long> progress = null, Action<string> phase = null)
 		{
@@ -105,14 +154,15 @@ namespace OpenRA.Mods.RA2.Content
 					if (saves.Length != request.SourceFiles.Count)
 						return Failure(RetailImportError.UnsupportedFile, "请分别导入存档和游戏资源 / Import saves and game resources separately.");
 					var results = new List<RetailImportFileResult>();
-					// The native launcher can import saves before the engine has a ModData.
-					var storage = Game.UseClassicYuri ? Manifest.ClassicYuriStorageVersion : "nukehour-storage-v1";
+					var supportPath = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(request.ContentRoot)));
+					cancellationToken.ThrowIfCancellationRequested();
+					var storage = SaveStorageVersion(supportPath);
 					foreach (var save in saves)
 					{
 						cancellationToken.ThrowIfCancellationRequested();
 						try
 						{
-							OpenRA.Network.GameSavePackage.Import(save, Path.GetDirectoryName(Path.GetFullPath(request.ContentRoot)), "ra2", storage);
+							OpenRA.Network.GameSavePackage.Import(save, supportPath, "ra2", storage);
 							results.Add(new RetailImportFileResult(Path.GetFileName(save), save, RetailImportFileState.Imported, "存档已导入 / Save imported.", SafeLength(save)));
 						}
 						catch (Exception e) when (e is IOException || e is InvalidDataException || e is UnauthorizedAccessException || e is YamlException || e is FormatException || e is ArgumentException || e is InvalidOperationException)
@@ -129,9 +179,10 @@ namespace OpenRA.Mods.RA2.Content
 				using var zip = new RetailZipImport(request.ContentRoot);
 				var files = await zip.ExpandAsync(request, cancellationToken, progress, phase).ConfigureAwait(false);
 				if (zip.ExtractedBytes > 0) phase?.Invoke("正在校验并保存资源 / Verifying and saving resources");
+				zip.CheckSources(cancellationToken);
 				return await ImportCoreAsync(new RetailImportRequest(files, request.ContentRoot,
 					request.AvailableBytes.HasValue ? request.AvailableBytes.Value - zip.ExtractedBytes : null),
-					cancellationToken, progress, phase).ConfigureAwait(false);
+					zip, cancellationToken, progress, phase).ConfigureAwait(false);
 			}
 			catch (RetailZipSpaceException e) { return Failure(RetailImportError.InsufficientSpace, e.Message); }
 			catch (OperationCanceledException) { return Failure(RetailImportError.Cancelled, "Import cancelled."); }
@@ -141,7 +192,7 @@ namespace OpenRA.Mods.RA2.Content
 		}
 
 		async Task<RetailImportResult> ImportCoreAsync(
-			RetailImportRequest request, CancellationToken cancellationToken, Action<long, long> progress = null, Action<string> phase = null)
+			RetailImportRequest request, RetailZipImport zip, CancellationToken cancellationToken, Action<long, long> progress = null, Action<string> phase = null)
 		{
 			if (request == null)
 				throw new ArgumentNullException(nameof(request));
@@ -206,7 +257,7 @@ namespace OpenRA.Mods.RA2.Content
 			{ return Failure(RetailImportError.IoFailure, e.Message, files: skipped); }
 
 			RecoverInterruptedPublication(request.ContentRoot);
-			var validation = Validate(request, out var validatedFiles);
+			var validation = Validate(request, out var validatedFiles, zip);
 			if (validation != null)
 				return CopyWithFiles(validation, skipped.Concat(validation.Files));
 
@@ -246,7 +297,8 @@ namespace OpenRA.Mods.RA2.Content
 					var temporary = Path.Combine(staging, ".copy-" + Guid.NewGuid().ToString("N"));
 					try
 					{
-						var hash = await CopyAndHashAsync(source, temporary, cancellationToken, read =>
+						var moved = zip.TryStage(source, temporary);
+						var hash = await CopyAndHashAsync(moved ? temporary : source, moved ? null : temporary, cancellationToken, read =>
 						{
 							copiedBytes += read;
 							var percentage = totalBytes > 0 ? (int)(copiedBytes * 100 / totalBytes) : 100;
@@ -256,6 +308,10 @@ namespace OpenRA.Mods.RA2.Content
 								progress?.Invoke(copiedBytes, totalBytes);
 							}
 						});
+						cancellationToken.ThrowIfCancellationRequested();
+						if (moved)
+							zip.VerifyStaged(source, temporary, hash);
+
 						// Keep the final name for content-specific validation, without touching the installed file.
 						var checkDirectory = Path.Combine(staging, ".check-" + Guid.NewGuid().ToString("N"));
 						Directory.CreateDirectory(checkDirectory);
@@ -313,11 +369,11 @@ namespace OpenRA.Mods.RA2.Content
 			}
 		}
 
-		static RetailImportResult Validate(RetailImportRequest request, out List<RetailImportFileResult> fileResults)
+		static RetailImportResult Validate(RetailImportRequest request, out List<RetailImportFileResult> fileResults, RetailZipImport zip = null)
 		{
 			fileResults = new List<RetailImportFileResult>();
 			var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-			long requiredBytes = 0;
+			long requiredBytes = zip?.ReserveBytes ?? 0;
 			RetailImportResult firstFailure = null;
 			foreach (var source in request.SourceFiles)
 			{
@@ -364,7 +420,9 @@ namespace OpenRA.Mods.RA2.Content
 
 				try
 				{
-					requiredBytes = checked(requiredBytes + length);
+					// Private ZIP entries are already on disk. All external and retained files still need copies.
+					if (zip?.Owns(source) != true)
+						requiredBytes = checked(requiredBytes + length);
 				}
 				catch (OverflowException)
 				{
@@ -382,7 +440,9 @@ namespace OpenRA.Mods.RA2.Content
 						catch (OverflowException) { return CopyWithFiles(Failure(RetailImportError.InsufficientSpace, "Content size exceeds the storage budget."), fileResults); }
 					}
 
-			var availableBytes = request.AvailableBytes ?? AvailableBytes(request.ContentRoot);
+			// The second check must use the same volume as expansion, even for a mounted content directory.
+			var availableBytes = request.AvailableBytes ?? (zip?.ReserveBytes > 0
+				? new DriveInfo(Path.GetFullPath(request.ContentRoot)).AvailableFreeSpace : AvailableBytes(request.ContentRoot));
 			return availableBytes < requiredBytes
 				? CopyWithFiles(Failure(RetailImportError.InsufficientSpace, "Not enough free space to stage the selected content."), fileResults)
 				: null;
@@ -411,7 +471,7 @@ namespace OpenRA.Mods.RA2.Content
 		{
 			using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
 			using var input = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read, 64 * 1024, true);
-			using var output = new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None, 64 * 1024, true);
+			using var output = destination == null ? null : new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None, 64 * 1024, true);
 			var buffer = ArrayPool<byte>.Shared.Rent(64 * 1024);
 			try
 			{
@@ -419,7 +479,8 @@ namespace OpenRA.Mods.RA2.Content
 				while ((read = await input.ReadAsync(buffer, 0, buffer.Length, cancellationToken)) != 0)
 				{
 					hash.AppendData(buffer, 0, read);
-					await output.WriteAsync(buffer, 0, read, cancellationToken);
+					if (output != null)
+						await output.WriteAsync(buffer, 0, read, cancellationToken);
 					copied(read);
 				}
 			}
@@ -461,6 +522,8 @@ namespace OpenRA.Mods.RA2.Content
 		static void CleanStaging(string stagingRoot)
 		{
 			if (Directory.Exists(stagingRoot))
+			{
+				RetailZipImport.CheckDirectory(stagingRoot);
 				foreach (var path in Directory.EnumerateFileSystemEntries(stagingRoot).ToArray())
 				{
 					if (Directory.Exists(path))
@@ -468,6 +531,7 @@ namespace OpenRA.Mods.RA2.Content
 					else
 						File.Delete(path);
 				}
+			}
 			else
 				Directory.CreateDirectory(stagingRoot);
 		}

@@ -66179,6 +66179,26 @@
       ]
     },
     {
+      "id": "t-1cc7c896dfd1e023bc65fbb5",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.Cnc.Traits.Render.WithTeslaChargeAnimation\u002B\u003C\u003Ec__DisplayClass3_0, OpenRA.Mods.Cnc, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-95bea63651d40a415b40de59",
+          "declaringType": "OpenRA.Mods.Cnc.Traits.Render.WithTeslaChargeAnimation\u002B\u003C\u003Ec__DisplayClass3_0, OpenRA.Mods.Cnc, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "\u003C\u003E4__this",
+          "type": "OpenRA.Mods.Cnc.Traits.Render.WithTeslaChargeAnimation, OpenRA.Mods.Cnc, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-1e7aa999a5d340c9706dcf5e",
+          "declaringType": "OpenRA.Mods.Cnc.Traits.Render.WithTeslaChargeAnimation\u002B\u003C\u003Ec__DisplayClass3_0, OpenRA.Mods.Cnc, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "self",
+          "type": "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
       "id": "t-65bad122aa1f1b4bbb4be17b",
       "schema": 1,
       "runtimeType": "OpenRA.Mods.Cnc.Traits.Render.WithTeslaChargeOverlay, OpenRA.Mods.Cnc, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -78414,6 +78434,32 @@
           "declaringType": "OpenRA.Mods.Common.Traits.PausableConditionalTrait\u00601[[OpenRA.Mods.Common.Traits.AircraftInfo, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
           "name": "\u003CIsTraitPaused\u003Ek__BackingField",
           "type": "System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        }
+      ]
+    },
+    {
+      "id": "t-b95c5309674a9a74d436ebc8",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.Common.Traits.Aircraft\u002B\u003C\u003Ec__DisplayClass131_0, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-39a593b198f7c61973b73911",
+          "declaringType": "OpenRA.Mods.Common.Traits.Aircraft\u002B\u003C\u003Ec__DisplayClass131_0, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "\u003C\u003E4__this",
+          "type": "OpenRA.Mods.Common.Traits.Aircraft, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-48e42414857608b409f24655",
+          "declaringType": "OpenRA.Mods.Common.Traits.Aircraft\u002B\u003C\u003Ec__DisplayClass131_0, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "fromPos",
+          "type": "OpenRA.WPos, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-03f726686d187a36e2dbcf25",
+          "declaringType": "OpenRA.Mods.Common.Traits.Aircraft\u002B\u003C\u003Ec__DisplayClass131_0, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "self",
+          "type": "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
         }
       ]
     },
@@ -99224,6 +99270,26 @@
       "fields": []
     },
     {
+      "id": "t-09c2fb5ebba24738a04cd371",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.Common.Traits.RevealsShroudMultiplier, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-771df2afd4d45734e92b3f84",
+          "declaringType": "OpenRA.Mods.Common.Traits.ConditionalTrait\u00601[[OpenRA.Mods.Common.Traits.RevealsShroudMultiplierInfo, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "\u003CIsTraitDisabled\u003Ek__BackingField",
+          "type": "System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-7ec1f6e0ae99ed4537241926",
+          "declaringType": "OpenRA.Mods.Common.Traits.ConditionalTrait\u00601[[OpenRA.Mods.Common.Traits.RevealsShroudMultiplierInfo, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "Info",
+          "type": "OpenRA.Mods.Common.Traits.RevealsShroudMultiplierInfo, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
       "id": "t-e91e26919718933ec842c413",
       "schema": 1,
       "runtimeType": "OpenRA.Mods.Common.Traits.ScalePowerWithHealth, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -107394,6 +107460,104 @@
       ]
     },
     {
+      "id": "t-c60ba872bb68c92dc71f794e",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-f1327ccf23eb4f9e4cd17750",
+          "declaringType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "\u003C\u003E4__this",
+          "type": "OpenRA.Mods.RA2.Traits.AttackOpenTopped, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-6d7cb04bc777fb174c96dd7f",
+          "declaringType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "\u003C\u003E9__1",
+          "type": "System.Func\u00601[[OpenRA.WAngle, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-2d03cdd2e107da674e571a05",
+          "declaringType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "\u003C\u003E9__4",
+          "type": "System.Func\u00602[[OpenRA.WPos, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-3bf9415b7ba83200764e15ae",
+          "declaringType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "self",
+          "type": "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-5992d9771fa0c63daaaf1a47",
+          "declaringType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "targetYaw",
+          "type": "OpenRA.WAngle, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
+      "id": "t-3ab430aa968a2ec4ef4dd2fb",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_1, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-e2b2da972080a03b5e8b0659",
+          "declaringType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_1, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "CS$\u003C\u003E8__locals1",
+          "type": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-8435ad377554b8eacd8b6a1f",
+          "declaringType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_1, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "a",
+          "type": "OpenRA.Mods.Common.Traits.Armament, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
+      "id": "t-6b61a76e6050f4ef4c6adf7f",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_2, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-6540bfd5285b43761f0a8954",
+          "declaringType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_2, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "CS$\u003C\u003E8__locals2",
+          "type": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_1, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-c12c69818d44bd4affc81d9c",
+          "declaringType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_2, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "port",
+          "type": "OpenRA.WVec, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
+      "id": "t-a834a7e3be781ea2cd3fe37e",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_3, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-4c74f6c30776658ff6d663ad",
+          "declaringType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_3, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "CS$\u003C\u003E8__locals3",
+          "type": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_2, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-d6451d20d4e8ae8f2d4c67d4",
+          "declaringType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_3, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "pair",
+          "type": "System.ValueTuple\u00602[[OpenRA.Graphics.AnimationWithOffset, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        }
+      ]
+    },
+    {
       "id": "t-456886a6aec7433f0528d812",
       "schema": 1,
       "runtimeType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass9_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -107406,6 +107570,13 @@
           "type": "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
         }
       ]
+    },
+    {
+      "id": "t-57881027443f39b781f26c24",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": []
     },
     {
       "id": "t-64595d1171398203d2d9dbd2",
@@ -109176,6 +109347,56 @@
           "declaringType": "OpenRA.Mods.RA2.Traits.ChronoshiftableWithSpriteEffect, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
           "name": "info",
           "type": "OpenRA.Mods.RA2.Traits.ChronoshiftableWithSpriteEffectInfo, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
+      "id": "t-0703d0a4bd42a11888d74bf8",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.ChronoshiftableWithSpriteEffect\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-b56d46e214ea2a8e3665d51f",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ChronoshiftableWithSpriteEffect\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "\u003C\u003E4__this",
+          "type": "OpenRA.Mods.RA2.Traits.ChronoshiftableWithSpriteEffect, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-c965bdf0c77d5b2f77ae7b63",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ChronoshiftableWithSpriteEffect\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "cachedSourcePosition",
+          "type": "OpenRA.WPos, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-b460811187bbabc0a5fd557d",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ChronoshiftableWithSpriteEffect\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "cachedTargetPosition",
+          "type": "OpenRA.WPos, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-4d5fcf4dd69fb084e0951b1a",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ChronoshiftableWithSpriteEffect\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "chronosphere",
+          "type": "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-3a2f5a79a6971e0dc2c6ee59",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ChronoshiftableWithSpriteEffect\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "image",
+          "type": "System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-644e5c8277535626ac81f38a",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ChronoshiftableWithSpriteEffect\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "self",
+          "type": "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-d8fc5e9733d654918b7b4524",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ChronoshiftableWithSpriteEffect\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "targetLocation",
+          "type": "OpenRA.CPos, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
         }
       ]
     },
@@ -111477,6 +111698,39 @@
       ]
     },
     {
+      "id": "t-9f1120c763efc31afd9ed306",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.LegacyMapCompatibility, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": []
+    },
+    {
+      "id": "t-81afe9a376a78ab7e5dac581",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.LegacyMapTimedBuilding, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-d6bc476c1bd6dd517d2e51cb",
+          "declaringType": "OpenRA.Mods.RA2.Traits.LegacyMapTimedBuilding, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "elapsed",
+          "type": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-cbf4d517b78aa98f5fbb0274",
+          "declaringType": "OpenRA.Mods.RA2.Traits.LegacyMapTimedBuilding, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "finished",
+          "type": "System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-b01b02bd320e3b2fb86ecc9b",
+          "declaringType": "OpenRA.Mods.RA2.Traits.LegacyMapTimedBuilding, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "info",
+          "type": "OpenRA.Mods.RA2.Traits.LegacyMapTimedBuildingInfo, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
       "id": "t-be686a2f24022e35f47773eb",
       "schema": 1,
       "runtimeType": "OpenRA.Mods.RA2.Traits.MagneticBeam, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -111925,6 +112179,376 @@
           "declaringType": "OpenRA.Mods.RA2.Traits.BaseSpawnerSlave, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
           "name": "spawnerMaster",
           "type": "OpenRA.Mods.RA2.Traits.BaseSpawnerMaster, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
+      "id": "t-19f84a769c9e5886b76d766b",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.ParadeInfantryBody, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-5a22823b8260c37ca14cd768",
+          "declaringType": "OpenRA.Mods.Common.Traits.ConditionalTrait\u00601[[OpenRA.Mods.Common.Traits.Render.WithInfantryBodyInfo, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "\u003CIsTraitDisabled\u003Ek__BackingField",
+          "type": "System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-5d910c3886b1c19c4605fa2b",
+          "declaringType": "OpenRA.Mods.Common.Traits.ConditionalTrait\u00601[[OpenRA.Mods.Common.Traits.Render.WithInfantryBodyInfo, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "Info",
+          "type": "OpenRA.Mods.Common.Traits.Render.WithInfantryBodyInfo, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-7f61dfa7b346c0aa8916f4db",
+          "declaringType": "OpenRA.Mods.Common.Traits.Render.WithInfantryBody, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "DefaultAnimation",
+          "type": "OpenRA.Graphics.Animation, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-3ace14402b2b33573b1be3b8",
+          "declaringType": "OpenRA.Mods.Common.Traits.Render.WithInfantryBody, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "dirty",
+          "type": "System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-361330dd8ca9d98ac508156c",
+          "declaringType": "OpenRA.Mods.Common.Traits.Render.WithInfantryBody, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "idleDelay",
+          "type": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-677d85c1fdf453b4c65e73b2",
+          "declaringType": "OpenRA.Mods.Common.Traits.Render.WithInfantryBody, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "idleSequence",
+          "type": "System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-9e37eefb9036f0a4b16db6ff",
+          "declaringType": "OpenRA.Mods.Common.Traits.Render.WithInfantryBody, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "move",
+          "type": "OpenRA.Mods.Common.Traits.IMove, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-0d99449cef33a4dd527c5998",
+          "declaringType": "OpenRA.Mods.Common.Traits.Render.WithInfantryBody, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "rsm",
+          "type": "OpenRA.Mods.Common.Traits.IRenderInfantrySequenceModifier, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-5de540f54ea3c8487668b643",
+          "declaringType": "OpenRA.Mods.Common.Traits.Render.WithInfantryBody, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "state",
+          "type": "OpenRA.Mods.Common.Traits.Render.WithInfantryBody\u002BAnimationState, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-1f43098e33d030818fde9dfe",
+          "declaringType": "OpenRA.Mods.Common.Traits.Render.WithInfantryBody, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "wasModifying",
+          "type": "System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        }
+      ]
+    },
+    {
+      "id": "t-6ba56b4beb18f8b2da7b8f5e",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.ParadeInfantryBody\u002B\u003C\u003Ec__DisplayClass1_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-75b9f4cd5d7283d8a07b774a",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeInfantryBody\u002B\u003C\u003Ec__DisplayClass1_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "\u003C\u003E4__this",
+          "type": "OpenRA.Mods.RA2.Traits.ParadeInfantryBody, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-1cc943896aa353cd33b72845",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeInfantryBody\u002B\u003C\u003Ec__DisplayClass1_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "self",
+          "type": "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
+      "id": "t-c4543f59c22858b7d2b3fbaf",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-5167e6474b6acdd2686f9774",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "car",
+          "type": "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-56f59c25865fa9372afa63ac",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "carTrail",
+          "type": "System.Collections.Generic.List\u00601[[OpenRA.CPos, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-4ba5155a06b4a50a86059f66",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "cheerAudioUntil",
+          "type": "System.Collections.Generic.Dictionary\u00602[[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-c138ab15ed6b3e4018e077d8",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "cheerUntil",
+          "type": "System.Collections.Generic.Dictionary\u00602[[System.UInt32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-b80c9e0ab3a5c74ade5b3745",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "completedLap",
+          "type": "System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-4aa9204fbca482d3daeb608a",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "earlyFlypast",
+          "type": "System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-bcabddc7350676e4defa5d96",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "escort",
+          "type": "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-e9ccdcd7b722907223631b74",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "escortDestination",
+          "type": "System.Nullable\u00601[[OpenRA.CPos, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-76f433ae89f5bcf30f0ced81",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "firstLap",
+          "type": "System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-8e79e76b3604d8a077deff10",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "guardDestinations",
+          "type": "System.Collections.Generic.Dictionary\u00602[[System.UInt32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[OpenRA.CPos, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-393431024079efd329154487",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "guardLanes",
+          "type": "OpenRA.CPos[][], OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-3570db9dbdbbf857940089ce",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "guards",
+          "type": "System.Collections.Generic.List\u00601[[System.ValueTuple\u00603[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.Common.Traits.Mobile, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-2cb5b33d9afbe03c0f467d23",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "info",
+          "type": "OpenRA.Mods.RA2.Traits.ParadeReviewInfo, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-61c47c2e5fecd6465a04c6bc",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "loggedCheer",
+          "type": "System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-85b355b318ecb59afb4e9bed",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "mobile",
+          "type": "OpenRA.Mods.Common.Traits.Mobile, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-5e6467c978c280facb549c17",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "navalFlypast",
+          "type": "System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-07dc4342b13cf96a9f1c12a3",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "nextCheerSound",
+          "type": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-bb3bf2c5f534fce80361814d",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "nextStop",
+          "type": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-91afa14122cce12e382cb024",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "pause",
+          "type": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-542307d127e97ff3ee0f731c",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "route",
+          "type": "OpenRA.CPos[], OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-3a74fcc48b3cd58aaff7fb3c",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "spectators",
+          "type": "System.Collections.Generic.List\u00601[[System.ValueTuple\u00602[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.RA2.Traits.ParadeInfantryBody, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-baa952f57c4c45576567e83f",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "ticks",
+          "type": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        }
+      ]
+    },
+    {
+      "id": "t-9507afd6c248011e7f74497f",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass28_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-ecaf731548847354b65d8a26",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass28_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "destinationIndex",
+          "type": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-b779708316912a4f30438484",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass28_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "guard",
+          "type": "System.ValueTuple\u00603[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.Common.Traits.Mobile, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-76913b4ce6c36de9cfb42d83",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass28_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "lane",
+          "type": "OpenRA.CPos[], OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-32f0c6befd0f5c948e353ea9",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass28_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "target",
+          "type": "OpenRA.CPos, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
+      "id": "t-ebe755d22a6e9c4c8ebeb2e0",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass29_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-1fb3fcbc50cebc4e42788cfb",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass29_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "escortMobile",
+          "type": "OpenRA.Mods.Common.Traits.Mobile, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-3cedca82ae4086a8e8834cbf",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass29_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "trail",
+          "type": "OpenRA.CPos[], OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
+      "id": "t-2c1475a20a42f2480b63490f",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass30_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-d8e293ab0c44f9fb910e976d",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass30_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "\u003C\u003E4__this",
+          "type": "OpenRA.Mods.RA2.Traits.ParadeReview, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-a5eda53d49dea4cf88d4ec61",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass30_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "\u003C\u003E9__1",
+          "type": "System.Predicate\u00601[[OpenRA.Player, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-900c17227eef29e5877c3e5d",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass30_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "anchor",
+          "type": "OpenRA.CPos, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-b12a1c74ddd84932ed80c52c",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass30_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "count",
+          "type": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-d1c4603293913f677ca56c2b",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass30_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "direction",
+          "type": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-b192cf481d2bb038a62f2d10",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass30_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "kind",
+          "type": "System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        }
+      ]
+    },
+    {
+      "id": "t-25f3401d679b1a708e55ad51",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass30_1, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-7096806977286da30907d761",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass30_1, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "CS$\u003C\u003E8__locals1",
+          "type": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass30_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-73d56fe76f4aa2f80a170f92",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass30_1, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "w",
+          "type": "OpenRA.World, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
+      "id": "t-18539a02219aa3b29db4013b",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass30_2, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-114b8bdec4069860cdc07f9f",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass30_2, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "\u003C\u003E9__3",
+          "type": "System.Action\u00601[[OpenRA.World, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-ee6920b0f04cc49f284d649d",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass30_2, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "CS$\u003C\u003E8__locals2",
+          "type": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass30_1, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-00075c9a45710fd2f12a44d1",
+          "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass30_2, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "aircraft",
+          "type": "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
         }
       ]
     },
@@ -112635,6 +113259,80 @@
       ]
     },
     {
+      "id": "t-b2850cbf0f77426070400ca7",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.Render.WithTurretDeployAnimation\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-dee26948b57d028fcf41fef4",
+          "declaringType": "OpenRA.Mods.RA2.Traits.Render.WithTurretDeployAnimation\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "\u003C\u003E4__this",
+          "type": "OpenRA.Mods.RA2.Traits.Render.WithTurretDeployAnimation, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-7ad90120eb23c5d2af4d43a5",
+          "declaringType": "OpenRA.Mods.RA2.Traits.Render.WithTurretDeployAnimation\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "self",
+          "type": "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
+      "id": "t-44958a973f411b60bb7f5794",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.Render.WithTurretDeployAnimation\u002B\u003C\u003Ec__DisplayClass5_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-d0180dde5a8621545f2e5b3d",
+          "declaringType": "OpenRA.Mods.RA2.Traits.Render.WithTurretDeployAnimation\u002B\u003C\u003Ec__DisplayClass5_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "\u003C\u003E4__this",
+          "type": "OpenRA.Mods.RA2.Traits.Render.WithTurretDeployAnimation, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-bf786ae0616351300a899565",
+          "declaringType": "OpenRA.Mods.RA2.Traits.Render.WithTurretDeployAnimation\u002B\u003C\u003Ec__DisplayClass5_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "self",
+          "type": "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
+      "id": "t-b73202e37e8739155ba1ab73",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.RepublicArmory, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-bf9276b1377fc8bfa0c72e99",
+          "declaringType": "OpenRA.Mods.RA2.Traits.RepublicArmory, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "\u003CRemainingCharges\u003Ek__BackingField",
+          "type": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-a505547c91c6bedc8710f409",
+          "declaringType": "OpenRA.Mods.RA2.Traits.RepublicArmory, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "self",
+          "type": "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
+      "id": "t-b6a4659a88b61bccf73b275d",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.RepublicArmoryTraining, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-546dfaf8ed1950dda3ca8f6e",
+          "declaringType": "OpenRA.Mods.RA2.Traits.RepublicArmoryTraining, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "info",
+          "type": "OpenRA.Mods.RA2.Traits.RepublicArmoryTrainingInfo, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
       "id": "t-78be2b88b7ab50e3b76957e5",
       "schema": 1,
       "runtimeType": "OpenRA.Mods.RA2.Traits.RepublicArmoryTraining\u002BTrainAtArmory, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -112729,6 +113427,32 @@
           "declaringType": "OpenRA.Mods.Common.Activities.Enter, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
           "name": "useLastVisibleTarget",
           "type": "System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        }
+      ]
+    },
+    {
+      "id": "t-5cbf90c22685b5c3a1090553",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.RepublicGunner, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-09b5f682673aad56211321e3",
+          "declaringType": "OpenRA.Mods.RA2.Traits.RepublicGunner, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "condition",
+          "type": "System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-18908b0f55b28adab9281ce4",
+          "declaringType": "OpenRA.Mods.RA2.Traits.RepublicGunner, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "info",
+          "type": "OpenRA.Mods.RA2.Traits.RepublicGunnerInfo, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-acf68ec342e614f7df5a0f92",
+          "declaringType": "OpenRA.Mods.RA2.Traits.RepublicGunner, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "token",
+          "type": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
         }
       ]
     },
@@ -119927,6 +120651,26 @@
       ]
     },
     {
+      "id": "t-aa1b14c19806763a8f9ef4c3",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.RetailVirusCloud\u002B\u003C\u003Ec__DisplayClass5_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-50968ea454384390641ce9ec",
+          "declaringType": "OpenRA.Mods.RA2.Traits.RetailVirusCloud\u002B\u003C\u003Ec__DisplayClass5_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "\u003C\u003E4__this",
+          "type": "OpenRA.Mods.RA2.Traits.RetailVirusCloud, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-3337bd3ea70813768b52a082",
+          "declaringType": "OpenRA.Mods.RA2.Traits.RetailVirusCloud\u002B\u003C\u003Ec__DisplayClass5_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "self",
+          "type": "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
       "id": "t-3448bacc6736cc9cb4e61f06",
       "schema": 1,
       "runtimeType": "OpenRA.Mods.RA2.Traits.SecretLab, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -119998,6 +120742,46 @@
           "declaringType": "OpenRA.Mods.Common.Traits.ConditionalTrait\u00601[[OpenRA.Mods.RA2.Traits.SpawnSurvivorsInfo, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
           "name": "Info",
           "type": "OpenRA.Mods.RA2.Traits.SpawnSurvivorsInfo, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
+      "id": "t-82caaffaca7bbccb3b8c5833",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.SpawnSurvivors\u002B\u003C\u003Ec__DisplayClass2_1, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-201fb0e2bc43f9d607f8fea8",
+          "declaringType": "OpenRA.Mods.RA2.Traits.SpawnSurvivors\u002B\u003C\u003Ec__DisplayClass2_1, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "w",
+          "type": "OpenRA.World, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
+      "id": "t-1f48593a52d76bf80af01cd2",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.SpawnSurvivors\u002B\u003C\u003Ec__DisplayClass2_2, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-d9439424669ba57eaa7f7c42",
+          "declaringType": "OpenRA.Mods.RA2.Traits.SpawnSurvivors\u002B\u003C\u003Ec__DisplayClass2_2, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "CS$\u003C\u003E8__locals1",
+          "type": "OpenRA.Mods.RA2.Traits.SpawnSurvivors\u002B\u003C\u003Ec__DisplayClass2_1, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-7d8d9b7beced057cdc755459",
+          "declaringType": "OpenRA.Mods.RA2.Traits.SpawnSurvivors\u002B\u003C\u003Ec__DisplayClass2_2, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "mobile",
+          "type": "OpenRA.Mods.Common.Traits.Mobile, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-3df49d0f0c9350cca3a6c226",
+          "declaringType": "OpenRA.Mods.RA2.Traits.SpawnSurvivors\u002B\u003C\u003Ec__DisplayClass2_2, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "unit",
+          "type": "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
         }
       ]
     },
@@ -120665,6 +121449,44 @@
           "declaringType": "OpenRA.Mods.RA2.Traits.WithAircraftDeployAnimation, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
           "name": "token",
           "type": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        }
+      ]
+    },
+    {
+      "id": "t-b91f55fcec9f5ac66ed0fe68",
+      "schema": 1,
+      "runtimeType": "OpenRA.Mods.RA2.Traits.WithAircraftDeployAnimation\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-a90f015a08a45246d4397156",
+          "declaringType": "OpenRA.Mods.RA2.Traits.WithAircraftDeployAnimation\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "\u003C\u003E4__this",
+          "type": "OpenRA.Mods.RA2.Traits.WithAircraftDeployAnimation, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-b81e351428461de0e5fbc740",
+          "declaringType": "OpenRA.Mods.RA2.Traits.WithAircraftDeployAnimation\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "\u003C\u003E9__3",
+          "type": "System.Action\u00601[[OpenRA.World, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-dc816ad1a1094b9114fd1290",
+          "declaringType": "OpenRA.Mods.RA2.Traits.WithAircraftDeployAnimation\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "\u003C\u003E9__4",
+          "type": "System.Action\u00601[[OpenRA.World, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-ff7435ae8f211c1dd3f49580",
+          "declaringType": "OpenRA.Mods.RA2.Traits.WithAircraftDeployAnimation\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "deploy",
+          "type": "System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-83ceaa17d3694b861ebd6b6b",
+          "declaringType": "OpenRA.Mods.RA2.Traits.WithAircraftDeployAnimation\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "name": "self",
+          "type": "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
         }
       ]
     },
@@ -126798,6 +127620,13 @@
       "fields": []
     },
     {
+      "id": "t-a56aa1c106f0b0939e02517b",
+      "schema": 1,
+      "runtimeType": "System.Collections.Generic.Dictionary\u00602[[System.UInt32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[OpenRA.CPos, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "kind": "dictionary",
+      "fields": []
+    },
+    {
       "id": "t-7bb3feca79f37567f896a691",
       "schema": 1,
       "runtimeType": "System.Collections.Generic.Dictionary\u00602[[System.UInt32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[OpenRA.Traits.FrozenActor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
@@ -129831,6 +130660,32 @@
       ]
     },
     {
+      "id": "t-e5b274a6721c17be894df05a",
+      "schema": 1,
+      "runtimeType": "System.Collections.Generic.List\u00601[[System.ValueTuple\u00602[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.RA2.Traits.ParadeInfantryBody, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-38894ad2b71c8fbef2d9ca97",
+          "declaringType": "System.Collections.Generic.List\u00601[[System.ValueTuple\u00602[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.RA2.Traits.ParadeInfantryBody, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+          "name": "_items",
+          "type": "System.ValueTuple\u00602[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.RA2.Traits.ParadeInfantryBody, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]][], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-e01ecf4a3341a0e909b4e371",
+          "declaringType": "System.Collections.Generic.List\u00601[[System.ValueTuple\u00602[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.RA2.Traits.ParadeInfantryBody, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+          "name": "_size",
+          "type": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-2646d2ce4170c58cf114edf1",
+          "declaringType": "System.Collections.Generic.List\u00601[[System.ValueTuple\u00602[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.RA2.Traits.ParadeInfantryBody, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+          "name": "_version",
+          "type": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        }
+      ]
+    },
+    {
       "id": "t-ddda06d82554ed0985f581a7",
       "schema": 1,
       "runtimeType": "System.Collections.Generic.List\u00601[[System.ValueTuple\u00602[[OpenRA.float3, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
@@ -129955,6 +130810,32 @@
         {
           "id": "f-d620a80ed823654509ad1c9f",
           "declaringType": "System.Collections.Generic.List\u00601[[System.ValueTuple\u00602[[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Collections.Generic.HashSet\u00601[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+          "name": "_version",
+          "type": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        }
+      ]
+    },
+    {
+      "id": "t-30ec6873e9d8e53f27a3bebd",
+      "schema": 1,
+      "runtimeType": "System.Collections.Generic.List\u00601[[System.ValueTuple\u00603[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.Common.Traits.Mobile, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "kind": "object",
+      "fields": [
+        {
+          "id": "f-553676e9049535d484a1e568",
+          "declaringType": "System.Collections.Generic.List\u00601[[System.ValueTuple\u00603[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.Common.Traits.Mobile, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+          "name": "_items",
+          "type": "System.ValueTuple\u00603[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.Common.Traits.Mobile, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]][], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-be1c126830dd52574f7d9ca9",
+          "declaringType": "System.Collections.Generic.List\u00601[[System.ValueTuple\u00603[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.Common.Traits.Mobile, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+          "name": "_size",
+          "type": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        },
+        {
+          "id": "f-7a0f5c9930af153000a676a8",
+          "declaringType": "System.Collections.Generic.List\u00601[[System.ValueTuple\u00603[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.Common.Traits.Mobile, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
           "name": "_version",
           "type": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
         }
@@ -132257,6 +133138,33 @@
       "fields": []
     },
     {
+      "id": "t-926ad96f67f4f6e76cc88dcc",
+      "schema": 1,
+      "runtimeType": "System.ValueTuple\u00602[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.RA2.Traits.ParadeInfantryBody, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "kind": "struct",
+      "fields": [
+        {
+          "id": "f-af167f52d07b72c615e7472a",
+          "declaringType": "System.ValueTuple\u00602[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.RA2.Traits.ParadeInfantryBody, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+          "name": "Item1",
+          "type": "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-89d8f1a78c7d945bf45435e7",
+          "declaringType": "System.ValueTuple\u00602[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.RA2.Traits.ParadeInfantryBody, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+          "name": "Item2",
+          "type": "OpenRA.Mods.RA2.Traits.ParadeInfantryBody, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      ]
+    },
+    {
+      "id": "t-cb28ca1693b31f87c454c8dd",
+      "schema": 1,
+      "runtimeType": "System.ValueTuple\u00602[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.RA2.Traits.ParadeInfantryBody, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]][], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "kind": "array",
+      "fields": []
+    },
+    {
       "id": "t-85fb07227ff0dd809dabee67",
       "schema": 1,
       "runtimeType": "System.ValueTuple\u00602[[OpenRA.CPos, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Primitives.Color, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
@@ -132823,6 +133731,39 @@
       "id": "t-075d56dd3caf036ed0e8a2ab",
       "schema": 1,
       "runtimeType": "System.ValueTuple\u00602[[System.UInt32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.UInt32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]][], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "kind": "array",
+      "fields": []
+    },
+    {
+      "id": "t-81095970f573ee38305c30d5",
+      "schema": 1,
+      "runtimeType": "System.ValueTuple\u00603[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.Common.Traits.Mobile, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "kind": "struct",
+      "fields": [
+        {
+          "id": "f-4cc195031b7b34b6ebae9eac",
+          "declaringType": "System.ValueTuple\u00603[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.Common.Traits.Mobile, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+          "name": "Item1",
+          "type": "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-625d1cdd658e22db6afb4a6e",
+          "declaringType": "System.ValueTuple\u00603[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.Common.Traits.Mobile, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+          "name": "Item2",
+          "type": "OpenRA.Mods.Common.Traits.Mobile, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "id": "f-619c798fb80a0a34aa4747d8",
+          "declaringType": "System.ValueTuple\u00603[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.Common.Traits.Mobile, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+          "name": "Item3",
+          "type": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+        }
+      ]
+    },
+    {
+      "id": "t-4326c349c3620e8bf597f879",
+      "schema": 1,
+      "runtimeType": "System.ValueTuple\u00603[[OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[OpenRA.Mods.Common.Traits.Mobile, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]][], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
       "kind": "array",
       "fields": []
     },
@@ -133489,6 +134430,16 @@
       "genericArguments": [],
       "id": "c-06513e3cb5525a43d04e85c2",
       "bodyHash": "a7e0c28cf29a87ceb35a371028e44f67e8bd87a1c66c597781fc2b2b21c428f6"
+    },
+    {
+      "declaringType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_2, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CDoAttack\u003Eb__2",
+      "isStatic": false,
+      "returnType": "OpenRA.WVec, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-065e13cdb2653db1ef61ca48",
+      "bodyHash": "2e59477bcd8995aa8d8d433afc44bdabeb5a2b81925cdeee2f44e6c1e1204e48"
     },
     {
       "declaringType": "OpenRA.Mods.Common.Traits.ConditionalTrait\u00601[[OpenRA.Mods.Common.Traits.FireWarheadsOnDeathInfo, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -134227,6 +135178,16 @@
       "genericArguments": [],
       "id": "c-10fc6ff6fcbb1fe12a9977df",
       "bodyHash": "05221899a098680e78915e7516c79d67a06475a2981732a90490ad0f246fcdb5"
+    },
+    {
+      "declaringType": "OpenRA.Mods.RA2.Traits.Render.WithTurretDeployAnimation\u002B\u003C\u003Ec__DisplayClass5_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003COpenRA.Mods.Common.Traits.INotifyDeployTriggered.Undeploy\u003Eb__0",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-1124edc12f8f43a05f54a0d8",
+      "bodyHash": "b4ecabbf6ccbb9bce08d839e0593f203eac87a7efa51e5ca888a37d3d3ee0626"
     },
     {
       "declaringType": "OpenRA.Mods.Common.Traits.ConditionalTrait\u00601[[OpenRA.Mods.Common.Traits.Render.WithInfantryBodyInfo, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -135210,6 +136171,18 @@
       "bodyHash": "bafbcfb4edb97553aa81389fa8a2feca117219b5ae220de526231ee0e50ff34d"
     },
     {
+      "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass30_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CSpawnFlypast\u003Eb__1",
+      "isStatic": false,
+      "returnType": "System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [
+        "OpenRA.Player, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+      ],
+      "genericArguments": [],
+      "id": "c-1f47365e7436e7f4c80b0adc",
+      "bodyHash": "c075ec353106b9a33a6fb8c0b733213a5c0bf9889c31b16ceeff3bb0a5c790c9"
+    },
+    {
       "declaringType": "OpenRA.Mods.Common.Traits.Render.WithSupportPowerActivationOverlay\u002B\u003C\u003Ec__DisplayClass2_0, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
       "name": "\u003C.ctor\u003Eb__3",
       "isStatic": false,
@@ -135416,6 +136389,16 @@
       "genericArguments": [],
       "id": "c-224aa1bcfe768e1b9d8757cd",
       "bodyHash": "bca341e7cf5b04a6dcc93ba9b60770a1950ce53528a73d03941a6b40cf599705"
+    },
+    {
+      "declaringType": "OpenRA.Mods.RA2.Traits.WithAircraftDeployAnimation\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CPlay\u003Eb__2",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-226852baa6d46e382654bf74",
+      "bodyHash": "ce1fd61535267c86d31376e8293bc51d35c5ac97b970e798251962ce05cf27c1"
     },
     {
       "declaringType": "OpenRA.Mods.Common.Activities.Attack\u002B\u003C\u003Ec, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -135642,6 +136625,16 @@
       "genericArguments": [],
       "id": "c-247fd7e7f9d76fa5262ffca7",
       "bodyHash": "4a296b6a55740410c3c575d1d2756f8ae244592c5c3fa20c328df27eca80ffbc"
+    },
+    {
+      "declaringType": "OpenRA.Mods.RA2.Traits.GrantTimedConditionOnDeploy, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "OnUndeployCompleted",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-24a62b6d3401878741ae93d1",
+      "bodyHash": "fca23c9060104f4b6452d3b04e5f979c46f960b239c4a271916eed28f5e73619"
     },
     {
       "declaringType": "OpenRA.Mods.Common.Traits.Render.WithShadow\u002B\u003C\u003Ec__DisplayClass5_0, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -136398,6 +137391,16 @@
       "bodyHash": "ccc158837e43ffebf2197a147d8a2087326a5871931f1a4d372770370ab07532"
     },
     {
+      "declaringType": "OpenRA.Mods.RA2.Traits.WithAircraftDeployAnimation\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CPlay\u003Eb__1",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-323cc03d3407f9f25e23eaa0",
+      "bodyHash": "14ec3fc89062b3b0f4cd31ce13689db300ce9f32cd52345c84bebec857f6fb6d"
+    },
+    {
       "declaringType": "OpenRA.Mods.RA2.Traits.RetailCampaignRuntime\u002B\u003C\u003Ec, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
       "name": "\u003COrderActorsToHuntQuarry\u003Eb__251_0",
       "isStatic": false,
@@ -136720,6 +137723,19 @@
       "bodyHash": "31c1b1d271089ad4754fa9ae754d66ff4a7909e93ec1acbbcdc4e2b492aa3638"
     },
     {
+      "declaringType": "OpenRA.Mods.Common.Traits.ConditionalTrait\u00601[[OpenRA.Mods.Common.Traits.RevealsShroudMultiplierInfo, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "RequiredConditionsChanged",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [
+        "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "System.Collections.Generic.IReadOnlyDictionary\u00602[[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e"
+      ],
+      "genericArguments": [],
+      "id": "c-377b5b3d221851ef4cdaefa4",
+      "bodyHash": "b6ecdc80b51c9e9a2b3242fa5a185624444d24513cb99822dedc707897db2190"
+    },
+    {
       "declaringType": "OpenRA.Actor, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
       "name": "TraitOrDefault",
       "isStatic": false,
@@ -136801,6 +137817,16 @@
       "genericArguments": [],
       "id": "c-395703d78c2659d558318b08",
       "bodyHash": "15bc8f9412367b68bef21bbb8b772a1cff1570067f8c0cd9d6400a31d942421c"
+    },
+    {
+      "declaringType": "OpenRA.Mods.Cnc.Traits.Render.WithTeslaChargeAnimation\u002B\u003C\u003Ec__DisplayClass3_0, OpenRA.Mods.Cnc, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003COpenRA.Mods.Cnc.Traits.INotifyTeslaCharging.Charging\u003Eb__0",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-397fbec5e256a6cd8005bcba",
+      "bodyHash": "b956220c3fd082121e0f54ebd0011548776f4427c199809354e44045b438dd79"
     },
     {
       "declaringType": "OpenRA.Mods.Common.Scripting.ScriptTriggers\u002B\u003C\u003Ec, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -137045,6 +138071,18 @@
       "bodyHash": "ce32b01f5fa1671465d124aaa62532110eb52eee64509f486b1236eaf08e6e4b"
     },
     {
+      "declaringType": "OpenRA.Mods.RA2.Traits.WithAircraftDeployAnimation\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CPlay\u003Eb__3",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [
+        "OpenRA.World, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+      ],
+      "genericArguments": [],
+      "id": "c-3c95f3bff53a7474021f350d",
+      "bodyHash": "51661d4ae67c3d3619ebf8c45b14e6d2976a212c232c17cc1ea952cf03004f28"
+    },
+    {
       "declaringType": "OpenRA.Mods.RA2.Traits.RetailCampaignRuntime\u002B\u003C\u003Ec__DisplayClass248_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
       "name": "\u003CTryGetStructure\u003Eb__0",
       "isStatic": false,
@@ -137081,6 +138119,16 @@
       "genericArguments": [],
       "id": "c-3d73723c0645f98ddddb47ac",
       "bodyHash": "f0673eb33767a58be4f5d0135654774050710538badc4c793d69f2737f58277d"
+    },
+    {
+      "declaringType": "OpenRA.Mods.Common.Traits.Aircraft\u002B\u003C\u003Ec__DisplayClass131_0, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CLocalMove\u003Eb__0",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-3d8a1ae0d75b74791cee7a86",
+      "bodyHash": "533c5d2fe130819335182ac6ae4d2b2877033cdec7f90753a987ad9f7c6be914"
     },
     {
       "declaringType": "OpenRA.Mods.RA2.Traits.RetailCampaignRuntime\u002B\u003C\u003Ec__DisplayClass651_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -137856,6 +138904,18 @@
       "genericArguments": [],
       "id": "c-470c99f2d5273ca6bd6161f6",
       "bodyHash": "62526ace917e85c89e3d5f98db6e3d34911047314322966624da0de3972048f7"
+    },
+    {
+      "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass28_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CUpdateGuards\u003Eb__2",
+      "isStatic": false,
+      "returnType": "System.ValueTuple\u00602[[System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Collections.Generic.List\u00601[[OpenRA.CPos, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [
+        "OpenRA.Mods.Common.Traits.BlockedByActor, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+      ],
+      "genericArguments": [],
+      "id": "c-472031745a5bc500e65b648b",
+      "bodyHash": "29ef09af794c5352e00cf6ea214a9703a775ad5f2e7ed553b1777d64f4ede54b"
     },
     {
       "declaringType": "OpenRA.Mods.RA2.Traits.RetailCampaignRuntime, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -138802,6 +139862,16 @@
       "bodyHash": "a5bf22836f18d9d1cf99082b1fd66e66d040e5bb9f16572f671aa83f5ac3cbd3"
     },
     {
+      "declaringType": "OpenRA.Mods.RA2.Traits.Garrisonable, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CLockForPickup\u003Eb__33_0",
+      "isStatic": false,
+      "returnType": "System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-5703a387a4891d332f995068",
+      "bodyHash": "42ead6dacfb72a5a568bb6a5cd414d4ffa1b69415f7e4b047d85d0a27b328285"
+    },
+    {
       "declaringType": "OpenRA.Mods.RA2.Traits.RetailCampaignRuntime\u002B\u003C\u003Ec, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
       "name": "\u003CTickLegalPlaythrough\u003Eb__508_3",
       "isStatic": false,
@@ -139173,6 +140243,16 @@
       "genericArguments": [],
       "id": "c-5afa091eb0cafeec3f34a86e",
       "bodyHash": "0ebabf709358a98f35c349e5bf933595b7e59b6f3f6586e2315bf07c1c805107"
+    },
+    {
+      "declaringType": "OpenRA.Mods.Cnc.Traits.Render.WithTeslaChargeOverlay, OpenRA.Mods.Cnc, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003COpenRA.Mods.Cnc.Traits.INotifyTeslaCharging.Charging\u003Eb__4_0",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-5afc93bcb1fd2ff2b33df841",
+      "bodyHash": "35f3bedf49a3c38e0970eb14f42ea25bf5045cd519c899a1ded07df883a08241"
     },
     {
       "declaringType": "OpenRA.Mods.RA2.Traits.RetailCampaignRuntime\u002B\u003C\u003Ec__DisplayClass12_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -140065,6 +141145,16 @@
       "bodyHash": "352e56860cf27ffeefc0097a899e65c238d463beb85311887d69617f16d41143"
     },
     {
+      "declaringType": "OpenRA.Mods.RA2.Traits.SpawnSurvivors\u002B\u003C\u003Ec__DisplayClass2_2, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CSpawn\u003Eb__2",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-670b0927f56e5e205ef82776",
+      "bodyHash": "9c23a5b9a522ce8ed7298de861bbffe1d0af93bd83cdb05bcf198a462284a9d6"
+    },
+    {
       "declaringType": "OpenRA.Mods.RA2.Traits.RetailCampaignRuntime, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
       "name": "\u003CTickLegalBaseProduction\u003Eb__509_1",
       "isStatic": false,
@@ -140611,6 +141701,16 @@
       "genericArguments": [],
       "id": "c-6db00c9166dc5650a1f07c34",
       "bodyHash": "9c36cb3ce09652be12c2c1e65777bcfd96b730aabb706fcb463be8d845f0d71c"
+    },
+    {
+      "declaringType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_3, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CDoAttack\u003Eb__5",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-6e183a7cc80c08e9b9ffbbb3",
+      "bodyHash": "316a6234e90b48d5a9a220e0f62b4fde097368a5f4a00372963472961c991513"
     },
     {
       "declaringType": "OpenRA.Mods.Common.Traits.Render.WithChargeSpriteBodyInfo\u002B\u003C\u003Ec, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -141326,6 +142426,16 @@
       "bodyHash": "a919cdc63a16d0ffedeb1a2d9a7f91d073d9885ca8bf0b5086bd9fc1ef72f080"
     },
     {
+      "declaringType": "OpenRA.Mods.RA2.Traits.ChronoshiftableWithSpriteEffect\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CTeleport\u003Eb__1",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-78fbf7666589d19682311fd9",
+      "bodyHash": "e443cf3204d40b40f186d80ffded8a73d9f954a0ec6772b024a6500ae44f1b8d"
+    },
+    {
       "declaringType": "OpenRA.Mods.RA2.Traits.RetailCampaignRuntime\u002B\u003C\u003Ec__DisplayClass231_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
       "name": "\u003CScoutNextBase\u003Eb__7",
       "isStatic": false,
@@ -141654,6 +142764,18 @@
       "bodyHash": "137ab94808d26b88186bc15359ece8a94f0c2a781b5f1a83da8a23f2a1546c6b"
     },
     {
+      "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass30_2, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CSpawnFlypast\u003Eb__3",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [
+        "OpenRA.World, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+      ],
+      "genericArguments": [],
+      "id": "c-7d72fcd105bd3611b505856d",
+      "bodyHash": "0e5f9c267db845248e212c2f7d520468dc7c56af64b2117a030819e662d21590"
+    },
+    {
       "declaringType": "OpenRA.Mods.Common.Traits.Render.WithParachuteInfo\u002B\u003C\u003Ec__DisplayClass13_0, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
       "name": "\u003CRenderPreviewSprites\u003Eb__0",
       "isStatic": false,
@@ -141757,6 +142879,16 @@
       "genericArguments": [],
       "id": "c-7f7edecf89f1b42d6302a306",
       "bodyHash": "7b36509c9c52a1f9571c98f34a40eedd01b81dad9df1d8e81dfbad3201be3583"
+    },
+    {
+      "declaringType": "OpenRA.Mods.Common.Traits.Cargo, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CLockForPickup\u003Eb__37_0",
+      "isStatic": false,
+      "returnType": "System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-7facc2d5733deb8b3946a987",
+      "bodyHash": "51a7d483b972721baa59cca1f6d4707d8f8b6585cd1110cd7eedef1266e72cbc"
     },
     {
       "declaringType": "OpenRA.Graphics.Animation\u002B\u003C\u003Ec, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -142263,6 +143395,18 @@
       "bodyHash": "8222d363d754d357c6980bd4b65d76667aea7a1fbe7f7823a917873ebe6a5873"
     },
     {
+      "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass29_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CTick\u003Eb__0",
+      "isStatic": false,
+      "returnType": "System.ValueTuple\u00602[[System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Collections.Generic.List\u00601[[OpenRA.CPos, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [
+        "OpenRA.Mods.Common.Traits.BlockedByActor, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+      ],
+      "genericArguments": [],
+      "id": "c-8621fc8bf5f63e1dc32086ed",
+      "bodyHash": "4aa29973a89a1bd6767721951ae995e4b2a678dc3ff59a03c72c2f335fbf188b"
+    },
+    {
       "declaringType": "OpenRA.Mods.RA2.Traits.RetailCampaignRuntime\u002B\u003C\u003Ec, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
       "name": "\u003CLoadMissionControlData\u003Eb__133_10",
       "isStatic": false,
@@ -142401,6 +143545,16 @@
       "genericArguments": [],
       "id": "c-87c79430fb031f92bece3aa5",
       "bodyHash": "fdf40f3ce238ccaa082a99d3b002855a07bd8e1078919e847654a0b977c81a17"
+    },
+    {
+      "declaringType": "OpenRA.Mods.RA2.Traits.GrantTimedConditionOnDeploy, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "OnDeployCompleted",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-881d94c26e09878a4cbf8592",
+      "bodyHash": "febac6ecd0415ef1c4aea74ed80d10a21fc47bf1741fe15e66d3d7f8217ea7f1"
     },
     {
       "declaringType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass9_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -142664,6 +143818,16 @@
       "bodyHash": "776eac4a995fae801c715513369f92969cfb54c7e88fd0fab029a9a8f14e0393"
     },
     {
+      "declaringType": "OpenRA.Mods.RA2.Traits.Render.WithSupportPowerChargedOverlay, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003COpenRA.Mods.Common.Traits.INotifySupportPower.Activated\u003Eb__5_0",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-8cdbff83ca26fd9d4d407c58",
+      "bodyHash": "c08f20f370adb9f85e6d1dfbc22f6681dd6aaeb82ed0ec06de122df268ab479a"
+    },
+    {
       "declaringType": "OpenRA.Mods.Common.Traits.Render.WithProductionOverlay\u002B\u003C\u003Ec__DisplayClass7_0, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
       "name": "\u003CCacheQueues\u003Eb__2",
       "isStatic": false,
@@ -142744,6 +143908,16 @@
       "genericArguments": [],
       "id": "c-8eb39eaad0a353e3aabeb63d",
       "bodyHash": "8d6cf4b74c832dff3f49e6d26837b20b8f600acf79960777cd5ac4bfcd27c771"
+    },
+    {
+      "declaringType": "OpenRA.Mods.RA2.Traits.GrantTimedConditionOnDeploy, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "Deploy",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-8ee2dc43ca3464a07e933764",
+      "bodyHash": "ff9a2d751249fe4cfa8b1585692808d762cfc8e0527557f4f72d2dc6e5cd502a"
     },
     {
       "declaringType": "OpenRA.Mods.Common.Traits.ConditionalTrait\u00601[[OpenRA.Mods.Common.Traits.ProvidesPrerequisiteInfo, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -144929,6 +146103,16 @@
       "bodyHash": "ce570a5733864d5b2488940aeed04020bb0ee97d831200636582ebeeceab1fb9"
     },
     {
+      "declaringType": "OpenRA.Mods.RA2.Traits.ParadeInfantryBody\u002B\u003C\u003Ec__DisplayClass1_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CCheer\u003Eb__0",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-b0063010d89c0693e15b4455",
+      "bodyHash": "d626ff8f5818005182b5a61b830fae393378998583c34a1a950320a952e3efba"
+    },
+    {
       "declaringType": "OpenRA.Mods.RA2.Traits.RetailCampaignRuntime, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
       "name": "\u003CTickHollywoodGrinderProbe\u003Eb__447_3",
       "isStatic": false,
@@ -145262,6 +146446,16 @@
       "bodyHash": "18e9d83a98e36f2ce35d58ced1af710596105c118ca3d804dc8fc7231927badd"
     },
     {
+      "declaringType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CDoAttack\u003Eb__1",
+      "isStatic": false,
+      "returnType": "OpenRA.WAngle, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-b45a130f3f3ba4d40d556f12",
+      "bodyHash": "c84ae8dc263291d43ceaf393f8ef39aff5ba7c4ad367957fdf1f7eb861448bed"
+    },
+    {
       "declaringType": "OpenRA.Mods.Common.Projectiles.GravityBomb\u002B\u003C\u003Ec__DisplayClass9_0, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
       "name": "\u003C.ctor\u003Eb__1",
       "isStatic": false,
@@ -145419,6 +146613,18 @@
       "bodyHash": "98d07e51c045161390aa1182075efffbe2b189cdd2c1c415d651381fbdace843"
     },
     {
+      "declaringType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec__DisplayClass23_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CDoAttack\u003Eb__4",
+      "isStatic": false,
+      "returnType": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [
+        "OpenRA.WPos, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+      ],
+      "genericArguments": [],
+      "id": "c-b78173abc8693c98cd121cef",
+      "bodyHash": "fab7ff15b3f81ac7e0fc5fdc2591903798bec1ba39d126f9afe6b0e62ab206b3"
+    },
+    {
       "declaringType": "OpenRA.Mods.EastAsia.Traits.WithPitchTrackingBarrels\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
       "name": "\u003C.ctor\u003Eb__2",
       "isStatic": false,
@@ -145505,6 +146711,16 @@
       "genericArguments": [],
       "id": "c-b86cec33dd29cb2142d5a8da",
       "bodyHash": "b66ef91c10bcf05b7655cd5d807f3b6e454d95d1e4b7fa214d0946369c1ae155"
+    },
+    {
+      "declaringType": "OpenRA.Mods.RA2.Traits.Render.WithSupportPowerChargedOverlay, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003COpenRA.Mods.Common.Traits.INotifySupportPower.Charged\u003Eb__4_0",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-b86d4cc374893a51c2f6473a",
+      "bodyHash": "2f5a8f1a3bd3d0a42d8d81234cd5570a3e642ef721fb02b89a298168511fee24"
     },
     {
       "declaringType": "OpenRA.Mods.RA2.Traits.RetailCampaignRuntime\u002B\u003C\u003Ec, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -146786,6 +148002,18 @@
       "genericArguments": [],
       "id": "c-cb91addbf4d76a51d00851f3",
       "bodyHash": "81c66e02b11ec6a30ce75f4ab712cfa4a73f7445d2ab4715e0acb7a949454314"
+    },
+    {
+      "declaringType": "OpenRA.Mods.RA2.Traits.WithAircraftDeployAnimation\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CPlay\u003Eb__4",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [
+        "OpenRA.World, OpenRA.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+      ],
+      "genericArguments": [],
+      "id": "c-cba71931dc3206c34140153d",
+      "bodyHash": "7108324d3d0afe07b92224854175ee0438f4af0b10355e7fd5aa48fdebd02de9"
     },
     {
       "declaringType": "OpenRA.Mods.Common.Commands.DevCommands, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -149060,6 +150288,16 @@
       "bodyHash": "7e39b72e2b7aef0767c610d89b4d15b8c1c682bca668af1112a0902259cfd6ae"
     },
     {
+      "declaringType": "OpenRA.Mods.RA2.Traits.Render.WithTurretDeployAnimation\u002B\u003C\u003Ec__DisplayClass4_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003COpenRA.Mods.Common.Traits.INotifyDeployTriggered.Deploy\u003Eb__0",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-efade4767e0e345fa634693a",
+      "bodyHash": "5ea6b2aeb85818ac7f867846a2c18c6dd1cc177f81ef8266d421b588a944375b"
+    },
+    {
       "declaringType": "OpenRA.Mods.Common.Traits.Render.WithProductionOverlay\u002B\u003C\u003Ec__DisplayClass6_1, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
       "name": "\u003C.ctor\u003Eb__1",
       "isStatic": false,
@@ -149788,6 +151026,16 @@
       "bodyHash": "8c18323bd69a28367475a92e7b423e492c87d88107715e853a965a3384e2f5be"
     },
     {
+      "declaringType": "OpenRA.Mods.RA2.Traits.AttackOpenTopped\u002B\u003C\u003Ec, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CDoAttack\u003Eb__23_3",
+      "isStatic": false,
+      "returnType": "System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-f7f18576288312298718b457",
+      "bodyHash": "dd66129db4ebee0711ff82c1fe3c8ea8538678e2e03d4f16fd253a5db6464f47"
+    },
+    {
       "declaringType": "OpenRA.Mods.RA2.Traits.RetailCampaignRuntime\u002B\u003C\u003Ec, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
       "name": "\u003CTraceBrainWashBridges\u003Eb__338_5",
       "isStatic": false,
@@ -150088,6 +151336,16 @@
       "bodyHash": "c00213279efe70adb2e653cb24a4d7500825780539a9be272075128321201991"
     },
     {
+      "declaringType": "OpenRA.Mods.RA2.Traits.RetailVirusCloud\u002B\u003C\u003Ec__DisplayClass5_0, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003COpenRA.Traits.ITick.Tick\u003Eb__1",
+      "isStatic": false,
+      "returnType": "System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-fc4d4ec615562737cd87b458",
+      "bodyHash": "86362ced0c31ee14f290bb0cdd0bd395fe931167fc0047041cd02b49cba712fe"
+    },
+    {
       "declaringType": "OpenRA.Mods.RA2.Traits.RetailCampaignRuntime\u002B\u003C\u003Ec, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
       "name": "\u003CValidateCampaignAccess\u003Eb__143_8",
       "isStatic": false,
@@ -150253,6 +151511,16 @@
       "genericArguments": [],
       "id": "c-fe2e19c7f158cc26e707d210",
       "bodyHash": "05593e98c5f29a66a334ba05ac4c29d2795c19f854125e2f09692142f071143a"
+    },
+    {
+      "declaringType": "OpenRA.Mods.RA2.Traits.ParadeReview\u002B\u003C\u003Ec__DisplayClass30_2, OpenRA.Mods.RA2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "name": "\u003CSpawnFlypast\u003Eb__2",
+      "isStatic": false,
+      "returnType": "System.Void, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "parameters": [],
+      "genericArguments": [],
+      "id": "c-fe3b13f956b1946aa42767b1",
+      "bodyHash": "0d3bf510496de41c4300ab77563088642d63e1b9bf46de140dc70fcdd9adae57"
     },
     {
       "declaringType": "OpenRA.Mods.Common.Traits.ConditionalTrait\u00601[[OpenRA.Mods.Common.Traits.AutoTargetPriorityInfo, OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], OpenRA.Mods.Common, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",

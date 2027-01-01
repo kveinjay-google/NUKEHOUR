@@ -111,6 +111,7 @@ namespace OpenRA.Mods.Common.Widgets
 
 		public static void DrawPanel(string collection, Rectangle bounds)
 		{
+			if (SovietFrontEnd.Draw(collection, bounds)) return;
 			if (ChromeProvider.IsTransparentPanel(collection)) return;
 			if (collection?.StartsWith("match-options-", StringComparison.Ordinal) == true)
 			{

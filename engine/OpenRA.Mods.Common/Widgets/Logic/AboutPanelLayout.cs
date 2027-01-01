@@ -48,6 +48,13 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		{
 			root.Bounds = new WidgetBounds(0, 0, screen.EffectiveSize.Width, screen.EffectiveSize.Height);
 			root.Get("ABOUT_TITLE").Bounds = Title;
+			if (SovietOnlineLayout.Enabled)
+			{
+				var title = root.Get<LabelWidget>("ABOUT_TITLE");
+				title.GetText = () => FluentProvider.GetMessage("button-main-menu-about");
+				SovietOnlineLayout.Title(root, title, "A B O U T");
+				root.Get<ButtonWidget>("BACK_BUTTON").Background = SovietOnlineLayout.Primary;
+			}
 			var hero = root.GetOrNull("ABOUT_HERO");
 			if (hero != null)
 			{

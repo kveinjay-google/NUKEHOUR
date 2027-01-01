@@ -714,6 +714,28 @@ public sealed class ViewController : UIViewController
 		if (gameLaunchCover != null || View?.Window?.WindowScene is not { } scene)
 			return;
 
+		// Do not initialize engine paths here. The app delegate supplies both
+		// roots later when it starts SDL, after the native handoff.
+		var bundlePath = NSBundle.MainBundle.ResourcePath;
+		if (string.IsNullOrEmpty(bundlePath))
+			return;
+		string posterName;
+		try
+		{
+			var names = IosLaunchPreflight.LaunchPosters(bundlePath);
+			var supportPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "OpenRA");
+			posterName = BrandSplashLoadScreen.SelectStartupPoster(names, supportPath, Random.Shared.Next);
+		}
+		catch (Exception e) when (e is IOException or UnauthorizedAccessException or YamlException or InvalidDataException)
+		{
+			// StartGame performs the full preflight and presents its diagnostics.
+			return;
+		}
+
+		using var image = IosNativeArtwork.Load(Path.Combine(bundlePath, IosLaunchPreflight.BundlePosterPath(posterName)));
+		if (image == null)
+			return;
+
 		// SDL creates a new key window during initialization. Keep the loading
 		// surface visible above it without taking key-window ownership.
 		var controller = new ContentManagementController();
@@ -723,7 +745,7 @@ public sealed class ViewController : UIViewController
 			WindowLevel = UIWindowLevel.Normal + 1,
 		};
 		var surface = controller.View!;
-		var loading = new IosGameLaunchLoadingView(strings.LoadingGame, IosImporterArtwork.Tactical)
+		var loading = new IosGameLaunchLoadingView(strings.LoadingGame, IosImporterArtwork.Tactical, image)
 		{
 			Frame = surface.Bounds,
 			AutoresizingMask = UIViewAutoresizing.FlexibleWidth | UIViewAutoresizing.FlexibleHeight,
@@ -735,6 +757,8 @@ public sealed class ViewController : UIViewController
 		cover.Hidden = false;
 		controller.LayoutContent();
 		surface.LayoutIfNeeded();
+		BrandSplashLoadScreen.NativeLaunchPoster = posterName;
+		Console.WriteLine($"iOS launch poster: {posterName}");
 	}
 
 	internal void DismissGameLaunchCover(bool rendered = false)
@@ -750,10 +774,17 @@ public sealed class ViewController : UIViewController
 		if (gameLaunchCover is not { } cover)
 			return;
 
-		if (cover.RootViewController?.View?.Subviews.OfType<IosGameLaunchLoadingView>().FirstOrDefault() is { } loading)
-			BrandSplashLoadScreen.ImportProgressChanged -= loading.UpdateImportProgress;
 		gameLaunchCover = null;
 		cover.Hidden = true;
+		BrandSplashLoadScreen.NativeLaunchPoster = null;
+		if (cover.RootViewController is ContentManagementController controller)
+			controller.LayoutContent = null;
+		if (cover.RootViewController?.View?.Subviews.OfType<IosGameLaunchLoadingView>().FirstOrDefault() is { } loading)
+		{
+			BrandSplashLoadScreen.ImportProgressChanged -= loading.UpdateImportProgress;
+			loading.RemoveFromSuperview();
+			loading.Dispose();
+		}
 		cover.RootViewController = null;
 		cover.Dispose();
 	}

@@ -518,14 +518,15 @@ namespace OpenRA.Saves
 
 			if (node.Type.RuntimeType.IsSZArray && node.LowerBounds[0] != 0)
 				throw new InvalidDataException("Vector snapshots require zero lower bounds.");
-			budget.Items((int)count);
 			if (packed)
 			{
 				node.PackedShape = packedArrays.TryShape(node.Type.RuntimeType.GetElementType());
+				packedArrays.CountArrayItems(budget, (int)count, node.PackedShape);
 				node.PackedData = packedArrays.Read(SnapshotJson.Object(record["packed"]), node.PackedShape, (int)count, budget, 1);
 				node.InlineDepth = node.PackedShape.Depth + 1;
 				return;
 			}
+			budget.Items((int)count);
 			if (repeated)
 			{
 				ReadArrayRuns(node, SnapshotJson.Array(record["runs"]), (int)count);

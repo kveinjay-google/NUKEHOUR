@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Iterable
 
 
-EXPECTED_IMAGE = "\tImage: ra2|uibits/NUCLEAR-CRISIS-BG-06.png"
+EXPECTED_IMAGE = "\tImage: ra2|uibits/NUCLEAR-CRISIS-BG-03.png"
 EXPECTED_VISIBLE_NAME = "NUKE HOUR"
 EXPECTED_INGAME_LAYOUT_PATHS = (
     "ra2|chrome/ingame-menu.yaml",
@@ -31,7 +31,7 @@ INGAME_LAYOUT_RELATIVE_PATHS = (
 )
 EXPECTED_GAMESAVE_LOADING_PATH = "ra2|chrome/gamesave-loading.yaml"
 LEGACY_GAMESAVE_LOADING_PATH = "common|chrome/gamesave-loading.yaml"
-WALLPAPER_RELATIVE_PATH = Path("uibits/NUCLEAR-CRISIS-BG-06.png")
+WALLPAPER_RELATIVE_PATH = Path("uibits/NUCLEAR-CRISIS-BG-03.png")
 CHROME_RELATIVE_PATH = Path("chrome.yaml")
 LEGACY_RELATIVE_PATHS = tuple(
     Path("mods/ra2/uibits") / filename
@@ -182,6 +182,34 @@ def _manifest_list_entries(manifest_text: str, section: str) -> tuple[str, ...]:
     )
 
 
+POSTER_MANIFEST = 'LoadScreen: BrandSplashLoadScreen\n\tImage: ra2|uibits/NUCLEAR-CRISIS-BG-03.png\n\tImages: ra2|uibits/NUCLEAR-CRISIS-BG-03.png, ra2|uibits/NUCLEAR-CRISIS-BG-07.png, ra2|uibits/startup-wallpapers/wallpaper-10.png, ra2|uibits/startup-wallpapers/wallpaper-11.png, ra2|uibits/startup-wallpapers/wallpaper-12.png, ra2|uibits/startup-wallpapers/wallpaper-13.png, ra2|uibits/startup-wallpapers/wallpaper-14.png, ra2|uibits/startup-wallpapers/wallpaper-15.png\n\tImageSizes: 2048x1024, 2048x1024, 1774x887, 1774x887, 1774x887, 1774x887, 1774x887, 1774x887\n'
+POSTER_POOL = (
+    ('uibits/NUCLEAR-CRISIS-BG-03.png', 2048, 1024, 'c64dae7c4a3a2d14ea365b0d952847a842cb3f88a648ce64029d7d90bcfb694f'),
+    ('uibits/NUCLEAR-CRISIS-BG-07.png', 2048, 1024, '527bee29fbe237ed0ea6c501e1302491e8a1a530ea602a5b723aae199977375f'),
+    ('uibits/startup-wallpapers/wallpaper-10.png', 1774, 887, '44fe7b2422daaf6e3150824e2d6714f83dc0f9792854f8fe505b9f17fce76f16'),
+    ('uibits/startup-wallpapers/wallpaper-11.png', 1774, 887, 'db122b405b1063800ff32f35ee429e438c9be1ccb8c786b83adea4d5d4edb12d'),
+    ('uibits/startup-wallpapers/wallpaper-12.png', 1774, 887, '41758980dea9d411745751341f143f0cf8b3772484bad5f5712d360536f31406'),
+    ('uibits/startup-wallpapers/wallpaper-13.png', 1774, 887, 'e1d22809a6aaa6bf4ec2e0b295b3e72e6b9ab885de5d6d1757dd3e6a91750dac'),
+    ('uibits/startup-wallpapers/wallpaper-14.png', 1774, 887, 'aeb224dc85acdc323e009b41c4969b51978ef108e510d9a590b6aeb5f54356c9'),
+    ('uibits/startup-wallpapers/wallpaper-15.png', 1774, 887, 'd74328474933c0d1a696c880668e6d56aed39d28202cc1f40607b286a2b018f6'),
+)
+
+
+def audit_launch_posters(bundled_mod: Path, source_mod: Path) -> tuple[str, ...]:
+    errors = []
+    for root in (source_mod, bundled_mod):
+        manifest = _bundle_member(root, "mod.yaml")
+        text = manifest.read_text() if manifest.is_file() else ""
+        if text.count(POSTER_MANIFEST) != 1 or text.count("LoadScreen: BrandSplashLoadScreen") != 1:
+            errors.append(f"load screen must select the reviewed eight posters: {manifest}")
+    for name, width, height, expected in POSTER_POOL:
+        for root in (source_mod, bundled_mod):
+            path = _bundle_member(root, name)
+            if not path.is_file() or _sha256(path) != expected or _png_dimensions(path) != (width, height):
+                errors.append(f"missing or mismatched launch poster: {path}")
+    return tuple(errors)
+
+
 def audit_startup_wallpapers(bundled_mod: Path, source_mod: Path) -> tuple[str, ...]:
     catalog = source_mod / "uibits/startup-wallpapers/catalog.json"
     if not catalog.exists():
@@ -263,7 +291,7 @@ def audit_bundle(app_bundle: Path, source_mod_root: Path) -> tuple[str, ...]:
         if EXPECTED_IMAGE not in manifest_text:
             errors.append(
                 "brand manifest does not reference "
-                "ra2|uibits/NUCLEAR-CRISIS-BG-06.png"
+                "ra2|uibits/NUCLEAR-CRISIS-BG-03.png"
             )
         if "uibits/loadscreen.png" in manifest_text:
             errors.append("brand manifest still references legacy loadscreen.png")
@@ -289,6 +317,10 @@ def audit_bundle(app_bundle: Path, source_mod_root: Path) -> tuple[str, ...]:
             errors.append(f"legacy brand artwork remains in the app bundle: {legacy}")
 
     errors.extend(audit_startup_wallpapers(app_bundle / "mods/ra2", source_mod_root))
+    if (source_mod_root / "uibits/startup-wallpapers/catalog.json").is_file() or (
+        (source_mod_root / "mod.yaml").is_file() and "Images:" in (source_mod_root / "mod.yaml").read_text()
+    ):
+        errors.extend(audit_launch_posters(app_bundle / "mods/ra2", source_mod_root))
 
     source_wallpaper = source_mod_root / WALLPAPER_RELATIVE_PATH
     if not source_wallpaper.is_file():

@@ -25,6 +25,7 @@ namespace OpenRA.Mods.Common.Widgets
 		public string ImageName = "";
 		public bool ClickThrough = true;
 		public bool StretchToFit;
+		internal bool SpacedWordmark;
 		public bool CoverToFit;
 		public float2 CoverAlignment = new float2(0.5f, 0.5f);
 		public int CornerRadius;
@@ -58,6 +59,7 @@ namespace OpenRA.Mods.Common.Widgets
 		{
 			ClickThrough = other.ClickThrough;
 			StretchToFit = other.StretchToFit;
+			SpacedWordmark = other.SpacedWordmark;
 			CoverToFit = other.CoverToFit;
 			CoverAlignment = other.CoverAlignment;
 			CornerRadius = other.CornerRadius;
@@ -88,7 +90,9 @@ namespace OpenRA.Mods.Common.Widgets
 				return;
 			}
 
-			if (CoverToFit)
+			if (SpacedWordmark && ImageCollection == "nh-front-logo" && ImageName == "brand")
+				SovietFrontEnd.DrawBrand(sprite, RenderBounds, centered: false);
+			else if (CoverToFit)
 			{
 				var scale = Math.Max(RenderBounds.Width / sprite.Size.X, RenderBounds.Height / sprite.Size.Y);
 				var size = new float2(sprite.Size.X * scale, sprite.Size.Y * scale);

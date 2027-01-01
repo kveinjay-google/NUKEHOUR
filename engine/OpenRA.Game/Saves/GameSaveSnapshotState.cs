@@ -16,6 +16,10 @@ namespace OpenRA.Saves
 		void HandleRestoreFailure(World world);
 	}
 
+	// Opt in only if every successful Capture returns a new, exclusively owned
+	// array. The provider must never retain, reuse or mutate it after return.
+	public interface ITransfersSnapshotGraph : IGameSaveSnapshotProvider { }
+
 	// These roots are the durable boundary of a match. The schema registry supplies
 	// the actor, trait, activity and effect contracts reachable from them.
 	public sealed class GameSaveSnapshotState

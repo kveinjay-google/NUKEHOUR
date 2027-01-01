@@ -40,6 +40,14 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		public WidgetBounds PasswordIcon { get; }
 		public WidgetBounds AuthenticationIcon { get; }
 
+		internal (WidgetBounds Title, WidgetBounds Local, WidgetBounds Online) SovietHeader(IosMenuLayoutPolicy policy)
+		{
+			var w = Math.Min(Header.Width / 4, Math.Max(3 * policy.MinimumTarget, Header.Width / 6));
+			var online = new WidgetBounds(Header.Right - w, Header.Y, w, Header.Height);
+			var local = new WidgetBounds(online.X - w - policy.Gap, Header.Y, w, Header.Height);
+			return (new WidgetBounds(Header.X, Header.Y, local.X - policy.Gap, Header.Height), local, online);
+		}
+
 		IosMultiplayerBrowserLayout(int width, int height, IosMenuLayoutPolicy policy, bool fullScreen = false)
 		{
 			width = Math.Max(1, width);

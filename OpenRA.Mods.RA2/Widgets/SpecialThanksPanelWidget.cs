@@ -82,6 +82,12 @@ namespace OpenRA.Mods.RA2.Widgets
 			// dictate the usable space. Names remain plain text, never individual cards.
 			if (GetOrNull("INTRO") is LabelWidget intro) intro.Visible = false;
 			SetBounds("TITLE", TitleBoundsFor(profile, size));
+			if (LobbyPosterArt.SovietConsole && GetOrNull("TITLE") is LabelWidget title)
+			{
+				title.TextColor = Color.FromArgb(255, 249, 242, 222);
+				title.Shadow = false;
+				title.CenterVerticallyOnGlyphs = true;
+			}
 			SetBounds("SUPPORTER_ROLL", SupporterRollBoundsFor(profile, size));
 			var firstButton = ActionButtonBoundsFor(profile, size, 0);
 			SetBounds("PRIVACY_NOTE", new Rectangle(Margin(size), firstButton.Top - 36,
@@ -92,7 +98,7 @@ namespace OpenRA.Mods.RA2.Widgets
 				SetBounds(ids[i], ActionButtonBoundsFor(profile, size, i));
 				if (GetOrNull(ids[i]) is ButtonWidget button)
 				{
-					button.Background = "settings-v2-control";
+					button.Background = LobbyPosterArt.SovietConsole && button.Id == "BACK_BUTTON" ? LobbyPosterArt.RoomPrimary : "settings-v2-control";
 					button.Font = "SettingsBold";
 					button.VisualHeight = 0;
 				}

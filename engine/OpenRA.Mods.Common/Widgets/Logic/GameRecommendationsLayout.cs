@@ -88,9 +88,16 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			titleArt.Bounds = FitPoster(Title.ToRectangle().Size, titleArt.GetSprite().Bounds.Size);
 			titleArt.Bounds = new WidgetBounds(Title.X + titleArt.Bounds.X, Title.Y + titleArt.Bounds.Y, titleArt.Bounds.Width, titleArt.Bounds.Height);
 
+			if (SovietOnlineLayout.Enabled)
+			{
+				titleArt.Visible = false;
+				heading.Visible = true;
+				SovietOnlineLayout.Title(root, heading, "G A M E S");
+			}
+
 			var back = root.Get<ButtonWidget>("BACK_BUTTON");
 			back.Bounds = Back;
-			back.Background = "settings-v2-control";
+			back.Background = SovietOnlineLayout.Enabled ? SovietOnlineLayout.Primary : "settings-v2-control";
 			back.GetText = () => FluentProvider.GetMessage("button-back");
 			back.Font = "SettingsBold";
 			back.VisualHeight = 0;

@@ -455,9 +455,9 @@ Hotkeys:
 	ra2|hotkeys.yaml
 
 LoadScreen: BrandSplashLoadScreen
-	Image: ra2|uibits/NUCLEAR-CRISIS-BG-06.png
-	Images: ra2|uibits/startup-wallpapers/wallpaper-01.png, ra2|uibits/startup-wallpapers/wallpaper-02.png, ra2|uibits/startup-wallpapers/wallpaper-03.png, ra2|uibits/startup-wallpapers/wallpaper-04.png, ra2|uibits/startup-wallpapers/wallpaper-05.png, ra2|uibits/startup-wallpapers/wallpaper-06.png, ra2|uibits/startup-wallpapers/wallpaper-07.png, ra2|uibits/startup-wallpapers/wallpaper-08.png, ra2|uibits/startup-wallpapers/wallpaper-09.png
-	ImageSizes: 1942x809, 1916x821, 1916x821, 1916x821, 1935x813, 1916x821, 1916x821, 1916x821, 1672x941
+	Image: ra2|uibits/NUCLEAR-CRISIS-BG-03.png
+	Images: ra2|uibits/NUCLEAR-CRISIS-BG-03.png, ra2|uibits/NUCLEAR-CRISIS-BG-07.png, ra2|uibits/startup-wallpapers/wallpaper-10.png, ra2|uibits/startup-wallpapers/wallpaper-11.png, ra2|uibits/startup-wallpapers/wallpaper-12.png, ra2|uibits/startup-wallpapers/wallpaper-13.png, ra2|uibits/startup-wallpapers/wallpaper-14.png, ra2|uibits/startup-wallpapers/wallpaper-15.png
+	ImageSizes: 2048x1024, 2048x1024, 1774x887, 1774x887, 1774x887, 1774x887, 1774x887, 1774x887
 
 ServerTraits:
 	LobbyCommands

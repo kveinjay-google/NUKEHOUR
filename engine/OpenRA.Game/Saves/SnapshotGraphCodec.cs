@@ -292,7 +292,6 @@ namespace OpenRA.Saves
 			{
 				if (array.Rank > limits.MaxArrayRank || array.LongLength > limits.MaxCollectionItems)
 					throw new InvalidDataException("Snapshot array limit exceeded.");
-				budget.Items(array.Length);
 				var lengths = new JsonArray();
 				var lower = new JsonArray();
 				for (var dimension = 0; dimension < array.Rank; dimension++)
@@ -310,10 +309,12 @@ namespace OpenRA.Saves
 					var packed = packedArrays.Capture(array, shape, budget, depth + 1, resolver);
 					if (packed != null)
 					{
+						packedArrays.CountArrayItems(budget, array.Length, shape);
 						record["packed"] = packed;
 						return;
 					}
 				}
+				budget.Items(array.Length);
 				var items = new JsonArray();
 				foreach (var item in array)
 					items.Add(Value(item, depth + 1, array.GetType().GetElementType()));

@@ -225,7 +225,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 					scroll.Button = "cc-mp-control";
 					break;
 				case ScrollItemWidget item:
-					item.SetBackground(item.Id == "SERVER_TEMPLATE" && Game.Settings.Game.MenuTheme == MenuThemeMode.SovietMetal
+					item.SetBackground(item.Id == "SERVER_TEMPLATE" && LobbyPosterArt.UsesSovietRooms(Game.Settings.Game.MenuTheme)
 						? "lobby-metal-control" : "cc-mp-control");
 					break;
 				case CheckboxWidget checkbox:
@@ -437,6 +437,8 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			LayoutLabeledField(panel, "SERVER_NAME_LABEL", "SERVER_NAME", layout.ServerNameRow, policy);
 			LayoutPasswordRow(panel, layout.PasswordRow, policy);
 			LayoutPortRow(panel, layout.PortRow, policy);
+			if (content == null && policy.IsPhone)
+				StackPhoneFields(panel, layout, policy);
 			LayoutNotices(panel, layout, policy);
 			SetBounds(panel, "MAP_PREVIEW_ROOT", layout.MapPreview);
 			SetBounds(panel, "MAP_BUTTON", layout.ChangeMap);
@@ -484,6 +486,27 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 							label.IsVisible = () => false;
 				}
 			}
+		}
+
+		static void StackPhoneFields(Widget panel, IosServerCreationLayout layout, IosMenuLayoutPolicy policy)
+		{
+			void Column(WidgetBounds row, string label, string field, string extra)
+			{
+				var band = Math.Min(row.Height, policy.MinimumReadableTextHeight);
+				var y = Math.Min(row.Bottom, row.Y + band + policy.Gap);
+				var width = extra == null ? row.Width : row.Width * 3 / 5;
+				SetBounds(panel, label, new WidgetBounds(row.X, row.Y, row.Width, band));
+				SetBounds(panel, field, new WidgetBounds(row.X, y, width, row.Bottom - y));
+				if (extra != null)
+				{
+					var x = Math.Min(row.Right, row.X + width + policy.Gap);
+					SetBounds(panel, extra, new WidgetBounds(x, y, row.Right - x, row.Bottom - y));
+				}
+			}
+
+			Column(layout.ServerNameRow, "SERVER_NAME_LABEL", "SERVER_NAME", null);
+			Column(layout.PasswordRow, "PASSWORD_LABEL", "PASSWORD", "AFTER_PASSWORD_LABEL");
+			Column(layout.PortRow, "LISTEN_PORT_LABEL", "LISTEN_PORT", "ADVERTISE_CHECKBOX");
 		}
 
 		static int ConsolePortWidth(TextFieldWidget field)
@@ -763,9 +786,28 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var layout = IosMultiplayerBrowserLayout.Create(width, height, policy, content != null);
 			if (standalone)
 			{
-				SetBounds(panel, "TITLE", layout.Header);
-				SetBounds(panel, "LOCAL_MODE_BUTTON", layout.LocalMode);
-				SetBounds(panel, "ONLINE_MODE_BUTTON", layout.OnlineMode);
+				var title = panel.GetOrNull<LabelWidget>("TITLE");
+				var split = SovietOnlineLayout.Enabled && title != null && width >= 10 * policy.MinimumTarget;
+				if (title != null)
+					title.Visible = split;
+				if (split)
+				{
+					var header = layout.SovietHeader(policy);
+					title.GetText = () => FluentProvider.GetMessage("button-front-multiplayer");
+					title.Bounds = header.Title;
+					SovietOnlineLayout.Title(panel, title, "M U L T I P L A Y E R");
+					SetBounds(panel, "LOCAL_MODE_BUTTON", header.Local);
+					SetBounds(panel, "ONLINE_MODE_BUTTON", header.Online);
+				}
+				else
+				{
+					foreach (var id in new[] { "CONSOLE_BRAND", "CONSOLE_ACCENT", "CONSOLE_TITLE_PLATE" })
+						if (panel.GetOrNull(id) is Widget decoration)
+							decoration.Bounds = default;
+					SetBounds(panel, "TITLE", layout.Header);
+					SetBounds(panel, "LOCAL_MODE_BUTTON", layout.LocalMode);
+					SetBounds(panel, "ONLINE_MODE_BUTTON", layout.OnlineMode);
+				}
 			}
 
 			if (standalone)

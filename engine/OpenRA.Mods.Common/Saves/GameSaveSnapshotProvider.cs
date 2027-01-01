@@ -19,7 +19,7 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) => new GameSaveSnapshotProvider();
 	}
 
-	public sealed class GameSaveSnapshotProvider : IGameSaveSnapshotProvider
+	public sealed class GameSaveSnapshotProvider : ITransfersSnapshotGraph
 	{
 		GameSaveSnapshotBindings restoredBindings;
 

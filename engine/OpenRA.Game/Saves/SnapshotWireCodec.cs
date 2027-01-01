@@ -1,7 +1,10 @@
 using System;
+using System.Buffers;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -59,7 +62,7 @@ namespace OpenRA.Saves
 		static void CheckHeader(byte[] bytes, SnapshotLimits limits)
 		{
 			if (bytes == null || bytes.Length < Header.Length || bytes.Length > limits.MaxBytes ||
-				!bytes.AsSpan(0, Header.Length).SequenceEqual(Header))
+				!IsWire(bytes) || (bytes[7] != 1 && bytes[7] != 2))
 				throw new InvalidDataException("Invalid snapshot wire header or byte limit.");
 		}
 
@@ -102,19 +105,34 @@ namespace OpenRA.Saves
 		sealed class Budget
 		{
 			readonly SnapshotLimits limits;
-			int tokens;
+			long remaining;
 			long strings;
-			public Budget(SnapshotLimits limits) { this.limits = limits; }
+			public Budget(SnapshotLimits limits)
+			{
+				this.limits = limits;
+				remaining = limits.MaxJsonTokens;
+			}
+
+			// In the streaming graph only, the object budget already bounds the
+			// two delimiters and three mandatory key/value pairs (id, type, schema).
+			// Account per record, never in advance from a wire-supplied count.
+			// Up to 3M records * 8 tokens. Explicit smaller limits remain exact.
+			public void StartRecord()
+			{
+				if (limits.MaxJsonTokens == 192000000 && limits.MaxBytes == Network.GameSaveSnapshot.MaximumGraphBytes)
+					remaining += 8;
+			}
+
 			public void Tokens(int count)
 			{
-				if (count < 0 || (long)tokens + count > limits.MaxJsonTokens)
+				if (count < 0 || count > remaining)
 					throw new InvalidDataException("Snapshot JSON token limit exceeded.");
-				tokens += count;
+				remaining -= count;
 			}
 			public void Container(int count, int depth, bool isObject)
 			{
 				Tokens(2);
-				if (depth >= limits.MaxJsonDepth || count < 0 || count > (limits.MaxJsonTokens - tokens) / (isObject ? 2 : 1))
+				if (depth >= limits.MaxJsonDepth || count < 0 || count > remaining / (isObject ? 2 : 1))
 					throw new InvalidDataException("Snapshot container depth or count limit exceeded.");
 			}
 			public void String(int bytes)
@@ -128,16 +146,15 @@ namespace OpenRA.Saves
 		internal sealed class Writer : IDisposable
 		{
 			readonly SnapshotLimits limits;
-			readonly BoundedStream stream;
+			readonly BoundedBuffer stream;
 			readonly Budget budget;
 			readonly Dictionary<string, (int Id, int Bytes)> strings = new Dictionary<string, (int, int)>(StringComparer.Ordinal);
 			int recordCount;
-			int recordCountOffset = -1;
 
 			public Writer(SnapshotLimits limits, bool retainBytes = true)
 			{
 				this.limits = limits;
-				stream = new BoundedStream(limits.MaxBytes, retainBytes);
+				stream = new BoundedBuffer(limits.MaxBytes, retainBytes);
 				budget = new Budget(limits);
 			}
 
@@ -165,7 +182,7 @@ namespace OpenRA.Saves
 				Property("objects");
 				budget.Container(0, 1, false);
 				stream.WriteByte((byte)Token.Array);
-				recordCountOffset = checked((int)stream.Position);
+				stream.CountOffset = stream.Length;
 				stream.WriteByte(0);
 			}
 
@@ -177,9 +194,10 @@ namespace OpenRA.Saves
 
 			public void StartRecord()
 			{
-				if (recordCountOffset < 0 || recordCount >= limits.MaxObjects)
+				if (stream.CountOffset < 0 || recordCount >= limits.MaxObjects)
 					throw new InvalidDataException("Invalid snapshot object table or object limit.");
 				recordCount++;
+				budget.StartRecord();
 			}
 
 			public void AddRecord(JsonObject record)
@@ -214,29 +232,21 @@ namespace OpenRA.Saves
 
 			public byte[] FinishGraph(bool returnBytes = true)
 			{
-				if (recordCountOffset < 0)
+				if (stream.CountOffset < 0)
 					throw new InvalidOperationException("A snapshot graph was not started.");
-				var encodedLength = 1;
-				for (var remaining = (uint)recordCount; remaining >= 128; remaining >>= 7)
-					encodedLength++;
-				var extra = encodedLength - 1;
-				var length = checked((int)stream.Length);
-				stream.Check(extra);
-				if (!stream.RetainsBytes)
+				Span<byte> count = stackalloc byte[5];
+				var size = 0;
+				var value = (uint)recordCount;
+				while (value >= 128)
 				{
-					if (returnBytes)
-						throw new InvalidOperationException("Validation does not retain snapshot bytes.");
-					recordCountOffset = -1;
-					return null;
+					count[size++] = (byte)(value | 128);
+					value >>= 7;
 				}
-				stream.SetLength(length + extra);
-				var buffer = stream.GetBuffer();
-				Buffer.BlockCopy(buffer, recordCountOffset + 1, buffer, recordCountOffset + encodedLength, length - recordCountOffset - 1);
-				stream.Position = recordCountOffset;
-				Unsigned((uint)recordCount);
-				stream.Position = stream.Length;
-				recordCountOffset = -1;
-				return returnBytes ? stream.ToArray() : null;
+
+				count[size++] = (byte)value;
+				var result = stream.ToArray(count[..size], returnBytes);
+				stream.CountOffset = -1;
+				return result;
 			}
 
 			void Node(JsonNode node, int depth)
@@ -326,8 +336,7 @@ namespace OpenRA.Saves
 				catch (EncoderFallbackException exception) { throw new InvalidDataException("Snapshot contains invalid Unicode.", exception); }
 				budget.String(count);
 				Unsigned(((uint)count << 1) | 1);
-				stream.Check(count);
-				stream.Write(SnapshotJson.Utf8.GetBytes(value));
+				stream.WriteString(value, count);
 				strings.Add(value, (strings.Count, count));
 			}
 
@@ -347,6 +356,10 @@ namespace OpenRA.Saves
 		sealed class Reader
 		{
 			readonly byte[] bytes;
+			readonly PageIndex pages;
+			readonly int length;
+			int pageStart;
+			int pageLength;
 			readonly SnapshotLimits limits;
 			readonly Budget budget;
 			readonly List<(string Value, int Bytes)> strings = new List<(string, int)>();
@@ -361,7 +374,20 @@ namespace OpenRA.Saves
 
 			public Reader(byte[] bytes, SnapshotLimits limits, Action checkpoint = null, Action<int> progress = null)
 			{
-				this.bytes = bytes;
+				if (bytes[7] == 2)
+				{
+					pages = new PageIndex(bytes, limits);
+					length = pages.Length;
+					this.bytes = new byte[MaximumPage];
+					pages.Load(0, this.bytes, out pageStart, out pageLength);
+					if (!this.bytes.AsSpan(0, Header.Length).SequenceEqual(Header))
+						throw new InvalidDataException("Invalid paged snapshot content.");
+				}
+				else
+				{
+					this.bytes = bytes;
+					pageLength = length = bytes.Length;
+				}
 				this.checkpoint = checkpoint;
 				this.progress = progress;
 				this.limits = limits;
@@ -378,14 +404,14 @@ namespace OpenRA.Saves
 			{
 				if (!indexedRead)
 					budget.Container(count, depth, isObject);
-				if (count > (bytes.Length - position) / (isObject ? 2 : 1))
+				if (count > (length - position) / (isObject ? 2 : 1))
 					throw new InvalidDataException("Truncated snapshot container.");
 			}
 
 			public JsonObject Read()
 			{
 				var document = SnapshotJson.Object(Node(0));
-				if (position != bytes.Length)
+				if (position != length)
 					throw new InvalidDataException("Trailing snapshot wire data.");
 				return document;
 			}
@@ -448,7 +474,7 @@ namespace OpenRA.Saves
 						default: throw new InvalidDataException("Snapshot fields do not match their schema.");
 					}
 				}
-				if (position != bytes.Length || roots == null || records == null)
+				if (position != length || roots == null || records == null)
 					throw new InvalidDataException("Invalid snapshot graph or trailing wire data.");
 				indexNames = null;
 				indexedRead = true;
@@ -472,7 +498,7 @@ namespace OpenRA.Saves
 			// preserving the general reader for older number encodings.
 			int RecordInteger()
 			{
-				if (position >= bytes.Length || (Token)bytes[position] != Token.Integer)
+				if (position >= length || (Token)Peek() != Token.Integer)
 					return SnapshotJson.Int(Node(3));
 				position++;
 				Tokens(1);
@@ -481,7 +507,7 @@ namespace OpenRA.Saves
 
 			string RecordType()
 			{
-				if (position >= bytes.Length || (Token)bytes[position] != Token.String)
+				if (position >= length || (Token)Peek() != Token.String)
 					return SnapshotJson.String(Node(3));
 				position++;
 				Tokens(1);
@@ -493,6 +519,7 @@ namespace OpenRA.Saves
 				var offset = position;
 				if ((Token)Byte() != Token.Object)
 					throw new InvalidDataException("Expected a snapshot object record.");
+				budget.StartRecord();
 				var count = Count();
 				Container(count, 2, true);
 				var names = IndexNames(2, count);
@@ -640,9 +667,9 @@ namespace OpenRA.Saves
 						return materialize ? JsonValue.Create(integer) : null;
 					case Token.Number:
 						var count = Count();
-						if (count == 0 || count > 32 || count > bytes.Length - position)
+						if (count == 0 || count > 32 || count > length - position)
 							throw new InvalidDataException("Invalid snapshot metadata number.");
-						var number = bytes.AsSpan(position, count);
+						var number = Slice(count);
 						ValidateNumber(number);
 						position += count;
 						return materialize ? JsonNode.Parse(number) : null;
@@ -672,9 +699,9 @@ namespace OpenRA.Saves
 					return stringsByOffset[offset];
 				}
 				budget.String(count);
-				if (count > bytes.Length - position)
+				if (count > length - position)
 					throw new InvalidDataException("Truncated snapshot string.");
-				var text = SnapshotJson.Utf8.GetString(bytes, position, count);
+				var text = SnapshotJson.Utf8.GetString(Slice(count));
 				position += count;
 				if (!definitions.Add(text))
 					throw new InvalidDataException("Duplicate snapshot string definition.");
@@ -707,7 +734,48 @@ namespace OpenRA.Saves
 				throw new InvalidDataException("Invalid snapshot wire integer.");
 			}
 
-			byte Byte() => position < bytes.Length ? bytes[position++] : throw new InvalidDataException("Truncated snapshot wire data.");
+			void EnsurePage(int offset)
+			{
+				if ((uint)(offset - pageStart) < (uint)pageLength)
+					return;
+				if ((uint)offset >= (uint)length)
+					throw new InvalidDataException("Truncated snapshot wire data.");
+				pages.Load(offset, bytes, out pageStart, out pageLength);
+			}
+
+			byte Peek()
+			{
+				EnsurePage(position);
+				return bytes[position - pageStart];
+			}
+
+			byte Byte()
+			{
+				EnsurePage(position);
+				return bytes[position++ - pageStart];
+			}
+
+			// A split UTF-8 code point or metadata number must be decoded once.
+			// Its byte count has already passed the string or number budget.
+			ReadOnlySpan<byte> Slice(int count)
+			{
+				if (count == 0)
+					return ReadOnlySpan<byte>.Empty;
+				EnsurePage(position);
+				if (count <= pageLength - (position - pageStart))
+					return bytes.AsSpan(position - pageStart, count);
+				var result = new byte[count];
+				for (var copied = 0; copied < count;)
+				{
+					var offset = position + copied;
+					EnsurePage(offset);
+					var start = offset - pageStart;
+					var n = Math.Min(pageLength - start, count - copied);
+					bytes.AsSpan(start, n).CopyTo(result.AsSpan(copied));
+					copied += n;
+				}
+				return result;
+			}
 		}
 
 		static void ValidateNumber(ReadOnlySpan<byte> bytes)
@@ -718,26 +786,254 @@ namespace OpenRA.Saves
 				throw new InvalidDataException("Invalid snapshot metadata number.");
 		}
 
-		sealed class BoundedStream : MemoryStream
+		// v2 wraps the complete v1 byte stream. Only the page containing the
+		// variable-width object count may grow (3 extra bytes for 3M records).
+		// Index offsets, string references and validation budgets stay logical.
+		const int PageSize = 256 * 1024;
+		const int PageThreshold = 16 * 1024 * 1024;
+		const int PagedHeaderSize = 12;
+		const int MaximumPage = PageSize + 3;
+
+		static int LogicalLimit(int maximum) =>
+			maximum == Network.GameSaveSnapshot.MaximumGraphBytes ? 2 * maximum : maximum;
+
+		sealed class PageIndex
+		{
+			readonly byte[] source;
+			readonly List<(int Start, int Length, int Offset, int Packed)> pages = new();
+			public readonly int Length;
+
+			public PageIndex(byte[] source, SnapshotLimits limits)
+			{
+				this.source = source;
+				if (source.Length < PagedHeaderSize)
+					throw new InvalidDataException("Truncated paged snapshot header.");
+				Length = BinaryPrimitives.ReadInt32LittleEndian(source.AsSpan(8));
+				if (Length <= PageThreshold || Length > LogicalLimit(limits.MaxBytes))
+					throw new InvalidDataException("Invalid paged snapshot length.");
+
+				var offset = PagedHeaderSize;
+				var extended = false;
+				for (var start = 0; start < Length;)
+				{
+					if (source.Length - offset < 8)
+						throw new InvalidDataException("Truncated snapshot page header.");
+					var raw = BinaryPrimitives.ReadInt32LittleEndian(source.AsSpan(offset));
+					var packed = BinaryPrimitives.ReadInt32LittleEndian(source.AsSpan(offset + 4));
+					offset += 8;
+					if (raw <= 0 || raw > MaximumPage || raw > Length - start || raw < PageSize && raw != Length - start ||
+						raw > PageSize && extended || packed <= 0 || packed > source.Length - offset ||
+						packed > BrotliEncoder.GetMaxCompressedLength(raw))
+						throw new InvalidDataException("Invalid snapshot page bounds.");
+					extended |= raw > PageSize;
+					pages.Add((start, raw, offset, packed));
+					start += raw;
+					offset += packed;
+				}
+				if (offset != source.Length)
+					throw new InvalidDataException("Trailing paged snapshot bytes.");
+			}
+
+			// One page of scratch storage per reader, regardless of logical size.
+			public void Load(int position, byte[] buffer, out int start, out int size)
+			{
+				var index = Math.Min(position / PageSize, pages.Count - 1);
+				if (position < pages[index].Start)
+					index--;
+				var page = pages[index];
+				start = page.Start;
+				size = page.Length;
+				using var decoder = new BrotliDecoder();
+				var status = decoder.Decompress(source.AsSpan(page.Offset, page.Packed), buffer.AsSpan(0, size),
+					out var consumed, out var written);
+				if (status != OperationStatus.Done || consumed != page.Packed || written != size)
+					throw new InvalidDataException("Corrupt snapshot page.");
+			}
+		}
+
+		// Keep small saves in the original byte format. Once the threshold
+		// is crossed, compress completed pages as we go, retaining only the
+		// count page and the active page as raw bytes. Migrations use the same
+		// physical and logical budgets but discard the compressed output.
+		sealed class BoundedBuffer : IDisposable
 		{
 			readonly int maximum;
-			public bool RetainsBytes { get; }
-			long countedBytes;
-			public BoundedStream(int maximum, bool retainBytes = true) { this.maximum = maximum; RetainsBytes = retainBytes; }
-			public override long Length => RetainsBytes ? base.Length : countedBytes;
-			public override long Position
+			readonly int logicalMaximum;
+			readonly bool retainBytes;
+			readonly List<byte[]> pages = new();
+			byte[] current = Array.Empty<byte>();
+			byte[] scratch;
+			int used;
+			int stored = PagedHeaderSize;
+
+			public int Length { get; private set; }
+			public int CountOffset { get; set; } = -1;
+
+			public BoundedBuffer(int maximum, bool retainBytes)
 			{
-				get => RetainsBytes ? base.Position : countedBytes;
-				set { if (RetainsBytes) base.Position = value; else throw new InvalidOperationException("Validation cannot seek."); }
+				this.maximum = maximum;
+				this.retainBytes = retainBytes;
+				logicalMaximum = LogicalLimit(maximum);
 			}
+
 			public void Check(int count)
 			{
-				if (count < 0 || Math.Max(Length, Position + count) > maximum)
+				if (count < 0 || count > logicalMaximum - Length)
 					throw new InvalidDataException("Snapshot byte limit exceeded.");
 			}
-			public override void WriteByte(byte value) { Check(1); if (RetainsBytes) base.WriteByte(value); else countedBytes++; }
-			public override void Write(byte[] buffer, int offset, int count) { Check(count); if (RetainsBytes) base.Write(buffer, offset, count); else countedBytes += count; }
-			public override void Write(ReadOnlySpan<byte> buffer) { Check(buffer.Length); if (RetainsBytes) base.Write(buffer); else countedBytes += buffer.Length; }
+
+			void Pack(int index, ReadOnlySpan<byte> bytes)
+			{
+				if (!BrotliEncoder.TryCompress(bytes, scratch, out var count, quality: 1, window: 18) ||
+					count + 8 > maximum - stored)
+					throw new InvalidDataException("Compressed snapshot byte limit exceeded.");
+				stored += count + 8;
+				if (!retainBytes)
+				{
+					pages[index] = null;
+					return;
+				}
+
+				var packed = new byte[count + 8];
+				BinaryPrimitives.WriteInt32LittleEndian(packed, bytes.Length);
+				BinaryPrimitives.WriteInt32LittleEndian(packed.AsSpan(4), count);
+				scratch.AsSpan(0, count).CopyTo(packed.AsSpan(8));
+				pages[index] = packed;
+			}
+
+			void NextPage()
+			{
+				if (current.Length < PageSize)
+				{
+					var size = current.Length == 0 ? 1024 : Math.Min(current.Length * 4, PageSize);
+					Array.Resize(ref current, Math.Min(size, logicalMaximum));
+					return;
+				}
+
+				var hold = CountOffset < 0 ? -1 : CountOffset / PageSize;
+				pages.Add(current);
+				if (logicalMaximum > maximum && Length >= PageThreshold)
+				{
+					var first = scratch == null ? 0 : pages.Count - 1;
+					scratch ??= new byte[BrotliEncoder.GetMaxCompressedLength(MaximumPage)];
+					for (var index = first; index < pages.Count; index++)
+						if (index != hold)
+							Pack(index, pages[index]);
+				}
+
+				if (scratch == null || pages.Count - 1 == hold)
+					current = new byte[PageSize];
+				used = 0;
+			}
+
+			public void WriteByte(byte value)
+			{
+				Check(1);
+				if (used == current.Length)
+					NextPage();
+				current[used++] = value;
+				Length++;
+			}
+
+			public void Write(ReadOnlySpan<byte> bytes)
+			{
+				Check(bytes.Length);
+				while (!bytes.IsEmpty)
+				{
+					if (used == current.Length)
+						NextPage();
+					var n = Math.Min(current.Length - used, bytes.Length);
+					bytes[..n].CopyTo(current.AsSpan(used));
+					used += n;
+					Length += n;
+					bytes = bytes[n..];
+				}
+			}
+
+			public void WriteString(string value, int count)
+			{
+				Check(count);
+				if (count <= current.Length - used)
+				{
+					used += SnapshotJson.Utf8.GetBytes(value.AsSpan(), current.AsSpan(used, count));
+					Length += count;
+				}
+				else
+					Write(SnapshotJson.Utf8.GetBytes(value));
+			}
+
+			public byte[] ToArray(ReadOnlySpan<byte> count = default, bool returnBytes = true)
+			{
+				if (returnBytes && !retainBytes)
+					throw new InvalidOperationException("Validation does not retain snapshot bytes.");
+
+				var extra = count.IsEmpty ? 0 : count.Length - 1;
+				Check(extra);
+				pages.Add(current);
+				if (scratch != null)
+				{
+					var last = pages.Count - 1;
+					var hold = CountOffset < 0 ? -1 : CountOffset / PageSize;
+					if (hold != last)
+						Pack(last, current.AsSpan(0, used));
+					if (hold >= 0)
+					{
+						var page = pages[hold];
+						var raw = new byte[(hold == last ? used : PageSize) + extra];
+						Splice(page.AsSpan(0, raw.Length - extra), CountOffset % PageSize, count, raw);
+						Pack(hold, raw);
+					}
+
+					if (!returnBytes)
+						return null;
+
+					var result = new byte[stored];
+					Header.CopyTo(result, 0);
+					result[7] = 2;
+					BinaryPrimitives.WriteInt32LittleEndian(result.AsSpan(8), Length + extra);
+					var offset = PagedHeaderSize;
+					foreach (var page in pages)
+					{
+						page.CopyTo(result, offset);
+						offset += page.Length;
+					}
+					return result;
+				}
+
+				if (!returnBytes)
+					return null;
+
+				var plain = new byte[Length + extra];
+				var written = 0;
+				foreach (var page in pages)
+				{
+					var bytes = page.AsSpan(0, page == current ? used : page.Length);
+					var split = CountOffset - written;
+					if (split >= 0 && split < bytes.Length)
+					{
+						Splice(bytes, split, count, plain.AsSpan(written));
+						written += extra;
+					}
+					else
+						bytes.CopyTo(plain.AsSpan(written));
+					written += bytes.Length;
+				}
+				return plain;
+			}
+
+			static void Splice(ReadOnlySpan<byte> source, int split, ReadOnlySpan<byte> count, Span<byte> destination)
+			{
+				source[..split].CopyTo(destination);
+				count.CopyTo(destination[split..]);
+				source[(split + 1)..].CopyTo(destination[(split + count.Length)..]);
+			}
+
+			public void Dispose()
+			{
+				pages.Clear();
+				current = Array.Empty<byte>();
+				scratch = null;
+			}
 		}
 	}
 }

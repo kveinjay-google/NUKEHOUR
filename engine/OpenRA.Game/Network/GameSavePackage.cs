@@ -68,6 +68,23 @@ namespace OpenRA.Network
 
 		public static string Import(string source, string supportPath, string mod, string storage)
 		{
+			const string standard = "nukehour-storage-v1";
+			const string prefix = standard + "-mod-";
+			var mapStorage = storage;
+			if (mod == "ra2" && storage.StartsWith(prefix, StringComparison.Ordinal))
+			{
+				if (storage.Length != prefix.Length + 64 || !storage.Skip(prefix.Length).All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f'))
+					throw new InvalidDataException("Invalid runtime mod fingerprint.");
+
+				// Only the share manifest carries the runtime overlay fingerprint.
+				if (source.EndsWith(".orasav", StringComparison.OrdinalIgnoreCase))
+					throw new InvalidDataException("外部 MOD 需要完整的存档分享包 / Import the complete .orasav.zip package for this mod.");
+
+				// User maps are mounted from the standard folder even under an
+				// overlay. Only saves use the isolated runtime storage version.
+				mapStorage = standard;
+			}
+
 			lock (ImportLock)
 			{
 				var staging = Path.Combine(supportPath, ".save-import-" + Guid.NewGuid().ToString("N"));
@@ -126,9 +143,9 @@ namespace OpenRA.Network
 
 					if (map != null && parsed.GlobalSettings.Map != expectedUid)
 						throw new InvalidDataException("存档与地图不匹配 / Save and map identities differ.");
-					if (map != null && !HasInstalledMap(supportPath, mod, storage, expectedUid))
+					if (map != null && !HasInstalledMap(supportPath, mod, mapStorage, expectedUid))
 					{
-						var maps = Path.Combine(supportPath, "maps", mod, storage);
+						var maps = Path.Combine(supportPath, "maps", mod, mapStorage);
 						Directory.CreateDirectory(maps);
 						File.Move(map, Path.Combine(maps, "save-" + expectedUid + "-" + Guid.NewGuid().ToString("N") + ".oramap"));
 					}

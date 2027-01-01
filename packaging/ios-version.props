@@ -2,6 +2,6 @@
   <!-- Advance after checking App Store Connect; independent of the macOS release. -->
   <PropertyGroup>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-    <ApplicationVersion>232</ApplicationVersion>
+    <ApplicationVersion>235</ApplicationVersion>
   </PropertyGroup>
 </Project>

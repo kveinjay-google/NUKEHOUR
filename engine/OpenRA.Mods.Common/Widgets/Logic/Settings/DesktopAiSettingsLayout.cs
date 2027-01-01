@@ -49,6 +49,12 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 							slider.Bounds.Width = rowWidth - controlX;
 					}
 				}
+				if (Game.Renderer != null)
+					foreach (var label in labels.Where(l => l.IsVisible()))
+					{
+						label.Bounds.Height = Math.Max(Height, Game.Renderer.Fonts[font].Measure(label.GetText()).Y);
+						rowHeight = Math.Max(rowHeight, label.Bounds.Height);
+					}
 				row.Bounds = new WidgetBounds(x, y, rowWidth, rowHeight);
 			}
 
@@ -75,7 +81,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			foreach (var id in compactMetadata ? new[] { "AI_PRESET_ROW", "AI_NAME_ROW" } : new[] { "AI_PRESET_ROW", "AI_NAME_ROW", "AI_STATUS_ROW", "AI_BONUSES_ROW" })
 			{
 				var row = scroll.Children.FirstOrDefault(r => r.Id == id);
-				if (row != null && row.IsVisible()) { Row(row, Inset, width); y += Height + Gap; }
+				if (row != null && row.IsVisible()) { Row(row, Inset, width); y += row.Bounds.Height + Gap; }
 			}
 			if (compactMetadata)
 			{
@@ -83,21 +89,28 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				var metadataWidth = (width - Gap * Math.Max(0, metadata.Length - 1)) / Math.Max(1, metadata.Length);
 				for (var i = 0; i < metadata.Length; i++)
 					Row(metadata[i], Inset + i * (metadataWidth + Gap), metadataWidth);
-				if (metadata.Length > 0) y += Height + Gap;
+				if (metadata.Length > 0) y += metadata.Max(row => row.Bounds.Height) + Gap;
 			}
 			Actions(actionIds.Take(4).ToArray());
 			var parameters = scroll.Children.Where(r => r.IsVisible() && !actionIds.Contains(r.Id) &&
 				r.Id != "AI_PRESET_ROW" && r.Id != "AI_NAME_ROW" && r.Id != "AI_STATUS_ROW" && r.Id != "AI_NOTE_ROW" && r.Id != "AI_BONUSES_ROW").ToArray();
 			var columns = width >= target * (touchControls ? 24 : 15) ? 2 : 1;
-			var cellWidth = (width - (columns - 1) * Gap) / columns;
+			var columnGap = Math.Max(Gap, target * 3 / 4);
+			var cellWidth = (width - (columns - 1) * columnGap) / columns;
+			var lineHeight = 0;
 			for (var i = 0; i < parameters.Length; i++)
 			{
-				Row(parameters[i], Inset + (i % columns) * (cellWidth + Gap), cellWidth);
-				if (i % columns == columns - 1 || i == parameters.Length - 1) y += Height + Gap;
+				Row(parameters[i], Inset + (i % columns) * (cellWidth + columnGap), cellWidth);
+				lineHeight = Math.Max(lineHeight, parameters[i].Bounds.Height);
+				if (i % columns == columns - 1 || i == parameters.Length - 1)
+				{
+					y += lineHeight + Gap;
+					lineHeight = 0;
+				}
 			}
 			Actions(actionIds.Skip(4).ToArray());
 			var note = scroll.Children.FirstOrDefault(r => r.Id == "AI_NOTE_ROW");
-			if (note != null && note.IsVisible()) { Row(note, Inset, width); y += Height + Gap; }
+			if (note != null && note.IsVisible()) { Row(note, Inset, width); y += note.Bounds.Height + Gap; }
 			scroll.ContentHeight = y + scroll.TopBottomSpacing;
 			scroll.Layout = new AiRowsLayout(scroll, target, font, touchControls, compactMetadata);
 		}

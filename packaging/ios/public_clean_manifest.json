@@ -8879,8 +8879,8 @@
       "license": "GPL-3.0-only / NUKE HOUR interface configuration",
       "path": "mods/ra2/chrome.yaml",
       "public": true,
-      "sha256": "861c368d7e56ed3f059f9a0854d6cb9965b15fd9b320adc80a80f26e23468ffb",
-      "size": 355288
+      "sha256": "8fc0d45f812c748a25b6b40638a29b3af5e4cf092909e789a8afe0c672673336",
+      "size": 356104
     },
     {
       "category": "project-original",
@@ -9001,8 +9001,8 @@
       "license": "GPL-3.0-only / NUKE HOUR interface configuration",
       "path": "mods/ra2/chrome/mainmenu.yaml",
       "public": true,
-      "sha256": "9836a41fedb77e9f9ae027b5a2f645357bccf210e2a8518258885d4cf940a68c",
-      "size": 37936
+      "sha256": "cd2467e9589306d3e680df4ea3609d05656f36bddf73e68679b37ef6341c123d",
+      "size": 39906
     },
     {
       "category": "project-original",
@@ -9145,8 +9145,8 @@
       "license": "GPL-3.0-only / NUKE HOUR project",
       "path": "mods/ra2/fluent/chrome.ftl",
       "public": true,
-      "sha256": "aa516350f86d1feaed6147ea7f155999c9bd915ee28260d4e39b56f14ddafb12",
-      "size": 85158
+      "sha256": "5c0665fe609551f6656efec0824a0c0be35ec6450f4c6a7bacbfa5d5b653a4f5",
+      "size": 86004
     },
     {
       "category": "project-original",
@@ -9212,8 +9212,8 @@
       "license": "GPL-3.0-only / NUKE HOUR project",
       "path": "mods/ra2/fluent/zh-CN/chrome.ftl",
       "public": true,
-      "sha256": "dcf2804016067583261dc3e6c94648164f8dac47448fa685fce4faf0734d151b",
-      "size": 80375
+      "sha256": "5b37a660fc6ebad73b3e1270ad30715d3423646f4c752b4eea15f13953527959",
+      "size": 81274
     },
     {
       "category": "project-original",
@@ -9327,8 +9327,8 @@
       "license": "GPL-3.0-only / NUKE HOUR interface configuration",
       "path": "mods/ra2/mod.yaml",
       "public": true,
-      "sha256": "09c5464d9c5c1c65806561a9c0f306bcfa1c9aa82159fbf898549b6c038f73d5",
-      "size": 33881
+      "sha256": "5d2a29e702b6c13367714651ff6be6e9a68e92481062e8a940e95fd0730dd702",
+      "size": 33803
     },
     {
       "category": "project-original",
@@ -19066,6 +19066,46 @@
     },
     {
       "category": "project-original",
+      "license": "GPL-3.0-only / NUKE HOUR project-original ImageGen artwork",
+      "path": "mods/ra2/uibits/nh-front-fleet.png",
+      "public": true,
+      "sha256": "8e4eb1abedea631b9f728542a321cc4d22de573b9b8fcc0db99bf49d30df205b",
+      "size": 1905234
+    },
+    {
+      "category": "project-original",
+      "license": "GPL-3.0-only / NUKE HOUR project-original ImageGen artwork",
+      "path": "mods/ra2/uibits/nh-front-icons.png",
+      "public": true,
+      "sha256": "c25ef02005993c98a982fc6b51d4ad1426ba2e0a948958ba531f3fe7a16aaf35",
+      "size": 549694
+    },
+    {
+      "category": "project-original",
+      "license": "GPL-3.0-only / NUKE HOUR project-original ImageGen artwork",
+      "path": "mods/ra2/uibits/nh-front-logo.png",
+      "public": true,
+      "sha256": "4e0aa5c047ba27889ac59da2489aa54a6755a582f2b1ceb44094840ab6855ed1",
+      "size": 680798
+    },
+    {
+      "category": "project-original",
+      "license": "GPL-3.0-only / NUKE HOUR project-original ImageGen artwork",
+      "path": "mods/ra2/uibits/nh-front-steel.png",
+      "public": true,
+      "sha256": "c658ac0cfcb49b5845635787511c9ac19574dc83d7fccd919a523cd7c57f0e65",
+      "size": 2311363
+    },
+    {
+      "category": "project-original",
+      "license": "GPL-3.0-only / NUKE HOUR project-original ImageGen artwork",
+      "path": "mods/ra2/uibits/nh-front-storm.png",
+      "public": true,
+      "sha256": "41520d12046a385ca47861baf34fcce10235f37b85d874b537dd2c08d52f7640",
+      "size": 2135950
+    },
+    {
+      "category": "project-original",
       "license": "GPL-3.0-only / NUKE HOUR project",
       "path": "mods/ra2/uibits/observer-panel-2x.png",
       "public": true,
@@ -23370,6 +23410,54 @@
       "public": true,
       "sha256": "6b8dae3200160b0701cf223286f871706a5316146942767619dd9c3dbb6c0ad0",
       "size": 2640618
+    },
+    {
+      "category": "project-original",
+      "license": "NUKE HOUR project-original artwork / provided by project owner for distribution with NUKE HOUR",
+      "path": "mods/ra2/uibits/startup-wallpapers/wallpaper-10.png",
+      "public": true,
+      "sha256": "44fe7b2422daaf6e3150824e2d6714f83dc0f9792854f8fe505b9f17fce76f16",
+      "size": 2568534
+    },
+    {
+      "category": "project-original",
+      "license": "NUKE HOUR project-original artwork / provided by project owner for distribution with NUKE HOUR",
+      "path": "mods/ra2/uibits/startup-wallpapers/wallpaper-11.png",
+      "public": true,
+      "sha256": "db122b405b1063800ff32f35ee429e438c9be1ccb8c786b83adea4d5d4edb12d",
+      "size": 2833559
+    },
+    {
+      "category": "project-original",
+      "license": "NUKE HOUR project-original artwork / provided by project owner for distribution with NUKE HOUR",
+      "path": "mods/ra2/uibits/startup-wallpapers/wallpaper-12.png",
+      "public": true,
+      "sha256": "41758980dea9d411745751341f143f0cf8b3772484bad5f5712d360536f31406",
+      "size": 2490520
+    },
+    {
+      "category": "project-original",
+      "license": "NUKE HOUR project-original artwork / provided by project owner for distribution with NUKE HOUR",
+      "path": "mods/ra2/uibits/startup-wallpapers/wallpaper-13.png",
+      "public": true,
+      "sha256": "e1d22809a6aaa6bf4ec2e0b295b3e72e6b9ab885de5d6d1757dd3e6a91750dac",
+      "size": 2682260
+    },
+    {
+      "category": "project-original",
+      "license": "NUKE HOUR project-original artwork / provided by project owner for distribution with NUKE HOUR",
+      "path": "mods/ra2/uibits/startup-wallpapers/wallpaper-14.png",
+      "public": true,
+      "sha256": "aeb224dc85acdc323e009b41c4969b51978ef108e510d9a590b6aeb5f54356c9",
+      "size": 3043768
+    },
+    {
+      "category": "project-original",
+      "license": "NUKE HOUR project-original artwork / provided by project owner for distribution with NUKE HOUR",
+      "path": "mods/ra2/uibits/startup-wallpapers/wallpaper-15.png",
+      "public": true,
+      "sha256": "d74328474933c0d1a696c880668e6d56aed39d28202cc1f40607b286a2b018f6",
+      "size": 2484454
     },
     {
       "category": "project-original",

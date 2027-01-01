@@ -6,10 +6,58 @@ using OpenRA.Widgets;
 
 namespace OpenRA.Mods.Common.Widgets.Logic
 {
+	// Pause and saved games share a non-interactive header. The brand is fitted to
+	// its native aspect ratio, independent of translation and touch scaling.
+	sealed class SovietMenuRail : Widget
+	{
+		public SovietMenuRail() { IgnoreMouseOver = true; }
+		SovietMenuRail(SovietMenuRail other) : base(other) { }
+		public override Widget Clone() => new SovietMenuRail(this);
+
+		public override void Draw()
+		{
+			var bounds = RenderBounds;
+			WidgetUtils.FillRectWithColor(bounds, Color.FromArgb(190, 10, 10, 10));
+			WidgetUtils.FillRectWithColor(new Rectangle(bounds.X, bounds.Bottom - 1, bounds.Width, 1),
+				Color.FromArgb(70, 211, 195, 169));
+		}
+
+		internal static void PlaceBrand(ImageWidget logo, WidgetBounds area)
+		{
+			logo.ImageCollection = "nh-front-logo";
+			logo.ImageName = "brand";
+			logo.SpacedWordmark = true;
+			logo.Bounds = area;
+		}
+
+		internal static void PlaceTitle(LabelWidget title, LabelWidget accent, WidgetBounds area, int gap)
+		{
+			title.Align = TextAlign.Left;
+			title.CenterVerticallyOnGlyphs = true;
+			title.TextColor = Color.FromArgb(255, 251, 246, 234);
+			title.Font = area.Height >= 46 ? "Title" : area.Height >= 36 ? "SettingsTitle" : "IosTouchLabel";
+			title.Bounds = area;
+			if (Game.Renderer.Fonts[title.Font].Measure(title.GetText()).X > area.Width)
+				title.Font = "SettingsBold";
+			if (accent == null)
+				return;
+
+			var width = Game.Renderer.Fonts[title.Font].Measure(title.GetText()).X;
+			var left = area.X + width + 2 * gap;
+			accent.Font = area.Height >= 46 ? "SettingsBold" : "Bold";
+			accent.CenterVerticallyOnGlyphs = true;
+			accent.TextColor = Color.FromArgb(255, 235, 179, 100);
+			accent.Bounds = new WidgetBounds(left, area.Y + area.Height / 16, Math.Max(0, area.Right - left), area.Height);
+			accent.Visible = FluentProvider.CurrentLanguage.StartsWith("zh", StringComparison.OrdinalIgnoreCase) &&
+				Game.Renderer.Fonts[accent.Font].Measure(accent.GetText()).X <= accent.Bounds.Width;
+		}
+	}
+
 	public sealed class IngameCommandLayout
 	{
 		public WidgetBounds Content { get; }
 		public WidgetBounds Header { get; }
+		internal WidgetBounds Brand { get; }
 		public WidgetBounds Navigation { get; }
 		public WidgetBounds Information { get; }
 		public int ActionHeight { get; }
@@ -145,22 +193,36 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				sideTabs = IosMenuLayoutPolicy.Create(touch, screen).IsPhone;
 				var safe = screen.SafeBounds;
 				var rail = screen.LogicalPoints(12);
-				var left = Math.Max(safe.Left, rail);
+				var edge = sideTabs ? rail : Math.Max(rail, safe.Width / 24);
+				var left = Math.Max(safe.Left, edge);
 				var top = Math.Max(safe.Top, rail);
 				Content = new WidgetBounds(left, top,
-					Math.Max(1, Math.Min(safe.Right, screen.EffectiveSize.Width - rail) - left),
+					Math.Max(1, Math.Min(safe.Right, screen.EffectiveSize.Width - edge) - left),
 					Math.Max(1, Math.Min(safe.Bottom, screen.EffectiveSize.Height - rail) - top));
-				gap = screen.LogicalPoints(sideTabs ? 6 : 10);
+				gap = screen.LogicalPoints(sideTabs ? 6 : 12);
 				ActionHeight = screen.LogicalPoints(sideTabs ? (screen.NativePointSize.Height < 360 ? 44 : 52) : 62);
-				TabHeight = screen.LogicalPoints(sideTabs ? 44 : 52);
-				Header = new WidgetBounds(left, top, Content.Width, screen.LogicalPoints(sideTabs ? 34 : 44));
-				var start = Header.Bottom + gap;
+				TabHeight = screen.LogicalPoints(sideTabs ? 44 : 56);
 				var end = Content.Bottom - ActionHeight - gap;
-				var width = sideTabs ? Content.Width * 22 / 100 : Content.Width;
-				Navigation = new WidgetBounds(left, start, width, sideTabs ? end - start : TabHeight);
-				var bodyLeft = sideTabs ? Navigation.Right + gap : left;
-				var bodyTop = sideTabs ? start : Navigation.Bottom + gap;
-				Information = new WidgetBounds(bodyLeft, bodyTop, Math.Max(1, Content.Right - bodyLeft), Math.Max(1, end - bodyTop));
+				var brandWidth = Math.Min(Content.Width * 22 / 100, screen.LogicalPoints(sideTabs ? 140 : 218));
+				Brand = new WidgetBounds(left, top, brandWidth, screen.LogicalPoints(sideTabs ? 34 : 52));
+				if (sideTabs)
+				{
+					// A second horizontal header would steal an entire slider row on phones.
+					Header = new WidgetBounds(Brand.Right + 2 * gap, top, Content.Width - brandWidth - 2 * gap, Brand.Height);
+					var start = Header.Bottom + gap;
+					Navigation = new WidgetBounds(left, start, Content.Width * 22 / 100, end - start);
+					var bodyLeft = Navigation.Right + gap;
+					Information = new WidgetBounds(bodyLeft, start, Math.Max(1, Content.Right - bodyLeft), Math.Max(1, end - start));
+				}
+				else
+				{
+					var start = Math.Max(Brand.Right + 2 * gap, left + Content.Width / 4);
+					var width = Math.Min(Content.Right - start, Content.Width * 62 / 100);
+					Navigation = new WidgetBounds(start, top, width, TabHeight);
+					Header = new WidgetBounds(left, Navigation.Bottom + gap, Content.Width, screen.LogicalPoints(60));
+					var bodyTop = Header.Bottom + gap;
+					Information = new WidgetBounds(left, bodyTop, Content.Width, Math.Max(1, end - bodyTop));
+				}
 				return;
 			}
 			var frameContent = MultiplayerScreenLayout.ContentBounds(screen, compactPhone: screen.IsCompactPhone);
@@ -289,11 +351,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				}
 				var footer = commandButtons.Where(b => b.Id != "SETTINGS").OrderBy(b => Array.IndexOf(order, b.Id)).ToArray();
 				var footerGap = Math.Min(gap, screen.LogicalPoints(10));
-				var units = 4 * footer.Length + (sovietConsole ? 1 : 0);
 				for (var i = 0; i < footer.Length; i++)
 				{
-					var left = 4 * i * (Content.Width + footerGap) / units;
-					var right = i == footer.Length - 1 ? Content.Width : 4 * (i + 1) * (Content.Width + footerGap) / units - footerGap;
+					var left = i * (Content.Width + footerGap) / footer.Length;
+					var right = i == footer.Length - 1 ? Content.Width : (i + 1) * (Content.Width + footerGap) / footer.Length - footerGap;
 					footer[i].Bounds = new WidgetBounds(left, footerTop, right - left, ActionHeight);
 				}
 				foreach (var button in commandButtons.Except(footer))
@@ -306,13 +367,13 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			if (sovietConsole)
 			{
 				if (root.GetOrNull("INGAME_SOVIET_SHELL") is BackgroundWidget shell)
-					shell.Background = LobbyPosterArt.Matte;
-				if (root.GetOrNull("COMMAND_TITLE_BAR") is BackgroundWidget bar)
-				{
-					bar.Bounds = Header;
-					bar.Background = null;
-					LobbyPosterArt.ArrangeMatteTitle(bar, root.GetOrNull<LabelWidget>("SHELL_TITLE"));
-				}
+					shell.Background = "nh-front-inner";
+				if (root.GetOrNull("COMMAND_TITLE_BAR") is SovietMenuRail bar)
+					bar.Bounds = new WidgetBounds(0, 0, root.Bounds.Width, sideTabs ? Header.Bottom + gap / 2 : Navigation.Bottom);
+				if (root.GetOrNull("SHELL_BRAND") is ImageWidget logo)
+					SovietMenuRail.PlaceBrand(logo, Brand);
+				if (root.GetOrNull("SHELL_TITLE") is LabelWidget title)
+					SovietMenuRail.PlaceTitle(title, root.GetOrNull<LabelWidget>("COMMAND_ACCENT"), Header, gap);
 			}
 			nav.Background = null;
 			if (info != null)
@@ -342,7 +403,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			info.Bounds = new WidgetBounds(0, 0, Content.Width, Information.Bottom - Navigation.Y);
 			if (info.GetOrNull("BACKGROUND") is BackgroundWidget surface)
 			{
-				surface.Background = sovietConsole ? LobbyPosterArt.MatteInset : Control;
+				surface.Background = sovietConsole ? "soviet-console-panel" : Control;
 				surface.Bounds = new WidgetBounds(Information.X - Content.X, Information.Y - Navigation.Y, Information.Width, Information.Height);
 			}
 			Set(info, "TITLE", 0, 0, info.Bounds.Width, TabHeight);
@@ -353,7 +414,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				var tabHeight = Math.Max(1,
 					(Navigation.Height - Math.Max(0, buttons.Length - 1) * gap) / Math.Max(1, buttons.Length));
 				var pitch = tabHeight + gap;
-				tabs.Bounds = new WidgetBounds(0, 0, Navigation.Width, Navigation.Height);
+				tabs.Bounds = new WidgetBounds(Navigation.X - Content.X, 0, Navigation.Width, Navigation.Height);
 				for (var i = 0; i < buttons.Length; i++)
 				{
 					buttons[i].Bounds = new WidgetBounds(0, i * pitch, Navigation.Width, tabHeight);
@@ -454,7 +515,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		string ConsoleFont(int width, int height, string text, bool prominent = false)
 		{
-			var size = screen.LogicalPoints((sideTabs ? 18 : 21) + (prominent ? 4 : 0));
+			var size = screen.LogicalPoints((sideTabs ? 18 : 24) + (prominent ? 4 : 0));
 			if (Game.Renderer == null)
 				return "SettingsBold";
 			foreach (var (name, points) in ConsoleFonts)
@@ -472,28 +533,21 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		{
 			var width = button.Bounds.Width;
 			var height = button.Bounds.Height;
-			var icon = button.GetOrNull("TAB_ICON");
-			var size = Math.Min(screen.LogicalPoints(sideTabs ? 28 : 32), height * 2 / 3);
-			var text = button.GetText();
-			button.Font = ConsoleFont(width - 2 * gap, height, text);
+			button.Background = "nh-tab";
+			button.Align = TextAlign.Center;
+			button.Font = ConsoleFont(width - 2 * gap, height, button.GetText());
 			button.TruncateLabel = true;
-			if (icon == null || Game.Renderer == null) return;
-			var textWidth = Game.Renderer.Fonts[button.Font].Measure(text).X;
-			var left = (width - textWidth - size - gap) / 2;
-			icon.IsVisible = () => left >= gap;
-			icon.Bounds = new WidgetBounds(left, (height - size) / 2, size, size);
-			button.Align = left >= gap ? TextAlign.Left : TextAlign.Center;
-			button.LeftMargin = left + size + gap;
+			button.Shadow = false;
 		}
 
 		void LayoutConsoleSettings(Widget container)
 		{
 			var rows = container.Children;
 			if (rows.Count == 0) return;
-			var pad = screen.LogicalPoints(sideTabs ? 14 : 24);
+			var pad = screen.LogicalPoints(sideTabs ? 14 : 36);
 			var width = container.Bounds.Width - 2 * pad;
 			var available = container.Bounds.Height - 2 * gap;
-			var stride = Math.Min(available / rows.Count, screen.LogicalPoints(sideTabs ? 66 : 94));
+			var stride = Math.Min(available / rows.Count, screen.LogicalPoints(sideTabs ? 66 : 108));
 			var top = (container.Bounds.Height - stride * rows.Count) / 2;
 			var rowGap = Math.Clamp(stride - screen.LogicalPoints(44), 0, gap / 2);
 			var height = Math.Max(1, stride - rowGap);
@@ -514,9 +568,18 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				}
 
 				if (row is BackgroundWidget card) card.Background = null;
+				var divider = row.GetOrNull("ROW_RULE");
+				if (divider != null)
+				{
+					divider.Bounds = new WidgetBounds(0, height + rowGap / 2 - 1, width, 1);
+					divider.Visible = i < rows.Count - 1;
+				}
+
 				var label = row.Get<LabelWidget>("LABEL");
 				label.Bounds = new WidgetBounds(0, 0, split - gap, height);
 				label.Align = TextAlign.Left;
+				label.CenterVerticallyOnGlyphs = true;
+				label.TextColor = Color.FromArgb(255, 248, 241, 228);
 				var labelText = originalText.TryGetValue(label, out var source) ? source : label.GetText;
 				label.Font = ConsoleFont(label.Bounds.Width, height, labelText());
 				Fit(label);
@@ -540,6 +603,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				var value = row.Get<LabelWidget>("READOUT");
 				value.Bounds = new WidgetBounds(width - readout, 0, readout, height);
 				value.Font = ConsoleFont(readout, height, "100%", true);
+				value.CenterVerticallyOnGlyphs = true;
 			}
 		}
 

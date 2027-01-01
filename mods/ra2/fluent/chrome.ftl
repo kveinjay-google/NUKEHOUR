@@ -25,6 +25,17 @@ map-category-naval = Naval maps
 map-category-snow = Snow maps
 map-category-temperate = Temperate maps
 label-campaign-title = Campaign
+button-front-campaign = Campaign
+button-front-multiplayer = Multiplayer
+button-front-load = Load Game
+button-front-replays = Replays
+button-front-settings = Options
+button-front-content = Resources
+button-front-language = 中文
+label-front-commander = Commander
+label-front-steel = Steel Tide
+label-front-fleet = High Seas Fleet
+label-front-storm = Storm Front
 
 ## ranked.yaml
 label-ranked-hub-title = Multiplayer
@@ -1224,7 +1235,8 @@ match-chart-spent = Expenditure
 lobby-poster-player-count = { $count } players
 
 label-menu-theme = Interface theme
-label-menu-theme-soviet = Soviet Metal
+label-menu-theme-soviet = Steel Front
+label-menu-theme-classic = Classic Soviet
 label-menu-theme-tactical = Tactical Rounded
 
 label-container-client-version = Version
@@ -1234,6 +1246,12 @@ label-nukehour-directconnect-port = Port
 lobby-poster-mod-downloading = Downloading
 lobby-poster-mod-download = Download Mod
 lobby-poster-mod-syncing = Syncing Mod…
+
+label-gamesave-browser-switch-classic = Switch to Yuri’s Revenge in the launcher to see your saves.
+label-gamesave-browser-switch-expanded = Switch to NukeHour MOD in the launcher to see your saves.
+label-gamesave-browser-switch-mod = Enable the external mod you used when saving.
+label-gamesave-browser-inaccessible = Cannot read saves. Check access and try again.
+notification-save-invalid-name = Use a shorter save name without slashes.
 
 label-gamesave-browser-empty = No saved games yet.
 

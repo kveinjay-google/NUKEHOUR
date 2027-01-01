@@ -158,7 +158,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			backdrop.Bounds = layout.Panel;
 			panel.Bounds = layout.Panel;
 			title.Bounds = layout.Title;
-			if (LobbyPosterArt.SovietConsole)
+			if (LobbyPosterArt.SovietRooms)
 				SovietOnlineLayout.Plate(panel, "CONSOLE_TITLE_PLATE", title.Bounds, SovietOnlineLayout.Header);
 			list.Bounds = layout.Choices;
 			details.Bounds = layout.Details;

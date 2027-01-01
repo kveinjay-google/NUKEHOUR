@@ -26,10 +26,17 @@ namespace OpenRA.Network
 				throw new InvalidOperationException("A direct save requires the active single-player local session.");
 			if (requestedSnapshot != null)
 				throw new InvalidOperationException("A save is already in progress.");
-			if (string.IsNullOrWhiteSpace(filename) || filename != Path.GetFileName(filename) ||
-				filename.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+			if (string.IsNullOrWhiteSpace(filename))
 				throw new ArgumentException("Invalid save filename.", nameof(filename));
+			// Nested names are accepted only for an existing, contained slot.
+			if (filename != Path.GetFileName(filename) || filename.Contains('\\'))
+				SaveDirectory.Resolve(Path.Combine(Platform.SupportDir, "Saves", Game.ModData.Manifest.Id,
+					Game.ModData.UserContentStorageVersion), filename, true);
+			else if (!SaveDirectory.ValidLeaf(filename))
+				throw new ArgumentException("Invalid save filename.", nameof(filename));
+
 			requestedSnapshot = filename;
+			snapshotBarrierDeadline = Game.RunTime + SnapshotBarrierTimeoutMilliseconds;
 		}
 
 		// Called after the world has drained its frame-end actions. The barrier is
@@ -59,7 +66,17 @@ namespace OpenRA.Network
 		bool TickSnapshotSave()
 		{
 			if (snapshotBarrierTicket == null)
-				return false;
+			{
+				if (requestedSnapshot == null || (Game.RunTime < snapshotBarrierDeadline &&
+					Connection is NetworkConnection { ConnectionState: ConnectionState.Connected }))
+					return false;
+
+				// The request may never reach the frame-end barrier after disconnect.
+				requestedSnapshot = null;
+				GameSaveProgress.Cancel();
+				World?.NotifyGameSaveCompleted(false);
+				return true;
+			}
 			if (!snapshotBarrier.HasValue && Game.RunTime < snapshotBarrierDeadline &&
 				Connection is NetworkConnection { ConnectionState: ConnectionState.Connected })
 			{
@@ -97,7 +114,7 @@ namespace OpenRA.Network
 						defeatState |= 1UL << i;
 				GameSaveSnapshot snapshot;
 				using (DiagnosticTrace.Scope(DiagnosticSubsystem.Storage, "Save.BuildEnvelope"))
-					snapshot = new GameSaveSnapshot(World.WorldTick, World.SyncHash(), defeatState,
+					snapshot = GameSaveSnapshot.FromCapture(provider, World.WorldTick, World.SyncHash(), defeatState,
 						LocalFrameNumber, NetFrameNumber, sentOrdersFrame,
 						snapshotBarrier.Value.ServerFrame, snapshotBarrier.Value.Latency, Connection.LocalClientId,
 						viewport.CenterLocation.X, viewport.CenterLocation.Y, viewport.Zoom,
@@ -106,10 +123,12 @@ namespace OpenRA.Network
 						new OrderPacket(localOrders).Serialize(0), graph, SavedWorldRules.Capture(World));
 				using (DiagnosticTrace.Scope(DiagnosticSubsystem.Storage, "Save.Validate"))
 					ValidateSnapshotSession(snapshot);
-				var path = Path.Combine(Platform.SupportDir, "Saves", Game.ModData.Manifest.Id,
-					Game.ModData.UserContentStorageVersion, filename);
+				var root = Path.Combine(Platform.SupportDir, "Saves", Game.ModData.Manifest.Id, Game.ModData.UserContentStorageVersion);
 				writingFile = true;
-				Directory.CreateDirectory(Path.GetDirectoryName(path));
+				Directory.CreateDirectory(root);
+				var path = filename.Contains('/') ? SaveDirectory.Resolve(root, filename, true) : Path.Combine(root, filename);
+				if ((File.GetAttributes(root) & FileAttributes.ReparsePoint) != 0)
+					throw new IOException("Linked save directory.");
 				writingFile = false;
 				GameSave save;
 				using (DiagnosticTrace.Scope(DiagnosticSubsystem.Storage, "Save.Package"))

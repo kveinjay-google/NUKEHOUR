@@ -69,6 +69,8 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			}
 			else if (policy.IsPhone)
 			{
+				// The non-scrolling phone form uses side-by-side columns with a label above each field.
+				rowHeight = Math.Min(bodyHeight, policy.MinimumReadableTextHeight + Gap + desiredRowHeight);
 				var availableWidth = Math.Max(0, Form.Width - 2 * Gap);
 				var firstWidth = availableWidth / 3;
 				var secondWidth = availableWidth / 3;

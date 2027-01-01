@@ -10,7 +10,6 @@
     <IpaPackageName>NUKE HOUR.ipa</IpaPackageName>
     <ApplicationId>org.example.nukehour.standard</ApplicationId>
     <TargetedDeviceFamily>1,2</TargetedDeviceFamily>
-    <DevelopmentTeam>267KQ4A3N4</DevelopmentTeam>
     <TargetPlatform>ios</TargetPlatform>
     <PublicClean Condition="'$(PublicClean)' == ''">true</PublicClean>
     <PublicAuditReportDir>$(MSBuildProjectDirectory)/../../artifacts/public-ios</PublicAuditReportDir>

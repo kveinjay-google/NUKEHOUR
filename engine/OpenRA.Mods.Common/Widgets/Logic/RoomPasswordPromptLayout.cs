@@ -17,6 +17,12 @@ namespace OpenRA.Mods.Common.Widgets.Logic
   {
    backdrop?.DrawOuter();
    WidgetUtils.FillRectWithColor(EventBounds,Color.FromArgb(150,0,0,0));
+   if (LobbyPosterArt.SovietConsole)
+   {
+    SovietFrontEnd.Draw(SovietOnlineLayout.Panel, RenderBounds);
+    WidgetUtils.FillRectWithColor(new Rectangle(RenderBounds.X, RenderBounds.Y, RenderBounds.Width, 2), Color.FromArgb(255,205,65,36));
+    return;
+   }
    if (SaveArchiveStyle)
    {
     new SaveGalleryFrameWidget { Background = "cc-save-chassis", Bounds = new WidgetBounds(RenderBounds.X, RenderBounds.Y, RenderBounds.Width, RenderBounds.Height) }.Draw();

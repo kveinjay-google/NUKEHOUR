@@ -39,7 +39,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		ButtonWidget returnButton;
 		readonly List<ButtonWidget> categoryButtons = new();
 		int selectedCategory;
-		static string ControlSkin => LobbyPosterArt.SovietConsole ? LobbyPosterArt.RoomControl : "match-options-control";
+		static string ControlSkin => LobbyPosterArt.SovietRooms ? LobbyPosterArt.RoomControl : "match-options-control";
 
 		internal void AttachCategories(Widget lobby, ButtonWidget reset, Action onBack)
 		{
@@ -49,7 +49,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			lobby.AddChild(categoryRoot);
 			if (categoryRoot.GetOrNull("TITLE") is Widget oldTitle)
 				oldTitle.IsVisible = () => false;
-			categorySurface = new LobbyPosterPanelWidget { Id = "MATCH_OPTIONS_SKIN", Background = LobbyPosterArt.SovietConsole ? LobbyPosterArt.Matte : "match-options-panel", BorderSize = 12 };
+			categorySurface = new LobbyPosterPanelWidget { Id = "MATCH_OPTIONS_SKIN", Background = LobbyPosterArt.SovietRooms ? LobbyPosterArt.Matte : "match-options-panel", BorderSize = 12 };
 			categoryRoot.AddChild(categorySurface);
 			categoryRoot.Children.Remove(categorySurface);
 			categoryRoot.Children.Insert(0, categorySurface);
@@ -59,7 +59,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			categoryRoot.AddChild(headerDivider);
 			categoryRoot.AddChild(navDivider);
 			categoryRoot.AddChild(footerDivider);
-			if (!LobbyPosterArt.SovietConsole)
+			if (!LobbyPosterArt.SovietRooms)
 			{
 				titlePlate = new ImageWidget { ImageCollection = "match-options-title-image", ImageName = "plate", StretchToFit = true };
 				categoryRoot.AddChild(titlePlate);
@@ -76,7 +76,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				categoryRoot.AddChild(button);
 			}
 			returnButton = MakeButton(() => FluentProvider.GetMessage("match-options-back"));
-			returnButton.Background = LobbyPosterArt.SovietConsole ? LobbyPosterArt.RoomPrimary : "match-options-red";
+			returnButton.Background = LobbyPosterArt.SovietRooms ? LobbyPosterArt.RoomPrimary : "match-options-red";
 			returnButton.OnClick = onBack;
 			categoryRoot.AddChild(returnButton);
 			inlineResetButton = reset;
@@ -99,7 +99,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			Font = "SettingsRegular", GetText = text
 		};
 
-		ColorBlockWidget MakeDivider() => new ColorBlockWidget(modData) { Color = LobbyPosterArt.SovietConsole ? Color.FromArgb(255, 79, 106, 122) : Color.FromArgb(255, 88, 90, 91) };
+		ColorBlockWidget MakeDivider() => new ColorBlockWidget(modData) { Color = LobbyPosterArt.SovietRooms ? Color.FromArgb(255, 79, 106, 122) : Color.FromArgb(255, 88, 90, 91) };
 
 		void LayoutCategories()
 		{
@@ -114,7 +114,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var phone = snapshot.IsCompactPhone;
 			var gap = Math.Max(8, snapshot.LogicalPoints(phone ? 8 : 12));
 			var target = Math.Max(36, snapshot.LogicalPoints(phone ? 40 : 46));
-			var console = LobbyPosterArt.SovietConsole;
+			var console = LobbyPosterArt.SovietRooms;
 			if (console)
 				target = Math.Max(target, snapshot.LogicalPoints(44));
 			// Reserve the outer silver rail and a separate dark gutter around the title.
@@ -533,7 +533,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				{
 					var optionName = categoryRoot != null && option.Id is "production-duration" or "superweapon-bans" or "population-player"
 						? FluentProvider.GetMessage("match-options-label-" + option.Id) : option.Name;
-					if (categoryRoot != null && LobbyPosterArt.SovietConsole)
+					if (categoryRoot != null && LobbyPosterArt.SovietRooms)
 					{
 						label.GetText = () => optionName;
 						label.VAlign = TextVAlign.Middle;

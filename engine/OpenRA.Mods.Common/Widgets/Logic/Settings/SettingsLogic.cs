@@ -71,6 +71,8 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		readonly Widget settingsWidget;
 		readonly ContainerWidget panelTemplate;
 		readonly LabelWidget contextLabel;
+		readonly ContainerWidget console;
+		MenuThemeMode lastTheme;
 		Size lastViewportSize;
 		Size lastIosNativePointSize;
 		Rectangle lastIosSafeBounds;
@@ -85,9 +87,24 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		{
 			settingsWidget = widget;
 			contextLabel = widget.GetOrNull<LabelWidget>("SETTINGS_LABEL_CONTEXT");
-			if (contextLabel != null)
-				contextLabel.GetText = () => activePanel != null && panels.TryGetValue(activePanel, out var label) ?
-					FluentProvider.GetMessage(label) : "";
+			if (modData.Manifest.Id == "ra2")
+			{
+				// Keep decoration behind the original bound controls, even after a live theme change.
+				console = new ContainerWidget { Id = "SETTINGS_CONSOLE" };
+				widget.AddChild(console);
+				widget.Children.Remove(console);
+				widget.Children.Insert(0, console);
+				console.AddChild(new SovietMenuRail { Id = "SETTINGS_RAIL" });
+				console.AddChild(new ImageWidget { Id = "SETTINGS_BRAND" });
+				console.AddChild(new BackgroundWidget { Id = "SETTINGS_NAVIGATION", Background = "soviet-console-panel" });
+				if (contextLabel != null)
+				{
+					contextLabel.GetText = () => "O P T I O N S";
+					contextLabel.Align = TextAlign.Left;
+					contextLabel.Shadow = false;
+				}
+			}
+
 			panelContainer = widget.Get("PANEL_CONTAINER");
 			panelTemplate = panelContainer.Get<ContainerWidget>("PANEL_TEMPLATE");
 			panelContainer.RemoveChild(panelTemplate);
@@ -258,6 +275,83 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			}
 		}
 
+		internal readonly struct ConsoleSettingsLayout
+		{
+			public readonly WidgetBounds Navigation, Rail, Brand, Title;
+
+			public ConsoleSettingsLayout(Rectangle window, Rectangle safe, Rectangle tabs, Rectangle content, int gap)
+			{
+				// Use one line on a phone, preserving all six category hit targets and the full scroll area.
+				var left = Math.Max(safe.Left, tabs.Left);
+				var right = Math.Min(safe.Right, content.Right);
+				var pad = Math.Max(0, Math.Min(gap, (content.Left - tabs.Right) / 2));
+				var top = Math.Max(safe.Top, tabs.Top - pad);
+				Navigation = new WidgetBounds(tabs.X - pad, top, tabs.Width + 2 * pad, tabs.Bottom + pad - top);
+				var available = Math.Max(1, top - safe.Top - 2 * gap);
+				var compact = available < Math.Max(76, 10 * gap);
+				var height = compact ? available : (available - gap) / 2;
+				Brand = new WidgetBounds(left, safe.Top + gap, (right - left) / 5, height);
+				Rail = new WidgetBounds(0, 0, window.Width, Brand.Bottom + gap / 2);
+				var x = compact ? Brand.Right + 2 * gap : left;
+				Title = new WidgetBounds(x, compact ? Brand.Top : Brand.Bottom + gap, Math.Max(1, right - x), height);
+			}
+		}
+
+		void ApplySettingsChrome(Rectangle window, Rectangle safe, Rectangle tabs, Rectangle content, int gap)
+		{
+			lastTheme = Game.Settings.Game.MenuTheme;
+			var soviet = console != null && lastTheme == MenuThemeMode.SovietMetal;
+			var title = settingsWidget.Get<LabelWidget>("SETTINGS_LABEL_TITLE");
+			title.Visible = soviet;
+			if (contextLabel != null)
+				contextLabel.Visible = false;
+
+			var contentWell = settingsWidget.GetOrNull<BackgroundWidget>("SETTINGS_CONTENT_WELL");
+			if (contentWell != null)
+			{
+				contentWell.Bounds = RelativeTo(content, window);
+				contentWell.Visible = soviet;
+				if (soviet)
+					contentWell.Background = "soviet-console-panel";
+			}
+
+			if (console == null)
+				return;
+
+			console.Visible = soviet;
+			var reset = settingsWidget.Get<ButtonWidget>("RESET_BUTTON");
+			var back = settingsWidget.Get<ButtonWidget>("BACK_BUTTON");
+			reset.Background = soviet ? "soviet-console-control" : tabTemplate.Background;
+			back.Background = soviet ? "soviet-console-primary" : tabTemplate.Background;
+			foreach (var button in buttons.Append(reset).Append(back))
+			{
+				if (button != reset && button != back)
+					button.Background = soviet ? "soviet-console-card" : tabTemplate.Background;
+				button.Shadow = !soviet && tabTemplate.Shadow;
+				button.TruncateLabel = soviet || tabTemplate.TruncateLabel;
+				button.Font = "SettingsBold";
+				if (!soviet)
+					continue;
+
+				var text = button.GetText();
+				if (button.Bounds.Height >= 48 && Game.Renderer.Fonts["BigBold"].Measure(text).X <= button.Bounds.Width - 24)
+					button.Font = "BigBold";
+				else if (Game.Renderer.Fonts["SettingsBold"].Measure(text).X > button.Bounds.Width - 16)
+					button.Font = "Bold";
+			}
+
+			if (!soviet)
+				return;
+
+			var layout = new ConsoleSettingsLayout(window, safe, tabs, content, gap);
+			console.Bounds = ToWidgetBounds(window);
+			console.Get("SETTINGS_RAIL").Bounds = layout.Rail;
+			console.Get("SETTINGS_NAVIGATION").Bounds = layout.Navigation;
+			SovietMenuRail.PlaceBrand(console.Get<ImageWidget>("SETTINGS_BRAND"), layout.Brand);
+			title.Shadow = false;
+			SovietMenuRail.PlaceTitle(title, contextLabel, layout.Title, gap);
+		}
+
 		void ApplyIosLayout()
 		{
 			RestoreIosOriginalLayout();
@@ -272,21 +366,6 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			lastIosSafeBounds = snapshot.SafeBounds;
 			settingsWidget.Bounds = ToWidgetBounds(layout.Window);
 
-			var title = settingsWidget.Get<LabelWidget>("SETTINGS_LABEL_TITLE");
-			var header = RelativeTo(layout.Header, layout.Window);
-			title.Bounds = header;
-			title.Align = TextAlign.Left;
-			title.Font = "IosTitle";
-			title.Visible = false;
-			if (contextLabel != null)
-			{
-				title.Visible = false;
-				contextLabel.Visible = false;
-				contextLabel.Bounds = header;
-				contextLabel.Align = TextAlign.Left;
-				contextLabel.Font = "IosTitle";
-			}
-
 			tabContainer.Bounds = RelativeTo(layout.Tabs, layout.Window);
 			tabTemplate.Font = "IosBold";
 			for (var i = 0; i < buttons.Count; i++)
@@ -296,12 +375,6 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			}
 
 			panelContainer.Bounds = new WidgetBounds(0, 0, layout.Window.Width, layout.Window.Height);
-			var contentWell = settingsWidget.GetOrNull("SETTINGS_CONTENT_WELL");
-			if (contentWell != null)
-			{
-				contentWell.Bounds = RelativeTo(layout.Content, layout.Window);
-				contentWell.Visible = false;
-			}
 			foreach (var panel in panels.Keys)
 			{
 				var panelWidget = panelContainer.Get(panel);
@@ -320,6 +393,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			var back = settingsWidget.Get<ButtonWidget>("BACK_BUTTON");
 			back.Bounds = RelativeTo(layout.Back, layout.Window);
 			back.Font = "SettingsBold";
+			ApplySettingsChrome(layout.Window, layout.SafeBounds, layout.Tabs, layout.Content, layout.Scale(layout.IsPhone ? 5 : 10));
 		}
 
 		static IosSettingsLayout TouchLayoutFor(Size viewport) => Platform.IsIOS ?
@@ -335,20 +409,6 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			panelContainer.Bounds = new WidgetBounds(0, 0, layout.Window.Width, layout.Window.Height);
 			panelTemplate.Bounds = ToWidgetBounds(layout.ContentBody);
 			tabContainer.Bounds = ToWidgetBounds(layout.Tabs);
-			var title = settingsWidget.Get<LabelWidget>("SETTINGS_LABEL_TITLE");
-			title.Bounds = ToWidgetBounds(layout.Header);
-			title.Bounds.Width /= 2;
-			title.Font = "SettingsTitle";
-			title.Visible = false;
-			if (contextLabel != null)
-			{
-				contextLabel.Bounds = ToWidgetBounds(layout.Header);
-				contextLabel.Bounds.X += layout.Header.Width / 2;
-				contextLabel.Bounds.Width -= layout.Header.Width / 2;
-				contextLabel.Font = "SettingsTitle";
-				contextLabel.Align = TextAlign.Right;
-				contextLabel.Visible = false;
-			}
 			for (var i = 0; i < buttons.Count; i++)
 			{
 				buttons[i].Bounds = RelativeTo(layout.TabBounds(i, buttons.Count), layout.Tabs);
@@ -356,8 +416,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			}
 			SetBounds(settingsWidget.Get<ButtonWidget>("RESET_BUTTON"), layout.Reset);
 			SetBounds(settingsWidget.Get<ButtonWidget>("BACK_BUTTON"), layout.Back);
-			var well = settingsWidget.GetOrNull("SETTINGS_CONTENT_WELL");
-			if (well != null) { well.Bounds = ToWidgetBounds(layout.Content); well.Visible = false; }
+			ApplySettingsChrome(layout.Window, layout.Window, layout.Tabs, layout.Content, 10);
 
 			foreach (var panelId in panels.Keys)
 			{
@@ -448,7 +507,21 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		static void ConfigureIosTouchWidgets(Widget widget, IosSettingsLayout layout)
 		{
-			if (widget is CheckboxWidget check && layout.IsPhone && !layout.CompactSidebar) check.LabelOnLeft = false;
+			if (widget is CheckboxWidget check && layout.IsPhone && !layout.CompactSidebar)
+			{
+				check.LabelOnLeft = LobbyPosterArt.SovietConsole && check.Background == "settings-v2-checkbox";
+				if (check.LabelOnLeft)
+				{
+					var slot = Math.Min(layout.Scale(52), check.Bounds.Width / 3);
+					check.LabelWidth = Math.Max(1, check.Bounds.Width - slot);
+					if (Game.Renderer != null)
+					{
+						var font = Game.Renderer.Fonts[check.Font];
+						var text = WrapSettingsText(check.GetText(), Math.Max(1, check.LabelWidth - 8), value => font.Measure(value).X);
+						check.WrapLabel = font.Measure(text).Y <= check.Bounds.Height;
+					}
+				}
+			}
 			if (widget is DropDownButtonWidget dropdown)
 			{
 				dropdown.PreparePanel = popup => PrepareSettingsDropDownPanel(popup, layout);
@@ -1172,7 +1245,15 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		{
 			var original = UnwrappedLabelText.GetValue(label, source => source.GetText);
 			var cache = new CachedTransform<(string Text, int Width, string Font), string>(value =>
-				WrapSettingsText(value.Text, value.Width, text => Game.Renderer.Fonts[value.Font].Measure(text).X));
+			{
+				var font = Game.Renderer.Fonts[value.Font];
+				var caption = value.Text;
+				// Highlight spans cannot cross a line break. Preserve the words and
+				// drop markup only for help text that needs wrapping on narrow windows.
+				if (label is LabelWithHighlightWidget && !string.IsNullOrEmpty(caption) && font.Measure(caption).X > value.Width)
+					caption = caption.Replace("<", "").Replace(">", "");
+				return WrapSettingsText(caption, value.Width, text => font.Measure(text).X);
+			});
 			// The engine's general word wrapper only splits ASCII spaces. Keep this
 			// multilingual fallback local to settings and cache measurements between draws.
 			label.WordWrap = false;
@@ -1251,9 +1332,10 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		public override void Tick()
 		{
 			var viewport = Game.Renderer.Resolution;
+			var themeChanged = Game.Settings.Game.MenuTheme != lastTheme;
 			if (!Platform.IsIOS)
 			{
-				if (viewport != lastViewportSize)
+				if (themeChanged || viewport != lastViewportSize)
 				{
 					if (TouchLayoutFor(viewport).Enabled) ApplyIosLayout();
 					else ApplyDesktopLayout();
@@ -1263,7 +1345,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			}
 
 			var snapshot = IosScreenMetrics.SnapshotFor(viewport);
-			if (NeedsIosRelayout(viewport, lastViewportSize, snapshot,
+			if (themeChanged || NeedsIosRelayout(viewport, lastViewportSize, snapshot,
 				lastIosNativePointSize, lastIosSafeBounds))
 				ApplyIosLayout();
 		}

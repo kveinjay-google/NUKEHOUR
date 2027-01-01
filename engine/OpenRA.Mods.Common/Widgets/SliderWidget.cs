@@ -226,6 +226,28 @@ namespace OpenRA.Mods.Common.Widgets
 			}
 		}
 
+		internal bool UsesSovietSlider(bool soviet) =>
+			soviet && !UseTouchStepControls && Ticks == 0 &&
+			((DirectTouch && Track == "soviet-console-card" && Thumb == "soviet-console-primary") ||
+				(Track is "settings-v2-slider-track" or "cc-mp-slider-track" && Thumb == "cc-mp-slider-thumb"));
+
+		// Use the actual thumb location, including logarithmic volume scaling. The
+		// larger touch target and grab offset remain independent of the visible grip.
+		internal static (Rectangle Track, Rectangle Fill, Rectangle Grip) SovietSliderBounds(Rectangle bounds, Rectangle thumb)
+		{
+			if (bounds.Width <= 0 || bounds.Height <= 0 || thumb.Width <= 0 || thumb.Height <= 0)
+				return default;
+
+			var width = Math.Max(1, bounds.Width - bounds.Height);
+			var diameter = Math.Min(Math.Min(thumb.Width, thumb.Height), Math.Min(bounds.Width, Math.Max(1, bounds.Height / 2)));
+			var height = Math.Max(1, Math.Min(diameter / 2, bounds.Height / 5));
+			var track = new Rectangle(bounds.X + (bounds.Width - width) / 2, bounds.Y + (bounds.Height - height) / 2, width, height);
+			var center = Math.Clamp(thumb.Left + thumb.Width / 2, track.Left, track.Right);
+			var fill = new Rectangle(track.X, track.Y, center - track.X, track.Height);
+			var x = Math.Clamp(center - diameter / 2, bounds.Left, bounds.Right - diameter);
+			return (track, fill, new Rectangle(x, bounds.Y + (bounds.Height - diameter) / 2, diameter, diameter));
+		}
+
 		public override void Draw()
 		{
 			if (!IsVisible())
@@ -265,6 +287,27 @@ namespace OpenRA.Mods.Common.Widgets
 
 			var tr = ThumbRect;
 			var rb = RenderBounds;
+			var thumbHover = Ui.MouseOverWidget == this && tr.Contains(Viewport.LastMousePos);
+			if (UsesSovietSlider(LobbyPosterArt.SovietConsole))
+			{
+				var (track, fill, grip) = SovietSliderBounds(rb, tr);
+				if (grip.IsEmpty)
+					return;
+
+				var disabled = IsDisabled();
+				SovietFrontEnd.Draw("settings-v2-slider-track", track);
+				if (fill.Width > 0)
+				{
+					if (disabled)
+						WidgetUtils.FillRectWithColor(fill, Color.FromArgb(255, 90, 92, 87));
+					else
+						SovietFrontEnd.Draw("soviet-console-fill", fill);
+				}
+
+				SovietFrontEnd.DrawGrip(grip, disabled, isMoving, thumbHover, round: true);
+				return;
+			}
+
 			var trackWidth = rb.Width - rb.Height;
 			var trackOrigin = rb.X + rb.Height / 2;
 			var trackRect = new Rectangle(trackOrigin - 1, rb.Y + (rb.Height - TrackHeight) / 2, trackWidth + 2, TrackHeight);
@@ -292,7 +335,6 @@ namespace OpenRA.Mods.Common.Widgets
 			}
 
 			// Thumb
-			var thumbHover = Ui.MouseOverWidget == this && tr.Contains(Viewport.LastMousePos);
 			if (DirectTouch && Thumb == "soviet-console-primary" && !IsDisabled())
 			{
 				var knob = ChromeProvider.TryGetImage("ios-touch-joystick-soviets", isMoving || thumbHover ? "thumb-active" : "thumb");

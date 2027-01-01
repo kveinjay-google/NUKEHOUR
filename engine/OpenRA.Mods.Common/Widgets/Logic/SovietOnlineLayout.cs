@@ -74,7 +74,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		public const string Primary = "soviet-console-primary";
 		public const string Card = "soviet-console-card";
 
-		public static bool Enabled => LobbyPosterArt.SovietConsole;
+		public static bool Enabled => LobbyPosterArt.SovietRooms;
 
 		// An unfolded touch device can use the tablet idiom without opting into
 		// safe-area clipping for the scene. Its controls still need the insets.
@@ -95,17 +95,49 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 
 		public static void Chassis(Widget root)
 		{
-			Plate(root, "CONSOLE_BASE", new WidgetBounds(0, 0, root.Bounds.Width, root.Bounds.Height));
+			Plate(root, "CONSOLE_BASE", new WidgetBounds(0, 0, root.Bounds.Width, root.Bounds.Height), LobbyPosterArt.SovietConsole ? "nh-front-inner" : Panel);
 		}
 
-		public static void Title(Widget parent, LabelWidget title)
+		public static void Title(Widget parent, LabelWidget title, string context = null)
 		{
-			Plate(parent, "CONSOLE_TITLE_PLATE", title.Bounds, Header);
-			title.Font = title.Bounds.Height < 46 ? "BigBold" : "MapBrowserTitle";
-			title.Align = TextAlign.Center;
+			var area = title.Bounds;
+			Plate(parent, "CONSOLE_TITLE_PLATE", area, Header);
+			if (!LobbyPosterArt.SovietConsole)
+			{
+				title.Font = area.Height < 46 ? "BigBold" : "MapBrowserTitle";
+				title.Align = TextAlign.Center;
+				title.VAlign = TextVAlign.Middle;
+				title.CenterVerticallyOnGlyphs = true;
+				title.TextColor = Color.White;
+				IosResponsiveText.Configure(title, false);
+				return;
+			}
+
+			var inset = Math.Clamp(area.Height / 4, 4, 18);
+			var logo = parent.GetOrNull<ImageWidget>("CONSOLE_BRAND");
+			var accent = parent.GetOrNull<LabelWidget>("CONSOLE_ACCENT");
+			if (logo == null)
+			{
+				logo = new ImageWidget { Id = "CONSOLE_BRAND", IgnoreMouseOver = true };
+				parent.AddChild(logo);
+			}
+			if (accent == null && context != null)
+			{
+				accent = new LabelWidget(Game.ModData) { Id = "CONSOLE_ACCENT", IgnoreMouseOver = true,
+					GetText = () => context, Shadow = false };
+				parent.AddChild(accent);
+			}
+
+			var span = Math.Min(area.Height * 3, area.Width / 4);
+			var width = Game.Renderer.Fonts["SettingsBold"].Measure(title.GetText() ?? "").X;
+			logo.Visible = span >= 90 && area.Width >= width + span + 4 * inset;
+			if (logo.Visible)
+				SovietMenuRail.PlaceBrand(logo, new WidgetBounds(area.X + inset, area.Y, span, area.Height));
+			var left = inset + (logo.Visible ? span + 2 * inset : 0);
 			title.VAlign = TextVAlign.Middle;
-			title.CenterVerticallyOnGlyphs = true;
-			title.TextColor = Color.White;
+			title.Shadow = false;
+			SovietMenuRail.PlaceTitle(title, accent, new WidgetBounds(area.X + left, area.Y,
+				Math.Max(1, area.Width - left - inset), area.Height), inset);
 			IosResponsiveText.Configure(title, false);
 		}
 
@@ -129,6 +161,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				case ButtonWidget button:
 					button.Background = button.Id switch
 					{
+						"LOCAL_MODE_BUTTON" or "ONLINE_MODE_BUTTON" => LobbyPosterArt.SovietConsole ? "nh-tab" : Control,
 						"JOIN_BUTTON" or "CREATE_BUTTON" or "STARTGAME_BUTTON" or "ACCEPT_BUTTON" or "QUEUE_BUTTON" or
 						"RECOVERY_CONTINUE" or "RETRY_BUTTON" or "SWITCH_BUTTON" => Primary,
 						"FACTION_ALLIES" or "FACTION_SOVIETS" or "FACTION_YURI" => Card,
@@ -145,6 +178,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				case BackgroundWidget plate:
 					plate.Background = plate.Id switch
 					{
+						"CONSOLE_BASE" or "MISSIONBROWSER_PANEL" => LobbyPosterArt.SovietConsole ? "nh-front-inner" : Panel,
 						"MAP_BG" or "MISSION_BG" or "MISSION_DETAIL" or "RANKED_CONTENT" => "",
 						"HEADER" or "CONSOLE_TITLE_PLATE" or "CONNECTION_HEADER" => Header,
 						"ROOM_FIELD" => Control,
@@ -191,7 +225,9 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				content.AddChild(title);
 			}
 			title.Bounds = frame.Heading;
-			Title(content, title);
+			if (content.GetOrNull("LOCAL_BUTTON") != null)
+				title.GetText = () => FluentProvider.GetMessage("button-front-multiplayer");
+			Title(content, title, content.GetOrNull("LOCAL_BUTTON") != null ? "M U L T I P L A Y E R" : null);
 			Button(content, "BACK_BUTTON", frame.Back);
 			if (content.GetOrNull("LOCAL_BUTTON") != null)
 				Hub(content, frame);

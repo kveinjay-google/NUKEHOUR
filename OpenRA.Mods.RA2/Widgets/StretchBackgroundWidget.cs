@@ -51,7 +51,22 @@ namespace OpenRA.Mods.RA2.Widgets
 
 		public override void Draw()
 		{
-			if (Id == "MAPCHOOSER_PANEL" && Game.Settings.Game.MenuTheme == MenuThemeMode.SovietMetal)
+			// The first child paints the entire viewport on these screens.
+			if (LobbyPosterArt.SovietConsole && Children.Count > 0 && Children[0].Id == "CONSOLE_BASE" &&
+				Children[0].IsVisible() && Children[0].Bounds.Equals(new WidgetBounds(0, 0, Bounds.Width, Bounds.Height)))
+				return;
+
+			if (Game.Settings.Game.MenuTheme == MenuThemeMode.SovietMetal && (Id == "ARCHIVE_THEME" || Background == "cc-replay-panel"))
+			{
+				LobbyPosterArt.DrawPanel(Id == "ARCHIVE_THEME" ? "nh-front-inner" : "soviet-console-panel", RenderBounds);
+				return;
+			}
+			if ((Id == "MAPCHOOSER_PANEL" || Id == "ABOUT_PANEL" || Id == "GAME_RECOMMENDATIONS_PANEL") && LobbyPosterArt.SovietConsole)
+			{
+				WidgetUtils.DrawPanel("nh-front-inner", RenderBounds);
+				return;
+			}
+			if (Id == "MAPCHOOSER_PANEL" && Game.Settings.Game.MenuTheme == MenuThemeMode.ClassicSoviet)
 			{
 				WidgetUtils.FillRectWithColor(RenderBounds, Color.FromArgb(255, 15, 18, 22));
 				return;
@@ -61,7 +76,7 @@ namespace OpenRA.Mods.RA2.Widgets
 				LobbyPosterArt.DrawPanel("lobby-metal-panel", RenderBounds);
 				return;
 			}
-			if (Game.Settings.Game.MenuTheme == MenuThemeMode.SovietMetal && (PosterSurface || Background.StartsWith("cc-mp-", StringComparison.Ordinal)))
+			if (LobbyPosterArt.UsesSovietRooms(Game.Settings.Game.MenuTheme) && (PosterSurface || Background.StartsWith("cc-mp-", StringComparison.Ordinal)))
 			{
 				LobbyPosterArt.DrawSovietBackdrop(RenderBounds);
 				return;
@@ -79,6 +94,13 @@ namespace OpenRA.Mods.RA2.Widgets
 			}
 			if (SettingsSurface)
 			{
+				// Bypass both the compact split wallpaper and the tablet artwork.
+				if (Game.Settings.Game.MenuTheme == MenuThemeMode.SovietMetal)
+				{
+					WidgetUtils.DrawPanel("nh-front-inner", RenderBounds);
+					return;
+				}
+
 				var viewport = Game.Renderer.Resolution;
 				var layout = Platform.IsIOS
 					? IosSettingsLayout.ForSnapshot(true, IosScreenMetrics.SnapshotFor(viewport),

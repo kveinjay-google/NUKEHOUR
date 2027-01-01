@@ -25,12 +25,12 @@ namespace OpenRA.Mods.Common.Widgets.Logic
    var surface = new ColorBlockWidget(modData)
    {
     Id = "EXPANDED_MAP_FRAME",
-    Color = LobbyPosterArt.SovietConsole ? Color.FromArgb(255, 18, 18, 19) : Color.FromArgb(255, 5, 15, 22),
+    Color = LobbyPosterArt.SovietRooms ? Color.FromArgb(255, 18, 18, 19) : Color.FromArgb(255, 5, 15, 22),
     Bounds = new WidgetBounds(0, 0, size.Width, size.Height)
    };
    posterModal.AddChild(surface);
 
-   var console = LobbyPosterArt.SovietConsole;
+   var console = LobbyPosterArt.SovietRooms;
    if (console) SovietOnlineLayout.Plate(surface, "CONSOLE_BASE", surface.Bounds, LobbyPosterArt.Chassis);
    var screen = SovietOnlineLayout.Screen(size);
    var safe = screen.SafeBounds;
@@ -77,7 +77,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
     surface.AddChild(pointMenu);
     var box = LobbyMapDeploymentLayout.PointMenu(safe, position, editable.Length);
     var panel = new LobbyDeploymentPanelWidget { Id = "MAP_DEPLOYMENT_EDITOR", Bounds = box };
-    if (LobbyPosterArt.SovietConsole) panel.Collection = LobbyPosterArt.RoomPanel;
+    if (LobbyPosterArt.SovietRooms) panel.Collection = LobbyPosterArt.RoomPanel;
     pointMenu.AddChild(panel);
     void Label(Widget parent, WidgetBounds bounds, Func<string> text, string font = "Bold")
     {
@@ -148,7 +148,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
     confirm.Id = "MAP_DEPLOYMENT_CONFIRM";
     confirm.Bounds = new WidgetBounds(box.Width / 2 + 10, box.Height - 48, 156, 36);
     confirm.CornerRadius = 8;
-    if (LobbyPosterArt.SovietConsole) confirm.Background = LobbyPosterArt.RoomPrimary;
+    if (LobbyPosterArt.SovietRooms) confirm.Background = LobbyPosterArt.RoomPrimary;
     confirm.IsDisabled = () => !CanAssignPosterDeploymentSpawn(pendingId, spawn) ||
      (pendingTeam != orderManager.LobbyInfo.ClientWithIndex(pendingId)?.Team && !CanEditPoster(2, pendingId));
     pointMenu.Refresh = () =>
@@ -161,7 +161,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
    surface.AddChild(new LobbyDeploymentPanelWidget
    {
     Id = "MAP_DEPLOYMENT_HEADER", Collection = console ? LobbyPosterArt.SectionTitle : "lobby-deployment-header",
-    Border = LobbyPosterArt.SovietConsole ? 10 : 0,
+    Border = LobbyPosterArt.SovietRooms ? 10 : 0,
     Bounds = console ? layout.Title : new WidgetBounds(0, 0, size.Width, layout.Title.Bottom + 3)
    });
    var title = new LabelWidget(modData)

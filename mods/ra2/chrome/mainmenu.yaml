@@ -93,6 +93,69 @@ Container@MAINMENU:
 			Width: WINDOW_WIDTH
 			Height: WINDOW_HEIGHT
 			Children:
+				SovietHome@SOVIET_FRONT:
+					Width: PARENT_WIDTH
+					Height: PARENT_HEIGHT
+					Children:
+						Container@FRONT_ACTIONS:
+							Width: PARENT_WIDTH
+							Height: PARENT_HEIGHT
+							Children:
+								SovietHomeButton@FRONT_SINGLEPLAYER:
+									Route: true
+									Text: label-singleplayer-title
+									Icon: skirmish
+								SovietHomeButton@FRONT_MULTIPLAYER:
+									Route: true
+									Text: button-front-multiplayer
+									Icon: multiplayer
+								SovietHomeButton@FRONT_REPLAYS:
+									Route: true
+									Text: button-front-replays
+									Icon: replay
+								SovietHomeButton@FRONT_SETTINGS:
+									Route: true
+									Text: button-front-settings
+									Icon: options
+								SovietHomeButton@FRONT_SKIRMISH:
+									Route: true
+									Text: button-singleplayer-menu-skirmish
+									Icon: skirmish
+								SovietHomeButton@FRONT_CAMPAIGN:
+									Route: true
+									Text: button-front-campaign
+									Icon: campaign
+								SovietHomeButton@FRONT_LOAD:
+									Route: true
+									Text: button-front-load
+									Icon: load
+								SovietHomeButton@FRONT_BACK:
+									Route: true
+									Text: button-back
+									Key: escape
+								SovietHomeButton@FRONT_CONTENT:
+									Text: button-front-content
+									Icon: content
+								SovietHomeButton@FRONT_THANKS:
+									Text: button-main-menu-special-thanks
+									Icon: thanks
+								SovietHomeButton@FRONT_ABOUT:
+									Text: button-main-menu-about
+									Icon: about
+								SovietHomeButton@FRONT_RECOMMENDATIONS:
+									Text: button-game-recommendations
+									Icon: recommendations
+								MainMenuSlideSelector@FRONT_SLIDE:
+									Width: PARENT_WIDTH
+									Height: PARENT_HEIGHT
+						SovietHomeButton@FRONT_LANGUAGE:
+							Text: button-front-language
+						SovietHomeButton@FRONT_AUDIO:
+						SovietHomeButton@FRONT_EXIT:
+							Text: button-quit
+							Key: escape
+						SovietHomeButton@FRONT_PREVIOUS:
+						SovietHomeButton@FRONT_NEXT:
 				Container@MAIN_MENU:
 					Width: PARENT_WIDTH
 					Height: PARENT_HEIGHT

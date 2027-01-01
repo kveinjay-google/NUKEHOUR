@@ -17,6 +17,17 @@ map-category-naval = 海军地图
 map-category-snow = 雪地地图
 map-category-temperate = 温带地图
 label-campaign-title = 战役
+button-front-campaign = 战役行动
+button-front-multiplayer = 多人对战
+button-front-load = 读取存档
+button-front-replays = 作战回放
+button-front-settings = 游戏设置
+button-front-content = 资源管理
+button-front-language = EN
+label-front-commander = 指挥官
+label-front-steel = 钢铁洪流
+label-front-fleet = 远洋舰队
+label-front-storm = 风暴前线
 
 ## ranked.yaml
 label-ranked-hub-title = 多人游戏
@@ -1224,7 +1235,8 @@ match-chart-spent = 资源支出
 lobby-poster-player-count = { $count } 名玩家
 
 label-menu-theme = 界面主题
-label-menu-theme-soviet = 苏军金属
+label-menu-theme-soviet = 钢铁前线
+label-menu-theme-classic = 经典苏军
 label-menu-theme-tactical = 战术圆角
 
 label-container-client-version = 版本
@@ -1234,6 +1246,12 @@ label-nukehour-directconnect-port = 端口
 lobby-poster-mod-downloading = 正在下载
 lobby-poster-mod-download = 下载 Mod
 lobby-poster-mod-syncing = Mod 同步中…
+
+label-gamesave-browser-switch-classic = 在启动页切换到“尤里复仇原版”可查看已有存档。
+label-gamesave-browser-switch-expanded = 在启动页切换到“核爆时刻MOD”可查看已有存档。
+label-gamesave-browser-switch-mod = 请启用保存时使用的外部 MOD。
+label-gamesave-browser-inaccessible = 无法读取存档目录，请检查访问权限后重试。
+notification-save-invalid-name = 请使用较短的存档名，避免使用斜杠。
 
 label-gamesave-browser-empty = 尚无存档，请先在对局中保存游戏。
 

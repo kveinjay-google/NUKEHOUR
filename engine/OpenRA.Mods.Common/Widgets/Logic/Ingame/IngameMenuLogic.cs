@@ -206,9 +206,17 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 			sovietConsole = shell != null && world.Type != WorldType.Editor && LobbyPosterArt.SovietConsole;
 			var commandBrand = menu.GetOrNull("SHELL_BRAND");
 			if (commandBrand != null)
-				commandBrand.IsVisible = () => !hideMenu && !sovietConsole;
+				commandBrand.IsVisible = () => !hideMenu;
 			if (sovietConsole)
-				shell.AddChild(new BackgroundWidget { Id = "COMMAND_TITLE_BAR", IsVisible = () => !hideMenu });
+			{
+				shell.AddChild(new SovietMenuRail { Id = "COMMAND_TITLE_BAR", IsVisible = () => !hideMenu });
+				if (isSinglePlayer && !world.IsReplay)
+				{
+					var accent = new LabelWidget(modData) { Id = "COMMAND_ACCENT", GetText = () => "P A U S E" };
+					accent.IsVisible = () => !hideMenu && accent.Visible;
+					shell.AddChild(accent);
+				}
+			}
 
 			if (logicArgs.TryGetValue("ButtonStride", out var buttonStrideNode))
 				buttonStride = FieldLoader.GetValue<int2>("ButtonStride", buttonStrideNode.Value);
@@ -483,7 +491,7 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 				return;
 
 			var button = AddButton("LOAD_GAME", LoadGameButton);
-			button.IsDisabled = () => leaving || !GameSaveBrowserLogic.IsLoadPanelEnabled(modData.Manifest);
+			button.IsDisabled = () => leaving;
 			button.OnClick = () =>
 			{
 				hideMenu = true;

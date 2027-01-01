@@ -10,14 +10,18 @@ namespace OpenRA.Mods.Common.Widgets
  // Stretch each nine-slice independently: tiling the generated gradient repeats bands.
  public static class LobbyPosterArt
  {
-  public static bool IsMobileSoviet => Platform.IsIOS && Game.Settings.Game.MenuTheme == MenuThemeMode.SovietMetal;
+  public static bool UsesSovietRooms(MenuThemeMode theme) =>
+   theme is MenuThemeMode.SovietMetal or MenuThemeMode.ClassicSoviet;
+  public static bool IsMobileSoviet => Platform.IsIOS && UsesSovietRooms(Game.Settings.Game.MenuTheme);
+  public static bool SovietRooms => Game.ModData?.Manifest.Id == "ra2" &&
+   Game.Settings != null && UsesSovietRooms(Game.Settings.Game.MenuTheme);
 
   // Opt in from room components only. Other windows also use LobbyPosterButton.
   public static bool SovietConsole => Game.Settings?.Game.MenuTheme == MenuThemeMode.SovietMetal &&
    Game.ModData?.Manifest.Id == "ra2";
-  public static string RoomPanel => SovietConsole ? "soviet-console-panel" : "lobby-metal-panel";
-  public static string RoomControl => SovietConsole ? "soviet-console-control" : "lobby-metal-control";
-  public static string RoomPrimary => SovietConsole ? "soviet-console-primary" : "lobby-metal-primary";
+  public static string RoomPanel => SovietRooms ? "soviet-console-panel" : "lobby-metal-panel";
+  public static string RoomControl => SovietRooms ? "soviet-console-control" : "lobby-metal-control";
+  public static string RoomPrimary => SovietRooms ? "soviet-console-primary" : "lobby-metal-primary";
 
   // Share responsive room geometry while retaining theme-specific chrome.
   public static bool UsePosterLobby(MenuThemeMode theme,bool mobile) => true;
@@ -111,6 +115,7 @@ namespace OpenRA.Mods.Common.Widgets
 
   public static void DrawPanel(string collection,Rectangle r,int border=10)
   {
+   if (SovietFrontEnd.Draw(collection, r)) return;
    var inset = collection == MatteInset;
    var matte = collection == Matte || inset;
    if (matte)
@@ -196,7 +201,7 @@ namespace OpenRA.Mods.Common.Widgets
   public override void Draw()
   {
    var r=RenderBounds;
-   if(Game.Settings.Game.MenuTheme == MenuThemeMode.SovietMetal) LobbyPosterArt.DrawSovietBackdrop(r);
+   if(LobbyPosterArt.UsesSovietRooms(Game.Settings.Game.MenuTheme)) LobbyPosterArt.DrawSovietBackdrop(r);
    else
    {
     WidgetUtils.FillRectWithColor(r,Color.FromArgb(255,8,15,20));
@@ -409,6 +414,7 @@ namespace OpenRA.Mods.Common.Widgets
    }
    var suffix=disabled?"-disabled":pressed?"-pressed":highlighted?"-highlighted":hover?"-hover":"";
    var collection=Background+suffix;
+   if (SovietFrontEnd.Draw(collection, rect)) return;
    // Skins without dedicated states retain their normal artwork.
    if(ChromeProvider.TryGetPanelImages(collection)==null) collection=Background;
    RoundedWidgetClip.Draw(rect,CornerRadius,()=>LobbyPosterArt.DrawPanel(collection,rect,10));
@@ -439,7 +445,7 @@ namespace OpenRA.Mods.Common.Widgets
   void DrawCompactCard()
   {
    var r=RenderBounds;
-   var console = LobbyPosterArt.SovietConsole;
+   var console = LobbyPosterArt.SovietRooms;
    var frame = console ? Current() ? "soviet-console-selected" : "soviet-console-card"
     : Current() ? "lobby-metal-primary" : "lobby-metal-panel";
    LobbyPosterArt.DrawPanel(frame,r,10);
@@ -676,7 +682,7 @@ namespace OpenRA.Mods.Common.Widgets
      font.DrawText(wrapped,new int2(r.X+box.X,r.Y+box.Y+(box.Height-size.Y)/2),color);break;
     }
    }
-   if (LobbyPosterArt.SovietConsole) LobbyPosterArt.DrawPanel(SovietOnlineLayout.Header,At(layout.Title));
+   if (LobbyPosterArt.SovietRooms) LobbyPosterArt.DrawPanel(SovietOnlineLayout.Header,At(layout.Title));
    Text(FluentProvider.GetMessage("map-transfer-title"),layout.Title,"SettingsTitle",Color.White);
    LobbyPosterArt.DrawPanel(LobbyPosterArt.RoomControl,At(layout.Info),allied ? 3 : 10);
    var g=8;var imageWidth=Math.Min(layout.Info.Width/3,layout.Info.Height);
